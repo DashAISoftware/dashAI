@@ -334,7 +334,7 @@ function ChunkCardHeader({
       spacing={1}
       sx={{ mb: 1 }}
     >
-      <Typography variant="subtitle2">{label}</Typography>
+      <Typography variant="body1">{label}</Typography>
       <Stack
         direction="row"
         alignItems="center"
@@ -629,7 +629,7 @@ function DocumentGroup({
           <ArticleIcon color="primary" sx={{ fontSize: 18, flexShrink: 0 }} />
           <Tooltip title={title}>
             <Typography
-              variant="subtitle1"
+              variant="body1"
               noWrap
               sx={{ fontWeight: 600, minWidth: 0 }}
             >
@@ -715,7 +715,7 @@ function ChunksSection({
         sx={{ mb: 1.5 }}
       >
         <Typography
-          variant="subtitle1"
+          variant="body1"
           sx={{ fontWeight: 600 }}
           data-testid="received-title"
         >
@@ -836,8 +836,8 @@ function QuerySummaryRow({ entry, index, count }) {
         variant="outlined"
         label={t("generative:traceChunks.queryTooltip", { index: index + 1 })}
         sx={{
-          borderColor: "accent.purple",
-          color: "accent.purple",
+          borderColor: "accent.teal",
+          color: "accent.teal",
           flexShrink: 0,
         }}
       />
@@ -1385,7 +1385,7 @@ const TraceChunksPanel = ({
     transformed,
     perQuery,
     discardedRefs,
-    provenanceMap,
+    provenanceMap: provenanceByName,
     kept,
     total,
     effectiveSelectedQuery,
@@ -1398,6 +1398,17 @@ const TraceChunksPanel = ({
     userMessage,
     selectedQuery,
     highlightedRef,
+  );
+  const provenanceMap = new Map(
+    [...provenanceByName].map(([ref, list]) => [
+      ref,
+      list.map(({ queryIndex, names }) => ({
+        queryIndex,
+        names: names.map(
+          (name) => retrieverComponents?.[name]?.display_name || name,
+        ),
+      })),
+    ]),
   );
   // The Pipeline view is only meaningful when there is a renderable trace.
   const effectiveView =
@@ -1549,7 +1560,7 @@ const TraceChunksPanel = ({
         }}
       >
         <Typography
-          variant="subtitle1"
+          variant="body1"
           component="div"
           data-testid="trace-panel-title"
           sx={{ fontWeight: 600 }}

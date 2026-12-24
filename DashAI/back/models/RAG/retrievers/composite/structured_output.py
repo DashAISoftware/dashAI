@@ -199,25 +199,23 @@ def coerce_int(
         non-integer, a non-ASCII digit string (when strings are allowed) or
         below ``minimum``.
     """
-    if isinstance(value, bool):
-        return None
-    if isinstance(value, int):
-        coerced = value
-    elif (
+    # Lenient by contract: malformed LLM output yields None, and the caller
+    # decides what that means.
+    if (
         allow_digit_string
         and isinstance(value, str)
         and value.isascii()
         and value.isdigit()
     ):
         try:
-            coerced = int(value)
+            value = int(value)
         except ValueError:
+            # A digit string beyond the interpreter's integer-string limit is
+            # malformed model output like any other, not an error.
             return None
-    else:
+    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
         return None
-    if coerced < minimum:
-        return None
-    return coerced
+    return value
 
 
 def optional_text(parsed: Mapping[str, Any], key: str) -> str:

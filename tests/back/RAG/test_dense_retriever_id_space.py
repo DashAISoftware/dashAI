@@ -159,7 +159,9 @@ def test_dense_rows_follow_document_position_not_dict_order(tmp_path):
     retriever.embedding_model = embedding
     retriever.init_vector_index()
 
-    results, trace = retriever.retrieve("two")
+    retrieved = retriever.retrieve("two")
+    results = retrieved.chunks
+    trace = retrieved.trace
 
     assert retriever.vector_database._ids.tolist() == [100, 101, 102]
     assert results[0].text == "two"
@@ -177,7 +179,9 @@ def test_dense_retriever_scores_chunks_by_db_id():
     """
     retriever, _ = _build_dense_retriever(n_chunks=30)
 
-    candidates, _trace = retriever.retrieve("what is machine learning?")
+    retrieved = retriever.retrieve("what is machine learning?")
+    candidates = retrieved.chunks
+    _trace = retrieved.trace
     assert candidates, "retrieve returned no chunks"
 
     ids = [c.id for c in candidates]
@@ -197,7 +201,9 @@ def test_mmr_reranker_returns_chunks_with_dense_child():
     mmr = MMRRerankerRetriever(children=[child], mmr_lambda=0.5, top_k=5)
     mmr.inject_infra(os.getcwd(), chunks, None)
 
-    result, _trace = mmr.retrieve("what is machine learning?")
+    retrieved = mmr.retrieve("what is machine learning?")
+    result = retrieved.chunks
+    _trace = retrieved.trace
 
     assert len(result) == 5
     assert all(c.id is not None for c in result)

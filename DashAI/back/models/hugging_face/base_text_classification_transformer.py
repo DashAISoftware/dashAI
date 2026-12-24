@@ -306,6 +306,7 @@ class HuggingFaceTextClassificationTransformer(
         pred_dataset = self.prepare_dataset(x_pred)
 
         import numpy as np
+        import torch
         from torch.utils.data import DataLoader
         from transformers import DataCollatorWithPadding
 
@@ -320,16 +321,26 @@ class HuggingFaceTextClassificationTransformer(
             collate_fn=data_collator,
         )
 
+        # The Trainer leaves the model in training mode, with dropout active, so
+        # predictions made right after training (the run's metrics, LIME) were
+        # random and differed from those of the same model reloaded from disk.
+        # The Trainer puts it back in training mode at its next step, so the
+        # per-epoch metrics callback can call this mid-training.
+        self.model.eval()
+
         probabilities = []
 
-        for batch in pred_loader:
-            inputs = {
-                k: v.to(self.model.device) for k, v in batch.items() if k != "labels"
-            }
+        with torch.no_grad():
+            for batch in pred_loader:
+                inputs = {
+                    k: v.to(self.model.device)
+                    for k, v in batch.items()
+                    if k != "labels"
+                }
 
-            outputs = self.model(**inputs)
-            probs = outputs.logits.softmax(dim=-1)
-            probabilities.append(probs.detach().cpu().numpy())
+                outputs = self.model(**inputs)
+                probs = outputs.logits.softmax(dim=-1)
+                probabilities.append(probs.cpu().numpy())
 
         return np.vstack(probabilities)
 

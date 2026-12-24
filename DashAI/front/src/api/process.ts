@@ -34,6 +34,15 @@ export const retryProcessById = async (
   return response.data;
 };
 
+export const cancelProcessById = async (
+  processId: string,
+): Promise<IProcess> => {
+  const response = await api.post<IProcess>(
+    `/v1/generative-process/${processId}/cancel`,
+  );
+  return response.data;
+};
+
 export const postProcess = async (
   sessionId: number,
   input: Array<File | string>,

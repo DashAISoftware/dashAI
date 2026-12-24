@@ -4,10 +4,12 @@
   },
   "button": {
     "backToTaskSelection": "返回任务选择",
+    "copyAnswer": "复制回答",
     "createSession": "创建会话",
     "dismissReply": "忽略",
     "generativeHub": "生成式中心",
-    "retryReply": "重试"
+    "retryReply": "重试",
+    "stopReply": "停止生成"
   },
   "citation": {
     "chipLabel": "查看引用 {{number}} 的来源",
@@ -31,7 +33,6 @@
     "noDocumentsFound": "未找到文档",
     "noDocumentsInSession": "此会话中没有文档",
     "preview": "预览",
-    "searchPlaceholder": "搜索文档",
     "searchDocumentsAndSessions": "搜索文档和会话",
     "selectToSeeDetails": "选择一个文档以查看其详细信息",
     "title": "文档",
@@ -97,7 +98,7 @@
     },
     "attachFailedSummary_one": "{{count}} 个文档已处理，但无法添加到此会话",
     "attachFailedSummary_other": "{{count}} 个文档已处理，但无法添加到此会话",
-    "attachRetrying": "正在将文档添加到此会话…",
+    "attachRetrying": "正在将文档添加到此会话",
     "retryAttach": "重试添加",
     "timeoutReason": "文件处理时间过长",
     "loadersFailed": "无法加载解析器",
@@ -151,7 +152,8 @@
     "replyFailed": "模型无法回答",
     "retryFailed": "无法重试该回复",
     "sessionNameEmpty": "会话名称不能为空",
-    "sessionNameExists": "已存在同名会话"
+    "sessionNameExists": "已存在同名会话",
+    "stopFailed": "无法停止回复"
   },
   "label": {
     "attachAudio": "附加音频",
@@ -179,7 +181,6 @@
     "includeConversationHelp": "请确认对话中没有您不想分享的信息。",
     "includeConversationImages": "聊天中的图片也会一并包含。",
     "includeConversation_other": "对话（{{count}} 条消息）",
-    "modelChangeEvent": "模型已更改：<1></1>",
     "modelHasNoParameters": "此模型没有可配置的超参数。",
     "modelNotDownloaded": "该会话的模型尚未下载。请先下载后再继续。",
     "modelRequiresCredentials": "使用此模型前需要先验证 {{platform}}。",
@@ -190,17 +191,16 @@
     "noDescriptionAvailable": "暂无描述",
     "noInputAvailable": "此任务无可用输入",
     "noSessionsFound": "未找到会话",
-    "parameterChangeEvent": "超参数已更新：<1></1>",
     "parameterChangeHistory": "当前会话的超参数变更历史",
     "pickAModelGroupedByTask": "选择模型。模型按任务分组。",
     "readMore": "阅读更多",
     "scrollToBottom": "滚动到底部",
-    "searchModels": "搜索模型...",
+    "searchDocumentsSessions": "搜索文档和会话",
+    "searchModels": "搜索模型",
     "searchSessions": "搜索会话",
     "selectGenerativeTask": "选择生成式任务以开始新会话",
     "selectModel": "选择模型",
     "selectModelAndConfigureParameters": "选择模型并配置其参数。",
-    "selectModelCrumb": "选择模型",
     "selectSessionToViewParameters": "选择会话以查看和编辑其超参数。",
     "selectSessionsToDelete": "选择要删除的会话",
     "sessionDescription": "会话描述",
@@ -214,13 +214,16 @@
     "tourDisabledMessage": "返回首页以开始引导",
     "typeYourMessage": "输入消息",
     "unfinishedNotExported_other": "{{count}} 条进行中或出错的消息不会被导出。",
-    "untitledSession": "未命名会话"
+    "untitledSession": "未命名会话",
+    "importSessionWarning": "生成式会话会带入其设置、提示词和文档，其使用的模型会在这台电脑上执行代码。请只导入您信任的人的会话。",
+    "importingSessionHelp": "如果会话包含文档，可能需要一些时间。"
   },
   "message": {
     "sessionCreatedSuccess": "会话创建成功。",
     "sessionDeleted": "会话删除成功",
     "sessionUpdated": "会话更新成功",
-    "replyCancelled": "回复已取消"
+    "replyCancelled": "回复已取消",
+    "generatingReply": "正在生成回复"
   },
   "rag": {
     "advanced": {
@@ -239,9 +242,9 @@
     },
     "chatProgress": {
       "generatingAnswer": "正在根据来源生成回答",
-      "loadingModel": "正在加载模型...",
+      "loadingModel": "正在加载模型",
       "searchingSources": "正在使用查询搜索来源：{{queries}}",
-      "transformingQuery": "正在转换查询…"
+      "transformingQuery": "正在转换查询"
     },
     "chunking": {
       "advancedButton": "打开高级配置"
@@ -253,7 +256,7 @@
       "validationError": "验证错误"
     },
     "common": {
-      "loading": "加载中..."
+      "loading": "加载中"
     },
     "composite": {
       "addChild": "添加检索节点",
@@ -311,7 +314,7 @@
     "create": {
       "newSession": "新建 RAG 会话",
       "selectModel": "语言模型",
-      "subtitle": "一个名称和一个模型。创建会话后再添加文档；其余设置都有合理的默认值，之后可以更改。",
+      "subtitle": "一个名称和一个模型。会话创建后再添加文档；其余设置都有合理的默认值，之后可以更改。",
       "title": "新建 RAG 会话"
     },
     "documentPreview": {
@@ -361,9 +364,9 @@
         "chunking_model": {
           "what": "切分会在索引前将每个文档拆分为较小的片段。检索器会在这些片段中搜索，模型根据收到的片段作答，因此片段大小决定了每个来源携带多少文本。",
           "recommendations": [
-            "根据内容选择片段大小：小片段（约 250 个字符）适合常见问答和精确查找；段落长度的片段（约 500）适合一般散文；页面或章节片段（2000-4000）适合需要宽上下文的长篇报告。",
+            "根据内容选择片段大小：小片段（约 250 个字符）适合常见问答和精确查找；段落长度的片段（约 500）适合一般散文；页面或章节片段（2000 至 4000）适合需要宽上下文的长篇报告。",
             "权衡：较小的片段提高检索精确度并减少上下文消耗，但可能割裂思路；较大的片段保留上下文，但占用更多模型窗口，并可能淹没相关句子。",
-            "将重叠保持在片段大小的 10-20%：它能保护跨越边界的句子，但过度重叠会重复文本、膨胀索引并消耗上下文。",
+            "将重叠保持在片段大小的 10 至 20%：它能保护跨越边界的句子，但过度重叠会重复文本、膨胀索引并消耗上下文。",
             "根据内容和预算选择单位：字符在不同语言中表现可预测；token 与模型的真实预算一致，因此上下文窗口紧张时优先使用 token。任何更改后请重新索引。"
           ]
         },
@@ -381,7 +384,7 @@
           "what": "检索会根据问题对已索引的片段排序并返回最佳的片段。这些片段是生成器唯一可用的证据，因此此阶段决定回答可以依据什么。",
           "recommendations": [
             "关键词检索器（BM25、TF-IDF）更适合精确名称、代码和罕见术语；稠密检索器更适合改写和同义词。稀疏方法更快、更便宜，而稠密方法需要嵌入模型和更多内存。",
-            "Top-k 在覆盖率和精确度之间取舍：5-10 是聚焦回答的良好起始范围；对于广泛或比较类问题可提高，但会接受更多噪声和上下文消耗。",
+            "Top-k 在覆盖率和精确度之间取舍：5 至 10 是聚焦回答的良好起始范围；对于广泛或比较类问题可提高，但会接受更多噪声和上下文消耗。",
             "组合检索器（并行、顺序、重排序）能结合优势，但会成倍增加成本和延迟。当一个检索器明显漏掉证据时使用，不要作为默认。",
             "检索后扩展可恢复周围上下文并减少碎片化回答，但会消耗更多上下文预算。片段较小时使用；当片段已包含完整章节时可跳过。"
           ]
@@ -389,8 +392,8 @@
         "generation_model": {
           "what": "生成模型根据检索到的片段和提示词模板撰写最终回答。其上下文窗口和输出限制决定了能容纳多少证据以及回答可以有多长。",
           "recommendations": [
-            "根据部署方式选择：小型本地模型（约 1-3B 参数）速度快且私密，但复杂推理能力较弱；更大的本地或外部模型质量更好，但需要更多内存、时间或 API 成本。",
-            "温度以多样性换取忠实度：0-0.3 用于基于文档的事实性回答；0.7-1.0 仅用于头脑风暴或创意措辞。",
+            "根据部署方式选择：小型本地模型（约 1 至 3B 参数）速度快且私密，但复杂推理能力较弱；更大的本地或外部模型质量更好，但需要更多内存、时间或 API 成本。",
+            "温度以多样性换取忠实度：0 至 0.3 用于基于文档的事实性回答；0.7 至 1.0 仅用于头脑风暴或创意措辞。",
             "最大 token 数和上下文窗口以内存换取回答长度和证据：更大的窗口容纳更多片段，但会降低生成速度，并可能超出 RAM 或 VRAM。",
             "本地模型需要下载和合适的硬件；外部提供商需要凭据，并可能接收您的文档。请选择符合您的隐私和延迟约束的选项。"
           ]
@@ -410,8 +413,9 @@
       "chunkCount_other": "{{count}} 个块",
       "indexCancelled": "索引在完成前已停止",
       "indexFailed": "索引失败",
-      "indexing": "正在建立索引…",
+      "indexing": "正在建立索引",
       "indexingChatBlocked": "正在为文档建立索引，完成后将启用聊天。",
+      "indexingInProgress": "正在为文档建立索引",
       "notIndexed": "未建立索引",
       "reindexingChatBlocked": "正在为文档重新建立索引，完成后将启用聊天。",
       "retryIndexing": "重试"
@@ -446,7 +450,6 @@
         "startFromHelp": "会替换下方的模板。在您选择之前，您的内容会保留。",
         "template": "模板",
         "templatePlaceholder": "每条用户消息以 {input} 传入\n检索到的片段以 {chunks} 传入",
-        "unnamedPrompt": "提示词 {{id}}",
         "malformedData": "服务器返回的部分提示词不完整，已被省略：{{names}}"
       },
       "field": {
@@ -464,9 +467,9 @@
         "sessionOnlyHelp": "在此编辑仅更改当前会话。共享提示词请在提示词库中编辑。"
       },
       "languages": {
-        "en": "English",
-        "es": "Español",
-        "pt": "Português"
+        "en": "英语",
+        "es": "西班牙语",
+        "pt": "葡萄牙语"
       },
       "library": {
         "title": "提示词库",
@@ -535,6 +538,7 @@
         "usedBy": "使用者",
         "notUsed": "没有 RAG 会话使用此提示词。",
         "selectPrompt": "选择一个提示词以查看其模板和会话。",
+        "untitled": "未命名提示词",
         "details": "提示词详情"
       }
     },
@@ -586,11 +590,11 @@
     "allQueriesChip": "全部",
     "chunkLabel": "内容块 {{position}}",
     "chunkLabelWithPage": "内容块 {{position}}，第 {{page}} 页",
-    "chunkRangeLabel": "内容块 {{first}}–{{last}}",
-    "chunkRangeLabelWithPage": "内容块 {{first}}–{{last}}，第 {{page}} 页",
+    "chunkRangeLabel": "内容块 {{first}} 至 {{last}}",
+    "chunkRangeLabelWithPage": "内容块 {{first}} 至 {{last}}，第 {{page}} 页",
     "chunkListLabel": "内容块 {{positions}}",
     "chunkListLabelWithPage": "内容块 {{positions}}，第 {{page}} 页",
-    "unitsAndChunksLabel": "{{units}} 个单元 · {{chunks}} 个内容块",
+    "unitsAndChunksLabel": "{{units}} 个单元，{{chunks}} 个内容块",
     "chunksLabel_one": "{{count}} 个内容块",
     "chunksLabel_other": "{{count}} 个内容块",
     "chunksTab": "内容块",
@@ -651,6 +655,55 @@
   },
   "importError": {
     "wrongKind": "此文件不是生成式会话。模型会话请在“模型”模块中导入。"
+  },
+  "filter": {
+    "group": "任务或工作流",
+    "model": "模型"
+  },
+  "create": {
+    "crumb": "新建会话",
+    "stepModel": "模型",
+    "stepSession": "会话",
+    "nameHint": "显示在会话列表中",
+    "descriptionHint": "可选，显示在会话信息中",
+    "descriptionPlaceholder": "输入描述..."
+  },
+  "chat": {
+    "parameters": "会话参数",
+    "moreParameters_other": "另有 {{count}} 个",
+    "allParameters": "全部参数",
+    "rename": "重命名会话",
+    "history": "变更历史",
+    "export": "导出会话",
+    "otherDocuments_other": "另外 {{count}} 个文档"
+  },
+  "info": {
+    "workflow": "工作流"
+  },
+  "history": {
+    "empty": "暂无参数更改",
+    "changes_other": "{{count}} 项更改",
+    "modelChanged": "模型已更改",
+    "parametersUpdated": "超参数已更新",
+    "changedTo": "改为",
+    "settingOf": "{{component}}：{{setting}}",
+    "ragParameters": {
+      "chunkingModel": "切分",
+      "queryTransformation": "查询转换",
+      "retrieverModel": "检索",
+      "generationModel": "模型",
+      "prompt": "提示词",
+      "documents": "文档"
+    }
+  },
+  "attach": {
+    "notSupported": "此模型不支持",
+    "exactly": "恰好 {{n}} 个",
+    "upTo": "最多 {{max}} 个",
+    "between": "{{min}} 至 {{max}} 个",
+    "atLeast": "至少 {{min}} 个",
+    "any": "数量不限",
+    "remove": "移除 {{name}}"
   },
   "parameterError": {
     "invalidValue": "“{{field}}”的值无效",

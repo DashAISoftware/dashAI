@@ -337,11 +337,10 @@ def test_openml_download_dataset_returns_file(tmp_path):
     mock_dataset = MagicMock()
     mock_dataset.url = "https://openml.org/data/v1/download/22044555/iris.arff"
 
-    arff_content = b"@relation iris\n@data\n5.1,Iris-setosa\n"
-    file_response = MagicMock()
-    file_response.status_code = 200
-    file_response.content = arff_content
-    file_response.raise_for_status = MagicMock()
+    def _save(url, path):
+        assert url == mock_dataset.url
+        with open(path, "wb") as fh:
+            fh.write(b"@relation iris\n@data\n5.1,Iris-setosa\n")
 
     with (
         patch(
@@ -349,8 +348,8 @@ def test_openml_download_dataset_returns_file(tmp_path):
             return_value=mock_dataset,
         ),
         patch(
-            "DashAI.back.dataset_sources.openml_dataset_source.httpx.get",
-            return_value=file_response,
+            "DashAI.back.dataset_sources.openml_dataset_source.save_public_file",
+            _save,
         ),
     ):
         source = OpenMLDatasetSource()

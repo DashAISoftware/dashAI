@@ -36,7 +36,7 @@ function BoxWithTitle({ title, children, borderColor = "grey.700" }) {
           zIndex: 3,
         }}
       >
-        <Typography variant="subtitle2">{title}</Typography>
+        <Typography variant="body1">{title}</Typography>
       </Box>
 
       <Box

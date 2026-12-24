@@ -1,0 +1,241 @@
+import { useMemo, useState, type ComponentType, type ReactNode } from "react";
+import { Box, Skeleton, Typography } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import type { SvgIconProps } from "@mui/material/SvgIcon";
+import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
+import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
+import { useTranslation } from "react-i18next";
+import BackCrumb from "../shared/BackCrumb";
+import Callout from "../shared/Callout";
+import EntryCard from "../shared/EntryCard";
+import SearchField from "../threeSectionLayout/SearchField";
+import { dashButtonSx } from "../../styles/dashButton";
+import { iconByName as iconByNameJs } from "./model/ModelIcon";
+import ModuleTitle from "../shared/logo/ModuleTitle";
+import StatusMark from "../shared/logo/StatusMark";
+import {
+  isUnsupervised,
+  taskDisplayName,
+  type ModelTask,
+  type ModelsDataset,
+} from "./modelsTypes";
+
+const iconByName = iconByNameJs as unknown as (
+  name?: string,
+) => ComponentType<SvgIconProps>;
+
+interface CrumbItem {
+  label: string;
+  onClick?: () => void;
+}
+
+interface ModelsTaskSelectionProps {
+  title: string;
+  subtitle: string;
+  tasks: ModelTask[];
+  loading: boolean;
+  sessionCounts: Record<string, number>;
+  focusedTaskName: string | null;
+  onFocusTask: (name: string) => void;
+  onStart: (name: string) => void;
+  onRetry: () => void;
+  crumb?: { items: CrumbItem[]; onBack: () => void } | null;
+  showNoDatasets?: boolean;
+  onGoToDatasets?: () => void;
+  preselectedDataset?: ModelsDataset | null;
+  fitsPreselected?: (task: ModelTask) => boolean | null;
+}
+
+export default function ModelsTaskSelection({
+  title,
+  subtitle,
+  tasks,
+  loading,
+  sessionCounts,
+  focusedTaskName,
+  onFocusTask,
+  onStart,
+  onRetry,
+  crumb = null,
+  showNoDatasets = false,
+  onGoToDatasets,
+  preselectedDataset = null,
+  fitsPreselected,
+}: ModelsTaskSelectionProps) {
+  const theme = useTheme();
+  const { t } = useTranslation(["models", "datasets", "common"]);
+  const { radius } = theme.layout;
+  const [query, setQuery] = useState("");
+  const shownTasks = useMemo(() => {
+    const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!tokens.length) return tasks;
+    return tasks.filter((task) => {
+      const text = [
+        task.display_name,
+        task.name,
+        task.description,
+        task.metadata?.short_description,
+      ]
+        .filter((part): part is string => typeof part === "string")
+        .join(" ")
+        .toLowerCase();
+      return tokens.every((token) => text.includes(token));
+    });
+  }, [tasks, query]);
+
+  return (
+    <Box sx={{ px: 6, pt: crumb ? 3 : 6, pb: 8 }}>
+      {crumb && <BackCrumb items={crumb.items} onBack={crumb.onBack} />}
+      <ModuleTitle accent="blue" sx={{ mt: crumb ? 3 : 0 }}>
+        {title}
+      </ModuleTitle>
+      <Typography
+        variant="subtitle1"
+        sx={{ color: "text.secondary", mt: 1.5, maxWidth: 760 }}
+      >
+        {subtitle}
+      </Typography>
+
+      {showNoDatasets && (
+        <Callout
+          tone={theme.palette.warning.main}
+          Icon={WarningAmberOutlinedIcon}
+          title={t("datasets:label.noDatasetsAvailable")}
+          sx={{ mt: 5 }}
+        >
+          <Typography
+            variant="subtitle2"
+            sx={{ color: "text.secondary", mt: 0.5 }}
+          >
+            {t("datasets:label.uploadDatasetBeforeCreatingSession")}
+          </Typography>
+          {onGoToDatasets && (
+            <Box
+              component="button"
+              type="button"
+              onClick={onGoToDatasets}
+              sx={[dashButtonSx(theme, "secondary"), { mt: 2.5 }]}
+            >
+              {t("datasets:button.goToDatasets")}
+            </Box>
+          )}
+        </Callout>
+      )}
+
+      {!loading && tasks.length === 0 && (
+        <Callout
+          tone={theme.palette.error.main}
+          Icon={ErrorOutlineIcon}
+          title={t("models:taskSelect.emptyTitle")}
+          sx={{ mt: 5 }}
+        >
+          <Typography
+            variant="subtitle2"
+            sx={{ color: "text.secondary", mt: 0.5 }}
+          >
+            {t("models:taskSelect.emptyText")}
+          </Typography>
+          <Box
+            component="button"
+            type="button"
+            onClick={onRetry}
+            sx={[dashButtonSx(theme, "secondary"), { mt: 2.5 }]}
+          >
+            {t("models:taskSelect.retry")}
+          </Box>
+        </Callout>
+      )}
+
+      {!loading && tasks.length > 0 && (
+        <Box sx={{ mt: 7, pb: 2.5, maxWidth: 436 }}>
+          <SearchField
+            placeholder={t("models:taskSelect.search")}
+            value={query}
+            onChange={setQuery}
+          />
+        </Box>
+      )}
+
+      {!loading && tasks.length > 0 && shownTasks.length === 0 && (
+        <Typography variant="subtitle1" sx={{ mt: 4, color: "text.secondary" }}>
+          {t("models:taskSelect.noMatches")}
+        </Typography>
+      )}
+
+      <Box
+        aria-busy={loading}
+        sx={{
+          mt: !loading && tasks.length > 0 ? 2 : 6,
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
+          gap: 3,
+        }}
+      >
+        {loading &&
+          Array.from({ length: 6 }).map((_, index) => (
+            <Skeleton
+              key={index}
+              variant="rounded"
+              height={132}
+              sx={{ borderRadius: `${radius.sheet - 2}px` }}
+            />
+          ))}
+        {!loading &&
+          shownTasks.map((task) => {
+            const Icon = iconByName(task.metadata?.icon);
+            const active = task.name === focusedTaskName;
+            const count = sessionCounts[task.name] ?? 0;
+            const fits = preselectedDataset ? fitsPreselected?.(task) : null;
+            const description =
+              task.description || task.metadata?.short_description || "";
+            return (
+              <EntryCard
+                key={task.name}
+                dataTour="task-selection"
+                onClick={() => onStart(task.name)}
+                onMouseEnter={() => onFocusTask(task.name)}
+                onFocus={() => onFocusTask(task.name)}
+                active={active}
+                Icon={Icon}
+                iconColor={theme.palette.accent.blue}
+                title={taskDisplayName(task)}
+                description={description}
+                meta={
+                  <>
+                    <Box component="span" sx={{ fontWeight: 600 }}>
+                      {isUnsupervised(task)
+                        ? t("models:label.unsupervisedBadge")
+                        : t("models:label.supervisedBadge")}
+                    </Box>
+                    <Box component="span" sx={{ fontFamily: "fontFamilyMono" }}>
+                      {t("models:taskSelect.sessionCount", { count })}
+                    </Box>
+                    {fits != null && (
+                      <Box
+                        component="span"
+                        sx={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 1,
+                          color: fits ? "success.main" : "text.secondary",
+                        }}
+                      >
+                        <StatusMark
+                          color={fits ? "success.main" : "text.disabled"}
+                        />
+                        {fits
+                          ? t("models:taskSelect.fits", {
+                              name: preselectedDataset?.name,
+                            })
+                          : t("models:taskSelect.doesNotFit")}
+                      </Box>
+                    )}
+                  </>
+                }
+              />
+            );
+          })}
+      </Box>
+    </Box>
+  );
+}

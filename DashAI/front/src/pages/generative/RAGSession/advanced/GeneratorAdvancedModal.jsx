@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Button } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import DashButton from "../../../../components/shared/DashButton";
 import { FormSchemaProvider } from "../../../../contexts/schema";
 import GeneratorConfigurationStep from "./GeneratorConfigurationStep";
 import RAGAdvancedDialog from "../../../../components/shared/RAGAdvancedDialog";
@@ -32,17 +32,12 @@ export default function GeneratorAdvancedModal({
       title={t("generative:rag.advanced.generatorTitle")}
       actions={
         <>
-          <Button onClick={onClose} variant="outlined">
+          <DashButton onClick={onClose}>
             {t("generative:rag.advanced.close")}
-          </Button>
-          <Button
-            onClick={onClose}
-            variant="contained"
-            color="primary"
-            disabled={!stepValid}
-          >
+          </DashButton>
+          <DashButton tone="primary" onClick={onClose} disabled={!stepValid}>
             {t("generative:rag.advanced.done")}
-          </Button>
+          </DashButton>
         </>
       }
     >

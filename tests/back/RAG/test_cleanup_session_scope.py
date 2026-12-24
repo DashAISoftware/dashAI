@@ -100,7 +100,7 @@ def _chunk_set_with_sparse_index(db, session_id, document_id, storage) -> int:
     return chunk_set.id
 
 
-def test_invalidating_a_session_leaves_other_sessions_alone(orm_db, tmp_path):
+def test_invalidating_a_session_leaves_other_sessions_alone(orm_db, tmp_path, client):
     first = _insert_rag_session(orm_db, "scope_a")
     second = _insert_rag_session(orm_db, "scope_b")
     document = _insert_data_document(orm_db, tmp_path / "docs", "shared.txt", ["s"])
@@ -111,7 +111,9 @@ def test_invalidating_a_session_leaves_other_sessions_alone(orm_db, tmp_path):
         orm_db, second.id, document.id, tmp_path / "b"
     )
 
-    CleanupService(orm_db).invalidate_session_artifacts(first.id)
+    CleanupService(
+        orm_db, client.app.container["component_registry"]
+    ).invalidate_session_artifacts(first.id)
 
     assert orm_db.get(RAGChunkSet, first_set) is None
     assert orm_db.get(RAGChunkSet, second_set) is not None
@@ -121,7 +123,7 @@ def test_invalidating_a_session_leaves_other_sessions_alone(orm_db, tmp_path):
     assert (tmp_path / "b_chunks").exists()
 
 
-def test_legacy_chunk_sets_are_the_ones_without_a_session(orm_db, tmp_path):
+def test_legacy_chunk_sets_are_the_ones_without_a_session(orm_db, tmp_path, client):
     owner = _insert_rag_session(orm_db, "scope_owner")
     document = _insert_data_document(orm_db, tmp_path / "docs", "c.txt", ["c"])
     legacy_set = _chunk_set_with_sparse_index(
@@ -131,7 +133,12 @@ def test_legacy_chunk_sets_are_the_ones_without_a_session(orm_db, tmp_path):
         orm_db, owner.id, document.id, tmp_path / "owned"
     )
 
-    assert CleanupService(orm_db).invalidate_legacy_artifacts() == 1
+    assert (
+        CleanupService(
+            orm_db, client.app.container["component_registry"]
+        ).invalidate_legacy_artifacts()
+        == 1
+    )
 
     assert orm_db.get(RAGChunkSet, legacy_set) is None
     assert orm_db.get(RAGChunkSet, owned_set) is not None
@@ -141,7 +148,9 @@ def test_legacy_chunk_sets_are_the_ones_without_a_session(orm_db, tmp_path):
     assert (tmp_path / "owned_chunks").exists()
 
 
-def test_a_shared_sparse_folder_survives_until_the_last_reference(orm_db, tmp_path):
+def test_a_shared_sparse_folder_survives_until_the_last_reference(
+    orm_db, tmp_path, client
+):
     """Content-addressed folders are only removed with their last row."""
     first = _insert_rag_session(orm_db, "shared_sparse_a")
     second = _insert_rag_session(orm_db, "shared_sparse_b")
@@ -149,7 +158,7 @@ def test_a_shared_sparse_folder_survives_until_the_last_reference(orm_db, tmp_pa
     storage = tmp_path / "shared_sparse"
     first_set = _chunk_set_with_sparse_index(orm_db, first.id, document.id, storage)
     second_set = _chunk_set_with_sparse_index(orm_db, second.id, document.id, storage)
-    service = CleanupService(orm_db)
+    service = CleanupService(orm_db, client.app.container["component_registry"])
 
     service.invalidate_session_artifacts(first.id)
 
@@ -164,7 +173,7 @@ def test_a_shared_sparse_folder_survives_until_the_last_reference(orm_db, tmp_pa
     assert not storage.exists(), "the last reference released the folder"
 
 
-def test_composite_cleanup_keeps_a_shared_sparse_folder(orm_db, tmp_path):
+def test_composite_cleanup_keeps_a_shared_sparse_folder(orm_db, tmp_path, client):
     """A composite's child must not delete another session's shared folder."""
     first = _insert_rag_session(orm_db, "shared_composite_a")
     second = _insert_rag_session(orm_db, "shared_composite_b")
@@ -191,9 +200,9 @@ def test_composite_cleanup_keeps_a_shared_sparse_folder(orm_db, tmp_path):
             "children": [{"component": detail.class_name, "params": detail.parameters}]
         },
     }
-    CleanupService(orm_db).cleanup_orphaned_resources(
-        first.id, {RAG_PARAM_RETRIEVER_MODEL: reference}, None
-    )
+    CleanupService(
+        orm_db, client.app.container["component_registry"]
+    ).cleanup_orphaned_resources(first.id, {RAG_PARAM_RETRIEVER_MODEL: reference}, None)
     orm_db.flush()
 
     assert orm_db.get(RAGRetriever, parent.id) is None
@@ -235,13 +244,15 @@ def _embedding_matrix_state(db, session_id, document_id, storage) -> list[Any]:
     return [first, second]
 
 
-def test_a_shared_embedding_folder_survives_until_the_last_row(orm_db, tmp_path):
+def test_a_shared_embedding_folder_survives_until_the_last_row(
+    orm_db, tmp_path, client
+):
     """The folder guard reports a live reference until every row is excluded."""
     session = _insert_rag_session(orm_db, "shared_dense")
     document = _insert_data_document(orm_db, tmp_path / "docs", "dense.txt", ["d"])
     storage = tmp_path / "shared_embeddings"
     first, second = _embedding_matrix_state(orm_db, session.id, document.id, storage)
-    service = CleanupService(orm_db)
+    service = CleanupService(orm_db, client.app.container["component_registry"])
 
     assert service._embedding_folder_in_use(str(storage), exclude_ids=[first.id])
     assert not service._embedding_folder_in_use(

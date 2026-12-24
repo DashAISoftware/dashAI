@@ -1,9 +1,12 @@
 """Every job leaves its entity cancelled on a cancel and in error on a failure."""
 
+from types import SimpleNamespace
+
 import pytest
+from kink import di
 
 from DashAI.back.core.enums.status import DatafileStatus
-from DashAI.back.job.base_job import BaseJob
+from DashAI.back.job.base_job import BaseJob, JobError
 from DashAI.back.job.converter_job import ConverterJob
 from DashAI.back.job.datafile_job import DatafileJob
 from DashAI.back.job.dataset_job import DatasetJob
@@ -189,3 +192,54 @@ def test_a_job_without_a_cancelled_status_falls_back_to_error():
     job.set_status_as_cancelled()
 
     assert job.marked == ["error"]
+
+
+@pytest.fixture(name="downloads")
+def _downloads(tmp_path):
+    """Prepare the folder of the downloads, next to another one."""
+    for name in ("downloads/1", "downloads/2", "other"):
+        (tmp_path / name).mkdir(parents=True)
+        (tmp_path / name / "kept.txt").touch()
+
+    def _sessions():
+        return _Session(_Entity())
+
+    values = {
+        "session_factory": _sessions,
+        "config": {"DATAFILE_PATH": tmp_path / "downloads"},
+        "component_registry": SimpleNamespace(_registry={}),
+    }
+    before = {name: di[name] for name in values if name in di}
+    for name, value in values.items():
+        di[name] = value
+    yield tmp_path
+    for name in values:
+        del di[name]
+    for name, value in before.items():
+        di[name] = value
+
+
+def _end_download(datafile_id, end):
+    job = DatafileJob(
+        datafile_id=datafile_id, source_name="Gone", dataset_source_id="7"
+    )
+    if end == "cancel":
+        job.on_cancel()
+        return
+    with pytest.raises(JobError):
+        job.run()
+
+
+@pytest.mark.parametrize("end", ["fail", "cancel"])
+@pytest.mark.parametrize("datafile_id", ["../other", "", "2", True, 1.0, None])
+def test_only_the_number_of_a_download_names_its_folder(downloads, datafile_id, end):
+    _end_download(datafile_id, end)
+    kept = {path.parent.name for path in downloads.rglob("kept.txt")}
+    assert kept == {"1", "2", "other"}
+
+
+@pytest.mark.parametrize("end", ["fail", "cancel"])
+def test_a_download_that_does_not_end_leaves_no_folder(downloads, end):
+    _end_download(1, end)
+    kept = {path.parent.name for path in downloads.rglob("kept.txt")}
+    assert kept == {"2", "other"}

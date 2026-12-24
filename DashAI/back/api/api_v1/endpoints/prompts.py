@@ -351,7 +351,9 @@ async def delete_RAG_prompt(  # noqa: N802
                 prompt_id,
                 cascade_sessions=cascade_sessions,
                 detach=detach,
-                session_service=SessionDocumentService(db, di["job_queue"]),
+                session_service=SessionDocumentService(
+                    db, di["job_queue"], component_registry=component_registry
+                ),
             )
         except LookupError as e:
             raise HTTPException(

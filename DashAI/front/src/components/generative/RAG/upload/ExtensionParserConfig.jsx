@@ -8,6 +8,7 @@ import ComponentDownloadControl, {
 import DescriptionText from "../../../shared/DescriptionText";
 import FormSchema from "../../../shared/FormSchema";
 import FormSchemaContainer from "../../../shared/FormSchemaContainer";
+import SubtitleMark from "../../../shared/logo/SubtitleMark";
 
 /** Height cap for the parser parameter forms, so the dialog keeps one scroll. */
 const PARAMETERS_MAX_HEIGHT = 320;
@@ -80,7 +81,7 @@ function LoaderParameters({
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-      <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+      <Typography variant="body1" sx={{ fontWeight: 600 }}>
         {loaderLabel(loader)}
       </Typography>
       <ComponentDownloadControl component={loader} />
@@ -243,11 +244,8 @@ export default function ExtensionParserConfig({
         minWidth: 0,
       }}
     >
-      <Typography
-        variant="overline"
-        color="text.secondary"
-        sx={{ display: "block", lineHeight: 2 }}
-      >
+      <Typography variant="sectionLabel" color="text.secondary">
+        <SubtitleMark inline />
         {t("generative:documentUpload.parserPerExtension")}
       </Typography>
 

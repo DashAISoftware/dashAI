@@ -241,7 +241,7 @@ class TestCreateWithTransformation:
         params["parameters"]["query_transformation"] = ref
         response = client.post("/api/v1/generative-session/", json=params)
         assert response.status_code == 400, response.text
-        assert "QueryTransformationPrompt" in response.text
+        assert "QueryRewritingPrompt" in response.text
 
     def test_missing_llm_model_rejected(self, client: TestClient):
         params = _base_session_params()
@@ -325,8 +325,8 @@ class TestCreateWithTransformation:
         params["parameters"]["query_transformation"] = ref
         response = client.post("/api/v1/generative-session/", json=params)
         assert response.status_code == 400, response.text
-        assert "family" in response.text
-        assert "LLMQueryRewriter" in response.text
+        assert "query_transformation.params.prompt" in response.text
+        assert "QueryRewritingPrompt" in response.text
         assert "DefaultQueryExpansionPrompt" in response.text
 
     def test_custom_prompt_blank_template_rejected(self, client: TestClient):

@@ -330,6 +330,7 @@ class DefaultAgenticRetrieverPrompt(AgenticRetrieverPrompt):
     """Default prompt template for judging retrieval sufficiency."""
 
     SCHEMA = DefaultAgenticRetrieverPromptSchema
+    TEMPLATE_INJECTED_FROM_METADATA = True
     #: Registered component used when a user forks this default.
     CUSTOM_CLASS: str = "CustomAgenticRetrieverPrompt"
     DESCRIPTION: str = MultilingualString(

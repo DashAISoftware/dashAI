@@ -1,10 +1,9 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import PropTypes from "prop-types";
-import { Box, Typography, CircularProgress } from "@mui/material";
+import { Box, Typography, CircularProgress, TextField } from "@mui/material";
 import { useSnackbar } from "notistack";
 import { useFormik } from "formik";
 import { useTourContext } from "../tour/TourProvider";
-import SetNameAndDatasetStep from "./SetNameAndDatasetStep";
 import PrepareDatasetStep from "./modelSession/PrepareDatasetStep";
 import BaseColumnsStep from "./modelSession/BaseColumnsStep";
 import PreprocessingStep from "./modelSession/PreprocessingStep";
@@ -20,10 +19,19 @@ import {
 import {
   generateSequentialName,
   getNextAvailableName,
+  toSentenceCase,
 } from "../../utils/nameGenerator";
 import { useTranslation } from "react-i18next";
 import { useModels } from "./ModelsContext";
 import StepperNavigationFooter from "../shared/StepperNavigationFooter";
+import FormSchemaFieldCard from "../shared/FormSchemaFieldCard";
+import SessionSteps from "./sessionConfig/SessionSteps";
+import DatasetSheet from "../shared/DatasetSheet";
+import SessionConfigBar, {
+  ConfigEmpty,
+} from "./sessionConfig/SessionConfigBar";
+import TuneOutlinedIcon from "@mui/icons-material/TuneOutlined";
+import SessionSummary from "./sessionConfig/SessionSummary";
 import { metricsByPartition } from "../../utils/splitsPayload";
 import { safeSessionStorage } from "../../utils/storage";
 
@@ -41,7 +49,7 @@ function CreateSessionSteps({
   preselectedDatasetId = null,
 }) {
   const { enqueueSnackbar } = useSnackbar();
-  const { t } = useTranslation(["models", "common"]);
+  const { t, i18n } = useTranslation(["models", "common"]);
   const tourContext = useTourContext();
   const hasAdvancedTourRef = useRef(false);
   const { setSessionRightContent } = useModels();
@@ -64,6 +72,9 @@ function CreateSessionSteps({
     validation_metrics: [],
     test_metrics: [],
     evaluation_strategy: "",
+    // The options of the strategy, as its form reported them; null until
+    // the form is touched, which leaves the strategy's defaults.
+    strategy_params: null,
     splits: {},
     runs: [],
     applyPreprocessing: false,
@@ -174,17 +185,18 @@ function CreateSessionSteps({
     const taskDisplayName =
       selectedTask.display_name ||
       selectedTask.metadata?.display_name ||
-      selectedTask.name
-        .replace("Task", "")
-        .replace(/([A-Z])/g, " $1")
-        .trim();
+      selectedTask.name;
 
     return generateSequentialName({
-      base: `${t("common:session")}_${taskDisplayName}`,
+      base: toSentenceCase(
+        t("common:defaultName.session", { task: taskDisplayName }),
+        i18n.language,
+      ),
       items: existingSessions,
       filter: (session) => session.task_name === selectedTask.name,
+      spaced: true,
     });
-  }, [selectedTask, existingSessions, t]);
+  }, [selectedTask, existingSessions, t, i18n.language]);
 
   const formik = useFormik({
     initialValues: {
@@ -205,22 +217,36 @@ function CreateSessionSteps({
   useEffect(() => {
     if (selectedDataset) return;
     setSessionRightContent(
-      <Box
-        sx={{
-          display: "flex",
-          height: "100%",
-          justifyContent: "center",
-          alignItems: "center",
-          p: 4,
-        }}
+      <SessionConfigBar
+        title={t("models:label.configureSession")}
+        Icon={TuneOutlinedIcon}
       >
-        <Typography variant="body2" color="text.secondary" textAlign="center">
-          {t("models:label.selectDatasetFirst")}
-        </Typography>
-      </Box>,
+        <ConfigEmpty>{t("models:label.selectDatasetFirst")}</ConfigEmpty>
+      </SessionConfigBar>,
     );
     return () => setSessionRightContent(null);
   }, [selectedDataset]);
+
+  const nameTooShort = formik.values.name.trim().length < 4;
+  const missingColumns = datasetInfo?.nan
+    ? Object.values(datasetInfo.nan).filter((count) => count > 0).length
+    : undefined;
+
+  const showsSummary =
+    currentStep === STEP_BASE_COLUMNS || currentStep === STEP_SELECT_COLUMNS;
+
+  useEffect(() => {
+    if (!showsSummary || !selectedDataset) return undefined;
+    setSessionRightContent(
+      <SessionSummary
+        name={formik.values.name.trim()}
+        task={selectedTask}
+        datasetName={selectedDataset.name}
+        newExp={newExp}
+      />,
+    );
+    return () => setSessionRightContent(null);
+  }, [showsSummary, selectedDataset, selectedTask, newExp, formik.values.name]);
 
   const isNextEnabled = isFirstStep
     ? formik.values.name.trim().length >= 4 &&
@@ -294,6 +320,7 @@ function CreateSessionSteps({
           newExp.evaluation_strategy,
           JSON.stringify(newExp.splits),
           preprocessing,
+          newExp.strategy_params ?? null,
         );
       } catch (createError) {
         if (createError?.response?.status === 409) {
@@ -310,6 +337,7 @@ function CreateSessionSteps({
             newExp.evaluation_strategy,
             JSON.stringify(newExp.splits),
             preprocessing,
+            newExp.strategy_params ?? null,
           );
         } else {
           throw createError;
@@ -363,6 +391,13 @@ function CreateSessionSteps({
       : t("models:label.selectColumnsDescription"),
   }[currentStep];
 
+  const stepLabels = {
+    [STEP_PREPARE_DATASET]: t("models:sessionConfig.stepPrepare"),
+    [STEP_BASE_COLUMNS]: t("models:sessionConfig.stepBaseColumns"),
+    [STEP_PREPROCESSING]: t("models:sessionConfig.stepPreprocessing"),
+    [STEP_SELECT_COLUMNS]: t("models:sessionConfig.stepSelectColumns"),
+  };
+
   return (
     <Box
       sx={{
@@ -372,13 +407,31 @@ function CreateSessionSteps({
         minHeight: 0,
       }}
     >
-      <Box sx={{ mb: 4 }}>
-        <Typography variant="h5" component="h1">
-          {stepTitle}
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          {stepSubtitle}
-        </Typography>
+      <Box
+        sx={{
+          mb: 4,
+          display: "flex",
+          alignItems: "flex-end",
+          justifyContent: "space-between",
+          gap: 3,
+          flexWrap: "wrap",
+        }}
+      >
+        <Box sx={{ minWidth: 0, flex: "1 1 320px" }}>
+          <Typography component="h1" variant="h2">
+            {stepTitle}
+          </Typography>
+          <Typography
+            variant="subtitle1"
+            sx={{ color: "text.secondary", mt: 0.5 }}
+          >
+            {stepSubtitle}
+          </Typography>
+        </Box>
+        <SessionSteps
+          steps={steps.map((key) => ({ key, label: stepLabels[key] }))}
+          current={currentStepIndex}
+        />
       </Box>
 
       <Box
@@ -386,20 +439,65 @@ function CreateSessionSteps({
           flex: 1,
           minHeight: 0,
           overflowY: "auto",
-          pt: 2,
           display: "flex",
           flexDirection: "column",
-          gap: 4,
+          gap: 3,
+          pb: 2,
         }}
       >
         {currentStep === STEP_PREPARE_DATASET && (
           <>
-            <SetNameAndDatasetStep formik={formik} />
-            <DatasetAutocomplete
-              datasets={datasets}
-              selectedDataset={selectedDataset}
-              setSelectedDataset={handleDatasetChange}
-            />
+            <Box
+              sx={{
+                display: "grid",
+                gap: 3,
+                alignItems: "start",
+                gridTemplateColumns: {
+                  xs: "minmax(0, 1fr)",
+                  md: "minmax(0, 2fr) minmax(0, 3fr)",
+                },
+              }}
+            >
+              <FormSchemaFieldCard
+                label={t("models:label.sessionName")}
+                description={t("models:sessionConfig.nameHint")}
+              >
+                <TextField
+                  id="session-name"
+                  name="name"
+                  fullWidth
+                  size="small"
+                  value={formik.values.name}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  error={nameTooShort}
+                  helperText={
+                    nameTooShort ? t("models:sessionConfig.nameTooShort") : ""
+                  }
+                  slotProps={{
+                    htmlInput: { "aria-label": t("models:label.sessionName") },
+                  }}
+                />
+              </FormSchemaFieldCard>
+              <FormSchemaFieldCard
+                label={t("models:sessionConfig.dataset")}
+                description={t("models:sessionConfig.datasetHint")}
+              >
+                <DatasetAutocomplete
+                  datasets={datasets}
+                  selectedDataset={selectedDataset}
+                  setSelectedDataset={handleDatasetChange}
+                  showDetails={false}
+                  compact
+                />
+              </FormSchemaFieldCard>
+            </Box>
+            {selectedDataset && (
+              <DatasetSheet
+                dataset={selectedDataset}
+                missingColumns={infoLoading ? undefined : missingColumns}
+              />
+            )}
             {selectedDataset && (
               <PrepareDatasetStep
                 key={selectedDataset.id}
@@ -441,6 +539,7 @@ function CreateSessionSteps({
             setNewExp={setNewExp}
             setNextEnabled={setNextEnabled}
             dataset={selectedDataset}
+            datasetTypes={datasetTypes}
           />
         )}
 
@@ -467,6 +566,7 @@ function CreateSessionSteps({
       </Box>
 
       <StepperNavigationFooter
+        bottomGap
         onBack={handleFooterBack}
         onNext={handleFooterNext}
         nextDisabled={!isNextEnabled}

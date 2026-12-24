@@ -21,16 +21,16 @@
   flex: 1 1 auto;
   min-height: 0;
   background: var(--lean-body-bg, transparent);
-  border: 1px solid rgba(128, 128, 128, 0.3);
+  border: 1px solid var(--lean-border, rgba(128, 128, 128, 0.3));
   border-bottom: none;
-  border-radius: 4px 4px 0 0;
+  border-radius: var(--lean-radius, 10px) var(--lean-radius, 10px) 0 0;
 }
 
 .lean-table {
   border-collapse: separate;
   border-spacing: 0;
   table-layout: auto;
-  font-size: 13px;
+  font-size: var(--dash-text-subtitle2);
   background: var(--lean-body-bg, transparent);
   /* min-width: 100% expands the table to fill the container when columns
      are few; width: max-content lets it grow past the container width
@@ -47,8 +47,8 @@
   color: var(--lean-header-fg, inherit);
   text-align: center;
   vertical-align: top;
-  padding: 6px 10px;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.4);
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--lean-border, rgba(128, 128, 128, 0.4));
   min-width: 120px;
   white-space: nowrap;
 }
@@ -60,8 +60,10 @@
 .lean-table thead th.lean-th--pinned {
   z-index: 2;
   min-width: 160px;
-  background:
-    linear-gradient(rgba(100, 150, 255, 0.16), rgba(100, 150, 255, 0.16)),
+  background: linear-gradient(
+      rgba(100, 150, 255, 0.16),
+      rgba(100, 150, 255, 0.16)
+    ),
     var(--lean-header-bg, #1f1f1f);
   box-shadow: -2px 0 4px rgba(0, 0, 0, 0.35);
 }
@@ -74,16 +76,20 @@
 .lean-cell--pinned {
   position: sticky;
   z-index: 1;
-  background:
-    linear-gradient(rgba(100, 150, 255, 0.08), rgba(100, 150, 255, 0.08)),
+  background: linear-gradient(
+      rgba(100, 150, 255, 0.08),
+      rgba(100, 150, 255, 0.08)
+    ),
     var(--lean-body-bg, #1f1f1f);
   box-shadow: -2px 0 4px rgba(0, 0, 0, 0.35);
 }
 
 .lean-th-filter--pinned {
   z-index: 2;
-  background:
-    linear-gradient(rgba(100, 150, 255, 0.16), rgba(100, 150, 255, 0.16)),
+  background: linear-gradient(
+      rgba(100, 150, 255, 0.16),
+      rgba(100, 150, 255, 0.16)
+    ),
     var(--lean-header-bg, #1f1f1f);
   box-shadow: -2px 0 4px rgba(0, 0, 0, 0.35);
 }
@@ -112,7 +118,7 @@
   align-items: center;
   height: 16px;
   padding: 0 6px;
-  font-size: 9px;
+  font-size: var(--dash-text-body2);
   font-weight: 700;
   font-family: inherit;
   color: rgb(100, 150, 255);
@@ -126,20 +132,19 @@
 
 .lean-th-name {
   font-weight: 600;
-  font-size: 13px;
+  font-size: var(--dash-text-subtitle2);
 }
 
 .lean-th-type {
-  font-size: 11px;
-}
-
-.lean-th-type > span:first-child {
-  opacity: 0.65;
+  font-size: var(--dash-text-code);
+  font-family: var(--dash-font-mono);
+  letter-spacing: 0.02em;
+  color: var(--lean-muted, inherit);
 }
 
 .lean-cell {
-  padding: 4px 10px;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--lean-divider, rgba(128, 128, 128, 0.15));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -158,8 +163,10 @@
    instead of using a plain rgba background. */
 .lean-row--editable .lean-cell--pinned,
 .lean-row--editable .lean-cell--actions {
-  background:
-    linear-gradient(rgba(100, 150, 255, 0.16), rgba(100, 150, 255, 0.16)),
+  background: linear-gradient(
+      rgba(100, 150, 255, 0.16),
+      rgba(100, 150, 255, 0.16)
+    ),
     var(--lean-body-bg, #1f1f1f);
 }
 
@@ -195,7 +202,7 @@
   align-items: center;
   justify-content: center;
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--dash-text-subtitle1);
   line-height: 1;
   color: inherit;
   background: rgba(255, 255, 255, 0.06);
@@ -213,7 +220,7 @@
   min-width: 0;
   box-sizing: border-box;
   padding: 3px 6px;
-  font-size: 12px;
+  font-size: var(--dash-text-body2);
   background: rgba(255, 255, 255, 0.05);
   color: inherit;
   border: 1px solid rgba(128, 128, 128, 0.4);
@@ -246,7 +253,7 @@
   align-items: center;
   height: 18px;
   padding: 0 8px;
-  font-size: 10px;
+  font-size: var(--dash-text-body2);
   line-height: 1;
   font-family: inherit;
   color: inherit;
@@ -285,7 +292,7 @@
   border: none;
   outline: none;
   color: inherit;
-  font-size: 12px;
+  font-size: var(--dash-text-body2);
   width: 180px;
 }
 
@@ -332,7 +339,7 @@
 }
 
 .lean-rename-input {
-  font-size: 14px;
+  font-size: var(--dash-text-subtitle1);
   font-weight: 600;
   font-family: inherit;
   color: inherit;
@@ -346,7 +353,7 @@
 
 .lean-rename-error {
   margin-top: 2px;
-  font-size: 11px;
+  font-size: var(--dash-text-body2);
   color: #ff6b6b;
 }
 
@@ -416,4 +423,8 @@
 
 .lean-row--clickable:hover {
   background: var(--lean-row-hover, rgba(255, 255, 255, 0.06));
+}
+
+.lean-table tbody tr:hover .lean-cell {
+  background: var(--lean-row-hover, rgba(255, 255, 255, 0.04));
 }

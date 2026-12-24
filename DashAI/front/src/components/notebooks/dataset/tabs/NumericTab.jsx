@@ -8,6 +8,10 @@ import { StatBox } from "../StatBox";
 import { MetricRow } from "../MetricRow";
 import ExportableCard from "../ExportableCard";
 import { Trans, useTranslation } from "react-i18next";
+import {
+  getChartPalette,
+  getPlotlyHoverLabel,
+} from "../../../../styles/chartPalette";
 
 const BATCH_SIZE = 10;
 
@@ -18,6 +22,7 @@ export const NumericTab = ({
 }) => {
   const { t } = useTranslation(["datasets"]);
   const theme = useTheme();
+  const chartColors = getChartPalette(theme);
   const entries = Object.entries(numericStats ?? {});
   const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
   const visibleEntries = entries.slice(0, visibleCount);
@@ -86,15 +91,12 @@ export const NumericTab = ({
           filename={`numeric_${column}`}
           exportData={{ column, ...stats }}
           data-column-card={column}
-          sx={{ borderRadius: 2 }}
         >
-          <CardContent sx={{ bgcolor: theme.palette.ui.box }}>
+          <CardContent>
             {/* Title */}
             <Box display="flex" alignItems="center" mb={4}>
               <TrendingUpIcon sx={{ color: "primary.main", mr: 2 }} />
-              <Typography variant="h6" fontWeight="bold">
-                {column}
-              </Typography>
+              <Typography variant="h5">{column}</Typography>
             </Box>
 
             {/* Summary Stats */}
@@ -130,11 +132,16 @@ export const NumericTab = ({
               {/* Distribution Metrics */}
               <Box flex="1 1 300px" minWidth="250px">
                 <Typography
-                  variant="body1"
+                  component="p"
+                  variant="sectionLabel"
                   fontWeight="bold"
                   color="text.primary"
                   gutterBottom
-                  sx={{ textTransform: "uppercase" }}
+                  sx={{
+                    letterSpacing: "0.12em",
+                    fontWeight: 600,
+                    color: "text.secondary",
+                  }}
                 >
                   {t("datasets:label.distributionMetrics")}
                 </Typography>
@@ -173,11 +180,16 @@ export const NumericTab = ({
               {/* Shape Indicators */}
               <Box flex="1 1 300px" minWidth="250px">
                 <Typography
-                  variant="body1"
+                  component="p"
+                  variant="sectionLabel"
                   fontWeight="bold"
                   color="text.primary"
                   gutterBottom
-                  sx={{ textTransform: "uppercase" }}
+                  sx={{
+                    letterSpacing: "0.12em",
+                    fontWeight: 600,
+                    color: "text.secondary",
+                  }}
                 >
                   {t("datasets:label.shapeIndicators")}
                 </Typography>
@@ -252,10 +264,9 @@ export const NumericTab = ({
                   name: column,
                   orientation: "h",
                   boxpoints: false,
-                  marker: { color: theme.palette.info.main },
-                  line: { color: theme.palette.text.secondary },
-                  fillcolor: theme.palette.info.main,
-                  opacity: 0.6,
+                  marker: { color: chartColors.series },
+                  line: { color: chartColors.series, width: 2 },
+                  fillcolor: chartColors.seriesFill,
                   showlegend: false,
                   hoverinfo: "skip",
                 };
@@ -289,7 +300,7 @@ export const NumericTab = ({
                       type: "scatter",
                       mode: "markers",
                       marker: {
-                        color: theme.palette.warning.main,
+                        color: chartColors.outlier,
                         size: 8,
                         symbol: "circle-open",
                       },
@@ -305,7 +316,7 @@ export const NumericTab = ({
                       type: "scatter",
                       mode: "markers",
                       marker: {
-                        color: theme.palette.warning.main,
+                        color: chartColors.outlier,
                         size: 8,
                         symbol: "circle-open",
                       },
@@ -327,16 +338,14 @@ export const NumericTab = ({
                     layout={{
                       paper_bgcolor: "transparent",
                       plot_bgcolor: "transparent",
-                      font: { color: theme.palette.text.primary },
+                      font: { color: chartColors.tick },
+                      hoverlabel: getPlotlyHoverLabel(theme),
                       margin: { t: 10, b: 40, l: 40, r: 20 },
                       height: 220,
                       xaxis: {
                         title: "",
                         zeroline: false,
-                        gridcolor:
-                          theme.palette.mode === "dark"
-                            ? theme.palette.ui.borderLight
-                            : theme.palette.ui.border,
+                        gridcolor: chartColors.grid,
                       },
                       yaxis: {
                         showticklabels: false,

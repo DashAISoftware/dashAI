@@ -18,7 +18,7 @@ from DashAI.back.models.RAG.prompts.evaluation.chunk_prompt_rendering import (
     format_documents,
     render_template,
 )
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
+from DashAI.back.models.RAG.retrievers.agentic_evaluation_contract import (
     ChunkPayload,
     DocumentSummary,
 )

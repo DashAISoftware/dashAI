@@ -1,24 +1,15 @@
 import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
-import {
-  Box,
-  Typography,
-  Button,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  IconButton,
-  Stepper,
-  Step,
-  StepLabel,
-  Alert,
-} from "@mui/material";
-import { Close as CloseIcon } from "@mui/icons-material";
+import { Typography } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import { useTranslation } from "react-i18next";
 import RetrainConfirmDialog from "./RetrainConfirmDialog";
 import RunEditForm from "./RunEditForm";
 import useRunEditForm from "../../hooks/useRunEditForm";
+import { useModels } from "./ModelsContext";
+import Callout from "../shared/Callout";
+import ModelFormDialog from "./session/ModelFormDialog";
 
 /**
  * Editable-parameters dialog for a run — the same form used to configure it
@@ -37,8 +28,14 @@ export default function RunEditDialog({
   open,
   onClose,
 }) {
+  const theme = useTheme();
   const { t } = useTranslation(["models", "common"]);
   const [activeStep, setActiveStep] = useState(0);
+  const modelsContext = useModels();
+  const modelComponent = (modelsContext?.allModels ?? []).find(
+    (component) => component.name === run?.model_name,
+  );
+  const modelTitle = modelComponent?.display_name || run?.model_name;
 
   const formProps = useRunEditForm({
     run,
@@ -59,8 +56,6 @@ export default function RunEditDialog({
     setSaveConfirmOpen,
     doSave,
     handleSaveEdit,
-    keepFormEdits,
-    formError,
   } = formProps;
 
   // Always start on the first step when the dialog (re)opens.
@@ -75,13 +70,13 @@ export default function RunEditDialog({
 
   const handleNext = () => {
     if (!validateBasics()) return;
-    keepFormEdits();
+    formProps.seedOptimizerForm();
     setActiveStep(1);
   };
 
   const handleBack = () => {
     if (activeStep > 0) {
-      keepFormEdits();
+      formProps.seedModelForm();
       setActiveStep(activeStep - 1);
     }
   };
@@ -96,76 +91,42 @@ export default function RunEditDialog({
 
   return (
     <>
-      <Dialog
+      <ModelFormDialog
         open={open}
         onClose={onClose}
-        maxWidth="md"
-        fullWidth
-        PaperProps={{ sx: { minHeight: "500px" } }}
-      >
-        <DialogTitle sx={{ bgcolor: "background.paper" }}>
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-            }}
+        busy={isSaving}
+        title={modelTitle || t("models:label.editRun")}
+        subtitle={t("models:label.editRun")}
+        context={run?.name}
+        model={modelComponent}
+        steps={steps}
+        activeStep={activeStep}
+        notice={
+          <Callout
+            tone={theme.palette.warning.main}
+            Icon={WarningAmberRoundedIcon}
+            title={t("models:session.editResets")}
           >
-            <Typography variant="h6" component="span">
-              {t("models:label.editRun")}
-            </Typography>
-            <IconButton
-              size="small"
-              onClick={onClose}
-              sx={{ color: "text.secondary" }}
+            <Typography
+              variant="subtitle2"
+              sx={{ mt: 0.5, color: "text.secondary" }}
             >
-              <CloseIcon />
-            </IconButton>
-          </Box>
-        </DialogTitle>
-
-        <DialogContent dividers sx={{ bgcolor: "background.paper" }}>
-          <Alert severity="info" sx={{ mb: 6 }}>
-            {t("models:message.editingParametersWarning")}
-          </Alert>
-
-          <Stepper activeStep={activeStep} sx={{ mb: 6 }}>
-            {steps.map((label) => (
-              <Step key={label} completed={false}>
-                <StepLabel>{label}</StepLabel>
-              </Step>
-            ))}
-          </Stepper>
-
-          <RunEditForm run={run} activeStep={activeStep} {...formProps} />
-        </DialogContent>
-
-        <DialogActions sx={{ p: 2, bgcolor: "background.paper" }}>
-          <Button variant="outlined" onClick={onClose} disabled={isSaving}>
-            {t("common:cancel")}
-          </Button>
-          {activeStep > 0 && (
-            <Button variant="outlined" onClick={handleBack} disabled={isSaving}>
-              {t("common:back")}
-            </Button>
-          )}
-          <Button
-            variant="contained"
-            onClick={handlePrimaryAction}
-            disabled={
-              isSaving ||
-              formError ||
-              (isLastStep ? !canSave : !formProps.editedName.trim())
-            }
-          >
-            {isLastStep
-              ? isSaving
-                ? t("common:saving")
-                : t("common:save")
-              : t("common:next")}
-          </Button>
-        </DialogActions>
-      </Dialog>
+              {t("models:message.editingParametersWarning")}
+            </Typography>
+          </Callout>
+        }
+        onBack={activeStep > 0 ? handleBack : undefined}
+        primaryLabel={isLastStep ? t("common:save") : t("common:next")}
+        showNextArrow={!isLastStep}
+        onPrimary={handlePrimaryAction}
+        primaryDisabled={
+          (activeStep === 0 && formProps.modelParametersError) ||
+          (activeStep === 1 && formProps.optimizerParametersError) ||
+          (isLastStep ? !canSave : !formProps.editedName.trim())
+        }
+      >
+        <RunEditForm run={run} activeStep={activeStep} {...formProps} />
+      </ModelFormDialog>
 
       <RetrainConfirmDialog
         mode="save"

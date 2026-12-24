@@ -45,11 +45,7 @@ export default function LeanColumnsMenu({
                 onChange={() => onToggleColumn(key)}
               />
             }
-            label={
-              <Typography variant="body2" sx={{ fontSize: 13 }}>
-                {key}
-              </Typography>
-            }
+            label={<Typography variant="subtitle2">{key}</Typography>}
             sx={{ display: "flex", m: 0 }}
           />
         ))}

@@ -222,7 +222,11 @@ export const modelsTourSteps = [
             <strong></strong>
           </p>
           <p
-            style={{ marginTop: "10px", fontSize: "14px", color: "inherit" }}
+            style={{
+              marginTop: "10px",
+              fontSize: "var(--dash-text-subtitle1)",
+              color: "inherit",
+            }}
           ></p>
         </div>
       </Trans>

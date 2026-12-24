@@ -13,7 +13,7 @@ Everything it returns is read-only and derived; nothing here mutates a session.
 
 from typing import Any, Dict, List, Optional
 
-from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
+from DashAI.back.core.schema_fields.defaults import complete_component_params
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import GenerativeSession
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
@@ -767,10 +767,15 @@ class SessionConfigurationService:
             The window, the tokens already committed and what is left, plus
             whether the configuration fits.
         """
-        model_defaults = resolve_component_defaults(
-            _reference_component(generation), self._registry
-        )
-        generation_params = {**model_defaults, **_reference_params(generation)}
+        generation_component = _reference_component(generation)
+        generation_caller_params = _reference_params(generation)
+        # A saved generation model that is no longer registered keeps the params
+        # it was saved with: the budget then reads only those, with no defaults.
+        generation_params = generation_caller_params
+        if generation_component in self._registry:
+            generation_params = complete_component_params(
+                generation_component, generation_caller_params, self._registry
+            )
         context_window = generation_params.get("context_window")
         known_window = isinstance(context_window, int)
         if not known_window:

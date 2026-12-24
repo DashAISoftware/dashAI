@@ -15,24 +15,42 @@ from __future__ import annotations
 from typing import Dict, Iterable, List, Set, Tuple
 
 from DashAI.back.models.RAG.documents import Chunk
-from DashAI.back.models.RAG.retrievers.composite.retrieval_context import (
-    RetrievalContext,
-)
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
+from DashAI.back.models.RAG.retrievers.agentic_evaluation_contract import (
     DISCARD_KEY,
     REQUEST_CHUNKS_KEY,
+)
+from DashAI.back.models.RAG.retrievers.composite.retrieval_context import (
+    RetrievalContext,
 )
 
 #: Chunk identity used by the pool: ``(document_id, document_position)``.
 ChunkKey = Tuple[int, int]
 
 
+def position_key(document_id: int, position: int) -> ChunkKey:
+    """Return the identity ``(document_id, document_position)`` of a position.
+
+    Parameters
+    ----------
+    document_id : int
+        Document the chunk belongs to.
+    position : int
+        Zero-based ``Chunk.document_position`` of the chunk.
+
+    Returns
+    -------
+    ChunkKey
+        The identity of the chunk at that position.
+    """
+    return (document_id, position)
+
+
 def chunk_key(chunk: Chunk) -> ChunkKey:
     """Return the canonical pool identity ``(document_id, document_position)``.
 
-    This is the **single** definition of chunk identity for the agentic
-    retrievers: the pool's own bookkeeping, the per-child contributed-identity
-    tracking and the evaluator's known-key construction all resolve chunks
+    This is the **single** definition of chunk identity for the retrievers: the
+    pool's own bookkeeping, the per-child contributed-identity tracking, the
+    evaluator's known-key construction and the parallel merge all resolve chunks
     through it, so a chunk seen again as an equal-content instance is recognised
     as the same chunk everywhere.
 
@@ -46,7 +64,7 @@ def chunk_key(chunk: Chunk) -> ChunkKey:
     ChunkKey
         The identity used by the pool and by every identity-tracking caller.
     """
-    return (chunk.document_id, chunk.document_position)
+    return position_key(chunk.document_id, chunk.document_position)
 
 
 class RetrievalPool:
@@ -146,7 +164,7 @@ class RetrievalPool:
         Chunk | None
             The known chunk, or ``None`` when it does not exist.
         """
-        key = (document_id, position)
+        key = position_key(document_id, position)
         chunk = self._chunks.get(key)
         if chunk is not None:
             return chunk
@@ -182,7 +200,7 @@ class RetrievalPool:
                         "retrieval corpus."
                     )
                     continue
-                key = (document_id, position)
+                key = position_key(document_id, position)
                 self._remember(chunk)
                 self._requested.add(key)
                 self._discarded.discard(key)
@@ -219,7 +237,7 @@ class RetrievalPool:
                         "retrieval corpus."
                     )
                     continue
-                key = (document_id, position)
+                key = position_key(document_id, position)
                 self._discarded.add(key)
                 self._requested.discard(key)
         return drops

@@ -25,7 +25,6 @@ from DashAI.back.core.schema_fields import (
     schema_field,
 )
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions.retriever import (
     RAGRetrieverEvaluationError,
 )
@@ -43,12 +42,18 @@ from DashAI.back.models.RAG.RAG_defaults import (
     default_keyword_retriever,
     default_semantic_retriever,
 )
+from DashAI.back.models.RAG.retrievers.agentic_evaluation_contract import (
+    CALL_RETRIEVERS_KEY,
+    DISCARD_KEY,
+    REQUEST_CHUNKS_KEY,
+    SUFFICIENT_KEY,
+)
+from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite.agentic_retriever import (
+    PLANNING_CALL_RETRIEVERS_KEY,
+    PLANNING_DROPPED_OPERATIONS_KEY,
     AgenticRetriever,
     plan_incremental_fetch,
-)
-from DashAI.back.models.RAG.retrievers.composite.agentic_retriever_support import (
-    LLM_RETRIEVER_CATEGORY,
 )
 from DashAI.back.models.RAG.retrievers.composite.retrieval_context import (
     RetrievalContext,
@@ -58,19 +63,16 @@ from DashAI.back.models.RAG.retrievers.composite.retrieval_pool import (
     RetrievalPool,
     chunk_key,
 )
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
-    CALL_RETRIEVERS_KEY,
-    DISCARD_KEY,
-    DROPPED_OPERATIONS_KEY,
-    REQUEST_CHUNKS_KEY,
-    SUFFICIENT_KEY,
-)
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     RetrievalExpansionSchema,
 )
-
-#: Prefix of the planning verdict's narrative keys in the trace round entry.
-_PLANNING_NARRATIVE_PREFIX = "planning_"
+from DashAI.back.models.RAG.retrievers.retrieval_result import (
+    TRACE_ROUNDS,
+    AgenticRound,
+    ConsultationEntry,
+    RetrievalResult,
+    TraceNode,
+)
 
 
 class AgenticEnsembleRetrieverSchema(RetrievalExpansionSchema):
@@ -125,7 +127,7 @@ class AgenticEnsembleRetrieverSchema(RetrievalExpansionSchema):
     )  # type: ignore
 
     max_chunks: schema_field(
-        int_field(gt=0),
+        int_field(gt=0, strict=True),
         placeholder=DEFAULT_MAX_CHUNKS,
         description=MultilingualString(
             en="Maximum number of chunks the accumulated pool may hold.",
@@ -144,7 +146,7 @@ class AgenticEnsembleRetrieverSchema(RetrievalExpansionSchema):
     )  # type: ignore
 
     max_iters: schema_field(
-        int_field(gt=0),
+        int_field(gt=0, strict=True),
         placeholder=DEFAULT_MAX_ITERS,
         description=MultilingualString(
             en="Maximum number of retrieval rounds. One planning call plus at"
@@ -263,7 +265,8 @@ class AgenticEnsembleRetriever(AgenticRetriever):
     """
 
     SCHEMA = AgenticEnsembleRetrieverSchema
-    CATEGORY: MultilingualString = LLM_RETRIEVER_CATEGORY
+    CHILD_PARENT: ClassVar[type[BaseRetriever]] = BaseRetriever
+    HONORS_TOP_K: ClassVar[bool] = False
     DISPLAY_NAME: str = MultilingualString(
         en="Agentic Ensemble Retriever",
         es="Recuperador Agéntico de Conjunto",
@@ -378,20 +381,20 @@ class AgenticEnsembleRetriever(AgenticRetriever):
         "required": [SUFFICIENT_KEY],
     }
 
-    def retrieve(self, query: str, **kwargs: Any) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Retrieve by consulting LLM-chosen children across rounds.
 
         Parameters
         ----------
         query : str
             The search query string.
-        **kwargs
-            Unused; children choices and additional chunk counts come from the LLM
-            verdicts.
+        top_k : int | None
+            Must be ``None``; children choices and additional chunk counts come
+            from the LLM verdicts. A size request is refused.
 
         Returns
         -------
-        Tuple[List[Chunk], Dict[str, Any]]
+        RetrievalResult
             The final pool (at most ``max_chunks`` chunks) and this retriever's
             trace node, whose ``children`` holds every consulted child node and
             whose ``rounds`` holds one summary per retrieval round.
@@ -404,10 +407,11 @@ class AgenticEnsembleRetriever(AgenticRetriever):
             reference, contradictory action, capacity violation or
             empty-refill-less decision rejects the whole verdict and is retried.
         """
+        self._check_top_k_honored(top_k)
         context = RetrievalContext.from_retriever(self)
         pool = RetrievalPool(self.max_chunks, context)
-        child_nodes: List[Dict[str, Any]] = []
-        rounds: List[Dict[str, Any]] = []
+        child_nodes: List[TraceNode] = []
+        rounds: List[AgenticRound] = []
         contributed: Dict[int, Set[ChunkKey]] = {}
 
         planning, prepared = self._evaluate_with_pool(
@@ -429,7 +433,7 @@ class AgenticEnsembleRetriever(AgenticRetriever):
         self._report_verdict_progress(planning)
 
         for round_index in range(self.max_iters):
-            call_entries: List[Dict[str, Any]] = []
+            call_entries: List[ConsultationEntry] = []
             remaining = self.max_chunks - pool.size()
             if calls and remaining > 0:
                 call_entries, nodes = self._consult(
@@ -438,15 +442,9 @@ class AgenticEnsembleRetriever(AgenticRetriever):
                 child_nodes.extend(nodes)
             entry = self._build_entry(round_index, call_entries)
             if round_index == 0:
-                self._record_round_narrative(
-                    entry, planning, key_prefix=_PLANNING_NARRATIVE_PREFIX
-                )
-                entry[f"{_PLANNING_NARRATIVE_PREFIX}{CALL_RETRIEVERS_KEY}"] = dict(
-                    planning.call_retrievers
-                )
-                entry[f"{_PLANNING_NARRATIVE_PREFIX}{DROPPED_OPERATIONS_KEY}"] = (
-                    planning_drops
-                )
+                self._record_round_narrative(entry, planning, planning=True)
+                entry[PLANNING_CALL_RETRIEVERS_KEY] = dict(planning.call_retrievers)
+                entry[PLANNING_DROPPED_OPERATIONS_KEY] = planning_drops
             rounds.append(entry)
 
             if round_index == self.max_iters - 1:
@@ -471,36 +469,28 @@ class AgenticEnsembleRetriever(AgenticRetriever):
             pool = prepared
             self._emit_verdict(entry, verdict)
 
-        pool_chunks = self._apply_retrieval_expansion(pool.materialize())
-        return pool_chunks, self._build_trace(pool_chunks, child_nodes, rounds)
+        return self._result(pool.materialize(), child_nodes, {TRACE_ROUNDS: rounds})
 
     def _build_entry(
         self,
         round_index: int,
-        call_entries: List[Dict[str, Any]],
-    ) -> Dict[str, Any]:
+        call_entries: List[ConsultationEntry],
+    ) -> AgenticRound:
         """Build the trace entry for one ensemble round.
 
         Parameters
         ----------
         round_index : int
             Zero-based round index.
-        call_entries : List[Dict[str, Any]]
+        call_entries : List[ConsultationEntry]
             Per-child consultation summaries for this round.
 
         Returns
         -------
-        Dict[str, Any]
+        AgenticRound
             A JSON-serializable round summary with the action maps initialized.
         """
-        return {
-            "round": round_index + 1,
-            "calls": call_entries,
-            "verdict": None,
-            CALL_RETRIEVERS_KEY: {},
-            REQUEST_CHUNKS_KEY: {},
-            DISCARD_KEY: {},
-        }
+        return self._round_entry(round_index, calls=call_entries)
 
     def _consult(
         self,
@@ -509,7 +499,7 @@ class AgenticEnsembleRetriever(AgenticRetriever):
         pool: RetrievalPool,
         remaining: int,
         contributed: Dict[int, Set[ChunkKey]],
-    ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    ) -> Tuple[List[ConsultationEntry], List[TraceNode]]:
         """Consult the requested children and merge their highest-ranked unseen chunks.
 
         Every request asks for *additional* chunks, clamped to the budget the
@@ -541,7 +531,7 @@ class AgenticEnsembleRetriever(AgenticRetriever):
 
         Returns
         -------
-        Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]
+        Tuple[List[ConsultationEntry], List[TraceNode]]
             The per-child call summaries and the child trace nodes. A child whose
             cumulative size has reached the usable capacity is skipped before it
             is called, and the loop stops once the round's budget is spent. Each
@@ -549,8 +539,8 @@ class AgenticEnsembleRetriever(AgenticRetriever):
             the raw response count (``returned``) and the pool growth (``added``),
             which can be ``0`` when the response repeats known identities.
         """
-        call_entries: List[Dict[str, Any]] = []
-        nodes: List[Dict[str, Any]] = []
+        call_entries: List[ConsultationEntry] = []
+        nodes: List[TraceNode] = []
         budget = remaining
         request_limit = self.max_chunks + pool.discarded_count()
         for index, requested in calls.items():
@@ -564,11 +554,12 @@ class AgenticEnsembleRetriever(AgenticRetriever):
             if fetch.additional <= 0:
                 continue
             before = pool.size()
-            chunks, node = self._delegate(child, query, fetch.top_k)
+            delegated = self._delegate(child, query, fetch.top_k)
+            chunks = delegated.chunks
             new_chunks = fetch.select_new(chunks, received)
             pool.add(new_chunks)
             received.update(chunk_key(chunk) for chunk in new_chunks)
-            nodes.append(node)
+            nodes.append(delegated.trace)
             added = pool.size() - before
             budget = max(budget - added, 0)
             call_entries.append(
@@ -576,43 +567,9 @@ class AgenticEnsembleRetriever(AgenticRetriever):
                     "index": index,
                     "name": type(child).__name__,
                     "requested_top_k": fetch.top_k,
+                    "applied_top_k": child.effective_size(fetch.top_k),
                     "returned": len(chunks),
                     "added": added,
                 }
             )
         return call_entries, nodes
-
-    def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
-        """Aggregate chunk scores across all children by averaging.
-
-        Each child scores the chunks independently; all scores for the same
-        chunk are averaged. Results are sorted by distance (ascending). Chunks
-        no child scored are omitted.
-
-        Parameters
-        ----------
-        chunk_ids : List[int]
-            List of chunk IDs to score.
-        query : str
-            The search query string.
-
-        Returns
-        -------
-        List[Tuple[int, float]]
-            A list of ``(chunk_id, average_distance)`` tuples sorted by distance.
-        """
-        if not chunk_ids or not self._children:
-            return []
-
-        accumulator: Dict[int, List[float]] = {cid: [] for cid in chunk_ids}
-        for child in self._children:
-            for cid, distance in child.score_chunks(chunk_ids, query):
-                accumulator[cid].append(distance)
-
-        merged: List[Tuple[int, float]] = []
-        for cid, distances in accumulator.items():
-            if not distances:
-                continue
-            merged.append((cid, sum(distances) / len(distances)))
-        merged.sort(key=lambda pair: pair[1])
-        return merged

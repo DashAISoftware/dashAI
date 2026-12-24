@@ -1,42 +1,132 @@
 import copy
+import logging
 import os
+import re
 from abc import ABC, abstractmethod
-from bisect import bisect_left, bisect_right
+from bisect import bisect_left
 from enum import Enum
-from typing import Any, ClassVar, Dict, Final, List, Tuple
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Callable,
+    ClassVar,
+    Dict,
+    Final,
+    Iterable,
+    List,
+    Protocol,
+    Tuple,
+    cast,
+    runtime_checkable,
+)
 
 from DashAI.back.config_object import ConfigObject
+from DashAI.back.core.schema_fields.component_field import is_component_ref
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.models.RAG.documents import Chunk, SourceDocument
-from DashAI.back.models.RAG.exceptions import RAGRetrieverError, RAGWorkflowError
-from DashAI.back.models.RAG.retrievers.ref_utils import is_component_ref
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
-    SCHEMA_CHILDREN,
-    SCHEMA_CLASS,
-    SCHEMA_PARAMS,
-    SchemaSummary,
+from DashAI.back.models.RAG.component_references import (
+    ParamsRecurse,
+    map_params,
+    resolve_subclass,
 )
+from DashAI.back.models.RAG.documents import Chunk, SourceDocument
+from DashAI.back.models.RAG.exceptions import (
+    RAGReferenceValidationError,
+    RAGRetrieverError,
+    RAGWorkflowError,
+)
+from DashAI.back.models.RAG.RAG_constants import COMPONENT_KEY, PARAMS_KEY
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     DEFAULT_ENABLE_RETRIEVE_THEN_EXPAND,
     DEFAULT_EXPAND_WINDOW,
     ENABLE_FIELD,
     EXPANDED_CHUNK_SEPARATOR,
-    MAX_EXPAND_WINDOW,
     WINDOW_FIELD,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import (
+    SCHEMA_CHILDREN,
+    SCHEMA_CLASS,
+    SCHEMA_PARAMS,
+    TRACE_CHUNKS,
+    TRACE_DESCRIPTION,
+    TRACE_NAME,
+    TRACE_REPRESENTATION,
+    TRACE_SCHEMA_SUMMARY,
+    RetrievalResult,
+    SchemaSummary,
+    TraceExtension,
+    TraceNode,
+)
+from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref
 
-#: Sentinel returned when a schema-summary path cannot be resolved.
+if TYPE_CHECKING:
+    from DashAI.back.dependencies.registry.component_registry import (
+        ComponentRegistry,
+    )
+    from DashAI.back.models.RAG.retrievers.persistence import RetrieverPersistence
+    from DashAI.back.models.RAG.retrievers.retriever_factory import (
+        RetrieverFactory,
+        RetrieverFactoryResult,
+    )
+    from DashAI.back.services.RAG.retriever_setup_service import (
+        RetrieverSetupResult,
+        RetrieverSetupService,
+    )
+
+log = logging.getLogger(__name__)
+
+#: Sentinel returned when a parameter path cannot be resolved.
 _UNRESOLVED: Final = object()
 
 #: Maximum number of nested composite levels summarized before stopping.
 _MAX_SCHEMA_SUMMARY_DEPTH: Final = 32
+
+#: Trace node keys populated from the retriever itself; an extension may never
+#: shadow them.
+_CANONICAL_TRACE_KEYS: Final = (
+    TRACE_NAME,
+    TRACE_CHUNKS,
+    TRACE_DESCRIPTION,
+    TRACE_REPRESENTATION,
+    TRACE_SCHEMA_SUMMARY,
+)
+
+#: Text rendered when a representation placeholder cannot be resolved.
+_MISSING_VALUE: Final = MultilingualString(
+    en="not set",
+    es="sin definir",
+    pt="não definido",
+    de="nicht gesetzt",
+    zh="未设置",
+)
+
+#: ``{name}`` placeholder of a representation template.
+_PLACEHOLDER_RE: Final = re.compile(r"\{([^{}]+)\}")
+
+
+@runtime_checkable
+class Closeable(Protocol):
+    """A resource that releases itself through a ``close()`` hook."""
+
+    def close(self) -> None:
+        """Release the resource."""
+        ...
+
+
+def _json_safe_leaf(value: Any, recurse: ParamsRecurse) -> Any:
+    """Make a scalar leaf JSON-serializable; tuples are walked as lists."""
+    if isinstance(value, Enum):
+        return recurse(value.value)
+    if isinstance(value, tuple):
+        return recurse(list(value))
+    return value
 
 
 def _json_safe(value: Any) -> Any:
     """Return a JSON-serializable copy of ``value``.
 
     Enums are replaced by their ``.value``; lists, tuples and dicts are walked
-    recursively; every other value (primitives included) is returned as-is.
+    recursively by :func:`map_params`; every other value (primitives included)
+    is returned as-is.
 
     Parameters
     ----------
@@ -48,19 +138,7 @@ def _json_safe(value: Any) -> Any:
     Any
         A JSON-serializable value with enum instances replaced by their values.
     """
-    if isinstance(value, Enum):
-        return _json_safe(value.value)
-    if isinstance(value, dict):
-        converted: Dict[Any, Any] = {}
-        for key, item in value.items():
-            converted[key] = _json_safe(item)
-        return converted
-    if isinstance(value, (list, tuple)):
-        converted_list: List[Any] = []
-        for item in value:
-            converted_list.append(_json_safe(item))
-        return converted_list
-    return value
+    return map_params(value, on_leaf=_json_safe_leaf)
 
 
 class BaseRetriever(ConfigObject, ABC):
@@ -71,20 +149,23 @@ class BaseRetriever(ConfigObject, ABC):
     """
 
     TYPE: Final[str] = "Retriever"
-    DISPLAY_NAME: str = MultilingualString(
+
+    #: Whether :meth:`retrieve` applies its ``top_k`` override. Every class that
+    #: implements ``retrieve`` must declare it, itself or through an ancestor
+    #: (enforced by :meth:`__init_subclass__`); there is no default. A parent
+    #: composite passes a size only to children that declare ``True``.
+    HONORS_TOP_K: ClassVar[bool]
+
+    DISPLAY_NAME: MultilingualString = MultilingualString(
         en="Retriever",
         es="Recuperador",
         pt="Recuperador",
         de="Retriever",
         zh="检索器",
     )
-    DESCRIPTION: str = MultilingualString(
-        en="Document retrieval component.",
-        es="Componente de recuperación de documentos.",
-        pt="Componente de recuperação de documentos.",
-        de="Komponente zur Dokumentabfrage.",
-        zh="文档检索组件。",
-    )
+    #: Localized description shown by the component picker. There is no default:
+    #: every concrete retriever declares its own (enforced by ``__init_subclass__``).
+    DESCRIPTION: ClassVar[MultilingualString]
     COLOR: str = "#9C27B0"
     ICON: str = "Search"
     CATEGORY: MultilingualString = MultilingualString(
@@ -154,43 +235,62 @@ class BaseRetriever(ConfigObject, ABC):
             metadata["schema_summary_parameters"] = parameters
         return metadata
 
+    def __init_subclass__(cls, **kwargs):
+        """Require a concrete retriever to declare ``HONORS_TOP_K`` and ``DESCRIPTION``.
+
+        A class whose ``retrieve`` is still abstract is an intermediate base and
+        is not checked; the concrete subclass that implements ``retrieve`` is.
+
+        Raises:
+            TypeError: If the class that defines ``retrieve`` does not declare
+                ``HONORS_TOP_K`` in its own body, or if no class in the hierarchy
+                below :class:`BaseRetriever` declares ``DESCRIPTION``.
+        """
+        super().__init_subclass__(**kwargs)
+        if getattr(cls.retrieve, "__isabstractmethod__", False):
+            return
+        defining = next(klass for klass in cls.__mro__ if "retrieve" in klass.__dict__)
+        if "HONORS_TOP_K" not in defining.__dict__:
+            raise TypeError(
+                f"{defining.__name__} defines retrieve but does not declare the "
+                "attribute HONORS_TOP_K in its own body: set HONORS_TOP_K = True "
+                "when retrieve applies the top_k override, False when it does not."
+            )
+        if not any(
+            "DESCRIPTION" in klass.__dict__
+            for klass in cls.__mro__
+            if issubclass(klass, BaseRetriever) and klass is not BaseRetriever
+        ):
+            raise TypeError(
+                f"{cls.__name__} defines retrieve but no class in its hierarchy "
+                "below BaseRetriever declares the attribute DESCRIPTION: declare "
+                "DESCRIPTION = MultilingualString(...) on it or on a base class."
+            )
+
     def __init__(self, **kwargs):
         """Initialize the retriever model.
 
         Stores keyword arguments as ``self.params`` and initialises the
         database ID to ``None``. The shared retrieve-then-expand options are
-        popped from *kwargs*, validated and kept as attributes so they never
-        leak into the technique-specific parameters.
+        popped from *kwargs* and kept as attributes so they never leak into the
+        technique-specific parameters. They are not validated here: the retriever
+        factory and setup service validate every configuration, composites
+        included, against the retriever's schema before constructing it.
 
         Args:
-            **kwargs: Configuration parameters for the retriever.
-
-        Raises:
-            RAGRetrieverError: If ``enable_retrieve_then_expand`` is not a
-                boolean, or ``expand_window`` is not an integer of at least
-                one.
+            **kwargs: Configuration parameters for the retriever, already
+                validated against its schema.
         """
         self._db_id: int | None = None
         self._trace_params: Dict[str, Any] = {}
+        #: ``None`` until :meth:`inject_infra` supplies the chunk store. Every
+        #: reader goes through :meth:`_require_chunks`, which raises instead.
+        self.chunks: Dict[int, Dict[int, Chunk]] | None = None
         self.documents: Dict[int, SourceDocument] = {}
-        enabled = kwargs.pop(ENABLE_FIELD, DEFAULT_ENABLE_RETRIEVE_THEN_EXPAND)
-        if not isinstance(enabled, bool):
-            raise RAGRetrieverError(
-                f"'{ENABLE_FIELD}' must be a boolean, got "
-                f"{type(enabled).__name__} {enabled!r}."
-            )
-        window = kwargs.pop(WINDOW_FIELD, DEFAULT_EXPAND_WINDOW)
-        if (
-            isinstance(window, bool)
-            or not isinstance(window, int)
-            or not 1 <= window <= MAX_EXPAND_WINDOW
-        ):
-            raise RAGRetrieverError(
-                f"'{WINDOW_FIELD}' must be an integer in "
-                f"[1, {MAX_EXPAND_WINDOW}], got {window!r}."
-            )
-        self.enable_retrieve_then_expand: bool = enabled
-        self.expand_window: int = window
+        self.enable_retrieve_then_expand: bool = kwargs.pop(
+            ENABLE_FIELD, DEFAULT_ENABLE_RETRIEVE_THEN_EXPAND
+        )
+        self.expand_window: int = kwargs.pop(WINDOW_FIELD, DEFAULT_EXPAND_WINDOW)
         self.params = kwargs
 
     @classmethod
@@ -215,33 +315,27 @@ class BaseRetriever(ConfigObject, ABC):
         return dict(cls._get_main_parameters())
 
     def _resolve_first_segment(self, segment: str) -> Any:
-        """Resolve a first path segment from trace params, params or attributes.
+        """Resolve a first path segment from the construction snapshot.
 
-        ``_top_k`` is the one summary value stored under a private attribute
-        (the public ``top_k`` is popped during construction), so it is resolved
-        as a fallback when no raw configuration snapshot is available.
+        The schema summary and the representation read only the raw snapshot
+        stored by :meth:`set_trace_params`. A retriever built without the factory
+        has no snapshot, so every placeholder of it is unresolved.
 
         Parameters
         ----------
         segment : str
-            First segment of a dotted summary path.
+            First segment of a dotted path.
 
         Returns
         -------
         Any
-            The resolved value, or ``_UNRESOLVED`` when the segment is unknown.
+            The snapshot value, or ``_UNRESOLVED`` when the segment is absent.
         """
-        for source in (self._trace_params, self.params):
-            if segment in source:
-                return source[segment]
-        value = getattr(self, segment, _UNRESOLVED)
-        if value is _UNRESOLVED:
-            value = getattr(self, f"_{segment}", _UNRESOLVED)
-        return value
+        return self._trace_params.get(segment, _UNRESOLVED)
 
     @staticmethod
     def _resolve_next_segment(value: Any, segment: str) -> Any:
-        """Resolve a nested segment through component refs, dicts or attributes.
+        """Resolve a nested segment through a component reference or a dict.
 
         Parameters
         ----------
@@ -259,10 +353,13 @@ class BaseRetriever(ConfigObject, ABC):
             value = value.get("params") or {}
         if isinstance(value, dict):
             return value.get(segment, _UNRESOLVED)
-        return getattr(value, segment, _UNRESOLVED)
+        return _UNRESOLVED
 
     def _resolve_parameter(self, path: str) -> Any:
-        """Resolve a dotted parameter path against the live instance.
+        """Resolve a dotted parameter path against the construction snapshot.
+
+        The schema summary and the representation both resolve their
+        placeholders through this method, so the path contract is defined once.
 
         Parameters
         ----------
@@ -274,10 +371,7 @@ class BaseRetriever(ConfigObject, ABC):
         Any
             The resolved value, or ``_UNRESOLVED`` when any segment is unknown.
         """
-        segments: List[str] = []
-        for segment in path.split("."):
-            if segment:
-                segments.append(segment)
+        segments = [segment for segment in path.split(".") if segment]
         if not segments:
             return _UNRESOLVED
         value = self._resolve_first_segment(segments[0])
@@ -322,10 +416,7 @@ class BaseRetriever(ConfigObject, ABC):
         }
         if depth >= _MAX_SCHEMA_SUMMARY_DEPTH:
             return summary
-        try:
-            children = self.get_children()
-        except NotImplementedError:
-            children = []
+        children = self.get_children()
         if children:
             child_summaries: List[SchemaSummary] = []
             for child in children:
@@ -359,6 +450,230 @@ class BaseRetriever(ConfigObject, ABC):
             rendering.
         """
         self._trace_params = copy.deepcopy(params)
+
+    def get_trace_params(self) -> Dict[str, Any]:
+        """Return the raw construction snapshot used for trace rendering.
+
+        Returns
+        -------
+        Dict[str, Any]
+            The snapshot stored by :meth:`set_trace_params`, or an empty mapping
+            when the retriever was built without the factory.
+        """
+        return self._trace_params
+
+    @staticmethod
+    def _localized_texts(text: MultilingualString) -> Dict[str, str]:
+        """Return the non-empty language entries of a localized text.
+
+        Parameters
+        ----------
+        text : MultilingualString
+            The localized text to read. Its fields are read directly, so a
+            missing translation is dropped rather than replaced by English.
+
+        Returns
+        -------
+        Dict[str, str]
+            One entry per declared, non-empty language.
+        """
+        declared = {
+            "en": text.en,
+            "es": text.es,
+            "pt": text.pt,
+            "de": text.de,
+            "zh": text.zh,
+        }
+        return {language: value for language, value in declared.items() if value}
+
+    def get_description(self) -> Dict[str, str] | None:
+        """Return this retriever's description per language, if declared.
+
+        Returns
+        -------
+        Dict[str, str] | None
+            The localized ``DESCRIPTION`` this class inherits or declares, or
+            ``None`` when no language carries a text.
+        """
+        description = self._localized_texts(type(self).DESCRIPTION)
+        return description or None
+
+    def _render_placeholder(self, path: str) -> str | None:
+        """Render one representation placeholder as text.
+
+        Parameters
+        ----------
+        path : str
+            Dotted parameter path named by the placeholder.
+
+        Returns
+        -------
+        str | None
+            The scalar value, the nested component's class name for a component
+            reference, or ``None`` when the path does not resolve to either.
+        """
+        value = self._resolve_parameter(path)
+        if value is _UNRESOLVED or value is None:
+            return None
+        if is_component_ref(value):
+            return value[COMPONENT_KEY] or None
+        if isinstance(value, (str, int, float, bool)):
+            return str(value) or None
+        return None
+
+    def _render_template(self, template: str, missing: str) -> str | None:
+        """Interpolate one language of a representation template.
+
+        A template without placeholders is returned as is. A template whose
+        placeholders all fail to resolve returns ``None`` so the frontend can
+        fall back to the component description.
+
+        Parameters
+        ----------
+        template : str
+            The representation template in one language.
+        missing : str
+            The text shown, in the template's language, for a placeholder that
+            does not resolve.
+
+        Returns
+        -------
+        str | None
+            The rendered template, or ``None`` when no placeholder resolves.
+        """
+        saw_placeholder = False
+        resolved_placeholder = False
+
+        def replace(match: re.Match) -> str:
+            nonlocal saw_placeholder, resolved_placeholder
+            saw_placeholder = True
+            value = self._render_placeholder(match.group(1).strip())
+            if value is None:
+                return missing
+            resolved_placeholder = True
+            return value
+
+        rendered = _PLACEHOLDER_RE.sub(replace, template)
+        if saw_placeholder and not resolved_placeholder:
+            return None
+        return rendered
+
+    def render_representation(self) -> Dict[str, str] | None:
+        """Render this retriever's representation template per language.
+
+        Returns
+        -------
+        Dict[str, str] | None
+            The rendered template per language, or ``None`` when the class
+            declares no representation or no language renders.
+        """
+        template = type(self).get_representation()
+        if template is None:
+            return None
+        rendered: Dict[str, str] = {}
+        for language, text in self._localized_texts(template).items():
+            line = self._render_template(text, _MISSING_VALUE.get(language))
+            if line is not None:
+                rendered[language] = line
+        return rendered or None
+
+    def build_trace_node(
+        self,
+        chunks: List[Chunk],
+        extension: TraceExtension | None = None,
+    ) -> TraceNode:
+        """Build the trace node describing one run of this retriever.
+
+        Parameters
+        ----------
+        chunks : List[Chunk]
+            The chunks this retriever returned, in retrieval order. Their
+            references become the node's ``chunks`` list.
+        extension : TraceExtension | None
+            The technique-specific keys to add after the canonical ones (e.g.
+            ``children`` for composites, ``scores`` for the cross-encoder). Leaves
+            pass none. An extension cannot name a canonical key (``name``,
+            ``chunks``, ``description``, ``representation``, ``schema_summary``).
+
+        Returns
+        -------
+        TraceNode
+            A JSON-serializable trace node. ``description`` and
+            ``representation`` are present when available; ``schema_summary``
+            is always present.
+
+        Raises
+        ------
+        ValueError
+            If *extension* names a canonical key.
+        """
+        extension = extension or {}
+        canonical = [key for key in _CANONICAL_TRACE_KEYS if key in extension]
+        if canonical:
+            raise ValueError(
+                "Trace node keys "
+                + ", ".join(f"'{key}'" for key in canonical)
+                + " are canonical and cannot be overridden by an extension."
+            )
+
+        node: Dict[str, Any] = {
+            TRACE_NAME: type(self).__name__,
+            TRACE_CHUNKS: [chunk_ref(chunk) for chunk in chunks],
+        }
+        description = self.get_description()
+        if description is not None:
+            node[TRACE_DESCRIPTION] = description
+        representation = self.render_representation()
+        if representation is not None:
+            node[TRACE_REPRESENTATION] = representation
+        node[TRACE_SCHEMA_SUMMARY] = self.get_schema_summary()
+        node.update(extension)
+        return cast(TraceNode, node)
+
+    def _require_chunks(self) -> Dict[int, Dict[int, Chunk]]:
+        """Return the injected chunk store, or raise when none was injected.
+
+        Returns
+        -------
+        Dict[int, Dict[int, Chunk]]
+            The chunk store set by :meth:`inject_infra`.
+
+        Raises
+        ------
+        RAGRetrieverError
+            If :meth:`inject_infra` has not supplied a chunk store.
+        """
+        if self.chunks is None:
+            raise RAGRetrieverError(
+                f"{type(self).__name__} has no chunk store; inject the "
+                "infrastructure (inject_infra) before reading or retrieving chunks."
+            )
+        return self.chunks
+
+    def collect_documents(self) -> Dict[int, SourceDocument]:
+        """Return the documents this retriever knows, keyed by document id.
+
+        Returns
+        -------
+        Dict[int, SourceDocument]
+            A copy of the injected document mapping. Composites merge their
+            children's documents into it.
+        """
+        return dict(self.documents)
+
+    def collect_corpus(self) -> Dict[int, Dict[int, Chunk]]:
+        """Return the chunk corpus this retriever holds, by document and chunk id.
+
+        Returns
+        -------
+        Dict[int, Dict[int, Chunk]]
+            A copy of the injected chunk store. Composites merge their
+            children's corpora into it.
+        """
+        return {
+            document_id: dict(document_chunks)
+            for document_id, document_chunks in self._require_chunks().items()
+        }
 
     def get_id(self) -> int | None:
         """Return the database ID of this retriever, or ``None``.
@@ -487,26 +802,13 @@ class BaseRetriever(ConfigObject, ABC):
         start = min(bisect_left(positions, start_position), total - window_size)
         return positions[start], positions[start + window_size - 1]
 
-    def _build_expanded_chunk(
-        self,
-        document_id: int,
-        ordered: List[Chunk],
-        positions: List[int],
-        start: int,
-        end: int,
-    ) -> Chunk | None:
-        """Build a chunk covering the stored chunks between *start* and *end*.
+    def _build_expanded_chunk(self, document_id: int, selected: List[Chunk]) -> Chunk:
+        """Build one chunk covering the consecutive stored chunks *selected*.
 
         Args:
             document_id: Document the chunks belong to.
-            ordered: Document chunks sorted by position.
-            positions: Sorted document positions, aligned with *ordered*.
-            start: First covered document position (not a list index).
-            end: Last covered document position, inclusive.
+            selected: Non-empty stored chunks of the document, by position.
         """
-        selected = ordered[bisect_left(positions, start) : bisect_right(positions, end)]
-        if not selected:
-            return None
         first = selected[0]
         if len(selected) == 1:
             return first
@@ -519,142 +821,176 @@ class BaseRetriever(ConfigObject, ABC):
             source_positions=tuple(chunk.document_position for chunk in selected),
         )
 
-    def _merge_chunks(
-        self, chunks: List[Chunk], window_size: int | None
+    def _merge_by_range(
+        self,
+        chunks: List[Chunk],
+        range_of: Callable[[Chunk, List[int]], Tuple[int, int]],
     ) -> List[Chunk]:
-        """Expand plain chunks and merge overlapping covered ranges.
+        """Replace each chunk by a position range and merge overlapping ranges.
 
-        ``window_size=None`` only merges chunks that already carry
-        ``source_positions``. Plain chunks inside a merged range are absorbed by
-        it, while chunks outside every range are returned unchanged. The
-        injected corpus and the input list are never mutated.
+        Args:
+            chunks: The chunks to process. Never mutated.
+            range_of: Maps a chunk and the sorted positions of its document to
+                the inclusive ``(start, end)`` document-position range it
+                covers.
+
+        Returns:
+            One chunk per merged range, placed where the earliest chunk of the
+            range was. *chunks* itself when it is empty.
+
+        Raises:
+            RAGRetrieverError: If the retriever has no chunk store, or a chunk
+                is not in it.
         """
-        corpus = getattr(self, "chunks", None) or {}
-        if not corpus:
+        if not chunks:
             return chunks
+        store = self._require_chunks()
 
-        ordered_by_document: Dict[int, List[Chunk]] = {}
         positions_by_document: Dict[int, List[int]] = {}
-        for document_id, document_chunks in corpus.items():
-            ordered = sorted(
-                document_chunks.values(),
-                key=lambda chunk: chunk.document_position,
-            )
-            ordered_by_document[document_id] = ordered
-            positions_by_document[document_id] = [
-                chunk.document_position for chunk in ordered
-            ]
+        chunk_by_position: Dict[int, Dict[int, Chunk]] = {}
+        for document_id, document_chunks in store.items():
+            by_position = {c.document_position: c for c in document_chunks.values()}
+            chunk_by_position[document_id] = by_position
+            positions_by_document[document_id] = sorted(by_position)
 
-        # Each range: (document_id, start, end, first_retrieval_order, fixed_chunk)
-        ranges: List[Tuple[int, int, int, int, Chunk | None]] = []
-        passthrough: List[Tuple[int, Chunk]] = []
+        # (order, document_id, start, end) per mergeable chunk; the rest
+        # passes through at its own order.
+        ranges: List[Tuple[int, int, int, int]] = []
+        result: List[Tuple[int, Chunk]] = []
         for order, chunk in enumerate(chunks):
-            ordered = ordered_by_document.get(chunk.document_id)
-            if not ordered:
-                passthrough.append((order, chunk))
-                continue
+            by_position = chunk_by_position.get(chunk.document_id)
+            if by_position is None or chunk.document_position not in by_position:
+                raise RAGRetrieverError(
+                    f"Retrieved chunk (document {chunk.document_id}, position "
+                    f"{chunk.document_position}) is not in the retriever's chunk "
+                    "store."
+                )
             positions = positions_by_document[chunk.document_id]
-            covered = getattr(chunk, "source_positions", None)
-            if covered:
-                start, end, fixed = min(covered), max(covered), chunk
-            elif window_size is None:
-                start = end = chunk.document_position
-                fixed = chunk
+            start, end = range_of(chunk, positions)
+            ranges.append((order, chunk.document_id, start, end))
+
+        ranges.sort(key=lambda r: (r[1], r[2]))
+        merged: List[List[int]] = []
+        for order, document_id, start, end in ranges:
+            last = merged[-1] if merged else None
+            if last is not None and last[1] == document_id and start <= last[3]:
+                last[3] = max(last[3], end)
+                last[0] = min(last[0], order)
             else:
-                index = bisect_left(positions, chunk.document_position)
-                if (
-                    index == len(positions)
-                    or positions[index] != chunk.document_position
-                ):
-                    passthrough.append((order, chunk))
-                    continue
-                start, end = self._window_bounds(
-                    positions, chunk.document_position, window_size
-                )
-                fixed = None
-            ranges.append((chunk.document_id, start, end, order, fixed))
+                merged.append([order, document_id, start, end])
 
-        ranges_by_document: Dict[
-            int, List[Tuple[int, int, int, int, Chunk | None]]
-        ] = {}
-        for item in ranges:
-            ranges_by_document.setdefault(item[0], []).append(item)
-
-        merged: List[Tuple[int, int, int, int, Chunk | None]] = []
-        for document_ranges in ranges_by_document.values():
-            document_ranges.sort(key=lambda item: item[1])
-            current = list(document_ranges[0])
-            for candidate in document_ranges[1:]:
-                if candidate[1] <= current[2]:
-                    current[2] = max(current[2], candidate[2])
-                    current[3] = min(current[3], candidate[3])
-                    current[4] = None
-                else:
-                    merged.append(tuple(current))
-                    current = list(candidate)
-            merged.append(tuple(current))
-
-        result: List[Tuple[int, Chunk]] = list(passthrough)
-        for document_id, start, end, order, fixed in merged:
-            built = fixed
-            if built is None:
-                built = self._build_expanded_chunk(
-                    document_id,
-                    ordered_by_document[document_id],
-                    positions_by_document[document_id],
-                    start,
-                    end,
-                )
-            if built is not None:
-                result.append((order, built))
+        for order, document_id, start, end in merged:
+            by_position = chunk_by_position[document_id]
+            selected = [
+                by_position[p]
+                for p in positions_by_document[document_id]
+                if start <= p <= end
+            ]
+            result.append((order, self._build_expanded_chunk(document_id, selected)))
         result.sort(key=lambda item: item[0])
         return [chunk for _, chunk in result]
 
-    def expand_retrieved_chunks(
-        self, chunks: List[Chunk], window_size: int
-    ) -> List[Chunk]:
-        """Expand *chunks* into centred windows and merge overlapping windows.
+    def _apply_retrieval_expansion(self, chunks: List[Chunk]) -> List[Chunk]:
+        """Apply retrieve-then-expand to the chunks a retriever returns.
+
+        Each chunk is replaced by a window of ``expand_window`` stored chunks
+        centred on its ``document_position`` (clamped to the document), and
+        overlapping windows of the same document are merged into one unit.
+        Every layer applies this to its own output, treating the incoming
+        chunks as ordinary chunks.
+
+        Args:
+            chunks: The retriever's output. Never mutated.
+
+        Returns:
+            The expanded chunks, or *chunks* itself when expansion is disabled
+            or the window is 1.
 
         Raises:
-            RAGRetrieverError: If ``window_size`` is not an integer in
-                ``[1, MAX_EXPAND_WINDOW]``.
+            RAGRetrieverError: If a chunk is not in the retriever's chunk store.
         """
-        if (
-            isinstance(window_size, bool)
-            or not isinstance(window_size, int)
-            or not 1 <= window_size <= MAX_EXPAND_WINDOW
-        ):
-            raise RAGRetrieverError(
-                f"'{WINDOW_FIELD}' must be an integer in "
-                f"[1, {MAX_EXPAND_WINDOW}], got {window_size!r}."
-            )
-        if window_size <= 1:
-            return list(chunks)
-        return self._merge_chunks(chunks, window_size)
-
-    def merge_expanded_chunks(self, chunks: List[Chunk]) -> List[Chunk]:
-        """Merge overlapping expanded units without widening plain chunks."""
-        if not any(getattr(chunk, "source_positions", None) for chunk in chunks):
+        if not self.enable_retrieve_then_expand or self.expand_window <= 1:
             return chunks
-        return self._merge_chunks(chunks, None)
+        return self._merge_by_range(
+            chunks,
+            lambda chunk, positions: self._window_bounds(
+                positions, chunk.document_position, self.expand_window
+            ),
+        )
 
-    def _apply_retrieval_expansion(self, chunks: List[Chunk]) -> List[Chunk]:
-        """Apply retrieve-then-expand to a retriever's final output."""
-        if not getattr(self, "enable_retrieve_then_expand", False):
-            return self.merge_expanded_chunks(chunks)
-        if not getattr(self, "chunks", None):
+    def collapse_overlapping_chunks(self, chunks: List[Chunk]) -> List[Chunk]:
+        """Merge chunks whose covered positions overlap, never widening any.
+
+        A chunk covers its ``source_positions`` range, or just its own
+        position when it is a stored chunk. Every retriever runs it on its
+        final output (see :meth:`_finalize_retrieval`) and the pipeline runs it
+        on the merge of several queries, so the same text never appears twice
+        regardless of the expansion option.
+
+        Args:
+            chunks: The combined output. Never mutated.
+
+        Returns:
+            The chunks with every overlapping group merged into one unit.
+
+        Raises:
+            RAGRetrieverError: If a chunk is not in the retriever's chunk store.
+        """
+
+        def covered(chunk: Chunk) -> Tuple[int, int]:
+            if chunk.source_positions is not None:
+                return min(chunk.source_positions), max(chunk.source_positions)
+            return chunk.document_position, chunk.document_position
+
+        ranges = sorted((chunk.document_id, *covered(chunk)) for chunk in chunks)
+        overlaps = any(
+            current[0] == following[0] and following[1] <= current[2]
+            for current, following in zip(ranges, ranges[1:], strict=False)
+        )
+        if not overlaps:
             return chunks
-        window = getattr(self, "expand_window", DEFAULT_EXPAND_WINDOW)
-        if window <= 1:
-            return self.merge_expanded_chunks(chunks)
-        return self.expand_retrieved_chunks(chunks, window)
+        return self._merge_by_range(chunks, lambda chunk, _: covered(chunk))
+
+    def _finalize_retrieval(self, chunks: List[Chunk]) -> List[Chunk]:
+        """Return a retriever's final output with no repeated text.
+
+        Every retriever returns its chunks through this method. Chunks whose
+        covered positions overlap are merged into one unit, the
+        retrieve-then-expand window is applied when it is enabled, and the
+        overlaps are removed once more so that nothing the expansion produced
+        can hand repeated text downstream.
+
+        Args:
+            chunks: The retriever's output. Never mutated.
+
+        Returns:
+            The de-duplicated, optionally expanded, de-duplicated chunks.
+
+        Raises:
+            RAGRetrieverError: If a chunk is not in the retriever's chunk store.
+        """
+        expanded = self._apply_retrieval_expansion(
+            self.collapse_overlapping_chunks(chunks)
+        )
+        return self.collapse_overlapping_chunks(expanded)
 
     def init_model(self) -> None:
-        """Called by the factory **after** ``inject_infra()``.
+        """Called by the setup service **after** ``inject_infra()``.
 
         Subclasses restore saved state (``load()``) or compute initial
-        state (``_fit()``, ``_init_embedding()``).  Default is a no-op.
+        state (``_fit()``, ``_init_embedding()``). The base has no state to
+        initialise, so it raises: a class that owns no state declares that by
+        overriding this method with an explicit no-op (see
+        :class:`CompositeRetriever`).
+
+        Raises
+        ------
+        NotImplementedError
+            Always, in the base class.
         """
+        raise NotImplementedError(
+            f"{type(self).__name__} does not implement init_model()."
+        )
 
     def close(self) -> None:
         """Release resources owned by this retriever.
@@ -669,38 +1005,98 @@ class BaseRetriever(ConfigObject, ABC):
             Nothing.
         """
 
+    def _close_resources(self, resources: Iterable[object]) -> None:
+        """Close every resource that exposes a ``close()`` hook.
+
+        Resources are closed in order, and a failing resource never prevents the
+        others from closing. Each failure is logged with the owning retriever and
+        the resource's class. After every resource has been tried, the first
+        failure is raised, so the caller still sees that a close failed.
+
+        Parameters
+        ----------
+        resources : Iterable[object]
+            The resources this retriever owns, such as its children or its
+            language model.
+
+        Returns
+        -------
+        None
+            Nothing.
+
+        Raises
+        ------
+        Exception
+            The first error raised by a resource's ``close()``.
+        """
+        first_error: Exception | None = None
+        for resource in resources:
+            if not isinstance(resource, Closeable):
+                continue
+            try:
+                resource.close()
+            except Exception as error:
+                log.warning(
+                    "Error closing %s of %s.",
+                    type(resource).__name__,
+                    type(self).__name__,
+                    exc_info=True,
+                )
+                if first_error is None:
+                    first_error = error
+        if first_error is not None:
+            raise first_error
+
+    def _check_top_k_honored(self, top_k: int | None) -> None:
+        """Reject a ``top_k`` override on a retriever that does not apply one.
+
+        Args:
+            top_k: The override a caller passed to :meth:`retrieve`.
+
+        Raises:
+            RAGRetrieverError: If *top_k* is set and ``HONORS_TOP_K`` is False.
+        """
+        if top_k is not None and not type(self).HONORS_TOP_K:
+            raise RAGRetrieverError(
+                f"{type(self).__name__} does not apply a top_k override; it "
+                f"sizes its own output (got top_k={top_k})."
+            )
+
+    def effective_size(self, requested: int | None) -> int | None:
+        """Return the size this retriever applies for a caller's size request.
+
+        An agentic loop treats its requested size as a hint. A retriever that
+        honors ``top_k`` applies the request, so it is the effective size; one
+        that does not returns its own configured size, reported as ``None``.
+        Loops record both the requested and this effective size in their trace.
+
+        Args:
+            requested: The size the loop asked for, or ``None``.
+
+        Returns:
+            The requested size if this retriever honors ``top_k``, else ``None``.
+        """
+        if requested is None or not self.HONORS_TOP_K:
+            return None
+        return requested
+
     @abstractmethod
-    def retrieve(self, query, **kwargs) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Retrieve the top-k chunks most relevant to the query.
 
         Args:
             query: The search query string.
-            **kwargs: Additional retrieval parameters (e.g. ``top_k``).
+            top_k: Optional override for the number of chunks to return. When
+                ``None``, the retriever's configured size is used. A retriever
+                that does not apply an override (``HONORS_TOP_K`` False) raises
+                :class:`RAGRetrieverError` when it is given one.
 
         Returns:
-            A ``(chunks, trace)`` tuple. ``chunks`` is a list of
-            :class:`Chunk` instances ordered by relevance. ``trace`` is a
-            JSON-serializable trace node describing this retriever's run:
-            ``{"name": <component class name>, "chunks": [<chunk refs>],
-            "children": [<child trace nodes>], ...}`` where the chunk refs use
-            the ``"<document_id>_<position>"`` format (the join key with the
-            pipeline's Dict output row). Composites nest their children's nodes
-            under ``children``; unit retrievers omit ``children``. Techniques
-            may add extra keys (e.g. the cross-encoder adds ``scores``).
-        """
-        raise NotImplementedError
-
-    @abstractmethod
-    def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
-        """Score a set of chunks against a query.
-
-        Args:
-            chunk_ids: List of chunk IDs to score.
-            query: The search query string.
-
-        Returns:
-            A list of ``(chunk_id, distance)`` tuples sorted by distance
-            (ascending — lower is more relevant).
+            A :class:`RetrievalResult`: the chunks ordered by relevance and the
+            :class:`TraceNode` describing this retriever's run. Composites nest
+            their children's nodes under ``children``; unit retrievers omit it.
+            Techniques add their own keys through a :class:`TraceExtension`
+            (e.g. the cross-encoder adds ``scores``).
         """
         raise NotImplementedError
 
@@ -708,8 +1104,118 @@ class BaseRetriever(ConfigObject, ABC):
     def retrieval_top_k(self) -> int:
         """Return the maximum number of chunks this retriever returns.
 
+        Chunk scorers redeclare this property as abstract; see
+        :class:`ChunkScorer`.
+
         Returns:
             The top-k value.
+        """
+        raise NotImplementedError
+
+    # ── Configuration validation (before anything is built) ─────
+
+    @classmethod
+    def validate_children(
+        cls, params: Dict[str, Any], registry: "ComponentRegistry"
+    ) -> List[Dict[str, Any]]:
+        """Check the child references a configuration of this class declares.
+
+        A retriever without children has nothing to check and returns no
+        references. Composites override this method.
+
+        Args:
+            params: Raw configuration of this class, children included.
+            registry: The application component registry.
+
+        Returns:
+            The child ``{component, params}`` references, in order.
+
+        Raises:
+            RAGReferenceValidationError: If a child is misplaced, malformed or
+                not registered (composites only).
+        """
+        return []
+
+    @classmethod
+    def validate_tree(cls, ref: Dict[str, Any], registry: "ComponentRegistry") -> None:
+        """Validate a retriever reference and every composite below it.
+
+        This is the single validation entry point for a retriever configuration.
+        Each composite checks its own children against the parent its position
+        requires, then the walk descends into every child, so a misplaced child
+        is rejected at any depth. A reference is checked strictly: a missing or
+        malformed ``params`` or ``children`` is an error, never a default.
+
+        Args:
+            ref: A ``{component, params}`` retriever reference.
+            registry: The application component registry.
+
+        Raises:
+            RAGReferenceValidationError: If a reference is malformed, names an
+                unregistered component, or a child is not of the parent its
+                position requires.
+            RAGRetrieverMissingParameterError: If a composite has no ``children``
+                list.
+        """
+        if not is_component_ref(ref):
+            raise RAGReferenceValidationError(
+                f"A retriever must be a component reference with "
+                f"'{COMPONENT_KEY}' and '{PARAMS_KEY}', got {ref!r}."
+            )
+        model_class = resolve_subclass(
+            registry, ref[COMPONENT_KEY], BaseRetriever, "the retriever tree"
+        )
+        for child in model_class.validate_children(ref[PARAMS_KEY], registry):
+            cls.validate_tree(child, registry)
+
+    # ── Construction (double dispatch with the factory) ─────────
+
+    @classmethod
+    def build_with(
+        cls,
+        factory: "RetrieverFactory",
+        params: Dict[str, Any],
+        persistence: "RetrieverPersistence | None",
+    ) -> "RetrieverFactoryResult":
+        """Build an instance of this class through *factory*.
+
+        The retriever family decides which factory construction path applies,
+        so the factory never has to inspect the class hierarchy.
+
+        Args:
+            factory: The factory that owns the construction paths.
+            params: Raw configuration parameters.
+            persistence: Persistence of the family's ``PERSISTENCE_TYPE``, or
+                ``None`` when the family persists nothing at construction.
+
+        Returns:
+            The factory result wrapping the new retriever.
+
+        Raises:
+            NotImplementedError: If the class belongs to no retriever family.
+        """
+        raise NotImplementedError
+
+    @classmethod
+    def setup_with(
+        cls,
+        service: "RetrieverSetupService",
+        params: Dict[str, Any],
+    ) -> "RetrieverSetupResult":
+        """Set this class up (build, initialize, persist) through *service*.
+
+        The retriever family decides which setup path applies, the counterpart
+        of :meth:`build_with` for the DB-backed lifecycle.
+
+        Args:
+            service: The setup service that owns the setup paths.
+            params: Raw configuration parameters.
+
+        Returns:
+            The setup result wrapping the persisted, initialized retriever.
+
+        Raises:
+            NotImplementedError: If the class belongs to no retriever family.
         """
         raise NotImplementedError
 
@@ -740,26 +1246,40 @@ class BaseRetriever(ConfigObject, ABC):
     def get_children(self) -> List["BaseRetriever"]:
         """Return the list of child retrievers (Composite pattern).
 
+        A retriever without children (a leaf) returns an empty list. Composites
+        must override this method to return their children.
+
         Returns:
             A list of :class:`BaseRetriever` children.
-
-        Raises:
-            NotImplementedError: If the subclass does not support children.
         """
-        raise NotImplementedError
+        return []
 
     def save(self, filename: str = "") -> None:
         """Persist the retriever's state to disk.
 
+        The base has no state to persist, so it raises; retriever families that
+        persist (unit retrievers) implement it, and a composite that owns no
+        state overrides it with an explicit no-op.
+
         Args:
             filename: Optional filename override. Defaults to an empty
                 string (subclasses determine their own default path).
+
+        Raises:
+            NotImplementedError: Always, in the base class.
         """
+        raise NotImplementedError(f"{type(self).__name__} does not implement save().")
 
     def load(self, filename: str = "") -> None:
         """Restore the retriever's state from disk.
 
+        The base has no state to restore, so it raises; see :meth:`save`.
+
         Args:
             filename: Optional filename override. Defaults to an empty
                 string (subclasses determine their own default path).
+
+        Raises:
+            NotImplementedError: Always, in the base class.
         """
+        raise NotImplementedError(f"{type(self).__name__} does not implement load().")

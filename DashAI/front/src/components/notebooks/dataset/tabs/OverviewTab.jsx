@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Box, Typography, Card, CardContent, Chip } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
+import { alpha, useTheme } from "@mui/material/styles";
 import {
   ResponsiveContainer,
   BarChart,
@@ -16,6 +16,11 @@ import ExportableCard from "../ExportableCard";
 import { useTranslation } from "react-i18next";
 import { getColorByColumnType } from "../../../../utils";
 import { getColumnTypeLabel } from "../../../../utils/typesLists";
+import { cardSurfaceSx } from "../../../../styles/surfaces";
+import {
+  getChartPalette,
+  getRechartsStyles,
+} from "../../../../styles/chartPalette";
 import { tableOf } from "../../../../utils/tableSource";
 
 const OverviewTab = ({
@@ -30,6 +35,8 @@ const OverviewTab = ({
   const { t } = useTranslation(["datasets", "common"]);
 
   const theme = useTheme();
+  const chartColors = getChartPalette(theme);
+  const chartStyles = getRechartsStyles(theme);
   const [activeBarIndex, setActiveBarIndex] = useState(null);
   const missingData = Object.entries(nan).map(([col, count]) => ({
     column: col,
@@ -49,8 +56,8 @@ const OverviewTab = ({
   return (
     <Box display="flex" flexDirection="column" gap={8}>
       {/* Data View */}
-      <Card>
-        <CardContent sx={{ bgcolor: theme.palette.ui.panelDark }}>
+      <Card sx={cardSurfaceSx(theme)}>
+        <CardContent>
           <Box
             sx={{
               display: "flex",
@@ -60,24 +67,46 @@ const OverviewTab = ({
               mb: 2,
             }}
           >
-            <Typography variant="h6">
+            <Typography variant="h5">
               {t("datasets:label.datasetPreview")}
             </Typography>
             <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-              {typeCounts.map(([type, count]) => (
-                <Chip
-                  key={type}
-                  label={`${count} ${getColumnTypeLabel(type, t)}`}
-                  size="small"
-                  sx={{
-                    backgroundColor: getColorByColumnType(type, theme),
-                    color: "#fff",
-                    fontWeight: 600,
-                    fontSize: "0.75rem",
-                    height: "22px",
-                  }}
-                />
-              ))}
+              {typeCounts.map(([type, count]) => {
+                const tone = getColorByColumnType(type, theme);
+                return (
+                  <Box
+                    key={type}
+                    component="span"
+                    sx={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 1.5,
+                      height: 24,
+                      px: 2.5,
+                      borderRadius: `${theme.layout.radius.pill}px`,
+                      fontSize: "body2.fontSize",
+                      fontWeight: 600,
+                      color: "text.primary",
+                      bgcolor: alpha(tone, 0.1),
+                      border: `1px solid ${alpha(tone, 0.35)}`,
+                    }}
+                  >
+                    <Box
+                      component="span"
+                      sx={{
+                        width: 7,
+                        height: 7,
+                        borderRadius: "50%",
+                        bgcolor: tone,
+                      }}
+                    />
+                    <Box component="span" sx={{ fontFamily: "fontFamilyMono" }}>
+                      {count}
+                    </Box>
+                    {getColumnTypeLabel(type, t)}
+                  </Box>
+                );
+              })}
             </Box>
           </Box>
           <DatasetTable
@@ -89,6 +118,7 @@ const OverviewTab = ({
             datasetName={dataset.name}
             onEditColumn={onEditColumnName}
             editableColumns={true}
+            cleanCategories
             columnTypes={
               columnTypes && Object.keys(columnTypes).length > 0
                 ? columnTypes
@@ -104,7 +134,7 @@ const OverviewTab = ({
           exportData={missingData}
           data-section="missing-values-overview"
         >
-          <CardContent sx={{ bgcolor: theme.palette.ui.box }}>
+          <CardContent>
             <Box
               sx={{
                 display: "flex",
@@ -113,14 +143,13 @@ const OverviewTab = ({
                 mb: 2,
               }}
             >
-              <Typography variant="h6">
+              <Typography variant="h5">
                 {t("datasets:label.missingValuesOverview")}
               </Typography>
               <Chip
-                label={`Total: ${Object.values(nan).reduce(
-                  (sum, v) => sum + v,
-                  0,
-                )}`}
+                label={t("datasets:notebook.missingTotal", {
+                  total: Object.values(nan).reduce((sum, v) => sum + v, 0),
+                })}
                 size="small"
                 variant="outlined"
                 sx={{ fontWeight: "bold" }}
@@ -129,28 +158,23 @@ const OverviewTab = ({
             <Box sx={{ width: "100%", height: 300 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={missingData} margin={{ bottom: 120 }}>
-                  <CartesianGrid strokeDasharray="3 3" />
+                  <CartesianGrid {...chartStyles.grid} />
                   <XAxis
                     dataKey="column"
                     angle={-45}
                     textAnchor="end"
                     interval={0}
-                    tick={{ fontSize: 11, fill: theme.palette.text.secondary }}
-                  />
-                  <YAxis />
-                  <Tooltip
-                    cursor={false}
-                    contentStyle={{
-                      backgroundColor: theme.palette.background.paper,
-                      borderRadius: 4,
-                      color: theme.palette.text.primary,
-                      border: `1px solid ${theme.palette.divider}`,
+                    {...chartStyles.axis}
+                    tick={{
+                      ...chartStyles.axis.tick,
+                      fontSize: theme.typography.body2.fontSize,
                     }}
-                    labelStyle={{ color: theme.palette.text.primary }}
                   />
+                  <YAxis {...chartStyles.axis} />
+                  <Tooltip cursor={false} {...chartStyles.tooltip} />
                   <Bar
                     dataKey="missing"
-                    fill="#8884d8"
+                    fill={chartColors.series}
                     name={t("common:missing")}
                     activeBar={false}
                     onMouseEnter={(_, index) => setActiveBarIndex(index)}
@@ -159,13 +183,11 @@ const OverviewTab = ({
                     {missingData.map((_, index) => (
                       <Cell
                         key={index}
-                        fill="#8884d8"
+                        fill={chartColors.series}
                         fillOpacity={
-                          index === activeBarIndex
+                          activeBarIndex === null || index === activeBarIndex
                             ? 1
-                            : activeBarIndex !== null
-                              ? 0.5
-                              : 0.7
+                            : 0.5
                         }
                       />
                     ))}
