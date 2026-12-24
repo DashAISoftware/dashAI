@@ -1,8 +1,9 @@
 from enum import Enum
-from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple, Union
 
 from DashAI.back.core.artifacts import Artifact, PlotlyArtifact
 from DashAI.back.core.schema_fields import (
+    bool_field,
     column_field,
     enum_field,
     int_field,
@@ -36,6 +37,12 @@ class HistNorm(Enum):
     PROBABILITY = "probability"
     DENSITY = "density"
     PROBABILITY_DENSITY = "probability density"
+
+
+class BarOrder(Enum):
+    DATA = "data"
+    LARGEST = "largest"
+    SMALLEST = "smallest"
 
 
 AGGREGATE_LABELS = {
@@ -284,6 +291,88 @@ class HistogramPlotSchema(BaseExplorerSchema):
             zh="柱形图案",
         ),
     )  # type: ignore
+    horizontal: schema_field(
+        bool_field(),
+        False,
+        description=MultilingualString(
+            en="Draws the bars from left to right, which leaves room for long names.",
+            es=(
+                "Dibuja las barras de izquierda a derecha, lo que deja espacio para "
+                "nombres largos."
+            ),
+            pt=(
+                "Desenha as barras da esquerda para a direita, o que deixa espaço para "
+                "nomes longos."
+            ),
+            de=(
+                "Zeichnet die Balken von links nach rechts, was Platz für lange Namen "
+                "lässt."
+            ),
+            zh="从左到右绘制柱形，为较长的名称留出空间。",
+        ),
+        alias=MultilingualString(
+            en="Horizontal bars",
+            es="Barras horizontales",
+            pt="Barras horizontais",
+            de="Horizontale Balken",
+            zh="水平柱形",
+        ),
+    ) = False  # type: ignore
+    bar_order: schema_field(
+        enum_field(
+            [e.value for e in BarOrder],
+            labels={
+                BarOrder.DATA.value: MultilingualString(
+                    en="Order of the data",
+                    es="Orden de los datos",
+                    pt="Ordem dos dados",
+                    de="Reihenfolge der Daten",
+                    zh="数据中的顺序",
+                ),
+                BarOrder.LARGEST.value: MultilingualString(
+                    en="Largest first",
+                    es="Mayor primero",
+                    pt="Maior primeiro",
+                    de="Größte zuerst",
+                    zh="从大到小",
+                ),
+                BarOrder.SMALLEST.value: MultilingualString(
+                    en="Smallest first",
+                    es="Menor primero",
+                    pt="Menor primeiro",
+                    de="Kleinste zuerst",
+                    zh="从小到大",
+                ),
+            },
+        ),
+        BarOrder.DATA.value,
+        description=MultilingualString(
+            en=(
+                "Order of the bars of a categorical column. The bars of a numeric "
+                "column always follow its values."
+            ),
+            es=(
+                "Orden de las barras de una columna categórica. Las barras de una "
+                "columna numérica siempre siguen sus valores."
+            ),
+            pt=(
+                "Ordem das barras de uma coluna categórica. As barras de uma coluna "
+                "numérica seguem sempre os seus valores."
+            ),
+            de=(
+                "Reihenfolge der Balken einer kategorischen Spalte. Die Balken einer "
+                "numerischen Spalte folgen immer ihren Werten."
+            ),
+            zh="类别列的柱形顺序。数值列的柱形始终按其数值排列。",
+        ),
+        alias=MultilingualString(
+            en="Bar order",
+            es="Orden de las barras",
+            pt="Ordem das barras",
+            de="Reihenfolge der Balken",
+            zh="柱形顺序",
+        ),
+    ) = BarOrder.DATA.value  # type: ignore
 
 
 class HistogramPlotExplorer(DistributionExplorer):
@@ -362,6 +451,11 @@ class HistogramPlotExplorer(DistributionExplorer):
             the bars. Defaults to None.
             pattern_column (str, optional): Name of the column that gives
             the bars their pattern. Defaults to None.
+            horizontal (bool, optional): Draw the bars from left to right.
+            Defaults to False.
+            bar_order (str, optional): Order of the bars of a categorical
+            column. One of ``"data"``, ``"largest"`` or ``"smallest"``.
+            Defaults to ``"data"``.
         """
         self.nbins: Union[int, None] = kwargs.get("nbins")
         self.histfunc: HistFunc = HistFunc(kwargs.get("histfunc"))
@@ -369,6 +463,8 @@ class HistogramPlotExplorer(DistributionExplorer):
         self.weight_column: Optional[str] = kwargs.get("weight_column")
         self.color_column: Optional[str] = kwargs.get("color_column")
         self.pattern_column: Optional[str] = kwargs.get("pattern_column")
+        self.horizontal: bool = bool(kwargs.get("horizontal", False))
+        self.bar_order: BarOrder = BarOrder(kwargs.get("bar_order", "data"))
         super().__init__(**kwargs)
 
     def launch_exploration(self, dataset: "DashAIDataset", explorer_info: Explorer):
@@ -393,16 +489,33 @@ class HistogramPlotExplorer(DistributionExplorer):
         -------
         plotly.graph_objects.Figure
             An interactive histogram figure.
+
+        Raises
+        ------
+        ValueError
+            If the bars of a numeric column are asked to be sorted by size.
         """
         import plotly.express as px
 
         _df = dataset.to_pandas()
         columns = [col["columnName"] for col in explorer_info.columns]
 
+        sorts = self.bar_order != BarOrder.DATA
+        if sorts and not isinstance(dataset.types.get(columns[0]), Categorical):
+            raise ValueError(
+                f"The bars of the numeric column '{columns[0]}' follow its values, so "
+                "they cannot be sorted by size. Choose a categorical column or keep "
+                "the order of the data."
+            )
+
+        axes = (
+            {"y": columns[0], "x": self.weight_column, "orientation": "h"}
+            if self.horizontal
+            else {"x": columns[0], "y": self.weight_column}
+        )
         fig = px.histogram(
             _df,
-            x=columns[0],
-            y=self.weight_column,
+            **axes,
             nbins=self.nbins,
             histnorm=self.histnorm.value or None,
             histfunc=self.histfunc.value,
@@ -415,40 +528,78 @@ class HistogramPlotExplorer(DistributionExplorer):
             self._label_weighted_axis(fig)
         elif self.histfunc != HistFunc.COUNT:
             count_label = self.histnorm.value or HistFunc.COUNT.value
-            plotly_label = fig.layout.yaxis.title.text
-            fig.update_yaxes(title_text=count_label)
+            size, size_axis = self._size_axis(fig)
+            plotly_label = size_axis.title.text
+            size_axis.title.text = count_label
             fig.for_each_trace(
                 lambda trace: trace.update(
                     hovertemplate=trace.hovertemplate.replace(
-                        f"{plotly_label}=%{{y}}", f"{count_label}=%{{y}}"
+                        f"{plotly_label}=%{{{size}}}", f"{count_label}=%{{{size}}}"
                     )
                 )
             )
+
+        if sorts:
+            self._sort_bars(fig)
 
         if explorer_info.name is not None and explorer_info.name != "":
             fig.update_layout(title=f"{explorer_info.name}")
 
         return fig
 
-    def _label_weighted_axis(self, fig: Any) -> None:
-        """Replace the y labels plotly builds for a weighted histogram.
+    def _size_axis(self, fig: Any) -> Tuple[str, Any]:
+        """Return the axis that measures the bars.
 
         Parameters
         ----------
         fig : plotly.graph_objects.Figure
-            Histogram built with the weight column as ``y``. Its y axis title
+            Histogram built with or without horizontal bars.
+
+        Returns
+        -------
+        Tuple[str, Any]
+            The letter of the axis and the axis itself.
+        """
+        if self.horizontal:
+            return "x", fig.layout.xaxis
+        return "y", fig.layout.yaxis
+
+    def _sort_bars(self, fig: Any) -> None:
+        """Sort the bars by their size, all colors and patterns together.
+
+        Parameters
+        ----------
+        fig : plotly.graph_objects.Figure
+            Histogram of a categorical column. The first bar is the one on the
+            left, or the one on top when the bars are horizontal.
+        """
+        rises = (self.bar_order == BarOrder.SMALLEST) != self.horizontal
+        update = fig.update_yaxes if self.horizontal else fig.update_xaxes
+        update(
+            type="category",
+            categoryorder="total ascending" if rises else "total descending",
+        )
+
+    def _label_weighted_axis(self, fig: Any) -> None:
+        """Replace the size labels plotly builds for a weighted histogram.
+
+        Parameters
+        ----------
+        fig : plotly.graph_objects.Figure
+            Histogram that measures the weight column. The title of that axis
             and the hover text of every trace get the label from
             ``weighted_axis_label``.
         """
         label = weighted_axis_label(
             self.histfunc, self.histnorm, str(self.weight_column)
         )
-        plotly_hover = f"<br>{fig.layout.yaxis.title.text or ''}=%{{y}}"
-        fig.update_yaxes(title_text=label)
+        size, size_axis = self._size_axis(fig)
+        plotly_name = size_axis.title.text or ""
+        size_axis.title.text = label
         for trace in fig.data:
             if trace.hovertemplate:
                 trace.hovertemplate = trace.hovertemplate.replace(
-                    plotly_hover, f"<br>{label}=%{{y}}"
+                    f"{plotly_name}=%{{{size}}}", f"{label}=%{{{size}}}"
                 )
 
     def save_notebook(
