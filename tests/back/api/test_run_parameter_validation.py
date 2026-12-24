@@ -190,6 +190,103 @@ def test_update_completes_parameters_and_optimizer_parameters(client, session_id
     assert run["optimizer_parameters"] == _optuna_defaults()
 
 
+@pytest.mark.parametrize(
+    ("optimizer", "optimizer_parameters", "reason"),
+    [
+        ("OptunaOptimizer", {"n_trials": 0}, "n_trials: Input should be greater"),
+        ("OptunaOptimizer", {"n_trials": "abc"}, "n_trials: Input should be a valid"),
+        ("OptunaOptimizer", {"sampler": "tpe"}, "sampler: tpe is not in the enum"),
+        ("HyperOptOptimizer", {"trials": 3}, "trials: HyperOptOptimizer has no such"),
+        ("NoSuchOptimizer", {}, "Unknown optimizer 'NoSuchOptimizer'"),
+        ("SVC", {}, "Unknown optimizer 'SVC'"),
+    ],
+)
+def test_invalid_optimizer_parameters_are_refused(
+    client, session_id, optimizer, optimizer_parameters, reason
+):
+    body = {
+        "model_session_id": session_id,
+        "model_name": "DecisionTreeClassifier",
+        "name": "bad optimizer",
+        "parameters": {},
+        "optimizer_name": optimizer,
+        "optimizer_parameters": optimizer_parameters,
+        "goal_metric": "Accuracy",
+    }
+    created = client.post("/api/v1/run/", json=body)
+    assert created.status_code == 422, created.text
+    assert reason in created.json()["detail"]
+
+    run = _create_run(client, session_id, {}, "keeps its optimizer").json()
+    updated = client.patch(
+        f"/api/v1/run/{run['id']}",
+        json={"optimizer": optimizer, "optimizer_parameters": optimizer_parameters},
+    )
+    assert updated.status_code == 422, updated.text
+    assert reason in updated.json()["detail"]
+    stored = client.get(f"/api/v1/run/{run['id']}").json()
+    assert stored["optimizer_name"] == "OptunaOptimizer"
+    assert stored["optimizer_parameters"] == run["optimizer_parameters"]
+
+
+@pytest.mark.parametrize(
+    ("sent", "expected"),
+    [
+        ({}, {"n_trials": 10, "sampler": "tpe"}),
+        (
+            {"optimizer_parameters": {"n_trials": 4}},
+            {"n_trials": 4, "sampler": "tpe"},
+        ),
+        # A client that sends back what the run had for its other optimizer.
+        (
+            {
+                "optimizer_parameters": {
+                    "n_trials": 4,
+                    "sampler": "rand",
+                    "pruner": "None",
+                }
+            },
+            {"n_trials": 4, "sampler": "rand"},
+        ),
+    ],
+    ids=["only_the_optimizer", "some_parameters", "a_parameter_of_the_old_one"],
+)
+def test_changing_the_optimizer_drops_the_parameters_of_the_old_one(
+    client, session_id, sent, expected
+):
+    run = _create_run(client, session_id, {}, "changes optimizer").json()
+
+    response = client.patch(
+        f"/api/v1/run/{run['id']}", json={"optimizer": "HyperOptOptimizer", **sent}
+    )
+
+    assert response.status_code == 200, response.text
+    assert response.json()["optimizer_name"] == "HyperOptOptimizer"
+    assert response.json()["optimizer_parameters"] == expected
+
+
+def test_sending_the_same_optimizer_keeps_its_parameters(client, session_id):
+    run = _create_run(client, session_id, {}, "same optimizer").json()
+    assert run["optimizer_parameters"]["n_trials"] == 1
+
+    response = client.patch(
+        f"/api/v1/run/{run['id']}", json={"optimizer": "OptunaOptimizer"}
+    )
+
+    assert response.status_code == 200, response.text
+    assert response.json()["optimizer_parameters"] == run["optimizer_parameters"]
+
+
+def test_clearing_the_optimizer_drops_its_parameters(client, session_id):
+    run = _create_run(client, session_id, {}, "no longer searches").json()
+
+    response = client.patch(f"/api/v1/run/{run['id']}", json={"optimizer": ""})
+
+    assert response.status_code == 200, response.text
+    assert response.json()["optimizer_name"] == ""
+    assert response.json()["optimizer_parameters"] == {}
+
+
 def test_a_value_the_old_default_allowed_is_now_refused(client, session_id):
     response = _create_run(client, session_id, {"min_samples_split": 1}, "old")
 

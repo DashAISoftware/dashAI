@@ -3,6 +3,7 @@ from collections import namedtuple
 from kink import di
 
 from DashAI.back.core.schema_fields.search_space import SEARCH_DTYPE_KEY
+from DashAI.back.core.schema_fields.typed_values import typed_value
 from DashAI.back.metrics.base_metric import BaseMetric
 from DashAI.back.metrics.classification_metric import ClassificationMetric
 
@@ -23,11 +24,23 @@ def _search_space_of(field_schema: dict, value: dict) -> _Space:
     An interval hands the optimizer a ``(low, high)`` pair; a set of options
     hands it the options. Both land in the same slot of the tuple the
     optimizers consume, so nothing downstream changes shape.
+
+    An integer field whose stored interval has a fractional bound is searched
+    as a decimal. The schema refuses such an interval today, so the run was
+    stored when the field took a fraction (``min_samples_split`` of
+    GradientBoostingR, between 0.1 and 1 of the samples). Drawn as integers,
+    that interval only gives 0 and 1, which the library rejects; drawn as
+    decimals, it is the search the run was created with.
     """
     dtype = field_schema.get(SEARCH_DTYPE_KEY) or field_schema.get("type")
     if dtype == "categorical":
         return _Space(value.get("choices"), dtype)
-    return _Space((value.get("lower_bound"), value.get("upper_bound")), dtype)
+    bounds = (value.get("lower_bound"), value.get("upper_bound"))
+    if dtype == "integer" and any(
+        isinstance(bound, float) and not bound.is_integer() for bound in bounds
+    ):
+        dtype = "number"
+    return _Space(bounds, dtype)
 
 
 class ModelFactory:
@@ -115,6 +128,10 @@ class ModelFactory:
         and collect references to optimizable parameters
         including their ranges.
 
+        Each value is given the type its schema field declares first
+        (``typed_value``): a run stored from the browser holds 1 where the
+        library needs 1.0.
+
         Parameters
         ----------
         model_class : type
@@ -139,8 +156,11 @@ class ModelFactory:
         # Instantiate main model without calling __init__
         model_instance = model_class.__new__(model_class)
 
+        schema = getattr(model_class, "SCHEMA", None)
         for key, val in parameters.items():
-            fixed_val, refs = self._process_param(model_instance, key, val)
+            fixed_val, refs = self._process_param(
+                model_instance, key, typed_value(schema, key, val)
+            )
             fixed_params[key] = fixed_val
             optimizable_refs.extend(refs)
 

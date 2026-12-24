@@ -65,16 +65,20 @@ def _iter_value(
     if not (isinstance(value, dict) and "component" in value):
         return
 
-    parent_component_name = value["component"]
-    inner = value.get("params", {}).get("comp", {})
+    params = value.get("params")
+    if not isinstance(params, dict):
+        params = {}
+    inner = params.get("comp", {})
     if inner == {}:
-        name = parent_component_name
-        params = value.get("params", {})
-    else:
+        name = value["component"]
+    elif isinstance(inner, dict):
         name = inner.get("component")
         params = inner.get("params", {})
+    else:
+        # Not a selection: the parameter check is what reports it.
+        return
 
-    if name:
+    if name and isinstance(name, str):
         yield name, parent
     if isinstance(params, dict):
         for sub_value in params.values():

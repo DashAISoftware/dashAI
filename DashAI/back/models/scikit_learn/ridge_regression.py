@@ -26,10 +26,10 @@ class RidgeRegressionSchema(BaseSchema):
     """
 
     alpha: search_space(
-        int_field(ge=1),
-        fixed=1,
-        low=1,
-        high=10,
+        float_field(ge=1.0),
+        fixed=1.0,
+        low=1.0,
+        high=10.0,
         description=MultilingualString(
             en=(
                 "Regularization strength; must be a positive float. "
