@@ -173,7 +173,7 @@ class RandomForestRegressionSchema(BaseSchema):
                 enum_field(enum=["sqrt", "log2"]),
             )
         ),
-        fixed="sqrt",
+        fixed=1.0,
         description=MultilingualString(
             en=("The number of features to consider when looking for the best split."),
             es=(
@@ -196,7 +196,7 @@ class RandomForestRegressionSchema(BaseSchema):
     )  # type: ignore
 
     max_leaf_nodes: search_space(
-        none_type(int_field(ge=1)),
+        none_type(int_field(ge=2)),
         fixed=None,
         low=2,
         high=255,

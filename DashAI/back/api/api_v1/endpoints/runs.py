@@ -33,7 +33,10 @@ from DashAI.back.dependencies.database.models import (
 )
 from DashAI.back.dependencies.downloads.nested import missing_downloads
 from DashAI.back.metrics.base_metric import cannot_be_optimized
-from DashAI.back.models.parameter_validation import run_parameter_errors
+from DashAI.back.models.parameter_validation import (
+    complete_parameters,
+    run_parameter_errors,
+)
 
 if TYPE_CHECKING:
     from sqlalchemy.orm import sessionmaker
@@ -673,6 +676,13 @@ async def upload_run(
         If the session's task does not offer the model (HTTP 422).
     HTTPException
         If a parameter is not valid for the model's schema (HTTP 422).
+
+    Notes
+    -----
+    The run is stored with ``parameters`` and ``optimizer_parameters``
+    completed: a parameter left out takes the default the model's (or the
+    optimizer's) schema declares, so the run names every value it trains
+    with.
     """
     with session_factory() as db:
         try:
@@ -709,6 +719,12 @@ async def upload_run(
                     detail=f"Unknown model '{params.model_name}'",
                 )
             entry = component_registry[params.model_name]
+            parameters = complete_parameters(
+                params.model_name, params.parameters, component_registry
+            )
+            optimizer_parameters = _complete_optimizer_parameters(
+                component_registry, params.optimizer_name, params.optimizer_parameters
+            )
             if getattr(
                 entry["class"], "REQUIRES_DOWNLOAD", False
             ) and not component_registry.refresh_download_status(params.model_name):
@@ -729,7 +745,7 @@ async def upload_run(
                 )
             # A parameter may select another component (e.g. a classifier) that
             # itself needs downloading; block until every nested one is present.
-            nested_missing = missing_downloads(params.parameters, component_registry)
+            nested_missing = missing_downloads(parameters, component_registry)
             if nested_missing:
                 names = ", ".join(m["name"] for m in nested_missing)
                 raise HTTPException(
@@ -758,7 +774,7 @@ async def upload_run(
                         f"{task_name}."
                     ),
                 )
-            _check_parameters(component_registry, params.model_name, params.parameters)
+            _check_parameters(component_registry, params.model_name, parameters)
             _check_goal_metric(
                 component_registry,
                 task_name,
@@ -769,14 +785,14 @@ async def upload_run(
                 component_registry[params.model_name]["class"],
                 model_session,
                 component_registry[task_name]["class"](),
-                params.parameters,
+                parameters,
             )
             run = Run(
                 model_session_id=params.model_session_id,
                 model_name=params.model_name,
-                parameters=params.parameters,
+                parameters=parameters,
                 optimizer_name=params.optimizer_name,
-                optimizer_parameters=params.optimizer_parameters,
+                optimizer_parameters=optimizer_parameters,
                 goal_metric=params.goal_metric,
                 name=params.name,
                 description=params.description,
@@ -832,10 +848,21 @@ def _check_exogenous_requirement(model_class, model_session, task, parameters) -
     )
 
 
+def _complete_optimizer_parameters(component_registry, optimizer_name, parameters):
+    """An optimizer's parameters with what they leave out set to its defaults.
+
+    A run without a search (no optimizer name) keeps them as given.
+    """
+    if not optimizer_name:
+        return parameters
+    return complete_parameters(optimizer_name, parameters or {}, component_registry)
+
+
 def _check_parameters(component_registry, model_name, parameters) -> None:
     """Refuse parameters the model's schema does not accept.
 
-    Parameters left out are not checked, the model falls back to its defaults.
+    The callers complete the parameters first, so the defaults filled in are
+    checked along with the values given.
 
     Raises
     ------
@@ -978,6 +1005,13 @@ async def update_run(
         If no parameters passed.
     HTTPException
         If a parameter is not valid for the run's model schema (HTTP 422).
+
+    Notes
+    -----
+    New ``parameters`` replace the old ones whole and are completed with the
+    model's defaults, as on creation. When the optimizer or its parameters
+    change, the run's optimizer parameters are completed with the defaults
+    of the run's optimizer.
     """
     with session_factory() as db:
         try:
@@ -986,8 +1020,12 @@ async def update_run(
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND, detail="Run not found"
                 )
-            if params.parameters is not None and run.model_name in component_registry:
-                _check_parameters(component_registry, run.model_name, params.parameters)
+            parameters = params.parameters
+            if parameters is not None and run.model_name in component_registry:
+                parameters = complete_parameters(
+                    run.model_name, parameters, component_registry
+                )
+                _check_parameters(component_registry, run.model_name, parameters)
 
             # apply updates
             stale_files = []
@@ -995,8 +1033,8 @@ async def update_run(
                 run.name = params.run_name
             if params.run_description is not None:
                 run.description = params.run_description
-            if params.parameters is not None:
-                run.parameters = params.parameters
+            if parameters is not None:
+                run.parameters = parameters
                 stale_files += reset_run(run)
             if params.optimizer is not None:
                 run.optimizer_name = params.optimizer
@@ -1004,6 +1042,10 @@ async def update_run(
             if params.optimizer_parameters is not None:
                 run.optimizer_parameters = params.optimizer_parameters
                 stale_files += reset_run(run)
+            if params.optimizer is not None or params.optimizer_parameters is not None:
+                run.optimizer_parameters = _complete_optimizer_parameters(
+                    component_registry, run.optimizer_name, run.optimizer_parameters
+                )
             if params.goal_metric is not None:
                 run.goal_metric = params.goal_metric
             # `nested` is nullable, so None is also how the client asks to drop

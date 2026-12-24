@@ -6,6 +6,7 @@ from DashAI.back.core.schema_fields import (
     float_field,
     int_field,
     none_type,
+    schema_field,
     search_space,
     union_type,
 )
@@ -27,7 +28,7 @@ class DecisionTreeClassifierSchema(BaseSchema):
 
     criterion: search_space(
         enum_field(enum=["entropy", "gini", "log_loss"]),
-        fixed="entropy",
+        fixed="gini",
         description=MultilingualString(
             en=(
                 "The function to measure the quality of a split. Supported criteria "
@@ -59,8 +60,8 @@ class DecisionTreeClassifierSchema(BaseSchema):
         ),
     )  # type: ignore
     max_depth: search_space(
-        int_field(ge=1),
-        fixed=1,
+        none_type(int_field(ge=1)),
+        fixed=None,
         low=1,
         high=10,
         description=MultilingualString(
@@ -101,9 +102,9 @@ class DecisionTreeClassifierSchema(BaseSchema):
         ),
     )  # type: ignore
     min_samples_split: search_space(
-        int_field(ge=1),
-        fixed=1,
-        low=1,
+        int_field(ge=2),
+        fixed=2,
+        low=2,
         high=5,
         description=MultilingualString(
             en="The minimum number of samples required to split an internal node.",
@@ -211,6 +212,40 @@ class DecisionTreeClassifierSchema(BaseSchema):
             pt="Peso da classe",
             de="Klassengewicht",
             zh="类别权重",
+        ),
+    )  # type: ignore
+    random_state: schema_field(
+        none_type(int_field(ge=0)),
+        placeholder=None,
+        description=MultilingualString(
+            en=(
+                "The seed of the pseudorandom number generator. Pass an int for "
+                "reproducible output, or None to not set a specific seed."
+            ),
+            es=(
+                "La semilla del generador de números pseudoaleatorios. Pase un int "
+                "para salida reproducible, o None para no fijar una semilla."
+            ),
+            pt=(
+                "A semente do gerador de números pseudoaleatórios. Passe um int para "
+                "saída reproduzível, ou None para não definir uma semente específica."
+            ),
+            de=(
+                "Der Startwert des Pseudozufallszahlengenerators. Übergeben Sie eine "
+                "ganze Zahl für reproduzierbare Ausgaben oder None für keinen "
+                "bestimmten Startwert."
+            ),
+            zh=(
+                "伪随机数生成器的种子。传入整数可获得可复现的输出，"
+                "传入 None 则不设置特定种子。"
+            ),
+        ),
+        alias=MultilingualString(
+            en="Random state",
+            es="Estado aleatorio",
+            pt="Estado aleatório",
+            de="Zufallszustand",
+            zh="随机状态",
         ),
     )  # type: ignore
 

@@ -23,7 +23,7 @@ class DistilBertTransformerSchema(BaseSchema):
 
     num_train_epochs: schema_field(
         int_field(ge=1),
-        placeholder=1,
+        placeholder=3,
         description=MultilingualString(
             en="Total number of training epochs to perform.",
             es="Número total de épocas de entrenamiento a realizar.",
@@ -41,7 +41,7 @@ class DistilBertTransformerSchema(BaseSchema):
     )  # type: ignore
     batch_size: schema_field(
         int_field(ge=1),
-        placeholder=16,
+        placeholder=8,
         description=MultilingualString(
             en="The batch size per GPU/TPU core/CPU for training",
             es="El tamaño de lote por núcleo GPU/TPU/CPU para entrenamiento",
@@ -59,7 +59,7 @@ class DistilBertTransformerSchema(BaseSchema):
     )  # type: ignore
     learning_rate: schema_field(
         float_field(ge=0.0),
-        placeholder=3e-5,
+        placeholder=5e-5,
         description=MultilingualString(
             en="The initial learning rate for AdamW optimizer",
             es="La tasa de aprendizaje inicial para el optimizador AdamW",
@@ -103,7 +103,7 @@ class DistilBertTransformerSchema(BaseSchema):
     )  # type: ignore
     weight_decay: schema_field(
         float_field(ge=0.0),
-        placeholder=0.01,
+        placeholder=0.0,
         description=MultilingualString(
             en=(
                 "Weight decay is a regularization technique used in training "
