@@ -193,6 +193,8 @@ STANDARD_TERMS = frozenset(
         "Under-Sampler",
         "Wahr-Werte",
         "Wilcoxon-Vorzeichen-Rang-Test",
+        "X-Achse",
+        "Y-Achse",
         "Z-Score-Normalisierung",
         "Z-score",
         "Z-score标准化",
