@@ -59,7 +59,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -182,7 +182,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#EF553B",
+     "color": "#ff9800",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -305,7 +305,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#00cc96",
+     "color": "#66bb6a",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -464,7 +464,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -587,7 +587,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#EF553B",
+     "color": "#ff9800",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -710,7 +710,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#00cc96",
+     "color": "#66bb6a",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -869,7 +869,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -992,7 +992,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -1115,7 +1115,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -1351,7 +1351,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -1474,7 +1474,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -1597,7 +1597,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -1830,7 +1830,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -1953,7 +1953,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -2076,7 +2076,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -2315,7 +2315,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -2438,7 +2438,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -2561,7 +2561,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -2797,7 +2797,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -2838,7 +2838,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#EF553B",
+     "color": "#ff9800",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -2873,7 +2873,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#00cc96",
+     "color": "#66bb6a",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -2900,7 +2900,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#ab63fa",
+     "color": "#ab47bc",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -2931,7 +2931,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#FFA15A",
+     "color": "#ef5350",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -2974,7 +2974,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#19d3f3",
+     "color": "#26a69a",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3009,7 +3009,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#FF6692",
+     "color": "#8d6e63",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3038,7 +3038,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#B6E880",
+     "color": "#1A5FA3",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3071,7 +3071,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#FF97FF",
+     "color": "#42a5f5",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3096,7 +3096,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#FECB52",
+     "color": "#78909c",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3133,7 +3133,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#636efa",
+     "color": "#995b00",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3172,7 +3172,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#EF553B",
+     "color": "#3d7040",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3203,7 +3203,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#00cc96",
+     "color": "#672b71",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3240,7 +3240,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#ab63fa",
+     "color": "#8f3230",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3265,7 +3265,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#FFA15A",
+     "color": "#17645c",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3290,7 +3290,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#19d3f3",
+     "color": "#55423b",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3315,7 +3315,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#FF6692",
+     "color": "#ffcc80",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3352,7 +3352,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#B6E880",
+     "color": "#b2ddb4",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3383,7 +3383,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#FF97FF",
+     "color": "#d5a3de",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3416,7 +3416,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#FECB52",
+     "color": "#f7a9a8",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3457,7 +3457,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#636efa",
+     "color": "#92d2cc",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3484,7 +3484,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#EF553B",
+     "color": "#c6b6b1",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3513,7 +3513,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#00cc96",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3548,7 +3548,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#ab63fa",
+     "color": "#ff9800",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3583,7 +3583,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#FFA15A",
+     "color": "#66bb6a",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3618,7 +3618,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#19d3f3",
+     "color": "#ab47bc",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3657,7 +3657,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#FF6692",
+     "color": "#ef5350",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3688,7 +3688,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#B6E880",
+     "color": "#26a69a",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3717,7 +3717,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#FF97FF",
+     "color": "#8d6e63",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3742,7 +3742,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#FECB52",
+     "color": "#1A5FA3",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3767,7 +3767,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#636efa",
+     "color": "#42a5f5",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3792,7 +3792,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#EF553B",
+     "color": "#78909c",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3821,7 +3821,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#00cc96",
+     "color": "#995b00",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3852,7 +3852,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#ab63fa",
+     "color": "#3d7040",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3877,7 +3877,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#FFA15A",
+     "color": "#672b71",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -3976,7 +3976,7 @@
      "shape": "hv"
     },
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "mode": "lines",
@@ -4330,7 +4330,7 @@
     "hovertemplate": "Species=Iris-setosa<br>SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "Iris-setosa",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": ""
      }
@@ -4400,7 +4400,7 @@
     "hovertemplate": "Species=Iris-versicolor<br>SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "Iris-versicolor",
     "marker": {
-     "color": "#EF553B",
+     "color": "#ff9800",
      "pattern": {
       "shape": ""
      }
@@ -4470,7 +4470,7 @@
     "hovertemplate": "Species=Iris-virginica<br>SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "Iris-virginica",
     "marker": {
-     "color": "#00cc96",
+     "color": "#66bb6a",
      "pattern": {
       "shape": ""
      }
@@ -4576,7 +4576,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.1",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": ""
      }
@@ -4605,7 +4605,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.9",
     "marker": {
-     "color": "#EF553B",
+     "color": "#ff9800",
      "pattern": {
       "shape": ""
      }
@@ -4631,7 +4631,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.7",
     "marker": {
-     "color": "#00cc96",
+     "color": "#66bb6a",
      "pattern": {
       "shape": ""
      }
@@ -4653,7 +4653,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.6",
     "marker": {
-     "color": "#ab63fa",
+     "color": "#ab47bc",
      "pattern": {
       "shape": ""
      }
@@ -4677,7 +4677,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.0",
     "marker": {
-     "color": "#FFA15A",
+     "color": "#ef5350",
      "pattern": {
       "shape": ""
      }
@@ -4707,7 +4707,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.4",
     "marker": {
-     "color": "#19d3f3",
+     "color": "#26a69a",
      "pattern": {
       "shape": ""
      }
@@ -4733,7 +4733,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.4",
     "marker": {
-     "color": "#FF6692",
+     "color": "#8d6e63",
      "pattern": {
       "shape": ""
      }
@@ -4756,7 +4756,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.8",
     "marker": {
-     "color": "#B6E880",
+     "color": "#1A5FA3",
      "pattern": {
       "shape": ""
      }
@@ -4781,7 +4781,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.3",
     "marker": {
-     "color": "#FF97FF",
+     "color": "#42a5f5",
      "pattern": {
       "shape": ""
      }
@@ -4802,7 +4802,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.8",
     "marker": {
-     "color": "#FECB52",
+     "color": "#78909c",
      "pattern": {
       "shape": ""
      }
@@ -4829,7 +4829,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.7",
     "marker": {
-     "color": "#636efa",
+     "color": "#995b00",
      "pattern": {
       "shape": ""
      }
@@ -4857,7 +4857,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.2",
     "marker": {
-     "color": "#EF553B",
+     "color": "#3d7040",
      "pattern": {
       "shape": ""
      }
@@ -4881,7 +4881,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.5",
     "marker": {
-     "color": "#00cc96",
+     "color": "#672b71",
      "pattern": {
       "shape": ""
      }
@@ -4908,7 +4908,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.5",
     "marker": {
-     "color": "#ab63fa",
+     "color": "#8f3230",
      "pattern": {
       "shape": ""
      }
@@ -4929,7 +4929,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.3",
     "marker": {
-     "color": "#FFA15A",
+     "color": "#17645c",
      "pattern": {
       "shape": ""
      }
@@ -4950,7 +4950,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.0",
     "marker": {
-     "color": "#19d3f3",
+     "color": "#55423b",
      "pattern": {
       "shape": ""
      }
@@ -4971,7 +4971,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.4",
     "marker": {
-     "color": "#FF6692",
+     "color": "#ffcc80",
      "pattern": {
       "shape": ""
      }
@@ -4998,7 +4998,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.9",
     "marker": {
-     "color": "#B6E880",
+     "color": "#b2ddb4",
      "pattern": {
       "shape": ""
      }
@@ -5022,7 +5022,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.5",
     "marker": {
-     "color": "#FF97FF",
+     "color": "#d5a3de",
      "pattern": {
       "shape": ""
      }
@@ -5047,7 +5047,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.3",
     "marker": {
-     "color": "#FECB52",
+     "color": "#f7a9a8",
      "pattern": {
       "shape": ""
      }
@@ -5076,7 +5076,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.6",
     "marker": {
-     "color": "#636efa",
+     "color": "#92d2cc",
      "pattern": {
       "shape": ""
      }
@@ -5098,7 +5098,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.9",
     "marker": {
-     "color": "#EF553B",
+     "color": "#c6b6b1",
      "pattern": {
       "shape": ""
      }
@@ -5121,7 +5121,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.0",
     "marker": {
-     "color": "#00cc96",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": ""
      }
@@ -5147,7 +5147,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.1",
     "marker": {
-     "color": "#ab63fa",
+     "color": "#ff9800",
      "pattern": {
       "shape": ""
      }
@@ -5173,7 +5173,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.6",
     "marker": {
-     "color": "#FFA15A",
+     "color": "#66bb6a",
      "pattern": {
       "shape": ""
      }
@@ -5199,7 +5199,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.7",
     "marker": {
-     "color": "#19d3f3",
+     "color": "#ab47bc",
      "pattern": {
       "shape": ""
      }
@@ -5227,7 +5227,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.2",
     "marker": {
-     "color": "#FF6692",
+     "color": "#ef5350",
      "pattern": {
       "shape": ""
      }
@@ -5251,7 +5251,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.8",
     "marker": {
-     "color": "#B6E880",
+     "color": "#26a69a",
      "pattern": {
       "shape": ""
      }
@@ -5274,7 +5274,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.1",
     "marker": {
-     "color": "#FF97FF",
+     "color": "#8d6e63",
      "pattern": {
       "shape": ""
      }
@@ -5295,7 +5295,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.6",
     "marker": {
-     "color": "#FECB52",
+     "color": "#1A5FA3",
      "pattern": {
       "shape": ""
      }
@@ -5316,7 +5316,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.3",
     "marker": {
-     "color": "#636efa",
+     "color": "#42a5f5",
      "pattern": {
       "shape": ""
      }
@@ -5337,7 +5337,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.2",
     "marker": {
-     "color": "#EF553B",
+     "color": "#78909c",
      "pattern": {
       "shape": ""
      }
@@ -5360,7 +5360,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.7",
     "marker": {
-     "color": "#00cc96",
+     "color": "#995b00",
      "pattern": {
       "shape": ""
      }
@@ -5384,7 +5384,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.4",
     "marker": {
-     "color": "#ab63fa",
+     "color": "#3d7040",
      "pattern": {
       "shape": ""
      }
@@ -5405,7 +5405,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.9",
     "marker": {
-     "color": "#FFA15A",
+     "color": "#672b71",
      "pattern": {
       "shape": ""
      }
@@ -5500,7 +5500,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": ""
      }
@@ -5703,7 +5703,7 @@
     "hovertemplate": "Species=Iris-setosa<br>SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "Iris-setosa",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": ""
      }
@@ -5773,7 +5773,7 @@
     "hovertemplate": "Species=Iris-versicolor<br>SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "Iris-versicolor",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "/"
      }
@@ -5843,7 +5843,7 @@
     "hovertemplate": "Species=Iris-virginica<br>SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "Iris-virginica",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "\\"
      }
@@ -5949,7 +5949,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.1",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": ""
      }
@@ -5978,7 +5978,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.9",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "/"
      }
@@ -6004,7 +6004,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.7",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "\\"
      }
@@ -6026,7 +6026,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.6",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "x"
      }
@@ -6050,7 +6050,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.0",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "+"
      }
@@ -6080,7 +6080,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.4",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "."
      }
@@ -6106,7 +6106,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.4",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": ""
      }
@@ -6129,7 +6129,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.8",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "/"
      }
@@ -6154,7 +6154,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.3",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "\\"
      }
@@ -6175,7 +6175,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.8",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "x"
      }
@@ -6202,7 +6202,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.7",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "+"
      }
@@ -6230,7 +6230,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.2",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "."
      }
@@ -6254,7 +6254,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.5",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": ""
      }
@@ -6281,7 +6281,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.5",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "/"
      }
@@ -6302,7 +6302,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.3",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "\\"
      }
@@ -6323,7 +6323,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.0",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "x"
      }
@@ -6344,7 +6344,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.4",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "+"
      }
@@ -6371,7 +6371,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.9",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "."
      }
@@ -6395,7 +6395,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.5",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": ""
      }
@@ -6420,7 +6420,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.3",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "/"
      }
@@ -6449,7 +6449,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.6",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "\\"
      }
@@ -6471,7 +6471,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.9",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "x"
      }
@@ -6494,7 +6494,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.0",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "+"
      }
@@ -6520,7 +6520,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.1",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "."
      }
@@ -6546,7 +6546,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.6",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": ""
      }
@@ -6572,7 +6572,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.7",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "/"
      }
@@ -6600,7 +6600,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.2",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "\\"
      }
@@ -6624,7 +6624,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.8",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "x"
      }
@@ -6647,7 +6647,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.1",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "+"
      }
@@ -6668,7 +6668,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.6",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "."
      }
@@ -6689,7 +6689,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.3",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": ""
      }
@@ -6710,7 +6710,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.2",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "/"
      }
@@ -6733,7 +6733,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.7",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "\\"
      }
@@ -6757,7 +6757,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.4",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "x"
      }
@@ -6778,7 +6778,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.9",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": "+"
      }
@@ -6873,7 +6873,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>sum of PetalLengthCm=%{y}<extra></extra>",
     "legendgroup": "",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": ""
      }
@@ -7228,7 +7228,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>sum of SepalLengthCm=%{y}<extra></extra>",
     "legendgroup": "",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "pattern": {
       "shape": ""
      }
@@ -10135,43 +10135,15 @@
     "colorscale": [
      [
       0.0,
-      "#0d0887"
+      "#A7C7FF"
      ],
      [
-      0.1111111111111111,
-      "#46039f"
-     ],
-     [
-      0.2222222222222222,
-      "#7201a8"
-     ],
-     [
-      0.3333333333333333,
-      "#9c179e"
-     ],
-     [
-      0.4444444444444444,
-      "#bd3786"
-     ],
-     [
-      0.5555555555555556,
-      "#d8576b"
-     ],
-     [
-      0.6666666666666666,
-      "#ed7953"
-     ],
-     [
-      0.7777777777777778,
-      "#fb9f3a"
-     ],
-     [
-      0.8888888888888888,
-      "#fdca26"
+      0.5,
+      "#2C7AFF"
      ],
      [
       1.0,
-      "#f0f921"
+      "#001C34"
      ]
     ]
    },
@@ -10677,43 +10649,15 @@
     "colorscale": [
      [
       0.0,
-      "#0d0887"
+      "#A7C7FF"
      ],
      [
-      0.1111111111111111,
-      "#46039f"
-     ],
-     [
-      0.2222222222222222,
-      "#7201a8"
-     ],
-     [
-      0.3333333333333333,
-      "#9c179e"
-     ],
-     [
-      0.4444444444444444,
-      "#bd3786"
-     ],
-     [
-      0.5555555555555556,
-      "#d8576b"
-     ],
-     [
-      0.6666666666666666,
-      "#ed7953"
-     ],
-     [
-      0.7777777777777778,
-      "#fb9f3a"
-     ],
-     [
-      0.8888888888888888,
-      "#fdca26"
+      0.5,
+      "#2C7AFF"
      ],
      [
       1.0,
-      "#f0f921"
+      "#001C34"
      ]
     ]
    },
@@ -11712,43 +11656,15 @@
     "colorscale": [
      [
       0.0,
-      "#0d0887"
+      "#A7C7FF"
      ],
      [
-      0.1111111111111111,
-      "#46039f"
-     ],
-     [
-      0.2222222222222222,
-      "#7201a8"
-     ],
-     [
-      0.3333333333333333,
-      "#9c179e"
-     ],
-     [
-      0.4444444444444444,
-      "#bd3786"
-     ],
-     [
-      0.5555555555555556,
-      "#d8576b"
-     ],
-     [
-      0.6666666666666666,
-      "#ed7953"
-     ],
-     [
-      0.7777777777777778,
-      "#fb9f3a"
-     ],
-     [
-      0.8888888888888888,
-      "#fdca26"
+      0.5,
+      "#2C7AFF"
      ],
      [
       1.0,
-      "#f0f921"
+      "#001C34"
      ]
     ]
    },
@@ -12254,43 +12170,15 @@
     "colorscale": [
      [
       0.0,
-      "#0d0887"
+      "#A7C7FF"
      ],
      [
-      0.1111111111111111,
-      "#46039f"
-     ],
-     [
-      0.2222222222222222,
-      "#7201a8"
-     ],
-     [
-      0.3333333333333333,
-      "#9c179e"
-     ],
-     [
-      0.4444444444444444,
-      "#bd3786"
-     ],
-     [
-      0.5555555555555556,
-      "#d8576b"
-     ],
-     [
-      0.6666666666666666,
-      "#ed7953"
-     ],
-     [
-      0.7777777777777778,
-      "#fb9f3a"
-     ],
-     [
-      0.8888888888888888,
-      "#fdca26"
+      0.5,
+      "#2C7AFF"
      ],
      [
       1.0,
-      "#f0f921"
+      "#001C34"
      ]
     ]
    },
@@ -12796,43 +12684,15 @@
     "colorscale": [
      [
       0.0,
-      "#0d0887"
+      "#A7C7FF"
      ],
      [
-      0.1111111111111111,
-      "#46039f"
-     ],
-     [
-      0.2222222222222222,
-      "#7201a8"
-     ],
-     [
-      0.3333333333333333,
-      "#9c179e"
-     ],
-     [
-      0.4444444444444444,
-      "#bd3786"
-     ],
-     [
-      0.5555555555555556,
-      "#d8576b"
-     ],
-     [
-      0.6666666666666666,
-      "#ed7953"
-     ],
-     [
-      0.7777777777777778,
-      "#fb9f3a"
-     ],
-     [
-      0.8888888888888888,
-      "#fdca26"
+      0.5,
+      "#2C7AFF"
      ],
      [
       1.0,
-      "#f0f921"
+      "#001C34"
      ]
     ]
    },
@@ -13480,7 +13340,7 @@
     "hovertemplate": "Species=Iris-setosa<br>%{xaxis.title.text}=%{x}<br>%{yaxis.title.text}=%{y}<extra></extra>",
     "legendgroup": "Iris-setosa",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "name": "Iris-setosa",
@@ -13783,7 +13643,7 @@
     "hovertemplate": "Species=Iris-versicolor<br>%{xaxis.title.text}=%{x}<br>%{yaxis.title.text}=%{y}<extra></extra>",
     "legendgroup": "Iris-versicolor",
     "marker": {
-     "color": "#EF553B",
+     "color": "#ff9800",
      "symbol": "circle"
     },
     "name": "Iris-versicolor",
@@ -14086,7 +13946,7 @@
     "hovertemplate": "Species=Iris-virginica<br>%{xaxis.title.text}=%{x}<br>%{yaxis.title.text}=%{y}<extra></extra>",
     "legendgroup": "Iris-virginica",
     "marker": {
-     "color": "#00cc96",
+     "color": "#66bb6a",
      "symbol": "circle"
     },
     "name": "Iris-virginica",
@@ -14347,7 +14207,7 @@
     "hovertemplate": "Species=Iris-setosa<br>%{xaxis.title.text}=%{x}<br>%{yaxis.title.text}=%{y}<extra></extra>",
     "legendgroup": "Iris-setosa",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "name": "Iris-setosa",
@@ -14592,7 +14452,7 @@
     "hovertemplate": "Species=Iris-versicolor<br>%{xaxis.title.text}=%{x}<br>%{yaxis.title.text}=%{y}<extra></extra>",
     "legendgroup": "Iris-versicolor",
     "marker": {
-     "color": "#EF553B",
+     "color": "#ff9800",
      "symbol": "circle"
     },
     "name": "Iris-versicolor",
@@ -14837,7 +14697,7 @@
     "hovertemplate": "Species=Iris-virginica<br>%{xaxis.title.text}=%{x}<br>%{yaxis.title.text}=%{y}<extra></extra>",
     "legendgroup": "Iris-virginica",
     "marker": {
-     "color": "#00cc96",
+     "color": "#66bb6a",
      "symbol": "circle"
     },
     "name": "Iris-virginica",
@@ -15668,43 +15528,15 @@
     "colorscale": [
      [
       0.0,
-      "#0d0887"
+      "#A7C7FF"
      ],
      [
-      0.1111111111111111,
-      "#46039f"
-     ],
-     [
-      0.2222222222222222,
-      "#7201a8"
-     ],
-     [
-      0.3333333333333333,
-      "#9c179e"
-     ],
-     [
-      0.4444444444444444,
-      "#bd3786"
-     ],
-     [
-      0.5555555555555556,
-      "#d8576b"
-     ],
-     [
-      0.6666666666666666,
-      "#ed7953"
-     ],
-     [
-      0.7777777777777778,
-      "#fb9f3a"
-     ],
-     [
-      0.8888888888888888,
-      "#fdca26"
+      0.5,
+      "#2C7AFF"
      ],
      [
       1.0,
-      "#f0f921"
+      "#001C34"
      ]
     ]
    },
@@ -16357,7 +16189,7 @@
     "hovertemplate": "%{xaxis.title.text}=%{x}<br>%{yaxis.title.text}=%{y}<extra></extra>",
     "legendgroup": "",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "name": "",
@@ -16673,7 +16505,7 @@
     "hovertemplate": "Species=Iris-setosa<br>%{xaxis.title.text}=%{x}<br>%{yaxis.title.text}=%{y}<extra></extra>",
     "legendgroup": "Iris-setosa",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "name": "Iris-setosa",
@@ -16976,7 +16808,7 @@
     "hovertemplate": "Species=Iris-versicolor<br>%{xaxis.title.text}=%{x}<br>%{yaxis.title.text}=%{y}<extra></extra>",
     "legendgroup": "Iris-versicolor",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "diamond"
     },
     "name": "Iris-versicolor",
@@ -17279,7 +17111,7 @@
     "hovertemplate": "Species=Iris-virginica<br>%{xaxis.title.text}=%{x}<br>%{yaxis.title.text}=%{y}<extra></extra>",
     "legendgroup": "Iris-virginica",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "square"
     },
     "name": "Iris-virginica",
@@ -17540,7 +17372,7 @@
     "hovertemplate": "Species=Iris-setosa<br>%{xaxis.title.text}=%{x}<br>%{yaxis.title.text}=%{y}<extra></extra>",
     "legendgroup": "Iris-setosa",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "name": "Iris-setosa",
@@ -17785,7 +17617,7 @@
     "hovertemplate": "Species=Iris-versicolor<br>%{xaxis.title.text}=%{x}<br>%{yaxis.title.text}=%{y}<extra></extra>",
     "legendgroup": "Iris-versicolor",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "diamond"
     },
     "name": "Iris-versicolor",
@@ -18030,7 +17862,7 @@
     "hovertemplate": "Species=Iris-virginica<br>%{xaxis.title.text}=%{x}<br>%{yaxis.title.text}=%{y}<extra></extra>",
     "legendgroup": "Iris-virginica",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "square"
     },
     "name": "Iris-virginica",
@@ -18057,7 +17889,7 @@
     "hovertemplate": "Species=Iris-setosa<br>SepalLengthCm=%{x}<br>SepalWidthCm=%{y}<extra></extra>",
     "legendgroup": "Iris-setosa",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "mode": "markers",
@@ -18176,7 +18008,7 @@
     "hovertemplate": "Species=Iris-versicolor<br>SepalLengthCm=%{x}<br>SepalWidthCm=%{y}<extra></extra>",
     "legendgroup": "Iris-versicolor",
     "marker": {
-     "color": "#EF553B",
+     "color": "#ff9800",
      "symbol": "circle"
     },
     "mode": "markers",
@@ -18295,7 +18127,7 @@
     "hovertemplate": "Species=Iris-virginica<br>SepalLengthCm=%{x}<br>SepalWidthCm=%{y}<extra></extra>",
     "legendgroup": "Iris-virginica",
     "marker": {
-     "color": "#00cc96",
+     "color": "#66bb6a",
      "symbol": "circle"
     },
     "mode": "markers",
@@ -18927,43 +18759,15 @@
     "colorscale": [
      [
       0.0,
-      "#0d0887"
+      "#A7C7FF"
      ],
      [
-      0.1111111111111111,
-      "#46039f"
-     ],
-     [
-      0.2222222222222222,
-      "#7201a8"
-     ],
-     [
-      0.3333333333333333,
-      "#9c179e"
-     ],
-     [
-      0.4444444444444444,
-      "#bd3786"
-     ],
-     [
-      0.5555555555555556,
-      "#d8576b"
-     ],
-     [
-      0.6666666666666666,
-      "#ed7953"
-     ],
-     [
-      0.7777777777777778,
-      "#fb9f3a"
-     ],
-     [
-      0.8888888888888888,
-      "#fdca26"
+      0.5,
+      "#2C7AFF"
      ],
      [
       1.0,
-      "#f0f921"
+      "#001C34"
      ]
     ]
    },
@@ -19001,7 +18805,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>SepalWidthCm=%{y}<extra></extra>",
     "legendgroup": "",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "mode": "markers",
@@ -19352,7 +19156,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>SepalWidthCm=%{y}<br>PetalLengthCm=%{marker.size}<extra></extra>",
     "legendgroup": "",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "size": [
       1.4,
       1.4,
@@ -19858,7 +19662,7 @@
     "hovertemplate": "SepalLengthCm=%{x}<br>SepalWidthCm=%{marker.size}<extra></extra>",
     "legendgroup": "",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "size": [
       3.5,
       3.0,
@@ -20364,7 +20168,7 @@
     "hovertemplate": "Species=Iris-setosa<br>SepalLengthCm=%{x}<br>SepalWidthCm=%{y}<extra></extra>",
     "legendgroup": "Iris-setosa",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "mode": "markers",
@@ -20483,7 +20287,7 @@
     "hovertemplate": "Species=Iris-versicolor<br>SepalLengthCm=%{x}<br>SepalWidthCm=%{y}<extra></extra>",
     "legendgroup": "Iris-versicolor",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "diamond"
     },
     "mode": "markers",
@@ -20602,7 +20406,7 @@
     "hovertemplate": "Species=Iris-virginica<br>SepalLengthCm=%{x}<br>SepalWidthCm=%{y}<extra></extra>",
     "legendgroup": "Iris-virginica",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "square"
     },
     "mode": "markers",
@@ -20756,7 +20560,7 @@
     "hovertemplate": "SepalWidthCm=%{y}<br>SepalLengthCm=%{x}<extra></extra>",
     "legendgroup": "3.5",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "mode": "markers",
@@ -20787,7 +20591,7 @@
     "hovertemplate": "SepalWidthCm=%{y}<br>SepalLengthCm=%{x}<extra></extra>",
     "legendgroup": "3.0",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "diamond"
     },
     "mode": "markers",
@@ -20858,7 +20662,7 @@
     "hovertemplate": "SepalWidthCm=%{y}<br>SepalLengthCm=%{x}<extra></extra>",
     "legendgroup": "3.2",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "square"
     },
     "mode": "markers",
@@ -20903,7 +20707,7 @@
     "hovertemplate": "SepalWidthCm=%{y}<br>SepalLengthCm=%{x}<extra></extra>",
     "legendgroup": "3.1",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "x"
     },
     "mode": "markers",
@@ -20946,7 +20750,7 @@
     "hovertemplate": "SepalWidthCm=%{y}<br>SepalLengthCm=%{x}<extra></extra>",
     "legendgroup": "3.6",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "cross"
     },
     "mode": "markers",
@@ -20971,7 +20775,7 @@
     "hovertemplate": "SepalWidthCm=%{y}<br>SepalLengthCm=%{x}<extra></extra>",
     "legendgroup": "3.9",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "mode": "markers",
@@ -20994,7 +20798,7 @@
     "hovertemplate": "SepalWidthCm=%{y}<br>SepalLengthCm=%{x}<extra></extra>",
     "legendgroup": "3.4",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "diamond"
     },
     "mode": "markers",
@@ -21037,7 +20841,7 @@
     "hovertemplate": "SepalWidthCm=%{y}<br>SepalLengthCm=%{x}<extra></extra>",
     "legendgroup": "2.9",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "square"
     },
     "mode": "markers",
@@ -21076,7 +20880,7 @@
     "hovertemplate": "SepalWidthCm=%{y}<br>SepalLengthCm=%{x}<extra></extra>",
     "legendgroup": "3.7",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "x"
     },
     "mode": "markers",
@@ -21101,7 +20905,7 @@
     "hovertemplate": "SepalWidthCm=%{y}<br>SepalLengthCm=%{x}<extra></extra>",
     "legendgroup": "4.0",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "cross"
     },
     "mode": "markers",
@@ -21122,7 +20926,7 @@
     "hovertemplate": "SepalWidthCm=%{y}<br>SepalLengthCm=%{x}<extra></extra>",
     "legendgroup": "4.4",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "mode": "markers",
@@ -21143,7 +20947,7 @@
     "hovertemplate": "SepalWidthCm=%{y}<br>SepalLengthCm=%{x}<extra></extra>",
     "legendgroup": "3.8",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "diamond"
     },
     "mode": "markers",
@@ -21174,7 +20978,7 @@
     "hovertemplate": "SepalWidthCm=%{y}<br>SepalLengthCm=%{x}<extra></extra>",
     "legendgroup": "3.3",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "square"
     },
     "mode": "markers",
@@ -21205,7 +21009,7 @@
     "hovertemplate": "SepalWidthCm=%{y}<br>SepalLengthCm=%{x}<extra></extra>",
     "legendgroup": "4.1",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "x"
     },
     "mode": "markers",
@@ -21226,7 +21030,7 @@
     "hovertemplate": "SepalWidthCm=%{y}<br>SepalLengthCm=%{x}<extra></extra>",
     "legendgroup": "4.2",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "cross"
     },
     "mode": "markers",
@@ -21247,7 +21051,7 @@
     "hovertemplate": "SepalWidthCm=%{y}<br>SepalLengthCm=%{x}<extra></extra>",
     "legendgroup": "2.3",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "mode": "markers",
@@ -21274,7 +21078,7 @@
     "hovertemplate": "SepalWidthCm=%{y}<br>SepalLengthCm=%{x}<extra></extra>",
     "legendgroup": "2.8",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "diamond"
     },
     "mode": "markers",
@@ -21321,7 +21125,7 @@
     "hovertemplate": "SepalWidthCm=%{y}<br>SepalLengthCm=%{x}<extra></extra>",
     "legendgroup": "2.4",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "square"
     },
     "mode": "markers",
@@ -21346,7 +21150,7 @@
     "hovertemplate": "SepalWidthCm=%{y}<br>SepalLengthCm=%{x}<extra></extra>",
     "legendgroup": "2.7",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "x"
     },
     "mode": "markers",
@@ -21383,7 +21187,7 @@
     "hovertemplate": "SepalWidthCm=%{y}<br>SepalLengthCm=%{x}<extra></extra>",
     "legendgroup": "2.0",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "cross"
     },
     "mode": "markers",
@@ -21404,7 +21208,7 @@
     "hovertemplate": "SepalWidthCm=%{y}<br>SepalLengthCm=%{x}<extra></extra>",
     "legendgroup": "2.2",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "circle"
     },
     "mode": "markers",
@@ -21429,7 +21233,7 @@
     "hovertemplate": "SepalWidthCm=%{y}<br>SepalLengthCm=%{x}<extra></extra>",
     "legendgroup": "2.5",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "diamond"
     },
     "mode": "markers",
@@ -21464,7 +21268,7 @@
     "hovertemplate": "SepalWidthCm=%{y}<br>SepalLengthCm=%{x}<extra></extra>",
     "legendgroup": "2.6",
     "marker": {
-     "color": "#636efa",
+     "color": "#2C7AFF",
      "symbol": "square"
     },
     "mode": "markers",
