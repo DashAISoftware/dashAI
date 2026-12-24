@@ -337,7 +337,7 @@
   "fieldType": {
     "string": "文本",
     "integer": "整数",
-    "number": "浮点数",
+    "number": "小数",
     "array": "列表"
   },
   "listSeparator": "、",

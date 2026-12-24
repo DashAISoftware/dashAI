@@ -359,7 +359,7 @@
   "fieldType": {
     "string": "Texto",
     "integer": "Entero",
-    "number": "Flotante",
+    "number": "Decimal",
     "array": "Lista"
   },
   "listSeparator": ", ",
