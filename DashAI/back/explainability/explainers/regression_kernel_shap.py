@@ -6,6 +6,7 @@ from DashAI.back.core.artifacts import (
     GroupedArtifacts,
     PlotlyArtifact,
 )
+from DashAI.back.core.chart_theme import signed_colors
 from DashAI.back.core.schema_fields import (
     BaseSchema,
     bool_field,
@@ -300,16 +301,12 @@ class RegressionKernelShap(BaseLocalExplainer):
                 data = data.iloc[-max_features:, :]
             data["label"] = data["features"] + "=" + data["values"].map(str)
 
-            colors = [
-                "rgb(231,63,116)" if value >= 0 else "rgb(47,138,196)"
-                for value in data["shap_values"]
-            ]
             fig = go.Figure(
                 go.Bar(
                     x=data["shap_values"],
                     y=data["label"],
                     orientation="h",
-                    marker={"color": colors},
+                    marker={"color": signed_colors(data["shap_values"])},
                     text=data["shap_values"],
                     textposition="auto",
                 )

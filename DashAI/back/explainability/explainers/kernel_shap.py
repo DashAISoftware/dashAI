@@ -6,6 +6,7 @@ from DashAI.back.core.artifacts import (
     GroupedArtifacts,
     PlotlyArtifact,
 )
+from DashAI.back.core.chart_theme import NEGATIVE, NEUTRAL, POSITIVE
 from DashAI.back.core.schema_fields import (
     BaseSchema,
     bool_field,
@@ -481,8 +482,8 @@ class KernelShap(BaseLocalExplainer):
                 text=texts,
                 textposition="auto",
                 constraintext="inside",
-                decreasing={"marker": {"color": "rgb(47,138,196)"}},
-                increasing={"marker": {"color": "rgb(231,63,116)"}},
+                decreasing={"marker": {"color": NEGATIVE}},
+                increasing={"marker": {"color": POSITIVE}},
             )
         )
 
@@ -497,7 +498,7 @@ class KernelShap(BaseLocalExplainer):
         )
 
         fig.update_xaxes(
-            gridcolor="#1B2631",
+            gridcolor=NEUTRAL,
             gridwidth=1,
             tickmode="array",
             nticks=2,
