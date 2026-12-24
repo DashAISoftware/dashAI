@@ -3,6 +3,7 @@
 from typing import Any, Dict, List
 
 from DashAI.back.core.artifacts import Artifact, PlotlyArtifact
+from DashAI.back.core.chart_theme import ACTUAL, FORECAST, translucent
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.reports.forecasting.forecasting_report import (
     ForecastingReport,
@@ -68,7 +69,7 @@ class ForecastVsActual(ForecastingReport):
                 y=[value for _, value in actual],
                 mode="lines+markers",
                 name="Actual",
-                line={"width": 2, "color": "#42a5f5"},
+                line={"width": 2, "color": ACTUAL},
             )
         )
         for origin in forecasts["origins"]:
@@ -81,7 +82,7 @@ class ForecastVsActual(ForecastingReport):
                         x=origin["dates"] + origin["dates"][::-1],
                         y=upper + lower[::-1],
                         fill="toself",
-                        fillcolor="rgba(255, 167, 38, 0.15)",
+                        fillcolor=translucent(FORECAST, 0.15),
                         line={"width": 0},
                         hoverinfo="skip",
                         name=f"{label}: {BAND_LEVEL}% interval",
@@ -94,7 +95,7 @@ class ForecastVsActual(ForecastingReport):
                     y=origin["forecast"],
                     mode="lines",
                     name=f"{label}: forecast",
-                    line={"width": 2, "color": "#ffa726", "dash": "dash"},
+                    line={"width": 2, "color": FORECAST, "dash": "dash"},
                 )
             )
         figure.update_layout(

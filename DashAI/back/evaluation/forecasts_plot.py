@@ -7,10 +7,8 @@ from DashAI.back.core.artifacts import (
     GroupedArtifacts,
     PlotlyArtifact,
 )
+from DashAI.back.core.chart_theme import ACTUAL, FORECAST, translucent
 
-ACTUAL_COLOR = "#42a5f5"
-FORECAST_COLOR = "#ffa726"
-FORECAST_RGB = "255, 167, 38"
 PARTITIONS = {"validation": "Validation", "test": "Test"}
 
 
@@ -92,7 +90,7 @@ def _origin_figure(
                 legendgroup=name,
                 line={"width": 0},
                 fill="tonexty",
-                fillcolor=f"rgba({FORECAST_RGB}, {0.15 + 0.1 * position:.2f})",
+                fillcolor=translucent(FORECAST, 0.15 + 0.1 * position),
             )
         )
     figure.add_trace(
@@ -101,7 +99,7 @@ def _origin_figure(
             y=origin["actual"],
             mode="lines+markers",
             name="Actual",
-            line={"color": ACTUAL_COLOR},
+            line={"color": ACTUAL},
         )
     )
     figure.add_trace(
@@ -110,7 +108,7 @@ def _origin_figure(
             y=origin["forecast"],
             mode="lines+markers",
             name="Forecast",
-            line={"color": FORECAST_COLOR, "dash": "dash"},
+            line={"color": FORECAST, "dash": "dash"},
         )
     )
     figure.update_layout(

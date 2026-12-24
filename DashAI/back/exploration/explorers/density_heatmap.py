@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING, Any, Dict, List
 
 from DashAI.back.core.artifacts import Artifact, PlotlyArtifact
+from DashAI.back.core.chart_theme import SURFACE_SCALE
 from DashAI.back.core.schema_fields import int_field, none_type, schema_field
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
@@ -154,6 +155,7 @@ class DensityHeatmapExplorer(RelationshipExplorer):
             y=columns[1],
             nbinsx=self.nbinsx,
             nbinsy=self.nbinsy,
+            color_continuous_scale=SURFACE_SCALE,
             title=f"Density Heatmap of {columns[0]} and {columns[1]}",
         )
 

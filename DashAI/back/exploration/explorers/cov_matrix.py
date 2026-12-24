@@ -6,6 +6,7 @@ from DashAI.back.core.artifacts import (
     TableArtifact,
     TablePayload,
 )
+from DashAI.back.core.chart_theme import surface_scale
 from DashAI.back.core.schema_fields import (
     F,
     IsTrue,
@@ -299,6 +300,7 @@ class CovarianceMatrixExplorer(StatisticalExplorer):
                 result,
                 text_auto=True,
                 aspect="auto",
+                **surface_scale(result),
                 title=f"Covariance Matrix of {len(explorer_info.columns)} columns",
             )
             if explorer_info.name is not None and explorer_info.name != "":

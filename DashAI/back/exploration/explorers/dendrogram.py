@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING, Any, Dict, List
 
 from DashAI.back.core.artifacts import PlotlyArtifact
+from DashAI.back.core.chart_theme import MAIN_COLORS
 from DashAI.back.core.schema_fields import (
     enum_field,
     int_field,
@@ -376,7 +377,7 @@ class DendrogramExplorer(ClusteringExplorer):
                 x=xs,
                 y=ys,
                 mode="lines",
-                line={"color": "#4472C4", "width": 1},
+                line={"color": MAIN_COLORS[0], "width": 1},
                 showlegend=False,
                 hoverinfo="skip",
                 connectgaps=False,

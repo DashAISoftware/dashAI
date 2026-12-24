@@ -6,6 +6,7 @@ from DashAI.back.core.artifacts import (
     GroupedArtifacts,
     PlotlyArtifact,
 )
+from DashAI.back.core.chart_theme import signed_colors
 from DashAI.back.core.schema_fields import (
     BaseSchema,
     enum_field,
@@ -318,16 +319,12 @@ class TokenAblation(BaseLocalExplainer):
             if len(data) > max_tokens_plotted:
                 data = data.iloc[-max_tokens_plotted:, :]
 
-            colors = [
-                "rgb(231,63,116)" if value >= 0 else "rgb(47,138,196)"
-                for value in data["importances"]
-            ]
             fig = go.Figure(
                 go.Bar(
                     x=data["importances"],
                     y=data["tokens"],
                     orientation="h",
-                    marker={"color": colors},
+                    marker={"color": signed_colors(data["importances"])},
                     text=data["importances"],
                     textposition="auto",
                 )
