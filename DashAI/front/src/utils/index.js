@@ -100,3 +100,8 @@ export const getColorByColumnType = (type, theme) => {
   const normalizedType = type.toLowerCase();
   return typeColors[normalizedType] || typeColors.default;
 };
+
+export const getTextColorByColumnType = (type, theme) =>
+  getColorByColumnType(type, {
+    palette: { dataType: theme.palette.dataTypeText },
+  });

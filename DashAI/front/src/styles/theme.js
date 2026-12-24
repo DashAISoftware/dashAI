@@ -214,6 +214,29 @@ const getTheme = (mode) => ({
       default: "#757575",
     },
 
+    dataTypeText:
+      mode === "dark"
+        ? {
+            numerical: "#00BEBB",
+            integer: "#7e90e8",
+            categorical: "#d867ed",
+            text: "#d4a054",
+            boolean: "#8bc34a",
+            datetime: "#ff5c82",
+            image: "#7790f3",
+            default: "#969696",
+          }
+        : {
+            numerical: "#037472",
+            integer: "#5361b5",
+            categorical: "#9c27b0",
+            text: "#8e5e00",
+            boolean: "#497301",
+            datetime: "#cd0053",
+            image: "#4c60be",
+            default: "#676767",
+          },
+
     chart: {
       train: "#66bb6a",
       test: "#42a5f5",

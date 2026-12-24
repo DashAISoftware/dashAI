@@ -1,8 +1,7 @@
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 
-import { getColumnTypeLabel } from "../../../utils/typesLists";
-
+import ColumnTypeText from "./ColumnTypeText";
 import LeanColumnNameEditor from "./LeanColumnNameEditor";
 import LeanEncoderChip from "./LeanEncoderChip";
 
@@ -72,7 +71,7 @@ export default function LeanHeaderCell({
           </button>
         </div>
         <div className="lean-th-type">
-          <span>{getColumnTypeLabel(type, t) || null}</span>
+          <ColumnTypeText type={type} />
           {type === "Categorical" && datasetId && (
             <LeanEncoderChip
               columnName={columnKey}
