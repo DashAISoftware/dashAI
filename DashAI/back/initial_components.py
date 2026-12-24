@@ -229,6 +229,7 @@ from DashAI.back.exploration.explorers.time_series_plot import (
     TimeSeriesPlotExplorer,
 )
 from DashAI.back.exploration.explorers.top_terms import TopTermsExplorer
+from DashAI.back.exploration.explorers.treemap import TreemapExplorer
 from DashAI.back.exploration.explorers.violin_plot import ViolinPlotExplorer
 from DashAI.back.exploration.explorers.wordcloud import WordcloudExplorer
 
@@ -1010,6 +1011,7 @@ def get_initial_components():
         SurfacePlotExplorer,
         ContourPlotExplorer,
         TernaryPlotExplorer,
+        TreemapExplorer,
         # Converters
         ColumnRemover,
         Clustering,
