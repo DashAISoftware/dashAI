@@ -3,8 +3,10 @@ from collections import namedtuple
 from kink import di
 
 from DashAI.back.core.schema_fields.search_space import SEARCH_DTYPE_KEY
+from DashAI.back.core.schema_fields.typed_values import typed_value
 from DashAI.back.metrics.base_metric import BaseMetric
 from DashAI.back.metrics.classification_metric import ClassificationMetric
+from DashAI.back.models.scikit_learn.legacy_parameters import is_former_fraction
 
 #: What an optimizer needs to know about one parameter: the kind of
 #: distribution to draw from, and the space to draw it out of.
@@ -115,6 +117,10 @@ class ModelFactory:
         and collect references to optimizable parameters
         including their ranges.
 
+        Each value is given the type its schema field declares first
+        (``typed_value``): a run stored from the browser holds 1 where the
+        library needs 1.0.
+
         Parameters
         ----------
         model_class : type
@@ -139,8 +145,11 @@ class ModelFactory:
         # Instantiate main model without calling __init__
         model_instance = model_class.__new__(model_class)
 
+        schema = getattr(model_class, "SCHEMA", None)
         for key, val in parameters.items():
-            fixed_val, refs = self._process_param(model_instance, key, val)
+            fixed_val, refs = self._process_param(
+                model_instance, key, typed_value(schema, key, val)
+            )
             fixed_params[key] = fixed_val
             optimizable_refs.extend(refs)
 
@@ -218,6 +227,12 @@ class ModelFactory:
         elif isinstance(value, dict) and value.get("optimize") is True:
             fixed_value = value.get("fixed_value")
             space = _search_space_of(component_params.get(key, {}), value)
+            if is_former_fraction(
+                obj.__class__.__name__, key, value.get("upper_bound")
+            ):
+                # Drawn as integers, a stored interval between 0.1 and 1 only
+                # gives 0 and 1, which the library rejects.
+                space = space._replace(dtype="number")
 
             setattr(obj, key, fixed_value)
             local_refs.append((obj, key, space.values, space.dtype))

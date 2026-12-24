@@ -19,6 +19,10 @@ Not a schema field and so not listed: the SVC wrapper always sets
 ``probability=True`` (the library's default is False), because every
 classifier's ``predict`` returns ``predict_proba``.
 
+The defaults are compared as they reach the library, in value and in type,
+after the trip through the browser: the run dialog reads them from the API and
+sends them back, and JavaScript writes the decimal 1.0 as 1.
+
 The test only reads schemas and signatures; nothing is trained.
 """
 
@@ -33,8 +37,10 @@ from sklearn.base import clone
 from sklearn.utils._param_validation import InvalidParameterError
 
 from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
+from DashAI.back.core.schema_fields.typed_values import typed_parameters
 from DashAI.back.models.model_factory import ModelFactory
 from DashAI.back.models.scikit_learn.library_params import library_estimator
+from tests.back.javascript_json import through_javascript
 
 #: Deliberate departures from the library default, with the reason.
 EXCEPTIONS = {
@@ -92,6 +98,12 @@ NO_LIBRARY_DEFAULT = {
     # The text pipelines' choice of classifier.
     ("BagOfWordsTextClassificationModel", "tabular_classifier"),
 }
+
+#: Fields whose type is not that of the library's default. No library tells
+#: the two apart: TrainingArguments declares the epochs as a decimal and DashAI
+#: asks for whole ones, and torch and statsmodels write the decimals
+#: ``weight_decay`` and ``theta`` as ``0`` and ``2``.
+OTHER_TYPE = {"num_train_epochs", "weight_decay", "theta"}
 
 
 TEXT_PIPELINES = (
@@ -222,13 +234,9 @@ def _library_defaults(name, model_class):
     return {}
 
 
-def _fixed(value):
-    if isinstance(value, dict) and "fixed_value" in value:
-        return value["fixed_value"]
-    return value
-
-
-def _same(placeholder, library):
+def _same(field, placeholder, library):
+    if field not in OTHER_TYPE and type(placeholder) is not type(library):
+        return False
     if isinstance(placeholder, bool) or isinstance(library, bool):
         return placeholder is library
     if isinstance(placeholder, numbers.Number) and isinstance(library, numbers.Number):
@@ -252,28 +260,96 @@ def _without_library_default(name, field):
     return field in NO_LIBRARY_DEFAULT or (name, field) in NO_LIBRARY_DEFAULT
 
 
-def test_placeholders_are_the_library_defaults():
+@pytest.fixture(name="received")
+def fixture_received(monkeypatch):
+    """What a model's ``__init__`` receives from ``ModelFactory``.
+
+    The constructor is replaced by one that records its arguments, so a model
+    that would load weights is checked too.
+    """
+
+    def receive(model_class, parameters):
+        calls = []
+        with monkeypatch.context() as patch:
+            patch.setattr(
+                model_class, "__init__", lambda self, **kwargs: calls.append(kwargs)
+            )
+            ModelFactory(model_class, parameters)
+        return calls[-1]
+
+    return receive
+
+
+@pytest.mark.parametrize("through_the_browser", [False, True])
+def test_placeholders_are_the_library_defaults(received, through_the_browser):
     registry = di["component_registry"]
     differ, unaccounted, stale = {}, [], []
     for name, model_class in _models():
         library = _library_defaults(name, model_class)
-        placeholders = resolve_component_defaults(name, registry)
+        defaults = resolve_component_defaults(name, registry)
+        if through_the_browser:
+            defaults = through_javascript(defaults)
+        placeholders = received(model_class, defaults)
         for field, placeholder in placeholders.items():
-            placeholder = _fixed(placeholder)
             if (name, field) in EXCEPTIONS:
-                if field in library and _same(placeholder, library[field]):
+                if field in library and _same(field, placeholder, library[field]):
                     stale.append((name, field))
                 continue
             if field not in library:
                 if not _without_library_default(name, field):
                     unaccounted.append((name, field))
                 continue
-            if not _same(placeholder, library[field]):
+            if not _same(field, placeholder, library[field]):
                 differ[(name, field)] = (placeholder, library[field])
 
     assert differ == {}, "placeholder differs from the library default"
     assert unaccounted == [], "field with neither a library default nor an entry"
     assert stale == [], "exception that now matches the library"
+
+
+def _with_types(value):
+    """A value written so that 1, 1.0 and True are three different ones."""
+    return repr(value)
+
+
+def test_defaults_reach_every_model_unchanged_through_the_browser(received):
+    """Also the fields the library has no default for."""
+    registry = di["component_registry"]
+    changed = {}
+    for name, model_class in _models():
+        defaults = resolve_component_defaults(name, registry)
+        nested = [
+            field
+            for field, value in defaults.items()
+            if isinstance(value, dict) and "component" in value
+        ]
+        direct = received(model_class, defaults)
+        browser = received(model_class, through_javascript(defaults))
+        for field in direct:
+            if field in nested:
+                # An instance: compared by the parameters it holds.
+                before = direct[field].get_params(deep=False)
+                after = browser[field].get_params(deep=False)
+            else:
+                before, after = direct[field], browser[field]
+            if _with_types(before) != _with_types(after):
+                changed[(name, field)] = (before, after)
+    assert changed == {}
+
+
+def test_defaults_reach_every_optimizer_unchanged_through_the_browser():
+    registry = di["component_registry"]
+    optimizers = registry.get_components_by_types(select="Optimizer")
+    assert optimizers
+    for entry in optimizers:
+        defaults = resolve_component_defaults(entry["name"], registry)
+        sent = through_javascript(defaults)
+        typed = typed_parameters(entry["class"], sent, registry)
+        assert _with_types(typed) == _with_types(defaults)
+        built = entry["class"](**typed)
+        assert _with_types({name: getattr(built, name) for name in defaults}) == (
+            _with_types(defaults)
+        )
 
 
 def test_every_exception_names_a_field_that_exists():

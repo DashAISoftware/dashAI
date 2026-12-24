@@ -53,6 +53,8 @@ def _enum_field_factory(
     """
 
     class EnumFieldWithEnum(EnumField):
+        OPTIONS = tuple(enum)
+
         @classmethod
         def __get_pydantic_json_schema__(
             cls, core_schema: core_schema.CoreSchema, handler: GetJsonSchemaHandler
