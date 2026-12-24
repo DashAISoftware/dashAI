@@ -14,7 +14,7 @@ Upload and manage datasets in multiple formats: CSV, Excel, JSON, ARFF, and imag
 
 ## Data Exploration (EDA)
 
-Analyze your data visually with built in explorers before committing to a model. There are 28 explorers, in eight categories that include clustering, time series, text, and data complexity analysis. Some of them:
+Analyze your data visually with built in explorers before committing to a model. There are 27 explorers, in eight categories that include clustering, time series, text, and data complexity analysis. Some of them:
 
 | Explorer                  | Purpose                                                    |
 | ------------------------- | ---------------------------------------------------------- |

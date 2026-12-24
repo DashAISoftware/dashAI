@@ -7,7 +7,7 @@ const config = {
   tagline: "Open-source ML platform for developers",
   favicon: "img/dashai-isotype.svg",
 
-  url: "https://DashAISoftware.github.io",
+  url: "https://docs.dash-ai.com",
   baseUrl: "/",
 
   organizationName: "DashAISoftware",

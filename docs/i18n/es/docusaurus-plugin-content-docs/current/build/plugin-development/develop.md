@@ -80,7 +80,7 @@ class MyCustomModel(TabularClassificationModel):
         return self
 
     def predict(self, x_pred):
-        # Devuelve una predicción por fila
+        # Devuelve las probabilidades de cada clase: una fila por fila de entrada y una columna por clase
         ...
 
     def save(self, filename):

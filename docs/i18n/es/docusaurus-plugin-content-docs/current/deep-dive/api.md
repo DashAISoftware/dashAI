@@ -7,7 +7,9 @@ La API RESTful de dashAI está en `/api/v1`. La mayoría de los endpoints devuel
 
 ## Autenticación
 
-La API no tiene inicio de sesión, pero cada solicitud debe llevar el secreto de la ejecución actual. dashAI genera un secreto aleatorio cada vez que se inicia y se lo entrega a su propio frontend en una cookie `HttpOnly` al servir la aplicación, de modo que se rechazan las solicitudes de otras páginas. Los scripts y los despliegues en servidor lo envían en el encabezado `Authorization: Bearer <secreto>`; la opción `API_TOKEN` permite fijar su valor. Las solicitudes sin el secreto reciben una respuesta `401`.
+La API no tiene inicio de sesión, pero cada solicitud debe llevar el secreto de la ejecución actual. dashAI genera un secreto aleatorio cada vez que se inicia y se lo entrega a su propio frontend en una cookie `HttpOnly` al servir la aplicación y rechaza las solicitudes que no la traen. Los scripts y los despliegues en servidor lo envían en el encabezado `Authorization: Bearer <secreto>`; la opción `API_TOKEN` permite fijar su valor. Las solicitudes sin el secreto reciben una respuesta `401`.
+
+Además, las solicitudes que cambian algo (`POST`, `PUT`, `PATCH`, `DELETE`) y las conexiones WebSocket se rechazan con un `403` cuando su `Origin` es un sitio distinto del que sirve dashAI, salvo que ese origen esté en la opción `CORS_ALLOWED_ORIGINS`. Las solicitudes sin encabezado `Origin`, como las de los scripts, no se ven afectadas.
 
 ## Estructura de Rutas
 

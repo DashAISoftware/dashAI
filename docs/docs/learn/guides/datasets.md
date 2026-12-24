@@ -173,18 +173,18 @@ The original dataset is never modified. All changes are isolated to the notebook
 
 Explorers generate visualizations and statistical summaries from the current state of the data. They do not modify the data. Available explorers are organized into eight categories:
 
-| Category                      | What it contains                                                                                                                                             |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Preview Inspection**        | Describe Dataset (statistical summary table)                                                                                                                 |
-| **Relationship Analysis**     | Density Heatmap, Multiple Scatter Plot, Scatter Plot, Time Series Plot, Seasonal Decomposition                                                               |
-| **Statistical Analysis**      | Correlation Matrix, Covariance Matrix, Autocorrelation Plot, Time Index Audit                                                                                |
-| **Distribution Analysis**     | Box Plot, Empirical Cumulative Distribution, Histogram Plot, Word Cloud                                                                                      |
-| **Multidimensional Analysis** | Multiple Column Box Plot, Parallel Categories, Parallel Coordinates                                                                                          |
-| **Clustering Analysis**       | Clustering Profile, Clustering Scatter Plot, Cluster Feature Heatmap, Cluster Feature Distribution, Silhouette Plot, Dendrogram, Cluster Stability (HDBSCAN) |
-| **Data Complexity**           | Class Overlap                                                                                                                                                |
-| **Text Analysis**             | Text Statistics, Top Terms, Named Entities                                                                                                                   |
+| Category                      | What it contains                                                                                                                |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| **Preview Inspection**        | Describe Dataset (statistical summary table)                                                                                    |
+| **Relationship Analysis**     | Density Heatmap, Multiple Scatter Plot, Scatter Plot, Time Series Plot, Seasonal Decomposition                                  |
+| **Statistical Analysis**      | Correlation Matrix, Covariance Matrix, Autocorrelation Plot, Time Index Audit                                                   |
+| **Distribution Analysis**     | Box Plot, Empirical Cumulative Distribution, Histogram Plot, Word Cloud                                                         |
+| **Multidimensional Analysis** | Multiple Column Box Plot, Parallel Categories, Parallel Coordinates                                                             |
+| **Clustering Analysis**       | Clustering Profile, Clustering Scatter Plot, Cluster Feature Heatmap, Cluster Feature Distribution, Silhouette Plot, Dendrogram |
+| **Data Complexity**           | Class Overlap                                                                                                                   |
+| **Text Analysis**             | Text Statistics, Top Terms, Named Entities                                                                                      |
 
-The Clustering Analysis explorers need a **Clustering** converter applied first in the same notebook, since they read the clusters it produced.
+The Clustering Analysis explorers read the cluster of each row from the column you choose in their **Cluster labels** parameter, such as the one the **Clustering** converter adds. A label of -1 marks noise.
 
 Each explorer has a two step configuration: first select which columns to include (scope), then set the explorer's parameters. Results render inline in the notebook timeline below the data preview.
 

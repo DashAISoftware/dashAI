@@ -14,7 +14,7 @@ Carga y gestiona datasets en múltiples formatos: CSV, Excel, JSON, ARFF e imág
 
 ## Exploración de datos (EDA)
 
-Analiza tus datos visualmente con exploradores integrados antes de comprometerte con un modelo. Hay 28 exploradores, en ocho categorías que incluyen análisis de clustering, series de tiempo, texto y complejidad de los datos. Algunos de ellos:
+Analiza tus datos visualmente con exploradores integrados antes de comprometerte con un modelo. Hay 27 exploradores, en ocho categorías que incluyen análisis de clustering, series de tiempo, texto y complejidad de los datos. Algunos de ellos:
 
 | Explorador                | Propósito                                                             |
 | ------------------------- | --------------------------------------------------------------------- |

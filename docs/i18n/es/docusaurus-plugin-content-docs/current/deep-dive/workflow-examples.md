@@ -116,7 +116,7 @@ POST /api/v1/explorer/
     "notebook_id": 1,
     "exploration_type": "ScatterPlotExplorer",
     "columns": [{"columnName": "SepalLengthCm"}, {"columnName": "SepalWidthCm"}],
-    "parameters": { "color_group": "Species" }
+    "parameters": { "color_column": "Species" }
 }
 ```
 

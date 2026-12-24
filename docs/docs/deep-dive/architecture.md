@@ -26,10 +26,11 @@ The architecture of dashAI is client server, with three main runtime processes:
 The entry point is `DashAI/__main__.py`, which uses Typer as CLI. On startup it:
 
 1. Resolves the local data path (defaults to `~/.DashAI`).
-2. Starts the Huey consumer. In development (normal Python install) this is an external
+2. Applies pending database migrations, so the consumer never reads an outdated schema.
+3. Starts the Huey consumer. In development (normal Python install) this is an external
    **subprocess**; in bundled mode (PyInstaller or AppImage) it runs as an in process **thread**.
-3. Starts the FastAPI server via Uvicorn.
-4. Optionally opens a browser or a PyWebView window.
+4. Starts the FastAPI server via Uvicorn.
+5. Optionally opens a browser or a PyWebView window.
 
 Dependency injection is handled by **Kink**. The DI container (`back/container.py`)
 wires together the database engine, session factory, component registry, and job queue
