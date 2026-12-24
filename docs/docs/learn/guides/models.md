@@ -71,8 +71,6 @@ Cross-validation divides the data into several **folds**: groups of rows of simi
 
 ---
 
-## Available Models---
-
 ## Available Models
 
 ### Tabular Classification (Scikit-learn)

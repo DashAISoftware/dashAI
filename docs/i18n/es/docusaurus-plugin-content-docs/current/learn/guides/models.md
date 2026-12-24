@@ -71,8 +71,6 @@ La validación cruzada divide los datos en varios **folds**: grupos de filas de 
 
 ---
 
-## Modelos Disponibles---
-
 ## Modelos Disponibles
 
 ### Clasificación Tabular (Scikit-learn)
