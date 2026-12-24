@@ -39,7 +39,7 @@ export default function ParameterErrorsAlert({
   sx,
 }: ParameterErrorsAlertProps) {
   const theme = useTheme();
-  const { t } = useTranslation(["generative", "common"]);
+  const { t } = useTranslation(["configurableObject", "common"]);
   const messages = getParameterErrorMessages(t, errors, properties);
 
   if (!messages.length) return null;
