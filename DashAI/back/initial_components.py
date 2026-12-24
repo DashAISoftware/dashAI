@@ -223,6 +223,7 @@ from DashAI.back.exploration.explorers.time_series_plot import (
     TimeSeriesPlotExplorer,
 )
 from DashAI.back.exploration.explorers.top_terms import TopTermsExplorer
+from DashAI.back.exploration.explorers.violin_plot import ViolinPlotExplorer
 from DashAI.back.exploration.explorers.wordcloud import WordcloudExplorer
 
 # Jobs
@@ -996,6 +997,7 @@ def get_initial_components():
         ClusterDistributionExplorer,
         DendrogramExplorer,
         ClassOverlapExplorer,
+        ViolinPlotExplorer,
         # Converters
         ColumnRemover,
         Clustering,
