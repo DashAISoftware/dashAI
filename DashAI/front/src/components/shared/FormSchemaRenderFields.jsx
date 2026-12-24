@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from "react";
 import FormSchemaField from "./FormSchemaField";
 import FormSchemaFieldCard from "./FormSchemaFieldCard";
-import FormSchemaFieldWithOptions from "./FormSchemaFieldWithOptions";
+import ChoiceField from "./ChoiceField";
 import FormSchemaFieldWithCollapse from "./FormSchemaFieldWithCollapse";
 import FormSchemaFieldWithOptimizers from "./FormSchemaFieldWithOptimizers";
 import FormSchemaFieldWithParent from "./FormSchemaFieldWithParent";
@@ -11,6 +11,7 @@ import {
   normalizeEmptyValue,
 } from "../../utils/schema";
 import { evaluateRules } from "../../utils/ruleEngine";
+import { NONE_LABEL_KEY } from "../../utils/unionSchema";
 import { FormCardProvider } from "../../contexts/FormCardContext";
 import { Box, Stack, Typography } from "@mui/material";
 import PropTypes from "prop-types";
@@ -54,6 +55,7 @@ function SubFieldItem({
   handleChange,
   setError,
   fieldSubschema,
+  formik,
 }) {
   const subFieldObj = useMemo(
     () => ({
@@ -83,12 +85,26 @@ function SubFieldItem({
         {fieldTitle(fieldSubschema.title, subField)}
       </Typography>
       <FormCardProvider>
-        <FormSchemaField
-          objName={`${objName}.${subField}`}
-          setError={setError}
-          paramJsonSchema={fieldSubschema}
-          field={subFieldObj}
-        />
+        {/* A nested field may admit null or take several shapes just like a
+            top-level one, and FormSchemaField has no single `type` to switch
+            on for it, so it would render nothing. */}
+        {Array.isArray(fieldSubschema.anyOf) &&
+        fieldSubschema["x-dashai-column"] === undefined ? (
+          <ChoiceField
+            schema={fieldSubschema}
+            objName={`${objName}.${subField}`}
+            field={subFieldObj}
+            formik={formik}
+            card={false}
+          />
+        ) : (
+          <FormSchemaField
+            objName={`${objName}.${subField}`}
+            setError={setError}
+            paramJsonSchema={fieldSubschema}
+            field={subFieldObj}
+          />
+        )}
       </FormCardProvider>
       {fieldSubschema.description && (
         <Typography
@@ -111,8 +127,18 @@ SubFieldItem.propTypes = {
   handleChange: PropTypes.func.isRequired,
   setError: PropTypes.func,
   fieldSubschema: PropTypes.object.isRequired,
+  formik: PropTypes.object.isRequired,
 };
 
+/**
+ * The component branch of a field that is a component or null, if it is one.
+ *
+ * Such a field is an `anyOf` of exactly two branches: an object that names the
+ * `parent` its components descend from, and null.
+ *
+ * @param {object} fieldSchema one property of a formatted schema
+ * @returns {object|null} the component branch, or null for any other field
+ */
 const nullableParentBranch = (fieldSchema) => {
   const branches = fieldSchema?.anyOf;
   if (!Array.isArray(branches) || branches.length !== 2) return null;
@@ -132,6 +158,7 @@ function FormSchemaRenderFields({
   spacing = 1,
   excludeFields = [],
   columns = 1,
+  component = "",
 }) {
   const handleChange = useCallback(
     (name, subName) => (rawValue) => {
@@ -281,24 +308,22 @@ function FormSchemaRenderFields({
             label={fieldSchema.title}
             description={description}
             nullable
+            noneLabel={fieldSchema[NONE_LABEL_KEY]}
           />,
         );
       } else if ("anyOf" in fieldSchema && !isColumn) {
-        // FormSchemaFieldWithOptions renders its own card
+        // A value or nothing, or a choice between shapes: a dropdown named
+        // only by what the backend declares, in its own card.
         addField(
           { wide: false },
-          <FormSchemaFieldWithOptions
-            key={objName}
-            title={fieldSchema.title}
-            description={description}
-            options={fieldSchema.anyOf}
-            required={fieldSchema.required}
+          <ChoiceField
+            key={`${component}.${objName}`}
+            schema={fieldSchema}
             objName={objName}
-            setError={setError}
             field={baseField}
+            formik={formik}
+            description={description}
             disabled={disabled}
-            placeholder={fieldSchema.placeholder}
-            step={fieldSchema.step}
           />,
         );
       } else if (fieldSchema.type === "object") {
@@ -330,7 +355,12 @@ function FormSchemaRenderFields({
               {fieldSchema?.properties &&
                 Object.keys(fieldSchema.properties).map((subField) => (
                   <SubFieldItem
-                    key={`${objName}.${subField}`}
+                    // Named by the component and, when the fields depend on
+                    // another choice (the clustering algorithm), by that
+                    // choice: the next one may have a field called the same.
+                    key={`${component}.${objName}.${
+                      formik?.values?.[fieldSchema.dependsOn] ?? ""
+                    }.${subField}`}
                     objName={objName}
                     subField={subField}
                     value={value}
@@ -338,6 +368,7 @@ function FormSchemaRenderFields({
                     handleChange={handleChange}
                     setError={setError}
                     fieldSubschema={fieldSchema.properties[subField]}
+                    formik={formik}
                   />
                 ))}
             </FormSchemaFieldWithCollapse>,
@@ -374,6 +405,7 @@ function FormSchemaRenderFields({
     errorsMessage,
     excludeFields,
     relevance,
+    component,
   ]);
 
   if (!modelSchema) return null;
@@ -424,6 +456,9 @@ FormSchemaRenderFields.propTypes = {
   spacing: PropTypes.number,
   excludeFields: PropTypes.arrayOf(PropTypes.string),
   columns: PropTypes.number,
+  // The component whose fields these are. What a field remembers of its own
+  // (the option picked) is kept per component, not per field name.
+  component: PropTypes.string,
 };
 
 export default FormSchemaRenderFields;

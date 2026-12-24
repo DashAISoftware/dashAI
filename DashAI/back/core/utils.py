@@ -24,6 +24,26 @@ class MultilingualString:
         return self.en
 
 
+def proper_name(text: str) -> MultilingualString:
+    """A label that is the same in every language.
+
+    For names nobody translates: a checkpoint id, a product, a graphics card.
+    Writing it this way tells it apart from a label whose translations are
+    missing, which a plain string cannot do.
+
+    Parameters
+    ----------
+    text : str
+        The name.
+
+    Returns
+    -------
+    MultilingualString
+        ``text`` in every language.
+    """
+    return MultilingualString(en=text, es=text, pt=text, de=text, zh=text)
+
+
 def localize(value: Any, accept_language: Optional[str] = None) -> Any:
     """Recursively replace every MultilingualString with its localized string.
 

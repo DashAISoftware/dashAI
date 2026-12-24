@@ -40,34 +40,41 @@ class SGDClassifierSchema(BaseSchema):
         fixed="hinge",
         description=MultilingualString(
             en=(
-                "The loss function to use. 'hinge' gives a linear SVM; 'log_loss' "
-                "gives logistic regression; 'modified_huber' is smoother; "
-                "'squared_hinge' is like hinge but quadratically penalised; "
-                "'perceptron' is the linear loss used by the perceptron algorithm."
+                "The loss function to use. “Hinge (linear SVM)” gives a linear SVM; "
+                "“Log loss (logistic regression)” gives logistic regression; “Modified "
+                "Huber, tolerant to outliers” is smoother; “Squared hinge” is like "
+                "“Hinge (linear SVM)” but quadratically penalised; “Perceptron” is the "
+                "linear loss used by the perceptron algorithm."
             ),
             es=(
-                "La función de pérdida a usar. 'hinge' da un SVM lineal; 'log_loss' "
-                "da regresión logística; 'modified_huber' es más suave; "
-                "'squared_hinge' es como hinge pero penalizado cuadráticamente; "
-                "'perceptron' es la pérdida lineal usada por el algoritmo perceptrón."
+                "La función de pérdida a usar. “Bisagra (SVM lineal)” da un SVM "
+                "lineal; “Pérdida logarítmica (regresión logística)” da regresión "
+                "logística; “Huber modificada, tolerante a valores atípicos” es más "
+                "suave; “Bisagra cuadrática” es como “Bisagra (SVM lineal)” pero "
+                "penalizada cuadráticamente; “Perceptrón” es la pérdida lineal usada "
+                "por el algoritmo perceptrón."
             ),
             pt=(
-                "A função de perda a usar. 'hinge' dá um SVM linear; 'log_loss' "
-                "dá regressão logística; 'modified_huber' é mais suave; "
-                "'squared_hinge' é como hinge mas penalizado quadraticamente; "
-                "'perceptron' é a perda linear usada pelo algoritmo perceptron."
+                "A função de perda a usar. “Dobradiça (SVM linear)” dá um SVM linear; "
+                "“Perda logarítmica (regressão logística)” dá regressão logística; "
+                "“Huber modificada, tolerante a valores atípicos” é mais suave; "
+                "“Dobradiça quadrática” é como “Dobradiça (SVM linear)” mas penalizada "
+                "quadraticamente; “Perceptron” é a perda linear usada pelo algoritmo "
+                "perceptron."
             ),
             de=(
-                "Die zu verwendende Verlustfunktion. 'hinge' ergibt ein lineares SVM; "
-                "'log_loss' "
-                "ergibt logistische Regression; 'modified_huber' ist glatter; "
-                "'squared_hinge' ist wie hinge aber quadratisch bestraft; "
-                "'perceptron' ist der lineare Verlust des Perceptron-Algorithmus."
+                "Die zu verwendende Verlustfunktion. “Hinge-Verlust (lineare SVM)” "
+                "ergibt ein lineares SVM; “Log Loss (logistische Regression)” ergibt "
+                "logistische Regression; “Modifizierter Huber, robust gegen Ausreißer” "
+                "ist glatter; “Quadratischer Hinge-Verlust” ist wie “Hinge-Verlust "
+                "(lineare SVM)”, aber quadratisch bestraft; “Perzeptron” ist der "
+                "lineare Verlust des Perceptron-Algorithmus."
             ),
             zh=(
-                "使用的损失函数。'hinge'给出线性SVM；'log_loss'给出逻辑回归；"
-                "'modified_huber'更平滑；'squared_hinge'类似hinge但使用二次惩罚；"
-                "'perceptron'是感知机算法使用的线性损失。"
+                "使用的损失函数。“铰链损失（线性 SVM）”给出线性SVM；"
+                "“对数损失（逻辑回归）”给出逻辑回归；“改进的 Huber 损失，"
+                "对异常值稳健”更平滑；“平方铰链损失”类似“铰链损失（线性 SVM）”但使用二"
+                "次惩罚；“感知机”是感知机算法使用的线性损失。"
             ),
         ),
         alias=MultilingualString(
@@ -131,20 +138,23 @@ class SGDClassifierSchema(BaseSchema):
         low=1e-06,
         high=0.1,
         description=MultilingualString(
-            en=("The stopping criterion. Training stops when loss > best_loss - tol."),
+            en=(
+                "The stopping criterion. Training stops when loss > best loss - "
+                "“Tolerance”."
+            ),
             es=(
-                "El criterio de parada. El entrenamiento se detiene cuando "
-                "pérdida > mejor_pérdida - tol."
+                "El criterio de parada. El entrenamiento se detiene cuando pérdida > "
+                "mejor pérdida - “Tolerancia”."
             ),
             pt=(
-                "O critério de parada. O treinamento para quando "
-                "perda > melhor_perda - tol."
+                "O critério de parada. O treinamento para quando perda > melhor perda "
+                "- “Tolerância”."
             ),
             de=(
-                "Das Abbruchkriterium. Das Training stoppt, wenn Verlust > "
-                "bester_Verlust - tol."
+                "Das Abbruchkriterium. Das Training stoppt, wenn Verlust > bester "
+                "Verlust - “Toleranz”."
             ),
-            zh="停止准则。当损失 > 最优损失 - tol 时训练停止。",
+            zh="停止准则。当损失 > 最优损失 - “容差”时训练停止。",
         ),
         alias=MultilingualString(
             en="Tolerance", es="Tolerancia", pt="Tolerância", de="Toleranz", zh="容差"
@@ -156,30 +166,37 @@ class SGDClassifierSchema(BaseSchema):
         fixed="optimal",
         description=MultilingualString(
             en=(
-                "The learning rate schedule. 'optimal' uses 1/(alpha*(t+t0)); "
-                "'constant' keeps eta0 constant; 'invscaling' decreases as "
-                "1/t^power; 'adaptive' halves the rate when training stops."
+                "The learning rate schedule. “Optimal, from a heuristic schedule” uses "
+                "1/(“Alpha”*(t+t0)); “Constant” keeps the initial learning rate "
+                "constant; “Decaying with each step” decreases as 1/t^power; "
+                "“Adaptive, drops when progress stalls” divides the rate by 5 when "
+                "training stops improving."
             ),
             es=(
-                "El programa de tasa de aprendizaje. 'optimal' usa "
-                "1/(alpha*(t+t0)); 'constant' mantiene eta0 constante; "
-                "'invscaling' decrece como 1/t^power; 'adaptive' reduce a la "
-                "mitad la tasa cuando el entrenamiento deja de mejorar."
+                "El programa de tasa de aprendizaje. “Óptima, según una regla "
+                "heurística” usa 1/(“Alfa”*(t+t0)); “Constante” mantiene constante la "
+                "tasa de aprendizaje inicial; “Decreciente en cada paso” decrece como "
+                "1/t^power; “Adaptativa, baja cuando el avance se estanca” divide "
+                "la tasa por 5 cuando el entrenamiento deja de mejorar."
             ),
             pt=(
-                "O esquema de taxa de aprendizado. 'optimal' usa "
-                "1/(alpha*(t+t0)); 'constant' mantém eta0 constante; "
-                "'invscaling' decresce como 1/t^power; 'adaptive' reduz à "
-                "metade a taxa quando o treinamento para de melhorar."
+                "O esquema de taxa de aprendizado. “Ótima, segundo uma regra "
+                "heurística” usa 1/(“Alfa”*(t+t0)); “Constante” mantém constante a "
+                "taxa de aprendizado inicial; “Decrescente a cada passo” decresce como "
+                "1/t^power; “Adaptativa, cai quando o progresso estagna” divide "
+                "a taxa por 5 quando o treinamento para de melhorar."
             ),
             de=(
-                "Der Lernraten-Zeitplan. 'optimal' verwendet 1/(alpha*(t+t0)); "
-                "'constant' hält eta0 konstant; 'invscaling' sinkt als "
-                "1/t^power; 'adaptive' halbiert die Rate, wenn das Training stagniert."
+                "Der Lernraten-Zeitplan. “Optimal, nach einem heuristischen Zeitplan” "
+                "verwendet 1/(“Alpha”*(t+t0)); “Konstant” hält die anfängliche "
+                "Lernrate konstant; “Mit jedem Schritt abnehmend” sinkt als 1/t^power; "
+                "“Adaptiv, sinkt bei stagnierendem Fortschritt” teilt die Rate "
+                "durch 5, wenn das Training stagniert."
             ),
             zh=(
-                "学习率调度方案。'optimal'使用1/(alpha*(t+t0))；'constant'保持eta0不变；"
-                "'invscaling'按1/t^power递减；'adaptive'在训练停滞时将学习率减半。"
+                "学习率调度方案。“最优（依启发式调度）”使用1/(“Alpha”*(t+t0))；"
+                "“恒定”保持初始学习率不变；“随步数衰减”按1/t^power递减；“自适应，"
+                "进展停滞时下降”在训练停滞时将学习率除以 5。"
             ),
         ),
         alias=MultilingualString(
@@ -196,25 +213,27 @@ class SGDClassifierSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "The seed of the pseudorandom number generator. Pass an int for "
-                "reproducible output, or None to not set a specific seed."
+                "The seed of the pseudorandom number generator. Enter a whole number "
+                "for reproducible output; when not specified, no fixed seed is set."
             ),
             es=(
-                "La semilla del generador de números pseudoaleatorios. Pase un int "
-                "para salida reproducible, o None para no fijar una semilla."
+                "La semilla del generador de números pseudoaleatorios. Indique un "
+                "número entero para obtener resultados reproducibles; si no se indica, "
+                "no se fija ninguna semilla."
             ),
             pt=(
-                "A semente do gerador de números pseudoaleatórios. Passe um int "
-                "para saída reproduzível, ou None para não definir uma semente."
+                "A semente do gerador de números pseudoaleatórios. Indique um número "
+                "inteiro para obter resultados reproduzíveis; se não for indicado, "
+                "nenhuma semente fixa é definida."
             ),
             de=(
-                "Der Startwert des Pseudozufallszahlengenerators. Übergeben Sie eine "
-                "ganze Zahl für reproduzierbare Ausgaben oder None für keinen "
-                "bestimmten Startwert."
+                "Der Startwert des Pseudozufallszahlengenerators. Geben Sie eine ganze "
+                "Zahl für reproduzierbare Ausgaben an; wenn nicht angegeben, wird kein "
+                "fester Startwert gesetzt."
             ),
             zh=(
-                "伪随机数生成器的种子。传入整数以获得可复现的输出，"
-                "传入None则不设置特定种子。"
+                "伪随机数生成器的种子。输入整数以获得可复现的输出；"
+                "未指定时不设置固定种子。"
             ),
         ),
         alias=MultilingualString(
@@ -231,31 +250,34 @@ class SGDClassifierSchema(BaseSchema):
         fixed=None,
         description=MultilingualString(
             en=(
-                "Weights associated with classes, used to correct for class "
-                "imbalance. 'balanced' automatically adjusts weights inversely "
-                "proportional to class frequencies. Use None for no weighting."
+                "Weights associated with classes, used to correct for class imbalance. "
+                "“Weighted by inverse class frequency” automatically adjusts weights "
+                "inversely proportional to class frequencies. When not specified, no "
+                "weighting is applied."
             ),
             es=(
-                "Pesos asociados a las clases, usados para corregir el desbalance "
-                "de clases. 'balanced' ajusta automáticamente los pesos de forma "
-                "inversamente proporcional a la frecuencia de cada clase. Use None "
-                "para no aplicar ponderación."
+                "Pesos asociados a las clases, usados para corregir el desbalance de "
+                "clases. “Ponderado por la frecuencia inversa de clase” ajusta "
+                "automáticamente los pesos de forma inversamente proporcional a la "
+                "frecuencia de cada clase. Si no se indica, no se aplica ponderación."
             ),
             pt=(
-                "Pesos associados às classes, usados para corrigir o "
-                "desbalanceamento de classes. 'balanced' ajusta automaticamente os "
-                "pesos de forma inversamente proporcional à frequência de cada "
-                "classe. Use None para não aplicar ponderação."
+                "Pesos associados às classes, usados para corrigir o desbalanceamento "
+                "de classes. “Ponderado pela frequência inversa da classe” ajusta "
+                "automaticamente os pesos de forma inversamente proporcional à "
+                "frequência de cada classe. Se não for indicado, não se aplica "
+                "ponderação."
             ),
             de=(
-                "Gewichte, die den Klassen zugeordnet sind, um "
-                "Klassenungleichgewichte auszugleichen. 'balanced' passt die "
-                "Gewichte automatisch umgekehrt proportional zur "
-                "Klassenhäufigkeit an. Verwenden Sie None für keine Gewichtung."
+                "Gewichte, die den Klassen zugeordnet sind, um Klassenungleichgewichte "
+                "auszugleichen. “Gewichtet nach inverser Klassenhäufigkeit” passt die "
+                "Gewichte automatisch umgekehrt proportional zur Klassenhäufigkeit an. "
+                "Wenn nicht angegeben, wird keine Gewichtung angewendet."
             ),
             zh=(
-                "与类别关联的权重，用于纠正类别不平衡。'balanced'会根据类别频率的"
-                "反比自动调整权重。使用None表示不加权。"
+                "与类别关联的权重，用于纠正类别不平衡。"
+                "“按类别频率的倒数加权”会根据类别频率的反比自动调整权重。"
+                "未指定时不加权。"
             ),
         ),
         alias=MultilingualString(

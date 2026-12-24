@@ -100,22 +100,22 @@ class CovarianceMatrixExplorerSchema(BaseExplorerSchema):
         True,
         description=MultilingualString(
             en=(
-                "If True, include only numeric columns in the calculation; "
+                "When enabled, include only numeric columns in the calculation; "
                 "otherwise include all columns."
             ),
             es=(
-                "Si es True, incluye solo columnas numéricas en el cálculo; de "
-                "lo contrario incluye todas las columnas."
+                "Cuando está activado, incluye solo columnas numéricas en el cálculo; "
+                "de lo contrario incluye todas las columnas."
             ),
             pt=(
-                "Se True, inclui apenas colunas numéricas no cálculo; "
-                "caso contrário inclui todas as colunas."
+                "Quando ativado, inclui apenas colunas numéricas no cálculo; caso "
+                "contrário inclui todas as colunas."
             ),
             de=(
-                "Wenn True, werden nur numerische Spalten in die Berechnung "
+                "Wenn aktiviert, werden nur numerische Spalten in die Berechnung "
                 "einbezogen; sonst alle Spalten."
             ),
-            zh="如果为True，计算中仅包含数值列；否则包含所有列。",
+            zh="启用时，计算中仅包含数值列；否则包含所有列。",
         ),
         alias=MultilingualString(
             en="Numeric only",
@@ -129,11 +129,11 @@ class CovarianceMatrixExplorerSchema(BaseExplorerSchema):
         bool_field(),
         True,
         description=MultilingualString(
-            en=("If True, the result will be plotted."),
-            es=("Si es True, el resultado será graficado."),
-            pt=("Se True, o resultado será plotado."),
-            de=("Wenn True, wird das Ergebnis dargestellt."),
-            zh="如果为True，结果将以图表显示。",
+            en="When enabled, the result is plotted.",
+            es="Cuando está activado, el resultado se grafica.",
+            pt="Quando ativado, o resultado é plotado.",
+            de="Wenn aktiviert, wird das Ergebnis dargestellt.",
+            zh="启用时，结果以图表显示。",
         ),
         alias=MultilingualString(
             en="Plot result",

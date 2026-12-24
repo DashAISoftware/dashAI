@@ -342,8 +342,6 @@
     "noSchema": "Die Komponente {{component}} hat kein Konfigurationsschema und kann nicht ausgewählt werden.",
     "formUnavailable": "Das Einstellungsformular ist noch nicht bereit. Versuchen Sie es gleich noch einmal."
   },
-  "component": "Komponente",
-  "null": "Null",
   "fieldType": {
     "string": "Text",
     "integer": "Ganzzahl",

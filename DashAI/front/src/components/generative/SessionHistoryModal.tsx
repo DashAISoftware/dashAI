@@ -44,7 +44,7 @@ export default function SessionHistoryModal({
   setOpen,
 }: SessionHistoryModalProps) {
   const theme = useTheme();
-  const { t } = useTranslation(["generative", "common"]);
+  const { t } = useTranslation(["generative", "common", "configurableObject"]);
   const { models, modelLabel } = useGenerativeSlice();
   const taskLabel = useTaskDisplayName(taskName);
   const [expanded, setExpanded] = useState<number | null>(null);
@@ -59,7 +59,7 @@ export default function SessionHistoryModal({
   const shown = (change: HistoryChange, value: unknown) =>
     change.parameter === MODEL_KEY && typeof value === "string"
       ? modelLabel(value)
-      : formatParamValue(value, t);
+      : formatParamValue(value, t, properties[change.parameter]);
 
   const close = () => setOpen(false);
 

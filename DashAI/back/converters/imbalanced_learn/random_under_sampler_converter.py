@@ -6,11 +6,16 @@ from DashAI.back.core.schema_fields import (
     enum_field,
     float_field,
     int_field,
+    labeled,
     none_type,
     schema_field,
     union_type,
 )
 from DashAI.back.core.schema_fields.base_schema import BaseSchema
+from DashAI.back.core.schema_fields.union_labels import (
+    AUTO_NOT_MINORITY,
+    MINORITY_RATIO,
+)
 from DashAI.back.core.utils import MultilingualString
 
 
@@ -23,23 +28,32 @@ class RUSchema(BaseSchema):
     """
 
     sampling_strategy: schema_field(
-        union_type(float_field(gt=0.0, le=1.0), enum_field(["auto"])),
+        union_type(
+            labeled(float_field(gt=0.0, le=1.0), MINORITY_RATIO),
+            enum_field(["auto"], labels={"auto": AUTO_NOT_MINORITY}),
+        ),
         "auto",
         description=MultilingualString(
-            en="Sampling strategy (float or 'auto') to reduce majority class.",
+            en=(
+                "Sampling strategy that reduces the majority class: a "
+                "“Ratio of minority to majority” or “Every class except the smallest”."
+            ),
             es=(
-                "Estrategia de muestreo (float o 'auto') para reducir la clase "
-                "mayoritaria."
+                "Estrategia de muestreo que reduce la clase mayoritaria: una "
+                "“Proporción entre minoritaria y mayoritaria” o “Todas las clases "
+                "salvo la más pequeña”."
             ),
             pt=(
-                "Estratégia de amostragem (float ou 'auto') para reduzir a classe "
-                "majoritária."
+                "Estratégia de amostragem que reduz a classe majoritária: uma "
+                "“Proporção entre minoritária e majoritária” ou “Todas as classes "
+                "exceto a menor”."
             ),
             de=(
-                "Abtaststrategie (float oder 'auto') zur Reduzierung der "
-                "Mehrheitsklasse."
+                "Abtaststrategie zur Reduzierung der Mehrheitsklasse: ein "
+                "“Verhältnis Minderheit zu Mehrheit” oder “Alle Klassen außer der "
+                "kleinsten”."
             ),
-            zh="采样策略（浮点数或'auto'），用于减少多数类。",
+            zh="用于减少多数类的采样策略：“少数类与多数类之比”或“除最小类别外的所有类别”。",
         ),
         alias=MultilingualString(
             en="Sampling strategy",

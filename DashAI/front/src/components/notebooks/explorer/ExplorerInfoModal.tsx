@@ -9,11 +9,10 @@ import {
   InfoGrid,
   InfoHeading,
   ParamGrid,
-  formatParamValue,
 } from "../../models/session/InfoSheet";
 import { dialogSurfaceSx, iconTileSx } from "../../../styles/surfaces";
 import { formatDate as formatDateJs } from "../../../utils";
-import { fieldTitle as fieldTitleJs } from "../../../utils/schema";
+import type { ParamSchemas } from "../../../utils/paramDisplay";
 import { getColumnTypeLabel as getColumnTypeLabelJs } from "../../../utils/typesLists";
 import { kindLabel as kindLabelJs } from "../../documents/documentKinds";
 
@@ -24,10 +23,6 @@ const DialogHeader = DialogHeaderView as unknown as ComponentType<{
   onClose?: () => void;
 }>;
 const formatDate = formatDateJs as unknown as (value: unknown) => string;
-const fieldTitle = fieldTitleJs as unknown as (
-  title: string | undefined,
-  key: string,
-) => string;
 const getColumnTypeLabel = getColumnTypeLabelJs as unknown as (
   type: string,
   t: TFunction,
@@ -65,7 +60,7 @@ interface ExplorerInfoModalProps {
   };
   explorerComponent: {
     display_name?: string;
-    schema?: { properties?: Record<string, { title?: string }> };
+    schema?: { properties?: ParamSchemas };
   };
 }
 
@@ -253,15 +248,7 @@ export default function ExplorerInfoModal({
         <Box>
           <InfoHeading>{t("common:parameters")}</InfoHeading>
           {hasParameters ? (
-            <ParamGrid
-              params={parameters}
-              label={(key) => fieldTitle(properties[key]?.title, key)}
-              shown={(_, value) =>
-                value === null || value === undefined
-                  ? t("common:none")
-                  : formatParamValue(value)
-              }
-            />
+            <ParamGrid params={parameters} properties={properties} />
           ) : (
             <EmptyNote>{t("common:noItemsAvailable")}</EmptyNote>
           )}

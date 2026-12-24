@@ -57,9 +57,9 @@ class TongyiZImageSchema(BaseSchema):
                 ),
                 de=(
                     "Text, der beschreibt, was aus dem generierten Bild ausgeschlossen "
-                    "werden soll. Häufige Werte: 'unscharf, geringe Qualität, verzerrt,"
-                    "Wasserzeichen'. Leer lassen, um die negative Konditionierung zu "
-                    "überspringen."
+                    "werden soll. Häufige Werte: 'unscharf, geringe Qualität, "
+                    "verzerrt, Wasserzeichen'. Leer lassen, um die negative "
+                    "Konditionierung zu überspringen."
                 ),
                 zh=(
                     "描述需从生成图像中排除内容的文本。"

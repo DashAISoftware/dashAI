@@ -51,34 +51,37 @@ class DendrogramSchema(BaseExplorerSchema):
         "ward",
         description=MultilingualString(
             en=(
-                "How the distance between two groups is measured when they "
-                "merge: 'ward' minimises the variance within groups, "
-                "'complete' uses the farthest pair of rows, 'average' the mean "
-                "of all pairs and 'single' the closest pair."
+                "How the distance between two groups is measured when they merge: "
+                "“Ward (minimum variance)” minimises the variance within groups, "
+                "“Complete (farthest pair)” uses the farthest pair of rows, “Average "
+                "(mean of all pairs)” the mean of all pairs and “Single (closest "
+                "pair)” the closest pair."
             ),
             es=(
-                "Cómo se mide la distancia entre dos grupos al fusionarlos: "
-                "'ward' minimiza la varianza dentro de los grupos, 'complete' usa "
-                "el par de filas más lejano, 'average' el promedio de todos los "
-                "pares y 'single' el par más cercano."
+                "Cómo se mide la distancia entre dos grupos al fusionarlos: “Ward "
+                "(mínima varianza)” minimiza la varianza dentro de los grupos, "
+                "“Completo (par más lejano)” usa el par de filas más lejano, “Promedio "
+                "(media de todos los pares)” el promedio de todos los pares y “Simple "
+                "(par más cercano)” el par más cercano."
             ),
             pt=(
-                "Como a distância entre dois grupos é medida ao fundi-los: "
-                "'ward' minimiza a variância dentro dos grupos, 'complete' usa o "
-                "par de linhas mais distante, 'average' a média de todos os pares "
-                "e 'single' o par mais próximo."
+                "Como a distância entre dois grupos é medida ao fundi-los: “Ward "
+                "(variância mínima)” minimiza a variância dentro dos grupos, “Completo "
+                "(par mais distante)” usa o par de linhas mais distante, “Média (de "
+                "todos os pares)” a média de todos os pares e “Simples (par mais "
+                "próximo)” o par mais próximo."
             ),
             de=(
-                "Wie der Abstand zwischen zwei Gruppen beim Verschmelzen "
-                "gemessen wird: 'ward' minimiert die Varianz innerhalb der "
-                "Gruppen, 'complete' nutzt das am weitesten entfernte Zeilenpaar, "
-                "'average' den Mittelwert aller Paare und 'single' das nächste "
-                "Paar."
+                "Wie der Abstand zwischen zwei Gruppen beim Verschmelzen gemessen "
+                "wird: “Ward (minimale Varianz)” minimiert die Varianz innerhalb der "
+                "Gruppen, “Vollständig (entferntestes Paar)” nutzt das am weitesten "
+                "entfernte Zeilenpaar, “Durchschnitt (Mittel aller Paare)” den "
+                "Mittelwert aller Paare und “Einfach (nächstes Paar)” das nächste Paar."
             ),
             zh=(
-                "合并两个组时如何度量它们之间的距离：'ward' 最小化组内方差，"
-                "'complete' 使用最远的一对行，'average' 使用所有行对的平均值，"
-                "'single' 使用最近的一对行。"
+                "合并两个组时如何度量它们之间的距离：“Ward（最小方差）”最小化组内方差，"
+                "“全连接（最远点对）”使用最远的一对行，“平均连接（所有点对的均值）”使用"
+                "所有行对的平均值，“单连接（最近点对）”使用最近的一对行。"
             ),
         ),
         alias=MultilingualString(
@@ -89,14 +92,26 @@ class DendrogramSchema(BaseExplorerSchema):
         enum_field(["euclidean", "manhattan", "cosine"]),
         "euclidean",
         description=MultilingualString(
-            en="Distance between two rows. 'ward' linkage only takes 'euclidean'.",
-            es=("Distancia entre dos filas. El enlace 'ward' solo admite 'euclidean'."),
-            pt=("Distância entre duas linhas. A ligação 'ward' só aceita 'euclidean'."),
-            de=(
-                "Abstand zwischen zwei Zeilen. Die Linkage 'ward' akzeptiert nur "
-                "'euclidean'."
+            en=(
+                "Distance between two rows. The “Ward (minimum variance)” linkage only "
+                "takes “Euclidean, straight-line”."
             ),
-            zh="两行之间的距离。'ward' 链接方式只支持 'euclidean'。",
+            es=(
+                "Distancia entre dos filas. El enlace “Ward (mínima varianza)” solo "
+                "admite “Euclidiana, en línea recta”."
+            ),
+            pt=(
+                "Distância entre duas linhas. A ligação “Ward (variância mínima)” só "
+                "aceita “Euclidiana, em linha reta”."
+            ),
+            de=(
+                "Abstand zwischen zwei Zeilen. Die Linkage “Ward (minimale Varianz)” "
+                "akzeptiert nur “Euklidisch, Luftlinie”."
+            ),
+            zh=(
+                "两行之间的距离。“Ward（最小方差）”链接方式只支持“欧几里得距离（直线）”"
+                "。"
+            ),
         ),
         alias=MultilingualString(
             en="Metric", es="Métrica", pt="Métrica", de="Metrik", zh="度量"

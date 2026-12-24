@@ -53,22 +53,22 @@ SEASON_FROM_FREQUENCY = MultilingualString(
 #: component, and then it has to be at least 2 (their ``__init__`` checks it).
 SEASON_ONLY_WHEN_SEASONAL = MultilingualString(
     en=(
-        "Only used when the seasonal part is on, with Seasonal other than "
-        "none, and then at least 2."
+        "Only used when the seasonal part is on, with “Seasonal” other than "
+        "“None”, and then at least 2."
     ),
     es=(
-        "Solo se usa si la parte estacional está activada, con Estacional "
-        "distinto de none, y entonces tiene que ser al menos 2."
+        "Solo se usa si la parte estacional está activada, con “Estacional” "
+        "distinto de “Ninguno”, y entonces tiene que ser al menos 2."
     ),
     pt=(
-        "Só é usada se a parte sazonal estiver ativada, com Sazonal diferente "
-        "de none, e então tem que ser pelo menos 2."
+        "Só é usada se a parte sazonal estiver ativada, com “Sazonal” diferente "
+        "de “Nenhum”, e então tem que ser pelo menos 2."
     ),
     de=(
-        "Nur verwendet, wenn der saisonale Teil aktiv ist (Saisonal nicht "
-        "none), und dann mindestens 2."
+        "Nur verwendet, wenn der saisonale Teil aktiv ist (“Saisonal” nicht "
+        "“Keine”), und dann mindestens 2."
     ),
-    zh="仅在启用季节部分（季节性不为 none）时使用，此时至少为 2。",
+    zh="仅在启用季节部分（“季节性”不为“无”）时使用，此时至少为 2。",
 )
 
 

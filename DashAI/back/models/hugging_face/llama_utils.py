@@ -55,20 +55,20 @@ _DEFAULT_DEVICE_LABEL = "CPU"
 #: Actionable troubleshooting hint appended to GPU GGUF load failures.
 _LOAD_ERROR_HINT_GPU = (
     "Another GGUF model may already be occupying the GPU. Try running this "
-    "model on CPU, reducing its context_window, or choosing a smaller "
+    "model on CPU, lowering its 'Context window', or choosing a smaller "
     "checkpoint. If the file was just downloaded, verify the download finished."
 )
 
 #: Actionable troubleshooting hint appended to CPU GGUF load failures.
 _LOAD_ERROR_HINT_CPU = (
-    "The model may not fit in available system memory. Try reducing its "
-    "context_window or choosing a smaller checkpoint. If the file was just "
+    "The model may not fit in available system memory. Try lowering its "
+    "'Context window' or choosing a smaller checkpoint. If the file was just "
     "downloaded, verify the download finished."
 )
 
 _LOAD_ERROR_HEADER = "Could not load GGUF model '{model_label}' from {model_path}."
-_LOAD_ERROR_DEVICE = "device: {device}"
-_LOAD_ERROR_CONTEXT_WINDOW = "context_window: {context_window}"
+_LOAD_ERROR_DEVICE = "Device: {device}"
+_LOAD_ERROR_CONTEXT_WINDOW = "Context window: {context_window}"
 _LOAD_ERROR_ORIGINAL = "llama.cpp: {original}"
 _LOAD_ERROR_LOG_HEADER = "llama.cpp log:"
 

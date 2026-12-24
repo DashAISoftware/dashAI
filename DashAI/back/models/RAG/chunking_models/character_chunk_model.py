@@ -74,8 +74,8 @@ class CharacterChunkModelSchema(BaseSchema):
         chunk_size = info.data.get("chunk_size")
         if chunk_size is not None and v >= chunk_size:
             raise ValueError(
-                f"chunk_overlap must be less than chunk_size. "
-                f"Got chunk_overlap={v} and chunk_size={chunk_size}"
+                f"“Chunk overlap” must be less than “Chunk size”. "
+                f"Got a chunk overlap of {v} and a chunk size of {chunk_size}."
             )
         return v
 
@@ -146,8 +146,8 @@ class CharacterChunkModel(BaseChunkingModel):
         """
         if self.chunk_overlap >= self.chunk_size:
             raise RAGChunkingOverlapError(
-                f"chunk_overlap ({self.chunk_overlap}) must be less than "
-                f"chunk_size ({self.chunk_size})"
+                f"“Chunk overlap” ({self.chunk_overlap}) must be less than "
+                f"“Chunk size” ({self.chunk_size})"
             )
         chunks = []
         start = 0

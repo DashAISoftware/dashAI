@@ -4,7 +4,7 @@ from DashAI.back.core.schema_fields import (
     enum_field,
     schema_field,
 )
-from DashAI.back.core.utils import MultilingualString
+from DashAI.back.core.utils import MultilingualString, proper_name
 from DashAI.back.models.generation_result import (
     GenerationResult,
     result_from_chat_completion,
@@ -23,6 +23,78 @@ from DashAI.back.models.utils import (
     LLAMA_DEVICE_TO_IDX,
 )
 
+
+def _quantization_label(
+    name: str, en: str, es: str, pt: str, de: str, zh: str
+) -> MultilingualString:
+    """Name a GGUF file by its quantization type plus a short gloss."""
+    return MultilingualString(
+        en=f"{name} ({en})",
+        es=f"{name} ({es})",
+        pt=f"{name} ({pt})",
+        de=f"{name} ({de})",
+        zh=f"{name}（{zh}）",
+    )
+
+
+#: What each GGUF file is called in the quantization dropdown.
+_PHI4_QUANTIZATION_LABELS = {
+    "Phi-4-mini-instruct-Q2_K.gguf": _quantization_label(
+        "Q2_K",
+        "2-bit, smallest",
+        "2 bits, el más pequeño",
+        "2 bits, o menor",
+        "2 Bit, am kleinsten",
+        "2 位，最小",
+    ),
+    "Phi-4-mini-instruct-Q2_K_L.gguf": _quantization_label(
+        "Q2_K_L",
+        "2-bit, large",
+        "2 bits, grande",
+        "2 bits, grande",
+        "2 Bit, groß",
+        "2 位，大",
+    ),
+    "Phi-4-mini-instruct-Q3_K_M.gguf": _quantization_label(
+        "Q3_K_M",
+        "3-bit, medium",
+        "3 bits, medio",
+        "3 bits, médio",
+        "3 Bit, mittel",
+        "3 位，中",
+    ),
+    "Phi-4-mini-instruct-Q4_K_M.gguf": _quantization_label(
+        "Q4_K_M",
+        "4-bit, medium",
+        "4 bits, medio",
+        "4 bits, médio",
+        "4 Bit, mittel",
+        "4 位，中",
+    ),
+    "Phi-4-mini-instruct-Q5_K_M.gguf": _quantization_label(
+        "Q5_K_M",
+        "5-bit, medium",
+        "5 bits, medio",
+        "5 bits, médio",
+        "5 Bit, mittel",
+        "5 位，中",
+    ),
+    "Phi-4-mini-instruct-Q6_K.gguf": _quantization_label(
+        "Q6_K", "6-bit", "6 bits", "6 bits", "6 Bit", "6 位"
+    ),
+    "Phi-4-mini-instruct.BF16.gguf": _quantization_label(
+        "BF16",
+        "16-bit, unquantized",
+        "16 bits, sin cuantizar",
+        "16 bits, sem quantização",
+        "16 Bit, nicht quantisiert",
+        "16 位，未量化",
+    ),
+    "Phi-4-mini-instruct.Q8_0.gguf": _quantization_label(
+        "Q8_0", "8-bit", "8 bits", "8 bits", "8 Bit", "8 位"
+    ),
+}
+
 _PHI4_MINI_FIELDS = gguf_text_generation_schema(
     max_context_window=131_072,
     temperature=0.0,
@@ -31,7 +103,12 @@ _PHI4_MINI_FIELDS = gguf_text_generation_schema(
             enum_field(
                 enum=[
                     "unsloth/Phi-4-mini-instruct-GGUF",
-                ]
+                ],
+                labels={
+                    "unsloth/Phi-4-mini-instruct-GGUF": proper_name(
+                        "unsloth/Phi-4-mini-instruct-GGUF"
+                    ),
+                },
             ),
             placeholder="unsloth/Phi-4-mini-instruct-GGUF",
             description=MultilingualString(
@@ -106,7 +183,8 @@ _PHI4_MINI_FIELDS = gguf_text_generation_schema(
                     "Phi-4-mini-instruct-Q6_K.gguf",
                     "Phi-4-mini-instruct.BF16.gguf",
                     "Phi-4-mini-instruct.Q8_0.gguf",
-                ]
+                ],
+                labels=_PHI4_QUANTIZATION_LABELS,
             ),
             placeholder="Phi-4-mini-instruct.Q8_0.gguf",
             description=MultilingualString(

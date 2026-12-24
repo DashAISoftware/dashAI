@@ -84,17 +84,23 @@ class HistGradientBoostingRegressionSchema(BaseSchema):
         low=1,
         high=32,
         description=MultilingualString(
-            en=("Maximum depth of each tree. If None, depth is not constrained."),
+            en=(
+                "Maximum depth of each tree. When not specified, depth is not "
+                "constrained."
+            ),
             es=(
-                "Profundidad máxima de cada árbol. Si es None, la profundidad "
-                "no está restringida."
+                "Profundidad máxima de cada árbol. Si no se indica, la profundidad no "
+                "está restringida."
             ),
             pt=(
-                "Profundidade máxima de cada árvore. Se None, a profundidade "
-                "não é restringida."
+                "Profundidade máxima de cada árvore. Se não for indicado, a "
+                "profundidade não é restringida."
             ),
-            de=("Maximale Tiefe jedes Baums. Bei None ist die Tiefe nicht begrenzt."),
-            zh="每棵树的最大深度。若为None，则不限制深度。",
+            de=(
+                "Maximale Tiefe jedes Baums. Wenn nicht angegeben, ist die Tiefe nicht "
+                "begrenzt."
+            ),
+            zh="每棵树的最大深度。未指定时不限制深度。",
         ),
         alias=MultilingualString(
             en="Max depth",
@@ -112,22 +118,22 @@ class HistGradientBoostingRegressionSchema(BaseSchema):
         high=255,
         description=MultilingualString(
             en=(
-                "Maximum number of leaves for each tree. Must be strictly greater "
-                "than 1. If None, no maximum limit."
+                "Maximum number of leaves for each tree. Must be strictly greater than "
+                "1. When not specified, there is no maximum limit."
             ),
             es=(
-                "Número máximo de hojas para cada árbol. Debe ser estrictamente "
-                "mayor que 1. Si es None, no hay límite."
+                "Número máximo de hojas para cada árbol. Debe ser estrictamente mayor "
+                "que 1. Si no se indica, no hay límite."
             ),
             pt=(
-                "Número máximo de folhas para cada árvore. Deve ser estritamente "
-                "maior que 1. Se None, não há limite."
+                "Número máximo de folhas para cada árvore. Deve ser estritamente maior "
+                "que 1. Se não for indicado, não há limite."
             ),
             de=(
-                "Maximale Anzahl von Blättern für jeden Baum. Muss strikt größer "
-                "als 1 sein. Bei None kein Maximallimit."
+                "Maximale Anzahl von Blättern für jeden Baum. Muss strikt größer als 1 "
+                "sein. Wenn nicht angegeben, gibt es kein Maximum."
             ),
-            zh="每棵树的最大叶节点数。必须严格大于1。若为None，则无上限。",
+            zh="每棵树的最大叶节点数。必须严格大于1。未指定时无上限。",
         ),
         alias=MultilingualString(
             en="Max leaf nodes",
@@ -195,25 +201,27 @@ class HistGradientBoostingRegressionSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "The seed of the pseudorandom number generator. Pass an int for "
-                "reproducible output, or None to not set a specific seed."
+                "The seed of the pseudorandom number generator. Enter a whole number "
+                "for reproducible output; when not specified, no fixed seed is set."
             ),
             es=(
-                "La semilla del generador de números pseudoaleatorios. Pase un int "
-                "para salida reproducible, o None para no fijar una semilla."
+                "La semilla del generador de números pseudoaleatorios. Indique un "
+                "número entero para obtener resultados reproducibles; si no se indica, "
+                "no se fija ninguna semilla."
             ),
             pt=(
-                "A semente do gerador de números pseudoaleatórios. Passe um int para "
-                "saída reproduzível, ou None para não definir uma semente específica."
+                "A semente do gerador de números pseudoaleatórios. Indique um número "
+                "inteiro para obter resultados reproduzíveis; se não for indicado, "
+                "nenhuma semente fixa é definida."
             ),
             de=(
-                "Der Startwert des Pseudozufallszahlengenerators. Übergeben Sie eine "
-                "ganze Zahl für reproduzierbare Ausgaben oder None für keinen "
-                "bestimmten Startwert."
+                "Der Startwert des Pseudozufallszahlengenerators. Geben Sie eine ganze "
+                "Zahl für reproduzierbare Ausgaben an; wenn nicht angegeben, wird kein "
+                "fester Startwert gesetzt."
             ),
             zh=(
-                "伪随机数生成器的种子。传入整数可获得可复现的输出，"
-                "传入 None 则不设置特定种子。"
+                "伪随机数生成器的种子。输入整数以获得可复现的输出；"
+                "未指定时不设置固定种子。"
             ),
         ),
         alias=MultilingualString(

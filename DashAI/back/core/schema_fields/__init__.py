@@ -14,6 +14,7 @@ from DashAI.back.core.schema_fields.column_field import (
     column_fields,
     column_problems,
     column_value,
+    field_title,
     find_column_problems,
     missing_columns,
     schema_column_paths,
@@ -29,6 +30,7 @@ from DashAI.back.core.schema_fields.enum_field import enum_field
 from DashAI.back.core.schema_fields.float_field import float_field
 from DashAI.back.core.schema_fields.int_field import int_field
 from DashAI.back.core.schema_fields.list_field import list_field
+from DashAI.back.core.schema_fields.literal_field import literal_field
 from DashAI.back.core.schema_fields.none_type import none_type
 from DashAI.back.core.schema_fields.rules import (
     And,
@@ -60,5 +62,6 @@ from DashAI.back.core.schema_fields.search_space import (
     search_space,
 )
 from DashAI.back.core.schema_fields.string_field import string_field
-from DashAI.back.core.schema_fields.union_type import union_type
+from DashAI.back.core.schema_fields.schema_extra import NONE_LABEL_KEY, SchemaExtra
+from DashAI.back.core.schema_fields.union_type import labeled, union_type
 from DashAI.back.core.schema_fields.utils import fill_objects

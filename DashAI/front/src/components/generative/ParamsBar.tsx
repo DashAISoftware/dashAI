@@ -158,7 +158,11 @@ export default function ParamsBar() {
           }}
         >
           <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", pb: 3 }}>
-            <ParamsFields properties={properties} formik={formik} />
+            <ParamsFields
+              component={model?.name}
+              properties={properties}
+              formik={formik}
+            />
           </Box>
           <Box
             sx={{

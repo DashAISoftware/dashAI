@@ -10,7 +10,7 @@ from DashAI.back.core.schema_fields import (
     list_field,
     schema_field,
 )
-from DashAI.back.core.utils import MultilingualString
+from DashAI.back.core.utils import MultilingualString, proper_name
 from DashAI.back.models.RAG.documents import Chunk, SourceDocument
 from DashAI.back.models.RAG.exceptions import RAGRetrieverError
 from DashAI.back.models.RAG.retrievers.cross_encoder.cross_encoder_retriever import (
@@ -172,7 +172,11 @@ class SentenceTransformerCrossEncoderRetrieverSchema(RetrievalExpansionSchema):
     """
 
     model_name: schema_field(
-        enum_field(enum=CROSS_ENCODER_MODEL_NAMES),
+        # Checkpoint ids are the names users know them by.
+        enum_field(
+            enum=CROSS_ENCODER_MODEL_NAMES,
+            labels={name: proper_name(name) for name in CROSS_ENCODER_MODEL_NAMES},
+        ),
         placeholder="cross-encoder/ms-marco-MiniLM-L-6-v2",
         description=MultilingualString(
             en="Pretrained SentenceTransformer cross-encoder model to use.",
@@ -196,18 +200,21 @@ class SentenceTransformerCrossEncoderRetrieverSchema(RetrievalExpansionSchema):
         placeholder=5,
         description=MultilingualString(
             en="Final number of chunks to return after reranking. The "
-            "candidate set size is determined by the child retriever's own "
-            "selected chunks (top-k).",
+            "candidate set size is determined by the child retriever's "
+            "own “Selected chunks (top-k)”.",
             es="Número final de segmentos a devolver tras el reordenamiento. "
-            "El tamaño del conjunto candidato lo definen los segmentos "
-            "seleccionados (top-k) del propio recuperador hijo.",
+            "El tamaño del conjunto candidato lo define el campo “Segmentos "
+            "seleccionados (top-k)” del propio recuperador hijo.",
             pt="Número final de fragmentos a devolver após o reordenamento. "
-            "O tamanho do conjunto candidato é definido pelos trechos "
-            "selecionados (top-k) do próprio recuperador filho.",
+            "O tamanho do conjunto candidato é definido pelo campo “Trechos "
+            "selecionados (top-k)” do próprio recuperador filho.",
             de="Endgültige Anzahl der nach der Neubewertung zurückzugebenden"
-            " Chunks. Die Größe des Kandidatensatzes wird durch die eigenen"
-            " ausgewählten Fragmente (Top-k) des Kind-Retrievers bestimmt.",
-            zh="重新排序后最终要返回的块数量。候选集大小由子检索器自身的已选片段（top-k）决定。",
+            " Chunks. Die Größe des Kandidatensatzes wird durch das eigene"
+            " Feld “Ausgewählte Fragmente (Top-k)” des Kind-Retrievers bestimmt.",
+            zh=(
+                "重新排序后最终要返回的块数量。"
+                "候选集大小由子检索器自身的“已选片段（top-k）”决定。"
+            ),
         ),
         alias=MultilingualString(
             en="Selected chunks (top-k)",

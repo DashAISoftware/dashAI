@@ -10,8 +10,26 @@ from DashAI.back.core.artifacts import (
     GroupedArtifacts,
     PlotlyArtifact,
 )
+from DashAI.back.core.utils import MultilingualString
 
 log = logging.getLogger(__name__)
+
+#: Names of the sampling strategies more than one optimizer offers, so every
+#: optimizer's sampler dropdown calls the same algorithm the same way.
+TPE_SAMPLER_LABEL = MultilingualString(
+    en="TPE (Bayesian optimization)",
+    es="TPE (optimización bayesiana)",
+    pt="TPE (otimização bayesiana)",
+    de="TPE (Bayes'sche Optimierung)",
+    zh="TPE（贝叶斯优化）",
+)
+RANDOM_SAMPLER_LABEL = MultilingualString(
+    en="Random",
+    es="Aleatorio",
+    pt="Aleatório",
+    de="Zufällig",
+    zh="随机",
+)
 
 
 def _grouped_or_single(title, figures):

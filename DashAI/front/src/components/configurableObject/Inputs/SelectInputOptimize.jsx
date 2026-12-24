@@ -85,8 +85,10 @@ function OptimizeSelectInput({
     if (typeof option === "boolean") {
       return t(option ? "optionTrue" : "optionFalse");
     }
+    // The generic name of "nothing", as in the other forms' dropdowns; a field
+    // that declares what null means passes it in optionNames.
     if (option === null) {
-      return t("optionNone");
+      return t("noValue");
     }
     return String(option);
   };

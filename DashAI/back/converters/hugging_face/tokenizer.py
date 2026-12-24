@@ -6,7 +6,7 @@ from DashAI.back.converters.category.advanced_preprocessing import (
 from DashAI.back.converters.hugging_face_wrapper import HuggingFaceWrapper
 from DashAI.back.core.schema_fields import enum_field, int_field, schema_field
 from DashAI.back.core.schema_fields.base_schema import BaseSchema
-from DashAI.back.core.utils import MultilingualString
+from DashAI.back.core.utils import MultilingualString, proper_name
 from DashAI.back.types.dashai_data_type import DashAIDataType
 from DashAI.back.types.value_types import Integer, Text
 
@@ -14,21 +14,44 @@ if TYPE_CHECKING:
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
 
 
+TOKENIZER_MODELS = [
+    "bert-base-uncased",
+    "bert-large-uncased",
+    "distilbert-base-uncased",
+    "roberta-base",
+    "roberta-large",
+    "distilroberta-base",
+    "sentence-transformers/all-MiniLM-L6-v2",
+    "sentence-transformers/all-mpnet-base-v2",
+]
+
+DEVICE_LABELS = {
+    "cuda": MultilingualString(
+        en="GPU (CUDA)",
+        es="GPU (CUDA)",
+        pt="GPU (CUDA)",
+        de="GPU (CUDA)",
+        zh="GPU（CUDA）",
+    ),
+    "cpu": MultilingualString(
+        en="CPU",
+        es="CPU",
+        pt="CPU",
+        de="CPU",
+        zh="CPU",
+    ),
+}
+
+
 class TokenizerSchema(BaseSchema):
     """Schema for TokenizerConverter hyperparameters."""
 
     model_name: schema_field(
+        # A checkpoint id is the name a user looks for, in every
+        # language, so each option is labelled with itself.
         enum_field(
-            [
-                "bert-base-uncased",
-                "bert-large-uncased",
-                "distilbert-base-uncased",
-                "roberta-base",
-                "roberta-large",
-                "distilroberta-base",
-                "sentence-transformers/all-MiniLM-L6-v2",
-                "sentence-transformers/all-mpnet-base-v2",
-            ]
+            TOKENIZER_MODELS,
+            labels={name: proper_name(name) for name in TOKENIZER_MODELS},
         ),
         "bert-base-uncased",
         description=MultilingualString(
@@ -86,7 +109,7 @@ class TokenizerSchema(BaseSchema):
     )  # type: ignore
 
     device: schema_field(
-        enum_field(["cuda", "cpu"]),
+        enum_field(["cuda", "cpu"], labels=DEVICE_LABELS),
         "cpu",
         description=MultilingualString(
             en="Device to use for computation",

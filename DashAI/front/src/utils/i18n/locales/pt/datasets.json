@@ -307,7 +307,7 @@
     "missingValuesDetected": "Valores ausentes detectados nas colunas: {{columns}}",
     "missingValuesOverview": "Resumo de valores ausentes",
     "mostFrequent": "Mais frequente",
-    "nComponentsColumnInfo": "Você selecionou {{n}} coluna(s). n_components deve ser menor ou igual a {{n}}. Reduza n_components ou adicione mais colunas para evitar erros.",
+    "nComponentsColumnInfo": "Você selecionou {{n}} coluna(s), então “{{field}}” deve ser no máximo {{n}}. Reduza o valor ou selecione mais colunas.",
     "nameYourNotebook": "Nomeie seu caderno",
     "newDatasetCreatedWithTransformations": "Um novo conjunto de dados será criado com estas transformações. Pode ser usado com outros módulos sem afetar o original.",
     "newFolder": "Nova pasta",

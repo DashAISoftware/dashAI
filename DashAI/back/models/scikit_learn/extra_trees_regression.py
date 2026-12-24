@@ -50,27 +50,28 @@ class ExtraTreesRegressionSchema(BaseSchema):
         high=32,
         description=MultilingualString(
             en=(
-                "The maximum depth of the tree. If None, nodes are expanded until "
-                "all leaves are pure or fewer than 'Min samples split' samples remain."
+                "The maximum depth of the tree. When not specified, nodes are expanded "
+                "until all leaves are pure or contain fewer samples than “Min samples "
+                "split”."
             ),
             es=(
-                "La profundidad máxima del árbol. Si es None, los nodos se expanden "
-                "hasta que todas las hojas sean puras o queden menos muestras que "
-                "'Mínimas muestras de división'."
+                "La profundidad máxima del árbol. Si no se indica, los nodos se "
+                "expanden hasta que todas las hojas sean puras o contengan menos "
+                "muestras que “Mínimas muestras de división”."
             ),
             pt=(
-                "A profundidade máxima da árvore. Se None, os nós são expandidos "
-                "até que todas as folhas sejam puras ou restem menos amostras que "
-                "'Mínimas amostras de divisão'."
+                "A profundidade máxima da árvore. Se não for indicado, os nós são "
+                "expandidos até que todas as folhas sejam puras ou contenham menos "
+                "amostras que “Mínimas amostras de divisão”."
             ),
             de=(
-                "Die maximale Tiefe des Baums. Bei None werden Knoten erweitert, bis "
-                "alle Blätter rein sind oder weniger Stichproben als "
-                "'Minimale Aufteilungsstichproben' verbleiben."
+                "Die maximale Tiefe des Baums. Wenn nicht angegeben, werden Knoten "
+                "erweitert, bis alle Blätter rein sind oder weniger Stichproben als "
+                "“Minimale Aufteilungsstichproben” enthalten."
             ),
             zh=(
-                "树的最大深度。若为None，则扩展节点直到所有叶子纯净或"
-                "剩余样本数少于“最小拆分样本数”。"
+                "树的最大深度。未指定时，节点持续扩展，"
+                "直到所有叶节点纯净或样本数少于“最小拆分样本数”。"
             ),
         ),
         alias=MultilingualString(
@@ -129,22 +130,22 @@ class ExtraTreesRegressionSchema(BaseSchema):
         fixed=False,
         description=MultilingualString(
             en=(
-                "Whether bootstrap samples are used when building trees. "
-                "If False, the whole dataset is used for each tree."
+                "Whether bootstrap samples are used when building trees. When "
+                "disabled, the whole dataset is used for each tree."
             ),
             es=(
-                "Si se usan muestras bootstrap al construir los árboles. "
-                "Si es False, se usa todo el conjunto de datos para cada árbol."
+                "Si se usan muestras bootstrap al construir los árboles. Cuando está "
+                "desactivado, se usa todo el conjunto de datos para cada árbol."
             ),
             pt=(
-                "Se amostras bootstrap são usadas ao construir as árvores. "
-                "Se False, o conjunto de dados completo é usado para cada árvore."
+                "Se amostras bootstrap são usadas ao construir as árvores. Quando "
+                "desativado, o conjunto de dados completo é usado para cada árvore."
             ),
             de=(
                 "Ob Bootstrap-Stichproben beim Aufbau von Bäumen verwendet werden. "
-                "Bei False wird der gesamte Datensatz für jeden Baum verwendet."
+                "Wenn deaktiviert, wird der gesamte Datensatz für jeden Baum verwendet."
             ),
-            zh=("构建树时是否使用自助采样。若为False，则每棵树使用完整数据集。"),
+            zh="构建树时是否使用自助采样。禁用时，每棵树使用完整数据集。",
         ),
         alias=MultilingualString(
             en="Bootstrap",
@@ -160,26 +161,27 @@ class ExtraTreesRegressionSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "The seed of the pseudorandom number generator. Pass an int for "
-                "reproducible output, or None to not set a specific seed."
+                "The seed of the pseudorandom number generator. Enter a whole number "
+                "for reproducible output; when not specified, no fixed seed is set."
             ),
             es=(
-                "La semilla del generador de números pseudoaleatorios. Pase un int "
-                "para salida reproducible, o None para no fijar una semilla."
+                "La semilla del generador de números pseudoaleatorios. Indique un "
+                "número entero para obtener resultados reproducibles; si no se indica, "
+                "no se fija ninguna semilla."
             ),
             pt=(
-                "A semente do gerador de números pseudoaleatórios. Passe um int para "
-                "saída reproduzível, ou None para não definir uma semente específica."
+                "A semente do gerador de números pseudoaleatórios. Indique um número "
+                "inteiro para obter resultados reproduzíveis; se não for indicado, "
+                "nenhuma semente fixa é definida."
             ),
             de=(
-                "Der Seed des Pseudozufallszahlengenerators. Übergeben Sie eine ganze "
-                "Zahl für "
-                "reproduzierbare Ausgaben oder None, um keinen bestimmten Seed "
-                "festzulegen."
+                "Der Startwert des Pseudozufallszahlengenerators. Geben Sie eine ganze "
+                "Zahl für reproduzierbare Ausgaben an; wenn nicht angegeben, wird kein "
+                "fester Startwert gesetzt."
             ),
             zh=(
-                "伪随机数生成器的种子。传入整数以获得可复现的输出，"
-                "或传入None不设置特定种子。"
+                "伪随机数生成器的种子。输入整数以获得可复现的输出；"
+                "未指定时不设置固定种子。"
             ),
         ),
         alias=MultilingualString(

@@ -308,7 +308,7 @@
     "missingValuesOverview": "Missing values overview",
     "mostFrequent": "Most frequent",
     "nameYourNotebook": "Name your notebook",
-    "nComponentsColumnInfo": "You selected {{n}} column(s). n_components must be less than or equal to {{n}}. Reduce n_components or add more columns to avoid errors.",
+    "nComponentsColumnInfo": "You selected {{n}} column(s), so “{{field}}” must be at most {{n}}. Lower it or select more columns.",
     "newDatasetCreatedWithTransformations": "A new dataset will be created with these transformations. It can be used with other modules without affecting the original.",
     "noDataQualityIssuesDetected": "No data quality issues detected",
     "noDuplicateRows": "No duplicate rows detected in the dataset.",

@@ -7,6 +7,7 @@ type ParamsFormik = FormikProps<Record<string, unknown>>;
 
 const FormSchemaRenderFields =
   FormSchemaRenderFieldsJs as unknown as ComponentType<{
+    component?: string;
     modelSchema: Record<string, unknown>;
     formik: ParamsFormik;
     autoSave?: boolean;
@@ -18,17 +19,21 @@ const FormSchemaRenderFields =
   }>;
 
 interface ParamsFieldsProps {
+  /** The model whose parameters these are. */
+  component?: string;
   properties: Record<string, unknown>;
   formik: ParamsFormik;
 }
 
 export default function ParamsFields({
+  component,
   properties,
   formik,
 }: ParamsFieldsProps) {
   return (
     <Box sx={{ px: 3, pt: 3 }}>
       <FormSchemaRenderFields
+        component={component}
         modelSchema={properties}
         formik={formik}
         autoSave={false}

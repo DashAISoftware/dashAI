@@ -78,24 +78,30 @@ class LinearSVRSchema(BaseSchema):
         high=10,
         description=MultilingualString(
             en=(
-                "Regularization parameter. The strength of the regularization "
-                "is inversely proportional to C."
+                "Regularization parameter. The strength of the regularization is "
+                "inversely proportional to “Regularization (C)”."
             ),
             es=(
-                "Parámetro de regularización. La fuerza de la regularización "
-                "es inversamente proporcional a C."
+                "Parámetro de regularización. La fuerza de la regularización es "
+                "inversamente proporcional a “Regularización (C)”."
             ),
             pt=(
-                "Parâmetro de regularização. A força da regularização "
-                "é inversamente proporcional a C."
+                "Parâmetro de regularização. A força da regularização é inversamente "
+                "proporcional a “Regularização (C)”."
             ),
             de=(
-                "Regularisierungsparameter. Die Stärke der Regularisierung "
-                "ist umgekehrt proportional zu C."
+                "Regularisierungsparameter. Die Stärke der Regularisierung ist "
+                "umgekehrt proportional zu “Regularisierung (C)”."
             ),
-            zh="正则化参数，正则化强度与C成反比。",
+            zh="正则化参数，正则化强度与“正则化 (C)”成反比。",
         ),
-        alias=MultilingualString(en="C", es="C", pt="C", de="C", zh="C"),
+        alias=MultilingualString(
+            en="Regularization (C)",
+            es="Regularización (C)",
+            pt="Regularização (C)",
+            de="Regularisierung (C)",
+            zh="正则化 (C)",
+        ),
     )  # type: ignore
 
     loss: search_space(
@@ -103,22 +109,22 @@ class LinearSVRSchema(BaseSchema):
         fixed="epsilon_insensitive",
         description=MultilingualString(
             en=(
-                "Specifies the loss function. 'epsilon_insensitive' is "
-                "the standard SVR loss."
+                "Specifies the loss function. “Epsilon-insensitive” is the standard "
+                "SVR loss."
             ),
             es=(
-                "Especifica la función de pérdida. 'epsilon_insensitive' es "
-                "la pérdida estándar de SVR."
+                "Especifica la función de pérdida. “Insensible a epsilon” es la "
+                "pérdida estándar de SVR."
             ),
             pt=(
-                "Especifica a função de perda. 'epsilon_insensitive' é "
-                "a perda padrão do SVR."
+                "Especifica a função de perda. “Insensível a epsilon” é a perda padrão "
+                "do SVR."
             ),
             de=(
-                "Gibt die Verlustfunktion an. 'epsilon_insensitive' ist "
-                "der Standard-SVR-Verlust."
+                "Gibt die Verlustfunktion an. “Epsilon-insensitiv” ist der "
+                "Standard-SVR-Verlust."
             ),
-            zh="指定损失函数，'epsilon_insensitive'为标准SVR损失。",
+            zh="指定损失函数，“对 epsilon 不敏感”为标准SVR损失。",
         ),
         alias=MultilingualString(
             en="Loss", es="Pérdida", pt="Perda", de="Verlust", zh="损失函数"
@@ -151,22 +157,22 @@ class LinearSVRSchema(BaseSchema):
         high=10,
         description=MultilingualString(
             en=(
-                "When the intercept is fitted, the instance vector x becomes "
-                "[x, intercept scaling] in the primal problem."
+                "When “Fit intercept” is enabled, instance vector x becomes [x, "
+                "“Intercept scaling”] in the primal problem."
             ),
             es=(
-                "Cuando se ajusta el intercepto, el vector de instancia x se convierte "
-                "en [x, escala del intercepto] en el problema primal."
+                "Cuando “Ajustar intercepto” está activado, el vector de instancia x "
+                "se convierte en [x, “Escala del intercepto”] en el problema primal."
             ),
             pt=(
-                "Quando o intercepto é ajustado, o vetor de instância x se torna "
-                "[x, escala do intercepto] no problema primal."
+                "Quando “Ajustar intercepto” está ativado, o vetor de instância x se "
+                "torna [x, “Escala do intercepto”] no problema primal."
             ),
             de=(
-                "Wenn der Achsenabschnitt angepasst wird, wird der Instanzvektor x im "
-                "primalen Problem zu [x, Achsenabschnitt-Skalierung]."
+                "Wenn “Achsenabschnitt anpassen” aktiviert ist, wird der Instanzvektor "
+                "x zu [x, “Achsenabschnitt-Skalierung”] im primalen Problem."
             ),
-            zh=("拟合截距时，实例向量 x 在原始问题中变为 [x, 截距缩放]。"),
+            zh="启用“拟合截距”时，实例向量x在原始问题中变为[x, “截距缩放”]。",
         ),
         alias=MultilingualString(
             en="Intercept scaling",

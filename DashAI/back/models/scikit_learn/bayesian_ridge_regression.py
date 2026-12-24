@@ -48,14 +48,20 @@ class BayesianRidgeRegressionSchema(BaseSchema):
         low=1e-06,
         high=0.1,
         description=MultilingualString(
-            en="Stop the algorithm if the weight update is smaller than tol.",
-            es=("Detener el algoritmo si la actualización de pesos es menor que tol."),
-            pt=("Parar o algoritmo se a atualização dos pesos for menor que tol."),
+            en="Stop the algorithm if the weight update is smaller than “Tolerance”.",
+            es=(
+                "Detener el algoritmo si la actualización de pesos es menor que "
+                "“Tolerancia”."
+            ),
+            pt=(
+                "Parar o algoritmo se a atualização dos pesos for menor que "
+                "“Tolerância”."
+            ),
             de=(
                 "Den Algorithmus stoppen, wenn die Gewichtsaktualisierung kleiner als "
-                "tol ist."
+                "“Toleranz” ist."
             ),
-            zh="若权重更新小于 tol，则停止算法。",
+            zh="若权重更新小于“容差”，则停止算法。",
         ),
         alias=MultilingualString(
             en="Tolerance", es="Tolerancia", pt="Tolerância", de="Toleranz", zh="容差"
@@ -135,23 +141,22 @@ class BayesianRidgeRegressionSchema(BaseSchema):
         fixed=True,
         description=MultilingualString(
             en=(
-                "Whether to calculate the intercept for this model. If False, "
-                "the data is expected to be already centred."
+                "Whether to calculate the intercept for this model. When disabled, the "
+                "data is expected to be already centred."
             ),
             es=(
-                "Si se calcula el intercepto para este modelo. Si es False, "
-                "se espera que los datos ya estén centrados."
+                "Si se calcula el intercepto para este modelo. Cuando está "
+                "desactivado, se espera que los datos ya estén centrados."
             ),
             pt=(
-                "Se o intercepto deve ser calculado para este modelo. Se False, "
-                "espera-se que os dados já estejam centrados."
+                "Se o intercepto deve ser calculado para este modelo. Quando "
+                "desativado, espera-se que os dados já estejam centrados."
             ),
             de=(
-                "Ob der Achsenabschnitt für dieses Modell berechnet werden soll. Bei "
-                "False "
-                "wird erwartet, dass die Daten bereits zentriert sind."
+                "Ob der Achsenabschnitt für dieses Modell berechnet werden soll. Wenn "
+                "deaktiviert, wird erwartet, dass die Daten bereits zentriert sind."
             ),
-            zh="是否为该模型计算截距。若为 False，则期望数据已被中心化。",
+            zh="是否为该模型计算截距。禁用时，数据应已中心化。",
         ),
         alias=MultilingualString(
             en="Fit intercept",

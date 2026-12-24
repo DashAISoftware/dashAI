@@ -16,37 +16,65 @@ class ConfusionMatrixSchema(BaseSchema):
     """Schema that configures the confusion matrix."""
 
     normalize: schema_field(
-        enum_field(enum=["none", "true", "pred"]),
+        enum_field(
+            enum=["none", "true", "pred"],
+            labels={
+                "none": MultilingualString(
+                    en="Raw counts",
+                    es="Conteos sin normalizar",
+                    pt="Contagens sem normalizar",
+                    de="Rohe Zählungen",
+                    zh="原始计数",
+                ),
+                "true": MultilingualString(
+                    en="By true class (rows)",
+                    es="Por clase real (filas)",
+                    pt="Por classe real (linhas)",
+                    de="Nach echter Klasse (Zeilen)",
+                    zh="按真实类别（行）",
+                ),
+                "pred": MultilingualString(
+                    en="By predicted class (columns)",
+                    es="Por clase predicha (columnas)",
+                    pt="Por classe prevista (colunas)",
+                    de="Nach vorhergesagter Klasse (Spalten)",
+                    zh="按预测类别（列）",
+                ),
+            },
+        ),
         placeholder="none",
         description=MultilingualString(
             en=(
-                "How to normalise the counts. 'none' shows raw counts, 'true' "
-                "divides each row by its true class total (recall per class), "
-                "'pred' divides each column by its predicted total (precision "
-                "per class)."
+                "How to normalise the counts. “Raw counts” shows the counts as "
+                "they are, “By true class (rows)” divides each row by its true "
+                "class total (recall per class), “By predicted class (columns)” "
+                "divides each column by its predicted total (precision per class)."
             ),
             es=(
-                "Cómo normalizar los conteos. 'none' muestra conteos crudos, "
-                "'true' divide cada fila por el total de su clase real "
-                "(exhaustividad por clase), 'pred' divide cada columna por su "
-                "total predicho (precisión por clase)."
+                "Cómo normalizar los conteos. “Conteos sin normalizar” muestra "
+                "los conteos tal cual, “Por clase real (filas)” divide cada fila "
+                "por el total de su clase real (exhaustividad por clase), “Por "
+                "clase predicha (columnas)” divide cada columna por su total "
+                "predicho (precisión por clase)."
             ),
             pt=(
-                "Como normalizar as contagens. 'none' mostra contagens brutas, "
-                "'true' divide cada linha pelo total da sua classe real "
-                "(revocação por classe), 'pred' divide cada coluna pelo seu "
-                "total previsto (precisão por classe)."
+                "Como normalizar as contagens. “Contagens sem normalizar” mostra "
+                "as contagens como estão, “Por classe real (linhas)” divide cada "
+                "linha pelo total da sua classe real (revocação por classe), “Por "
+                "classe prevista (colunas)” divide cada coluna pelo seu total "
+                "previsto (precisão por classe)."
             ),
             de=(
-                "Wie die Zählungen normalisiert werden. 'none' zeigt Rohwerte, "
-                "'true' teilt jede Zeile durch die Gesamtzahl ihrer echten "
-                "Klasse (Trefferquote je Klasse), 'pred' teilt jede Spalte "
+                "Wie die Zählungen normalisiert werden. “Rohe Zählungen” zeigt die "
+                "Zählungen unverändert, “Nach echter Klasse (Zeilen)” teilt jede "
+                "Zeile durch die Gesamtzahl ihrer echten Klasse (Trefferquote je "
+                "Klasse), “Nach vorhergesagter Klasse (Spalten)” teilt jede Spalte "
                 "durch ihre vorhergesagte Gesamtzahl (Genauigkeit je Klasse)."
             ),
             zh=(
-                "如何归一化计数。'none' 显示原始计数，'true' 将每行除以其真实"
-                "类别总数（每类召回率），'pred' 将每列除以其预测总数"
-                "（每类精确率）。"
+                "如何归一化计数。“原始计数”显示未归一化的计数，“按真实类别（行）”"
+                "将每行除以其真实类别总数（每类召回率），“按预测类别（列）”"
+                "将每列除以其预测总数（每类精确率）。"
             ),
         ),
         alias=MultilingualString(

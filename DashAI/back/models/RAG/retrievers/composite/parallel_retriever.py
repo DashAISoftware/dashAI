@@ -52,20 +52,53 @@ class ParallelRetrieverSchema(RetrievalExpansionSchema):
     )  # type: ignore
 
     merge_strategy: schema_field(
-        enum_field(enum=[s.value for s in MergeStrategy]),
+        enum_field(
+            enum=[s.value for s in MergeStrategy],
+            labels={
+                MergeStrategy.ROUND_ROBIN.value: MultilingualString(
+                    en="Alternate between retrievers",
+                    es="Alternar entre recuperadores",
+                    pt="Alternar entre recuperadores",
+                    de="Zwischen Retrievern abwechseln",
+                    zh="在检索器之间交替",
+                ),
+                MergeStrategy.INTERLEAVE.value: MultilingualString(
+                    en="One retriever after another",
+                    es="Un recuperador tras otro",
+                    pt="Um recuperador após o outro",
+                    de="Ein Retriever nach dem anderen",
+                    zh="逐个检索器依次合并",
+                ),
+            },
+        ),
         placeholder=MergeStrategy.ROUND_ROBIN.value,
         description=MultilingualString(
             en=(
-                f"'{MergeStrategy.ROUND_ROBIN.value}': alternates results"
-                f" from each retriever. "
-                f"'{MergeStrategy.INTERLEAVE.value}': merges preserving"
-                f" internal order."
+                "“Alternate between retrievers” takes one result from each "
+                "retriever in turn. “One retriever after another” appends each "
+                "retriever's results in order, keeping their internal order."
             ),
             es=(
-                f"'{MergeStrategy.ROUND_ROBIN.value}': alterna resultados"
-                f" de cada recuperador. "
-                f"'{MergeStrategy.INTERLEAVE.value}': fusiona preservando"
-                f" el orden interno."
+                "“Alternar entre recuperadores” toma un resultado de cada "
+                "recuperador por turnos. “Un recuperador tras otro” agrega los "
+                "resultados de cada recuperador en orden, preservando su orden "
+                "interno."
+            ),
+            pt=(
+                "“Alternar entre recuperadores” pega um resultado de cada "
+                "recuperador por vez. “Um recuperador após o outro” acrescenta "
+                "os resultados de cada recuperador em sequência, preservando sua "
+                "ordem interna."
+            ),
+            de=(
+                "“Zwischen Retrievern abwechseln” nimmt reihum ein Ergebnis von "
+                "jedem Retriever. “Ein Retriever nach dem anderen” hängt die "
+                "Ergebnisse jedes Retrievers nacheinander an und behält ihre "
+                "interne Reihenfolge bei."
+            ),
+            zh=(
+                "“在检索器之间交替”轮流从每个检索器取一个结果。"
+                "“逐个检索器依次合并”按顺序追加每个检索器的结果，并保留其内部顺序。"
             ),
         ),
         alias=MultilingualString(

@@ -89,14 +89,14 @@ class KNNImputerSchema(BaseSchema):
         bool_field(),
         False,
         description=MultilingualString(
-            en="If True, a MissingIndicator transform will stack onto output.",
-            es="Si es True, se apilará un MissingIndicator sobre la salida.",
-            pt="Se True, um MissingIndicator será adicionado à saída.",
+            en="When enabled, a MissingIndicator transform is stacked onto the output.",
+            es="Cuando está activado, se apila un MissingIndicator sobre la salida.",
+            pt="Quando ativado, um MissingIndicator é adicionado à saída.",
             de=(
-                "Wenn True, wird eine MissingIndicator-Transformation auf die Ausgabe "
-                "gestapelt."
+                "Wenn aktiviert, wird eine MissingIndicator-Transformation auf die "
+                "Ausgabe gestapelt."
             ),
-            zh="如果为 True，则将 MissingIndicator 变换叠加到输出上。",
+            zh="启用时，将 MissingIndicator 变换叠加到输出上。",
         ),
         alias=MultilingualString(
             en="Add missing indicator",
@@ -110,11 +110,11 @@ class KNNImputerSchema(BaseSchema):
         bool_field(),
         False,
         description=MultilingualString(
-            en="If True, empty features will be kept.",
-            es="Si es True, se mantendrán las características vacías.",
-            pt="Se True, características vazias serão mantidas.",
-            de="Wenn True, werden leere Merkmale beibehalten.",
-            zh="如果为 True，则保留空特征。",
+            en="When enabled, empty features are kept.",
+            es="Cuando está activado, se conservan las características vacías.",
+            pt="Quando ativado, as características vazias são mantidas.",
+            de="Wenn aktiviert, werden leere Merkmale beibehalten.",
+            zh="启用时保留空特征。",
         ),
         alias=MultilingualString(
             en="Keep empty features",

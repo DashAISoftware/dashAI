@@ -22,6 +22,46 @@ if TYPE_CHECKING:
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
 
 
+#: What the include / exclude dropdowns show for each pandas dtype group.
+_DTYPE_LABELS = {
+    "all": MultilingualString(
+        en="All types",
+        es="Todos los tipos",
+        pt="Todos os tipos",
+        de="Alle Typen",
+        zh="所有类型",
+    ),
+    "number": MultilingualString(
+        en="Numeric", es="Numéricos", pt="Numéricos", de="Numerisch", zh="数值"
+    ),
+    "object": MultilingualString(
+        en="Text and mixed (object)",
+        es="Texto y mixtos (object)",
+        pt="Texto e mistos (object)",
+        de="Text und gemischt (object)",
+        zh="文本和混合 (object)",
+    ),
+    "category": MultilingualString(
+        en="Categorical",
+        es="Categóricos",
+        pt="Categóricos",
+        de="Kategorisch",
+        zh="类别",
+    ),
+    "datetime": MultilingualString(
+        en="Date and time",
+        es="Fecha y hora",
+        pt="Data e hora",
+        de="Datum und Uhrzeit",
+        zh="日期时间",
+    ),
+}
+
+
+def _dtype_labels(options: List[str]) -> Dict[str, MultilingualString]:
+    return {option: _DTYPE_LABELS[option] for option in options}
+
+
 class DescribeExplorerSchema(BaseExplorerSchema):
     """Schema for DescribeExplorer configuration.
 
@@ -66,7 +106,14 @@ class DescribeExplorerSchema(BaseExplorerSchema):
         ),
     )  # type: ignore
     include: schema_field(
-        none_type(enum_field(["all", "number", "object", "category", "datetime"])),
+        none_type(
+            enum_field(
+                ["all", "number", "object", "category", "datetime"],
+                labels=_dtype_labels(
+                    ["all", "number", "object", "category", "datetime"]
+                ),
+            )
+        ),
         "all",
         description=MultilingualString(
             en=("Data types to include in the exploration."),
@@ -84,7 +131,12 @@ class DescribeExplorerSchema(BaseExplorerSchema):
         ),
     )  # type: ignore
     exclude: schema_field(
-        none_type(enum_field(["object", "number", "category", "datetime"])),
+        none_type(
+            enum_field(
+                ["object", "number", "category", "datetime"],
+                labels=_dtype_labels(["object", "number", "category", "datetime"]),
+            )
+        ),
         None,
         description=MultilingualString(
             en=("Data types to exclude from the exploration."),

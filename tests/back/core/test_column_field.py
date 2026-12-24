@@ -117,7 +117,7 @@ def test_valid_columns_have_no_problems():
 @pytest.mark.parametrize("value", [None, ""])
 def test_a_required_column_left_unset_is_a_problem(value):
     assert column_problems(ColumnsSchema, {"labels": value}, COLUMNS) == [
-        "Parameter 'labels' requires a column"
+        "“labels” requires a column"
     ]
     assert missing_columns(ColumnsSchema, {"labels": value}) == ["labels"]
 
@@ -132,9 +132,7 @@ def test_an_optional_column_may_be_left_unset():
 def test_a_column_outside_the_dataset_is_a_problem():
     problems = column_problems(ColumnsSchema, {"labels": "gone"}, COLUMNS)
 
-    assert problems == [
-        "The column 'gone' of parameter 'labels' is not a column of the dataset"
-    ]
+    assert problems == ["The column 'gone' of “labels” is not a column of the dataset"]
 
 
 def test_a_column_of_a_type_not_allowed_is_a_problem():
@@ -143,7 +141,7 @@ def test_a_column_of_a_type_not_allowed_is_a_problem():
     )
 
     assert problems == [
-        "The column 'name' of parameter 'size' is Text, and the parameter takes "
+        "The column 'name' of “size” is Text, and the parameter takes "
         "a column of type Float, Integer"
     ]
 
@@ -152,7 +150,7 @@ def test_a_column_in_the_scope_is_a_problem_unless_the_field_allows_it():
     params = {"labels": "cluster", "color": "cluster"}
 
     assert column_problems(ColumnsSchema, params, COLUMNS, ["cluster"]) == [
-        "The column 'cluster' of parameter 'labels' is also among the selected columns"
+        "The column 'cluster' of “labels” is also among the selected columns"
     ]
     assert column_problems(ColumnsSchema, params, COLUMNS, None) == []
 
@@ -163,8 +161,8 @@ def test_a_document_takes_no_column():
     )
 
     assert problems == [
-        "Parameter 'labels' takes a column, and documents have no columns",
-        "Parameter 'color' takes a column, and documents have no columns",
+        "“labels” takes a column, and documents have no columns",
+        "“color” takes a column, and documents have no columns",
     ]
 
 

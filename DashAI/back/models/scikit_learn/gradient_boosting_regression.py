@@ -6,10 +6,15 @@ from DashAI.back.core.schema_fields import (
     enum_field,
     float_field,
     int_field,
+    labeled,
     none_type,
     schema_field,
     search_space,
     union_type,
+)
+from DashAI.back.core.schema_fields.union_labels import (
+    ALL_FEATURES,
+    FRACTION_OF_FEATURES,
 )
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.regression_model import RegressionModel
@@ -291,9 +296,10 @@ class GradientBoostingRSchema(BaseSchema):
         # field's own validator, which made this field's default unsubmittable.
         none_type(
             union_type(
-                float_field(gt=0.0, le=1.0),
+                labeled(float_field(gt=0.0, le=1.0), FRACTION_OF_FEATURES),
                 enum_field(enum=["sqrt", "log2"]),
-            )
+            ),
+            none_label=ALL_FEATURES,
         ),
         fixed=None,
         description=MultilingualString(
@@ -324,22 +330,22 @@ class GradientBoostingRSchema(BaseSchema):
         high=0.99,
         description=MultilingualString(
             en=(
-                "The alpha-quantile of the Huber loss function and the "
-                "quantile loss function."
+                "The alpha-quantile of the “Huber (robust to outliers)” and “Quantile” "
+                "loss functions."
             ),
             es=(
-                "El cuantil alfa de la función de pérdida de Huber y "
-                "la función de pérdida cuantil."
+                "El cuantil alfa de las funciones de pérdida “Huber (robusta ante "
+                "atípicos)” y “Cuantil”."
             ),
             pt=(
-                "O quantil alfa da função de perda de Huber e "
-                "da função de perda quantil."
+                "O quantil alfa das funções de perda “Huber (robusta a atípicos)” e "
+                "“Quantil”."
             ),
             de=(
-                "Das Alpha-Quantil der Huber-Verlustfunktion und "
-                "der Quantil-Verlustfunktion."
+                "Das Alpha-Quantil der Verlustfunktionen “Huber (robust gegen "
+                "Ausreißer)” und “Quantil”."
             ),
-            zh="Huber损失函数和分位数损失函数的alpha分位数。",
+            zh="“Huber（对离群点稳健）”和“分位数”损失函数的 alpha 分位数。",
         ),
         alias=MultilingualString(
             en="Alpha", es="Alfa", pt="Alfa", de="Alpha", zh="Alpha"
@@ -369,24 +375,28 @@ class GradientBoostingRSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Maximum number of leaf nodes per tree. Trees grow by expanding the "
-                "best nodes first until they reach this limit."
+                "best nodes first until they reach this limit. When not specified, "
+                "the number of leaf nodes is unlimited."
             ),
             es=(
                 "Número máximo de nodos hoja por árbol. Los árboles crecen "
-                "expandiendo primero los mejores nodos hasta llegar a este límite."
+                "expandiendo primero los mejores nodos hasta llegar a este límite. "
+                "Si no se indica, el número de nodos hoja no tiene límite."
             ),
             pt=(
                 "Número máximo de nós folha por árvore. As árvores crescem "
-                "expandindo primeiro os melhores nós até atingir esse limite."
+                "expandindo primeiro os melhores nós até atingir esse limite. Se não "
+                "for indicado, o número de nós folha é ilimitado."
             ),
             de=(
                 "Maximale Anzahl der Blattknoten pro Baum. Die Bäume wachsen, indem "
                 "zuerst die besten Knoten erweitert werden, bis diese Grenze "
-                "erreicht ist."
+                "erreicht ist. Wenn nicht angegeben, ist die Anzahl der Blattknoten "
+                "unbegrenzt."
             ),
             zh=(
                 "每棵树的最大叶节点数。树按最优优先的方式生长，"
-                "先扩展最好的节点，直到达到此上限。"
+                "先扩展最好的节点，直到达到此上限。未指定时，叶节点数不受限制。"
             ),
         ),
         alias=MultilingualString(
@@ -403,22 +413,22 @@ class GradientBoostingRSchema(BaseSchema):
         placeholder=False,
         description=MultilingualString(
             en=(
-                "When set to True, reuse the solution of the previous call "
-                "to fit and add more estimators to the ensemble."
+                "When enabled, reuse the solution of the previous training run and add "
+                "more estimators to the ensemble."
             ),
             es=(
-                "Cuando se establece en True, reutiliza la solución de la llamada "
-                "anterior a fit y agrega más estimadores al conjunto."
+                "Cuando está activado, reutiliza la solución del entrenamiento "
+                "anterior y agrega más estimadores al conjunto."
             ),
             pt=(
-                "Quando definido como True, reutiliza a solução da chamada anterior "
-                "a fit e adiciona mais estimadores ao conjunto."
+                "Quando ativado, reutiliza a solução do treinamento anterior e "
+                "adiciona mais estimadores ao conjunto."
             ),
             de=(
-                "Wenn True, wird die Lösung des vorherigen fit-Aufrufs wiederverwendet "
-                "und dem Ensemble weitere Schätzer hinzugefügt."
+                "Wenn aktiviert, wird die Lösung des vorherigen Trainings "
+                "wiederverwendet und dem Ensemble weitere Schätzer hinzugefügt."
             ),
-            zh="设为True时，复用上次fit调用的结果并向集成中添加更多估计器。",
+            zh="启用时，复用上次训练的结果并向集成中添加更多估计器。",
         ),
         alias=MultilingualString(
             en="Warm start",

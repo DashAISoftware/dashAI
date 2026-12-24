@@ -340,7 +340,7 @@ def test_the_parallel_plots_fail_on_a_colour_that_is_not_a_number(
     with pytest.raises(JobError) as raised:
         ExplorerJob(explorer_id=explorer_id).run()
     assert str(raised.value).startswith(
-        "The column 'Species' of parameter 'color_column' is Categorical, and "
+        "The column 'Species' of “Line color” is Categorical, and "
         "the parameter takes a column of type Float, Integer."
     )
     assert _status(client, explorer_id) == ExplorerStatus.ERROR
@@ -613,7 +613,7 @@ def test_the_scatter_plot_fails_on_a_size_that_is_not_a_number(client, notebook)
     with pytest.raises(JobError) as raised:
         ExplorerJob(explorer_id=explorer_id).run()
     assert str(raised.value).startswith(
-        "The column 'Species' of parameter 'size_column' is Categorical, and the "
+        "The column 'Species' of “Point size” is Categorical, and the "
         "parameter takes a column of type Float, Integer."
     )
     assert _status(client, explorer_id) == ExplorerStatus.ERROR
@@ -651,7 +651,7 @@ def test_the_histogram_refuses_a_weight_that_is_not_a_number(client, notebook):
     )
     assert response.status_code == 400
     assert response.json()["detail"] == (
-        "The column 'Species' of parameter 'weight_column' is Categorical, and "
+        "The column 'Species' of “Weight column” is Categorical, and "
         "the parameter takes a column of type Float, Integer"
     )
 
@@ -661,7 +661,7 @@ def test_the_histogram_refuses_a_weight_that_is_not_a_number(client, notebook):
     with pytest.raises(JobError) as raised:
         ExplorerJob(explorer_id=explorer_id).run()
     assert str(raised.value) == (
-        "The column 'Species' of parameter 'weight_column' is Categorical, and "
+        "The column 'Species' of “Weight column” is Categorical, and "
         "the parameter takes a column of type Float, Integer."
     )
     assert _status(client, explorer_id) == ExplorerStatus.ERROR

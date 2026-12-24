@@ -7,6 +7,7 @@ import OptimizeNumberInput from "../configurableObject/Inputs/NumberInputOptimiz
 import OptimizeSelectInput from "../configurableObject/Inputs/SelectInputOptimize";
 import FormSchemaFieldCard from "./FormSchemaFieldCard";
 import { numberInputAttributes } from "../../utils/numberStep";
+import { NONE_LABEL_KEY } from "../../utils/unionSchema";
 
 /**
  * Renders an optimizable field inside a FormSchemaFieldCard.
@@ -53,11 +54,15 @@ function FormSchemaFieldWithOptimizers({ objName, paramJsonSchema, field }) {
       : (paramJsonSchema?.anyOf?.find(
           (branch) => branch.enumNames !== undefined,
         ) ?? {});
+  // Null is named by the field's `x-none-label` when it declares one.
+  const noneName = paramJsonSchema?.[NONE_LABEL_KEY];
   const optionNames =
-    named.enumNames === undefined
+    named.enumNames === undefined && noneName === undefined
       ? undefined
-      : options.map(
-          (option) => named.enumNames[named.enum.indexOf(option)] ?? undefined,
+      : options.map((option) =>
+          option === null
+            ? noneName
+            : (named.enumNames?.[named.enum?.indexOf(option)] ?? undefined),
         );
 
   // Derived directly from field.value rather than mirrored into local state —

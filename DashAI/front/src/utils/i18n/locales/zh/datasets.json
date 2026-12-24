@@ -300,7 +300,7 @@
     "missingValuesDetected": "以下列中检测到缺失值：{{columns}}",
     "missingValuesOverview": "缺失值概览",
     "mostFrequent": "最频繁",
-    "nComponentsColumnInfo": "您选择了 {{n}} 列。n_components 必须小于或等于 {{n}}。请减少 n_components 或选择更多列以避免错误。",
+    "nComponentsColumnInfo": "您选择了 {{n}} 列，因此“{{field}}”不能超过 {{n}}。请减小该值或选择更多列。",
     "nameYourNotebook": "为笔记本命名",
     "newDatasetCreatedWithTransformations": "将使用这些变换创建新数据集。可在其他模块中使用，不影响原始数据。",
     "newFolder": "新建文件夹",

@@ -13,7 +13,7 @@ from DashAI.back.core.schema_fields import (
     int_field,
     schema_field,
 )
-from DashAI.back.core.utils import MultilingualString
+from DashAI.back.core.utils import MultilingualString, proper_name
 from DashAI.back.models.utils import (
     DEVICE_ENUM,
     DEVICE_PLACEHOLDER,
@@ -46,7 +46,12 @@ class ImageEmbeddingSchema(AddColumnsConverterSchema):
     """Schema for ImageEmbedding converter hyperparameters."""
 
     model_name: schema_field(
-        enum_field(list(IMAGE_ENCODERS)),
+        # The display names already are what a user wants to see, in
+        # every language, so each option is labelled with itself.
+        enum_field(
+            list(IMAGE_ENCODERS),
+            labels={name: proper_name(name) for name in IMAGE_ENCODERS},
+        ),
         DEFAULT_IMAGE_ENCODER,
         description=MultilingualString(
             en="Pretrained vision model used to encode images. All options are "
@@ -444,8 +449,9 @@ class ImageEmbeddingConverter(AdvancedPreprocessingConverter, HuggingFaceWrapper
                         "of the current processing batch: cannot embed a "
                         "null cell. This can happen with a segment column "
                         "produced by SAM3SegmentConverter, where an image "
-                        "with fewer detected objects than max_masks leaves "
-                        "the remaining ranks null. Lower max_masks, scope "
+                        "with fewer detected objects than its 'Maximum masks' "
+                        "leaves the remaining ranks null. Lower 'Maximum "
+                        "masks', scope "
                         "this converter to segment_1 only, or remove the "
                         "rows with null cells before running this "
                         "converter."

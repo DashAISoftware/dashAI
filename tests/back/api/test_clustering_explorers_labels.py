@@ -148,7 +148,7 @@ def test_the_label_column_is_required(client, notebook, exploration_type):
     )
 
     assert response.status_code == 400
-    assert response.json()["detail"] == "Parameter 'cluster_column' requires a column"
+    assert response.json()["detail"] == "“Cluster labels” requires a column"
 
 
 def test_a_float_column_is_not_a_label_column(client, notebook):
@@ -163,7 +163,7 @@ def test_a_float_column_is_not_a_label_column(client, notebook):
 
     assert response.status_code == 400
     assert response.json()["detail"] == (
-        "The column 'PetalWidthCm' of parameter 'cluster_column' is Float, and the "
+        "The column 'PetalWidthCm' of “Cluster labels” is Float, and the "
         "parameter takes a column of type Integer, Categorical"
     )
 
@@ -180,8 +180,7 @@ def test_the_label_column_cannot_be_a_selected_column(client, notebook):
 
     assert response.status_code == 400
     assert response.json()["detail"] == (
-        "The column 'Species' of parameter 'cluster_column' is also among the "
-        "selected columns"
+        "The column 'Species' of “Cluster labels” is also among the selected columns"
     )
 
 

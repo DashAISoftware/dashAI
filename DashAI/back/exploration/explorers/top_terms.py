@@ -212,7 +212,17 @@ class TopTermsSchema(BaseExplorerSchema):
         ),
     )  # type: ignore
     score: schema_field(
-        enum_field([COUNT, TFIDF]),
+        enum_field(
+            [COUNT, TFIDF],
+            labels={
+                COUNT: MultilingualString(
+                    en="Count", es="Conteo", pt="Contagem", de="Anzahl", zh="计数"
+                ),
+                TFIDF: MultilingualString(
+                    en="TF-IDF", es="TF-IDF", pt="TF-IDF", de="TF-IDF", zh="TF-IDF"
+                ),
+            },
+        ),
         COUNT,
         description=MultilingualString(
             en=(
@@ -245,7 +255,31 @@ class TopTermsSchema(BaseExplorerSchema):
         ),
     )  # type: ignore
     stop_words: schema_field(
-        enum_field([NO_STOP_WORDS, ENGLISH, SPANISH, BOTH]),
+        enum_field(
+            [NO_STOP_WORDS, ENGLISH, SPANISH, BOTH],
+            labels={
+                NO_STOP_WORDS: MultilingualString(
+                    en="None", es="Ninguna", pt="Nenhuma", de="Keine", zh="无"
+                ),
+                ENGLISH: MultilingualString(
+                    en="English", es="Inglés", pt="Inglês", de="Englisch", zh="英语"
+                ),
+                SPANISH: MultilingualString(
+                    en="Spanish",
+                    es="Español",
+                    pt="Espanhol",
+                    de="Spanisch",
+                    zh="西班牙语",
+                ),
+                BOTH: MultilingualString(
+                    en="English and Spanish",
+                    es="Inglés y español",
+                    pt="Inglês e espanhol",
+                    de="Englisch und Spanisch",
+                    zh="英语和西班牙语",
+                ),
+            },
+        ),
         BOTH,
         description=MultilingualString(
             en="Common words left out, such as 'the' or 'de'.",

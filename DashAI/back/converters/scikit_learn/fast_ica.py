@@ -11,19 +11,29 @@ from DashAI.back.converters.category.dimensionality_reduction import (
 from DashAI.back.converters.sklearn_wrapper import SklearnWrapper
 from DashAI.back.converters.structure_mixins import ComponentsOutputMixin
 from DashAI.back.core.schema_fields import (
-    bool_field,
     enum_field,
     float_field,
     int_field,
+    labeled,
+    literal_field,
     none_type,
     schema_field,
     string_field,
     union_type,
 )
 from DashAI.back.core.schema_fields.base_schema import BaseSchema
+from DashAI.back.core.schema_fields.union_labels import SEED
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.types.dashai_data_type import DashAIDataType
 from DashAI.back.types.value_types import Float, Integer
+
+NO_WHITENING = MultilingualString(
+    en="No whitening",
+    es="Sin blanqueo",
+    pt="Sem branqueamento",
+    de="Ohne Whitening",
+    zh="不进行白化",
+)
 
 
 class FastICASchema(BaseSchema):
@@ -69,39 +79,52 @@ class FastICASchema(BaseSchema):
             zh="算法",
         ),
     )  # type: ignore
-    # Deprecated since version 1.1
     whiten: schema_field(
-        none_type(
-            union_type(
-                enum_field(
-                    ["arbitrary-variance", "unit-variance"],
-                    labels={
-                        "arbitrary-variance": MultilingualString(
-                            en="Arbitrary variance",
-                            es="Varianza arbitraria",
-                            pt="Variância arbitrária",
-                            de="Beliebige Varianz",
-                            zh="任意方差",
-                        ),
-                        "unit-variance": MultilingualString(
-                            en="Unit variance",
-                            es="Varianza unitaria",
-                            pt="Variância unitária",
-                            de="Einheitsvarianz",
-                            zh="单位方差",
-                        ),
-                    },
-                ),
-                bool_field(),
-            )
+        # Only what scikit-learn takes: it rejects True and None.
+        union_type(
+            enum_field(
+                ["arbitrary-variance", "unit-variance"],
+                labels={
+                    "arbitrary-variance": MultilingualString(
+                        en="Arbitrary variance",
+                        es="Varianza arbitraria",
+                        pt="Variância arbitrária",
+                        de="Beliebige Varianz",
+                        zh="任意方差",
+                    ),
+                    "unit-variance": MultilingualString(
+                        en="Unit variance",
+                        es="Varianza unitaria",
+                        pt="Variância unitária",
+                        de="Einheitsvarianz",
+                        zh="单位方差",
+                    ),
+                },
+            ),
+            labeled(literal_field(False), NO_WHITENING),
         ),
         "unit-variance",
         description=MultilingualString(
-            en="If True, the data is whitened.",
-            es="Si es True, los datos se blanquean.",
-            pt="Se True, os dados são branqueados.",
-            de="Wenn True, werden die Daten geweißt.",
-            zh="如果为 True，则对数据进行白化处理。",
+            en=(
+                "How the data is whitened: “Arbitrary variance” or “Unit variance”. "
+                "“No whitening” takes the data as already whitened."
+            ),
+            es=(
+                "Cómo se blanquean los datos: “Varianza arbitraria” o “Varianza "
+                "unitaria”. “Sin blanqueo” considera que los datos ya están "
+                "blanqueados."
+            ),
+            pt=(
+                "Como os dados são branqueados: “Variância arbitrária” ou "
+                "“Variância unitária”. “Sem branqueamento” considera que os dados "
+                "já estão branqueados."
+            ),
+            de=(
+                "Wie die Daten geweißt werden: “Beliebige Varianz” oder "
+                "“Einheitsvarianz”. “Ohne Whitening” nimmt an, dass die Daten "
+                "bereits geweißt sind."
+            ),
+            zh="数据的白化方式：“任意方差”或“单位方差”。“不进行白化”视数据为已白化。",
         ),
         alias=MultilingualString(
             en="Whiten",
@@ -229,32 +252,30 @@ class FastICASchema(BaseSchema):
         ),
     )  # type: ignore
     random_state: schema_field(
-        none_type(union_type(int_field(), enum_field(["RandomState"]))),
+        none_type(union_type(labeled(int_field(), SEED), enum_field(["RandomState"]))),
         None,
         description=MultilingualString(
             en=(
-                "Used to draw the initial unmixing matrix from a normal distribution "
-                "when it is not specified. Pass an int for reproducible results."
+                "Used to initialize the “Initial unmixing matrix” with a normal "
+                "distribution when it is not specified. A “Fixed seed” gives "
+                "reproducible results."
             ),
             es=(
-                "Se usa para generar la matriz de separación inicial con una "
-                "distribución normal cuando no se especifica. Pasa un entero para "
-                "obtener resultados reproducibles."
+                "Se usa para inicializar la “Matriz de separación inicial” con "
+                "una distribución normal si no se indica. Una “Semilla fija” da "
+                "resultados reproducibles."
             ),
             pt=(
-                "Usado para gerar a matriz de separação inicial com uma "
-                "distribuição normal quando ela não é especificada. Passe um "
-                "inteiro para obter resultados reproduzíveis."
+                "Usado para inicializar a “Matriz de separação inicial” com uma "
+                "distribuição normal se não for indicada. Uma “Semente fixa” dá "
+                "resultados reproduzíveis."
             ),
             de=(
-                "Wird verwendet, um die anfängliche Entmischungsmatrix aus einer "
-                "Normalverteilung zu erzeugen, wenn sie nicht angegeben ist. "
-                "Übergeben Sie eine Ganzzahl für reproduzierbare Ergebnisse."
+                "Initialisiert die “Anfängliche Entmischungsmatrix” mit einer "
+                "Normalverteilung, wenn sie nicht angegeben ist. Ein “Fester "
+                "Startwert” liefert reproduzierbare Ergebnisse."
             ),
-            zh=(
-                "未指定初始解混矩阵时，用正态分布生成该矩阵。"
-                "传入整数以获得可重现的结果。"
-            ),
+            zh="未指定“初始解混矩阵”时用正态分布对其初始化。“固定种子”可获得可重现的结果。",
         ),
         alias=MultilingualString(
             en="Random state",

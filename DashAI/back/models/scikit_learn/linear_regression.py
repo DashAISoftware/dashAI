@@ -26,29 +26,28 @@ class LinearRegressionSchema(BaseSchema):
         placeholder=True,
         description=MultilingualString(
             en=(
-                "Whether to calculate the intercept for this model. "
-                "If set to False, no intercept will be used in calculations "
-                "(e.g., data is expected to be centered)."
+                "Whether to calculate the intercept for this model. When disabled, no "
+                "intercept will be used in calculations (e.g., data is expected to be "
+                "centered)."
             ),
             es=(
-                "Si se debe calcular el intercepto para este modelo. "
-                "Si se establece en False, no se usará intercepto en los cálculos "
-                "(ej., se espera que los datos estén centrados)."
+                "Si se debe calcular el intercepto para este modelo. Cuando está "
+                "desactivado, no se usará intercepto en los cálculos (ej., se espera "
+                "que los datos estén centrados)."
             ),
             pt=(
-                "Se deve calcular o intercepto para este modelo. "
-                "Se definido como False, nenhum intercepto será usado nos cálculos "
-                "(ex., espera-se que os dados estejam centrados)."
+                "Se deve calcular o intercepto para este modelo. Quando desativado, "
+                "nenhum intercepto será usado nos cálculos (ex., espera-se que os "
+                "dados estejam centrados)."
             ),
             de=(
-                "Ob der Achsenabschnitt für dieses Modell berechnet werden soll. "
-                "Bei False wird kein Achsenabschnitt in den Berechnungen verwendet "
+                "Ob der Achsenabschnitt für dieses Modell berechnet werden soll. Wenn "
+                "deaktiviert, wird kein Achsenabschnitt in den Berechnungen verwendet "
                 "(z.B. wird erwartet, dass die Daten zentriert sind)."
             ),
             zh=(
-                "是否为该模型计算截距。"
-                "若设为 False，则计算中不使用截距"
-                "（即假设数据已中心化）。"
+                "是否为该模型计算截距。禁用时，计算中不使用截距（例如，"
+                "数据应已中心化）。"
             ),
         ),
         alias=MultilingualString(
@@ -64,11 +63,14 @@ class LinearRegressionSchema(BaseSchema):
         bool_field(),
         placeholder=True,
         description=MultilingualString(
-            en="If True, X will be copied; else, it may be overwritten.",
-            es="Si es True, X será copiado; si no, puede ser sobrescrito.",
-            pt="Se True, X será copiado; caso contrário, pode ser sobrescrito.",
-            de="Wenn True, wird X kopiert; andernfalls kann es überschrieben werden.",
-            zh="若为 True，则复制 X；否则可能被覆盖。",
+            en="When enabled, X will be copied; otherwise, it may be overwritten.",
+            es="Cuando está activado, X será copiado; si no, puede ser sobrescrito.",
+            pt="Quando ativado, X será copiado; caso contrário, pode ser sobrescrito.",
+            de=(
+                "Wenn aktiviert, wird X kopiert; andernfalls kann es überschrieben "
+                "werden."
+            ),
+            zh="启用时复制 X；否则可能被覆盖。",
         ),
         alias=MultilingualString(
             en="Copy X", es="Copiar X", pt="Copiar X", de="X kopieren", zh="复制 X"
@@ -80,24 +82,22 @@ class LinearRegressionSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "The number of jobs to use for the computation. "
-                "None means 1 job, while -1 means using all processors."
+                "The number of jobs to use for the computation. When not specified, 1 "
+                "job is used."
             ),
             es=(
-                "El número de trabajos a usar para el cálculo. "
-                "None significa 1 trabajo, mientras que -1 significa usar todos "
-                "los procesadores."
+                "El número de trabajos a usar para el cálculo. Si no se indica, se usa "
+                "1 trabajo."
             ),
             pt=(
-                "O número de jobs a usar para o cálculo. "
-                "None significa 1 job, enquanto -1 significa usar todos "
-                "os processadores."
+                "O número de jobs a usar para o cálculo. Se não for indicado, é usado "
+                "1 job."
             ),
             de=(
-                "Die Anzahl der Jobs für die Berechnung. "
-                "None bedeutet 1 Job, -1 bedeutet alle Prozessoren verwenden."
+                "Die Anzahl der Jobs für die Berechnung. Wenn nicht angegeben, wird 1 "
+                "Job verwendet."
             ),
-            zh=("用于计算的并行作业数。None 表示 1 个作业，-1 表示使用所有处理器。"),
+            zh="用于计算的并行作业数。未指定时使用 1 个作业。",
         ),
         alias=MultilingualString(
             en="Number of parallel jobs",
@@ -112,11 +112,11 @@ class LinearRegressionSchema(BaseSchema):
         bool_field(),
         placeholder=False,
         description=MultilingualString(
-            en="When set to True, forces the coefficients to be positive.",
-            es="Cuando se establece en True, fuerza los coeficientes a ser positivos.",
-            pt="Quando definido como True, força os coeficientes a serem positivos.",
-            de="Wenn True, werden die Koeffizienten auf positive Werte gezwungen.",
-            zh="若设为 True，则强制系数为非负值。",
+            en="When enabled, forces the coefficients to be positive.",
+            es="Cuando está activado, fuerza los coeficientes a ser positivos.",
+            pt="Quando ativado, força os coeficientes a serem positivos.",
+            de="Wenn aktiviert, werden die Koeffizienten auf positive Werte gezwungen.",
+            zh="启用时，强制系数为非负值。",
         ),
         alias=MultilingualString(
             en="Positive", es="Positivo", pt="Positivo", de="Positiv", zh="正系数"

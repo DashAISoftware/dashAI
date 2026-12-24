@@ -29,6 +29,7 @@ function ColumnInput({
   description,
   column,
   disabled = false,
+  noneLabel = undefined,
 }) {
   const { t } = useTranslation(["configurableObject", "datasets"]);
   const context = useSchemaColumns();
@@ -101,7 +102,9 @@ function ColumnInput({
       disabled={disabled || loading}
       options={clearable ? ["", ...names] : names}
       optionNames={
-        clearable ? [t("configurableObject:noColumn"), ...names] : names
+        clearable
+          ? [noneLabel ?? t("configurableObject:noValue"), ...names]
+          : names
       }
       optionDescriptions={clearable ? [undefined, ...types] : types}
     />
@@ -121,6 +124,8 @@ ColumnInput.propTypes = {
     scope: PropTypes.oneOf(["outside", "any"]),
   }).isRequired,
   disabled: PropTypes.bool,
+  // What "no column" means for this field, when the backend declares it.
+  noneLabel: PropTypes.string,
 };
 
 export default ColumnInput;

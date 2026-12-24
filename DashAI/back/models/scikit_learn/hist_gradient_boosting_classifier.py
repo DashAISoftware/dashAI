@@ -137,22 +137,22 @@ class HistGradientBoostingClassifierSchema(BaseSchema):
         high=40,
         description=MultilingualString(
             en=(
-                "The maximum number of leaves for each tree. Must be strictly "
-                "greater than 1. If None, there is no maximum limit."
+                "The maximum number of leaves for each tree. Must be strictly greater "
+                "than 1."
             ),
             es=(
                 "El número máximo de hojas para cada árbol. Debe ser estrictamente "
-                "mayor que 1. Si es None, no hay límite máximo."
+                "mayor que 1."
             ),
             pt=(
                 "O número máximo de folhas para cada árvore. Deve ser estritamente "
-                "maior que 1. Se None, não há limite máximo."
+                "maior que 1."
             ),
             de=(
-                "Die maximale Anzahl von Blättern für jeden Baum. Muss strikt "
-                "größer als 1 sein. Bei None gibt es kein Maximum."
+                "Die maximale Anzahl von Blättern für jeden Baum. Muss strikt größer "
+                "als 1 sein."
             ),
-            zh="每棵树的最大叶节点数。必须严格大于1。若为None则无上限。",
+            zh="每棵树的最大叶节点数。必须严格大于1。",
         ),
         alias=MultilingualString(
             en="Max leaf nodes",
@@ -218,31 +218,34 @@ class HistGradientBoostingClassifierSchema(BaseSchema):
         fixed=None,
         description=MultilingualString(
             en=(
-                "Weights associated with classes, used to correct for class "
-                "imbalance. 'balanced' automatically adjusts weights inversely "
-                "proportional to class frequencies. Use None for no weighting."
+                "Weights associated with classes, used to correct for class imbalance. "
+                "“Weighted by inverse class frequency” automatically adjusts weights "
+                "inversely proportional to class frequencies. When not specified, no "
+                "weighting is applied."
             ),
             es=(
-                "Pesos asociados a las clases, usados para corregir el desbalance "
-                "de clases. 'balanced' ajusta automáticamente los pesos de forma "
-                "inversamente proporcional a la frecuencia de cada clase. Use None "
-                "para no aplicar ponderación."
+                "Pesos asociados a las clases, usados para corregir el desbalance de "
+                "clases. “Ponderado por la frecuencia inversa de clase” ajusta "
+                "automáticamente los pesos de forma inversamente proporcional a la "
+                "frecuencia de cada clase. Si no se indica, no se aplica ponderación."
             ),
             pt=(
-                "Pesos associados às classes, usados para corrigir o "
-                "desbalanceamento de classes. 'balanced' ajusta automaticamente os "
-                "pesos de forma inversamente proporcional à frequência de cada "
-                "classe. Use None para não aplicar ponderação."
+                "Pesos associados às classes, usados para corrigir o desbalanceamento "
+                "de classes. “Ponderado pela frequência inversa da classe” ajusta "
+                "automaticamente os pesos de forma inversamente proporcional à "
+                "frequência de cada classe. Se não for indicado, não se aplica "
+                "ponderação."
             ),
             de=(
-                "Gewichte, die den Klassen zugeordnet sind, um "
-                "Klassenungleichgewichte auszugleichen. 'balanced' passt die "
-                "Gewichte automatisch umgekehrt proportional zur "
-                "Klassenhäufigkeit an. Verwenden Sie None für keine Gewichtung."
+                "Gewichte, die den Klassen zugeordnet sind, um Klassenungleichgewichte "
+                "auszugleichen. “Gewichtet nach inverser Klassenhäufigkeit” passt die "
+                "Gewichte automatisch umgekehrt proportional zur Klassenhäufigkeit an. "
+                "Wenn nicht angegeben, wird keine Gewichtung angewendet."
             ),
             zh=(
-                "与类别关联的权重，用于纠正类别不平衡。'balanced'会根据类别频率的"
-                "反比自动调整权重。使用None表示不加权。"
+                "与类别关联的权重，用于纠正类别不平衡。"
+                "“按类别频率的倒数加权”会根据类别频率的反比自动调整权重。"
+                "未指定时不加权。"
             ),
         ),
         alias=MultilingualString(
@@ -258,25 +261,27 @@ class HistGradientBoostingClassifierSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "The seed of the pseudorandom number generator. Pass an int for "
-                "reproducible output, or None to not set a specific seed."
+                "The seed of the pseudorandom number generator. Enter a whole number "
+                "for reproducible output; when not specified, no fixed seed is set."
             ),
             es=(
-                "La semilla del generador de números pseudoaleatorios. Pase un int "
-                "para salida reproducible, o None para no fijar una semilla."
+                "La semilla del generador de números pseudoaleatorios. Indique un "
+                "número entero para obtener resultados reproducibles; si no se indica, "
+                "no se fija ninguna semilla."
             ),
             pt=(
-                "A semente do gerador de números pseudoaleatórios. Passe um int para "
-                "saída reproduzível, ou None para não definir uma semente específica."
+                "A semente do gerador de números pseudoaleatórios. Indique um número "
+                "inteiro para obter resultados reproduzíveis; se não for indicado, "
+                "nenhuma semente fixa é definida."
             ),
             de=(
-                "Der Startwert des Pseudozufallszahlengenerators. Übergeben Sie eine "
-                "ganze Zahl für reproduzierbare Ausgaben oder None für keinen "
-                "bestimmten Startwert."
+                "Der Startwert des Pseudozufallszahlengenerators. Geben Sie eine ganze "
+                "Zahl für reproduzierbare Ausgaben an; wenn nicht angegeben, wird kein "
+                "fester Startwert gesetzt."
             ),
             zh=(
-                "伪随机数生成器的种子。传入整数可获得可复现的输出，"
-                "传入 None 则不设置特定种子。"
+                "伪随机数生成器的种子。输入整数以获得可复现的输出；"
+                "未指定时不设置固定种子。"
             ),
         ),
         alias=MultilingualString(

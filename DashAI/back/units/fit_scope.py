@@ -31,6 +31,7 @@ from DashAI.back.core.schema_fields import (
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.job.base_job import JobError
 from DashAI.back.metrics.base_metric import cannot_be_optimized
+from DashAI.back.units.base_unit import SPLIT_LABELS
 
 if TYPE_CHECKING:
     from DashAI.back.optimizers.base_optimizer import BaseOptimizer
@@ -96,7 +97,12 @@ def goal_metric_field():
 
 def trial_splits_field():
     return schema_field(
-        list_field(enum_field(enum=TRIAL_SPLITS)),
+        list_field(
+            enum_field(
+                enum=TRIAL_SPLITS,
+                labels={split: SPLIT_LABELS[split] for split in TRIAL_SPLITS},
+            )
+        ),
         placeholder=TRIAL_SPLITS,
         description=MultilingualString(
             en="Partitions each trial of the search records a score for. A "

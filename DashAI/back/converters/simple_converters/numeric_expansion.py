@@ -20,36 +20,59 @@ if TYPE_CHECKING:
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
 
 OPERATIONS = ["log1p", "square", "sqrt"]
+OPERATION_LABELS = {
+    "log1p": MultilingualString(
+        en="Logarithm, log(1 + x)",
+        es="Logaritmo, log(1 + x)",
+        pt="Logaritmo, log(1 + x)",
+        de="Logarithmus, log(1 + x)",
+        zh="对数 log(1 + x)",
+    ),
+    "square": MultilingualString(
+        en="Square (x^2)",
+        es="Cuadrado (x^2)",
+        pt="Quadrado (x^2)",
+        de="Quadrat (x^2)",
+        zh="平方 (x^2)",
+    ),
+    "sqrt": MultilingualString(
+        en="Square root, sqrt(x)",
+        es="Raíz cuadrada, sqrt(x)",
+        pt="Raiz quadrada, sqrt(x)",
+        de="Quadratwurzel, sqrt(x)",
+        zh="平方根 sqrt(x)",
+    ),
+}
 
 
 class NumericExpansionSchema(AddColumnsConverterSchema):
     """Schema for NumericExpansion hyperparameters."""
 
     operation: schema_field(
-        enum_field(OPERATIONS),
+        enum_field(OPERATIONS, labels=OPERATION_LABELS),
         "log1p",
         description=MultilingualString(
             en=(
                 "Unary numeric expansion to apply to each selected column: "
-                "'log1p' (ln(1+x)), 'square' (x^2), or 'sqrt' (sqrt(x))."
+                "“Logarithm, log(1 + x)”, “Square (x^2)” or “Square root, sqrt(x)”."
             ),
             es=(
                 "Expansión numérica unaria a aplicar a cada columna "
-                "seleccionada: 'log1p' (ln(1+x)), 'square' (x^2) o "
-                "'sqrt' (raíz cuadrada de x)."
+                "seleccionada: “Logaritmo, log(1 + x)”, “Cuadrado (x^2)” o "
+                "“Raíz cuadrada, sqrt(x)”."
             ),
             pt=(
                 "Expansão numérica unária a aplicar a cada coluna "
-                "selecionada: 'log1p' (ln(1+x)), 'square' (x^2) ou "
-                "'sqrt' (raiz quadrada de x)."
+                "selecionada: “Logaritmo, log(1 + x)”, “Quadrado (x^2)” ou "
+                "“Raiz quadrada, sqrt(x)”."
             ),
             de=(
                 "Unäre numerische Erweiterung, die auf jede ausgewählte "
-                "Spalte angewendet wird: 'log1p' (ln(1+x)), 'square' (x^2) "
-                "oder 'sqrt' (Quadratwurzel von x)."
+                "Spalte angewendet wird: “Logarithmus, log(1 + x)”, "
+                "“Quadrat (x^2)” oder “Quadratwurzel, sqrt(x)”."
             ),
             zh="应用于每个所选列的一元数值扩展："
-            "'log1p'（ln(1+x)）、'square'（x^2）或 'sqrt'（x 的平方根）。",
+            "“对数 log(1 + x)”、“平方 (x^2)”或“平方根 sqrt(x)”。",
         ),
         alias=MultilingualString(
             en="Operation",

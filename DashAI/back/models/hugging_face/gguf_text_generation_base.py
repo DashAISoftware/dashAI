@@ -561,35 +561,31 @@ _CONTEXT_WINDOW_ALIAS = MultilingualString(
 
 _DEVICE_DESCRIPTION = MultilingualString(
     en=(
-        "Hardware device for llama.cpp inference. 'CPU' runs the model "
-        "fully in RAM with no GPU requirement. Selecting a GPU option "
-        "offloads all layers for faster inference, setting n_gpu_layers=-1 "
-        "so every transformer layer is GPU-accelerated."
+        "Hardware device for llama.cpp inference. “CPU (processor)” runs the "
+        "model fully in RAM with no GPU requirement. Selecting a GPU option "
+        "offloads every transformer layer to the GPU for faster inference."
     ),
     es=(
-        "Dispositivo de hardware para la inferencia con llama.cpp. 'CPU' "
-        "ejecuta el modelo completamente en RAM sin requisito de GPU. "
-        "Seleccionar una opción de GPU descarga todas las capas para "
-        "inferencia más rápida, estableciendo n_gpu_layers=-1 para que "
-        "cada capa del transformer sea acelerada por GPU."
+        "Dispositivo de hardware para la inferencia con llama.cpp. “CPU "
+        "(procesador)” ejecuta el modelo completamente en RAM sin requisito "
+        "de GPU. Seleccionar una opción de GPU descarga todas las capas del "
+        "transformer en la GPU para una inferencia más rápida."
     ),
     pt=(
-        "Dispositivo de hardware para inferência com llama.cpp. 'CPU' "
-        "executa o modelo completamente na RAM sem requisito de GPU. "
-        "Selecionar uma opção de GPU descarrega todas as camadas para "
-        "inferência mais rápida, definindo n_gpu_layers=-1 para que "
-        "cada camada do transformer seja acelerada por GPU."
+        "Dispositivo de hardware para inferência com llama.cpp. “CPU "
+        "(processador)” executa o modelo completamente na RAM sem requisito "
+        "de GPU. Selecionar uma opção de GPU descarrega todas as camadas do "
+        "transformer na GPU para uma inferência mais rápida."
     ),
     de=(
-        "Hardware-Gerät für die llama.cpp-Inferenz. 'CPU' führt das Modell "
-        "vollständig im RAM ohne GPU-Anforderung aus. Eine GPU-Option "
-        "lagert alle Schichten für schnellere Inferenz aus und setzt "
-        "n_gpu_layers=-1, damit jede Transformer-Schicht GPU-beschleunigt wird."
+        "Hardware-Gerät für die llama.cpp-Inferenz. “CPU (Prozessor)” führt "
+        "das Modell vollständig im RAM ohne GPU-Anforderung aus. Eine "
+        "GPU-Option lagert jede Transformer-Schicht für schnellere Inferenz "
+        "auf die GPU aus."
     ),
     zh=(
-        "llama.cpp 推理所使用的硬件设备。'CPU' 完全在内存中运行模型，无需 GPU。"
-        "选择 GPU 选项会将所有层卸载以加快推理速度，"
-        "并设置 n_gpu_layers=-1 使每个 Transformer 层均由 GPU 加速。"
+        "llama.cpp 推理所使用的硬件设备。“CPU（处理器）”完全在内存中运行模型，"
+        "无需 GPU。选择 GPU 选项会将每个 Transformer 层卸载到 GPU 以加快推理速度。"
     ),
 )
 
@@ -646,25 +642,25 @@ _TOP_P_DESCRIPTION = _with_vendor_note(
     {
         "en": (
             "Nucleus sampling: each token is chosen only among the most likely "
-            "tokens whose probabilities add up to this value (range 0.0至1.0). "
+            "tokens whose probabilities add up to this value (range 0.0 to 1.0). "
             "Lower values give more focused answers; 1.0 disables the filter."
         ),
         "es": (
             "Muestreo de núcleo: cada token se elige solo entre los tokens más "
-            "probables cuyas probabilidades suman este valor (rango 0.0至1.0). "
+            "probables cuyas probabilidades suman este valor (rango 0.0 a 1.0). "
             "Valores más bajos dan respuestas más enfocadas; 1.0 desactiva el "
             "filtro."
         ),
         "pt": (
             "Amostragem de núcleo: cada token é escolhido apenas entre os tokens "
             "mais prováveis cujas probabilidades somam este valor (intervalo "
-            "0.0至1.0). Valores menores dão respostas mais focadas; 1.0 desativa o "
+            "0.0 a 1.0). Valores menores dão respostas mais focadas; 1.0 desativa o "
             "filtro."
         ),
         "de": (
             "Nucleus Sampling: Jeder Token wird nur aus den wahrscheinlichsten "
             "Token gewählt, deren Wahrscheinlichkeiten zusammen diesen Wert "
-            "ergeben (0.0至1.0). Niedrigere Werte geben fokussiertere Antworten; "
+            "ergeben (0.0 bis 1.0). Niedrigere Werte geben fokussiertere Antworten; "
             "1.0 deaktiviert den Filter."
         ),
         "zh": (
@@ -795,28 +791,28 @@ _PRESENCE_PENALTY_DESCRIPTION = _with_vendor_note(
     {
         "en": (
             "Penalizes every token that already appeared in the output by the same "
-            "amount, however often it appeared (range 0.0至2.0). At 0.0 there is "
+            "amount, however often it appeared (range 0.0 to 2.0). At 0.0 there is "
             "no penalty. Qwen suggests raising it up to 1.5 when a model repeats "
             "itself endlessly; high values can mix languages or make the model "
             "avoid exact names and figures."
         ),
         "es": (
             "Penaliza por igual todo token que ya apareció en la salida, sin "
-            "importar cuántas veces (rango 0.0至2.0). En 0.0 no hay penalización. "
+            "importar cuántas veces (rango 0.0 a 2.0). En 0.0 no hay penalización. "
             "Qwen sugiere subirla hasta 1.5 cuando un modelo se repite sin fin; "
             "valores altos pueden mezclar idiomas o hacer que el modelo evite "
             "nombres y cifras exactos."
         ),
         "pt": (
             "Penaliza igualmente todo token que já apareceu na saída, não importa "
-            "quantas vezes (intervalo 0.0至2.0). Em 0.0 não há penalização. A Qwen "
+            "quantas vezes (intervalo 0.0 a 2.0). Em 0.0 não há penalização. A Qwen "
             "sugere aumentá-la até 1.5 quando um modelo se repete sem parar; "
             "valores altos podem misturar idiomas ou fazer o modelo evitar nomes "
             "e números exatos."
         ),
         "de": (
             "Bestraft jeden Token, der bereits in der Ausgabe vorkam, gleich "
-            "stark, egal wie oft (0.0至2.0). Bei 0.0 gibt es keine Strafe. Qwen "
+            "stark, egal wie oft (0.0 bis 2.0). Bei 0.0 gibt es keine Strafe. Qwen "
             "empfiehlt bis zu 1.5, wenn sich ein Modell endlos wiederholt; hohe "
             "Werte können Sprachen mischen oder exakte Namen und Zahlen meiden."
         ),

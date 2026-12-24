@@ -32,30 +32,30 @@ class ExponentialSmoothingSchema(BaseSchema):
         "none",
         description=MultilingualString(
             en=(
-                "Whether the series drifts steadily up or down. 'add' for a "
-                "trend of roughly constant size, 'mul' for one that grows with "
-                "the level, 'none' for a series with no direction."
+                "Whether the series drifts steadily up or down. “Additive” for a trend "
+                "of roughly constant size, “Multiplicative” for one that grows with "
+                "the level, “None” for a series with no direction."
             ),
             es=(
-                "Si la serie deriva de forma sostenida hacia arriba o abajo. "
-                "'add' para una tendencia de tamaño aproximadamente constante, "
-                "'mul' para una que crece con el nivel, 'none' para una serie "
-                "sin dirección."
+                "Si la serie deriva de forma sostenida hacia arriba o abajo. “Aditivo” "
+                "para una tendencia de tamaño aproximadamente constante, "
+                "“Multiplicativo” para una que crece con el nivel, “Ninguno” para una "
+                "serie sin dirección."
             ),
             pt=(
-                "Se a série deriva de forma sustentada para cima ou para "
-                "baixo. 'add' para uma tendência de tamanho aproximadamente "
-                "constante, 'mul' para uma que cresce com o nível, 'none' para "
-                "uma série sem direção."
+                "Se a série deriva de forma sustentada para cima ou para baixo. "
+                "“Aditivo” para uma tendência de tamanho aproximadamente constante, "
+                "“Multiplicativo” para uma que cresce com o nível, “Nenhum” para uma "
+                "série sem direção."
             ),
             de=(
-                "Ob die Reihe stetig steigt oder fällt. 'add' für einen "
-                "Trend etwa gleichbleibender Größe, 'mul' für einen, der mit "
-                "dem Niveau wächst, 'none' für eine Reihe ohne Richtung."
+                "Ob die Reihe stetig steigt oder fällt. “Additiv” für einen "
+                "Trend etwa gleichbleibender Größe, “Multiplikativ” für einen, der mit "
+                "dem Niveau wächst, “Keine” für eine Reihe ohne Richtung."
             ),
             zh=(
-                "序列是否持续上升或下降。'add' 表示幅度大致恒定的趋势，"
-                "'mul' 表示随水平增长的趋势，'none' 表示没有方向的序列。"
+                "序列是否持续上升或下降。“加法”表示幅度大致恒定的趋势，"
+                "“乘法”表示随水平增长的趋势，“无”表示没有方向的序列。"
             ),
         ),
         alias=MultilingualString(
@@ -67,30 +67,29 @@ class ExponentialSmoothingSchema(BaseSchema):
         "none",
         description=MultilingualString(
             en=(
-                "Whether a pattern repeats every season. 'add' when the swing "
-                "is about the same size each cycle, 'mul' when it grows with "
+                "Whether a pattern repeats every season. “Additive” when the swing is "
+                "about the same size each cycle, “Multiplicative” when it grows with "
                 "the level. Needs a season length above 1."
             ),
             es=(
-                "Si un patrón se repite cada estación. 'add' cuando la "
-                "oscilación tiene un tamaño similar en cada ciclo, 'mul' "
+                "Si un patrón se repite cada estación. “Aditivo” cuando la "
+                "oscilación tiene un tamaño similar en cada ciclo, “Multiplicativo” "
                 "cuando crece con el nivel. Requiere una longitud de estación "
                 "mayor que 1."
             ),
             pt=(
-                "Se um padrão se repete a cada estação. 'add' quando a "
-                "oscilação tem tamanho semelhante em cada ciclo, 'mul' quando "
-                "cresce com o nível. Requer um comprimento de estação maior "
-                "que 1."
+                "Se um padrão se repete a cada estação. “Aditivo” quando a oscilação "
+                "tem tamanho semelhante em cada ciclo, “Multiplicativo” quando cresce "
+                "com o nível. Requer um comprimento de estação maior que 1."
             ),
             de=(
-                "Ob sich ein Muster jede Saison wiederholt. 'add', wenn der "
-                "Ausschlag pro Zyklus etwa gleich groß ist, 'mul', wenn er mit "
-                "dem Niveau wächst. Erfordert eine Saisonlänge größer 1."
+                "Ob sich ein Muster jede Saison wiederholt. “Additiv”, wenn der "
+                "Ausschlag pro Zyklus etwa gleich groß ist, “Multiplikativ”, wenn er "
+                "mit dem Niveau wächst. Erfordert eine Saisonlänge größer 1."
             ),
             zh=(
-                "是否存在每个季节重复的模式。'add' 表示每个周期波动幅度相近，"
-                "'mul' 表示波动随水平增长。需要季节长度大于 1。"
+                "是否存在每个季节重复的模式。“加法”表示每个周期波动幅度相近，"
+                "“乘法”表示波动随水平增长。需要季节长度大于 1。"
             ),
         ),
         alias=MultilingualString(

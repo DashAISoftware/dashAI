@@ -5,10 +5,15 @@ from DashAI.back.core.schema_fields import (
     enum_field,
     float_field,
     int_field,
+    labeled,
     none_type,
     schema_field,
     search_space,
     union_type,
+)
+from DashAI.back.core.schema_fields.union_labels import (
+    ALL_FEATURES,
+    FRACTION_OF_FEATURES,
 )
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.scikit_learn.sklearn_like_classifier import (
@@ -32,27 +37,27 @@ class DecisionTreeClassifierSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "The function to measure the quality of a split. Supported criteria "
-                'are "gini" for the Gini impurity and "log_loss" and "entropy" both '
-                "for the Shannon information gain."
+                "are “Gini impurity” for the Gini impurity and “Log loss” and "
+                "“Entropy” both for the Shannon information gain."
             ),
             es=(
                 "La función para medir la calidad de una división. Los criterios "
-                'soportados son "gini" para la impureza de Gini y "log_loss" y '
-                '"entropy" para la ganancia de información de Shannon.'
+                "soportados son “Impureza de Gini” para la impureza de Gini y “Pérdida "
+                "logarítmica” y “Entropía” para la ganancia de información de Shannon."
             ),
             pt=(
                 "A função para medir a qualidade de uma divisão. Os critérios "
-                'suportados são "gini" para a impureza de Gini e "log_loss" e '
-                '"entropy" para o ganho de informação de Shannon.'
+                "suportados são “Impureza de Gini” para a impureza de Gini e “Perda "
+                "logarítmica” e “Entropia” para o ganho de informação de Shannon."
             ),
             de=(
                 "Die Funktion zur Messung der Qualität einer Aufteilung. Unterstützte "
-                "Kriterien sind 'gini' für die Gini-Unreinheit sowie 'log_loss' und "
-                "'entropy' für den Shannon-Informationsgewinn."
+                "Kriterien sind “Gini-Unreinheit” für die Gini-Unreinheit sowie “Log "
+                "Loss” und “Entropie” für den Shannon-Informationsgewinn."
             ),
             zh=(
-                "衡量分裂质量的函数。支持的准则有：'gini'（基尼不纯度）、"
-                "'log_loss' 和 'entropy'（香农信息增益）。"
+                "衡量分裂质量的函数。支持的准则有：“基尼不纯度”（基尼不纯度）、"
+                "“对数损失”和“熵”（香农信息增益）。"
             ),
         ),
         alias=MultilingualString(
@@ -66,30 +71,27 @@ class DecisionTreeClassifierSchema(BaseSchema):
         high=10,
         description=MultilingualString(
             en=(
-                "The maximum depth of the tree. Nodes are expanded until they "
-                "reach this depth, until all leaves are pure or until all leaves "
-                "contain fewer than 'Min samples split' samples."
+                "The maximum depth of the tree. When not specified, nodes are expanded "
+                "until all leaves are pure or until all leaves contain fewer samples "
+                "than “Min samples split”."
             ),
             es=(
-                "La profundidad máxima del árbol. Los nodos se expanden hasta "
-                "alcanzar esta profundidad, hasta que todas las hojas sean puras o "
-                "hasta que todas las hojas contengan menos muestras que "
-                "'Mínimas muestras de división'."
+                "La profundidad máxima del árbol. Si no se indica, los nodos se "
+                "expanden hasta que todas las hojas sean puras o hasta que todas las "
+                "hojas contengan menos muestras que “Mínimas muestras de división”."
             ),
             pt=(
-                "A profundidade máxima da árvore. Os nós são expandidos até "
-                "atingir essa profundidade, até que todas as folhas sejam puras ou "
-                "até que todas as folhas contenham menos amostras que "
-                "'Mín. amostras de divisão'."
+                "A profundidade máxima da árvore. Se não for indicada, os nós são "
+                "expandidos até que todas as folhas sejam puras ou até que todas as "
+                "folhas contenham menos amostras que “Mín. amostras de divisão”."
             ),
             de=(
-                "Die maximale Tiefe des Baums. Knoten werden erweitert, bis sie "
-                "diese Tiefe erreichen, bis alle Blätter rein sind oder bis alle "
-                "Blätter weniger Stichproben als 'Minimale Aufteilungsstichproben' "
-                "enthalten."
+                "Die maximale Tiefe des Baums. Wenn nicht angegeben, werden Knoten "
+                "erweitert, bis alle Blätter rein sind oder bis alle Blätter weniger "
+                "Stichproben als “Minimale Aufteilungsstichproben” enthalten."
             ),
             zh=(
-                "树的最大深度。节点持续扩展，直至达到此深度、所有叶节点纯净，"
+                "树的最大深度。未指定时，节点持续扩展，直至所有叶节点纯净，"
                 "或叶节点包含的样本数少于“最小分裂样本数”。"
             ),
         ),
@@ -143,28 +145,35 @@ class DecisionTreeClassifierSchema(BaseSchema):
     )  # type: ignore
     max_features: search_space(
         none_type(
-            union_type(enum_field(enum=["sqrt", "log2"]), float_field(gt=0.0, le=1.0))
+            union_type(
+                enum_field(enum=["sqrt", "log2"]),
+                labeled(float_field(gt=0.0, le=1.0), FRACTION_OF_FEATURES),
+            ),
+            none_label=ALL_FEATURES,
         ),
         fixed=None,
         description=MultilingualString(
             en=(
                 "The number of features to consider when looking for the best split. "
-                "If it is a float, it is a fraction of the total number of features."
+                "With “Fraction of the features”, it is that share of the total number "
+                "of features."
             ),
             es=(
                 "El número de características a considerar al buscar la mejor "
-                "división. Si es float, es una fracción del total de características."
+                "división. Con “Fracción de las características”, es esa proporción "
+                "del total de características."
             ),
             pt=(
                 "O número de características a considerar ao buscar a melhor divisão. "
-                "Se float, é uma fração do total de características."
+                "Com “Fração das características”, é essa proporção do total de "
+                "características."
             ),
             de=(
                 "Die Anzahl der Merkmale, die bei der Suche nach der besten Aufteilung "
-                "berücksichtigt werden. Als Float ist es ein Anteil an der Gesamtzahl "
-                "der Merkmale."
+                "berücksichtigt werden. Mit “Anteil der Merkmale” ist es dieser Anteil "
+                "an der Gesamtzahl der Merkmale."
             ),
-            zh=("寻找最佳分裂时考虑的特征数量。若为浮点数，则表示占特征总数的比例。"),
+            zh="寻找最佳分裂时考虑的特征数量。选择“特征比例”时，表示占特征总数的比例。",
         ),
         alias=MultilingualString(
             en="Max features",
@@ -179,31 +188,34 @@ class DecisionTreeClassifierSchema(BaseSchema):
         fixed=None,
         description=MultilingualString(
             en=(
-                "Weights associated with classes, used to correct for class "
-                "imbalance. 'balanced' automatically adjusts weights inversely "
-                "proportional to class frequencies. Use None for no weighting."
+                "Weights associated with classes, used to correct for class imbalance. "
+                "“Weighted by inverse class frequency” automatically adjusts weights "
+                "inversely proportional to class frequencies. When not specified, no "
+                "weighting is applied."
             ),
             es=(
-                "Pesos asociados a las clases, usados para corregir el desbalance "
-                "de clases. 'balanced' ajusta automáticamente los pesos de forma "
-                "inversamente proporcional a la frecuencia de cada clase. Use None "
-                "para no aplicar ponderación."
+                "Pesos asociados a las clases, usados para corregir el desbalance de "
+                "clases. “Ponderado por la frecuencia inversa de clase” ajusta "
+                "automáticamente los pesos de forma inversamente proporcional a la "
+                "frecuencia de cada clase. Si no se indica, no se aplica ponderación."
             ),
             pt=(
-                "Pesos associados às classes, usados para corrigir o "
-                "desbalanceamento de classes. 'balanced' ajusta automaticamente os "
-                "pesos de forma inversamente proporcional à frequência de cada "
-                "classe. Use None para não aplicar ponderação."
+                "Pesos associados às classes, usados para corrigir o desbalanceamento "
+                "de classes. “Ponderado pela frequência inversa da classe” ajusta "
+                "automaticamente os pesos de forma inversamente proporcional à "
+                "frequência de cada classe. Se não for indicado, não se aplica "
+                "ponderação."
             ),
             de=(
-                "Gewichte, die den Klassen zugeordnet sind, um "
-                "Klassenungleichgewichte auszugleichen. 'balanced' passt die "
-                "Gewichte automatisch umgekehrt proportional zur "
-                "Klassenhäufigkeit an. Verwenden Sie None für keine Gewichtung."
+                "Gewichte, die den Klassen zugeordnet sind, um Klassenungleichgewichte "
+                "auszugleichen. “Gewichtet nach inverser Klassenhäufigkeit” passt die "
+                "Gewichte automatisch umgekehrt proportional zur Klassenhäufigkeit an. "
+                "Wenn nicht angegeben, wird keine Gewichtung angewendet."
             ),
             zh=(
-                "与类别关联的权重，用于纠正类别不平衡。'balanced'会根据类别频率的"
-                "反比自动调整权重。使用None表示不加权。"
+                "与类别关联的权重，用于纠正类别不平衡。"
+                "“按类别频率的倒数加权”会根据类别频率的反比自动调整权重。"
+                "未指定时不加权。"
             ),
         ),
         alias=MultilingualString(
@@ -219,25 +231,27 @@ class DecisionTreeClassifierSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "The seed of the pseudorandom number generator. Pass an int for "
-                "reproducible output, or None to not set a specific seed."
+                "The seed of the pseudorandom number generator. Enter a whole number "
+                "for reproducible output; when not specified, no fixed seed is set."
             ),
             es=(
-                "La semilla del generador de números pseudoaleatorios. Pase un int "
-                "para salida reproducible, o None para no fijar una semilla."
+                "La semilla del generador de números pseudoaleatorios. Indique un "
+                "número entero para obtener resultados reproducibles; si no se indica, "
+                "no se fija ninguna semilla."
             ),
             pt=(
-                "A semente do gerador de números pseudoaleatórios. Passe um int para "
-                "saída reproduzível, ou None para não definir uma semente específica."
+                "A semente do gerador de números pseudoaleatórios. Indique um número "
+                "inteiro para obter resultados reproduzíveis; se não for indicado, "
+                "nenhuma semente fixa é definida."
             ),
             de=(
-                "Der Startwert des Pseudozufallszahlengenerators. Übergeben Sie eine "
-                "ganze Zahl für reproduzierbare Ausgaben oder None für keinen "
-                "bestimmten Startwert."
+                "Der Startwert des Pseudozufallszahlengenerators. Geben Sie eine ganze "
+                "Zahl für reproduzierbare Ausgaben an; wenn nicht angegeben, wird kein "
+                "fester Startwert gesetzt."
             ),
             zh=(
-                "伪随机数生成器的种子。传入整数可获得可复现的输出，"
-                "传入 None 则不设置特定种子。"
+                "伪随机数生成器的种子。输入整数以获得可复现的输出；"
+                "未指定时不设置固定种子。"
             ),
         ),
         alias=MultilingualString(

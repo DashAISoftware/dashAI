@@ -57,11 +57,23 @@ class KNeighborsClassifierSchema(BaseSchema):
         enum_field(enum=["uniform", "distance"]),
         fixed="uniform",
         description=MultilingualString(
-            en="The parameter must be 'uniform' or 'distance'.",
-            es="El parámetro debe ser 'uniform' o 'distance'.",
-            pt="O parâmetro deve ser 'uniform' ou 'distance'.",
-            de="Der Parameter muss 'uniform' oder 'distance' sein.",
-            zh="参数必须为 'uniform' 或 'distance'。",
+            en=(
+                "Weight function used in prediction: “Every neighbour counts the same” "
+                "or “Closer neighbours count more”."
+            ),
+            es=(
+                "Función de pesos usada en la predicción: “Todos los vecinos pesan "
+                "igual” o “Los vecinos más cercanos pesan más”."
+            ),
+            pt=(
+                "Função de pesos usada na previsão: “Todos os vizinhos pesam igual” ou "
+                "“Vizinhos mais próximos pesam mais”."
+            ),
+            de=(
+                "Gewichtungsfunktion für die Vorhersage: “Alle Nachbarn zählen gleich” "
+                "oder “Nähere Nachbarn zählen mehr”."
+            ),
+            zh="预测中使用的权重函数：“所有邻居权重相同”或“越近的邻居权重越大”。",
         ),
         alias=MultilingualString(
             en="Weights", es="Pesos", pt="Pesos", de="Gewichte", zh="权重"
@@ -71,11 +83,26 @@ class KNeighborsClassifierSchema(BaseSchema):
         enum_field(enum=["auto", "ball_tree", "kd_tree", "brute"]),
         fixed="auto",
         description=MultilingualString(
-            en=("The parameter must be 'auto', 'ball_tree', 'kd_tree', or 'brute'."),
-            es=("El parámetro debe ser 'auto', 'ball_tree', 'kd_tree' o 'brute'."),
-            pt=("O parâmetro deve ser 'auto', 'ball_tree', 'kd_tree' ou 'brute'."),
-            de=("Der Parameter muss 'auto', 'ball_tree', 'kd_tree' oder 'brute' sein."),
-            zh="参数必须为 'auto'、'ball_tree'、'kd_tree' 或 'brute'。",
+            en=(
+                "Algorithm used to compute the nearest neighbours: “Chosen from the "
+                "data”, “Ball tree”, “k-d tree” or “Brute force”."
+            ),
+            es=(
+                "Algoritmo para calcular los vecinos más cercanos: “Elegido a partir "
+                "de los datos”, “Ball tree”, “Árbol kd” o “Fuerza bruta”."
+            ),
+            pt=(
+                "Algoritmo para calcular os vizinhos mais próximos: “Escolhido a "
+                "partir dos dados”, “Ball tree”, “Árvore k-d” ou “Força bruta”."
+            ),
+            de=(
+                "Algorithmus zur Berechnung der nächsten Nachbarn: “Anhand der Daten "
+                "gewählt”, “Ball-Baum”, “k-d-Baum” oder “Brute Force”."
+            ),
+            zh=(
+                "用于计算最近邻的算法：“根据数据自动选择”、“球树”、"
+                "“k-d 树”或“暴力搜索”。"
+            ),
         ),
         alias=MultilingualString(
             en="Algorithm",

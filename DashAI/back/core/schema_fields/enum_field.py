@@ -5,6 +5,7 @@ from pydantic.json_schema import JsonSchemaValue
 from pydantic_core import core_schema
 from typing_extensions import Annotated
 
+from DashAI.back.core.schema_fields.device_labels import device_labels_for
 from DashAI.back.core.schema_fields.enum_labels import labels_for
 
 
@@ -76,14 +77,17 @@ def enum_field(enum: List[str], labels: Optional[Dict[str, Any]] = None) -> Type
         All the posible string values of the field.
     labels: Optional[Dict[str, Any]]
         What to show the user for an option, keyed by option, as a
-        ``MultilingualString`` or a plain string. Emitted as ``enumNames``,
+        ``MultilingualString`` in the five languages; use ``proper_name`` for a
+        name nobody translates, such as a checkpoint id. Emitted as
+        ``enumNames``,
         aligned with ``enum``, which is the key the renderer has always read
         and nothing has ever produced: without it a dropdown displays the raw
         Python value in every language, and an option that is the empty string
         renders as a blank row nobody can identify.
 
-        Options left out of the mapping fall back to their own value, so a
-        partial mapping is fine and only the options that need a name get one.
+        An option left out of the mapping falls back to its own raw value. No
+        component of DashAI may do that: the contract tests ask for a
+        ``MultilingualString`` on every option.
 
     Returns
     -------
@@ -98,8 +102,9 @@ def enum_field(enum: List[str], labels: Optional[Dict[str, Any]] = None) -> Type
     if labels is None:
         # Nothing declared: fall back to the shared vocabulary, so a component
         # gets the names for an option set everyone shares without repeating
-        # them. Explicit labels always win.
-        labels = labels_for(enum) or None
+        # them. Explicit labels always win. A device list depends on the
+        # hardware, so it is recognised by shape rather than by option set.
+        labels = labels_for(enum) or device_labels_for(enum) or None
 
     resolved = None
     if labels is not None:

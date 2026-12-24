@@ -17,6 +17,7 @@ from DashAI.back.core.schema_fields import (
     enum_field,
     float_field,
     int_field,
+    labeled,
     none_type,
     schema_field,
     string_field,
@@ -36,6 +37,36 @@ from DashAI.back.types.value_types import Float, Integer
 
 if TYPE_CHECKING:
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
+
+
+WHOLE_NUMBER = MultilingualString(
+    en="Whole number",
+    es="Número entero",
+    pt="Número inteiro",
+    de="Ganze Zahl",
+    zh="整数",
+)
+DECIMAL_NUMBER = MultilingualString(
+    en="Decimal number",
+    es="Número decimal",
+    pt="Número decimal",
+    de="Dezimalzahl",
+    zh="小数",
+)
+TEXT = MultilingualString(
+    en="Text",
+    es="Texto",
+    pt="Texto",
+    de="Text",
+    zh="文本",
+)
+DEFAULT_FILL = MultilingualString(
+    en='Default (0, or "missing_value" for text)',
+    es='Predeterminado (0, o "missing_value" para texto)',
+    pt='Padrão (0, ou "missing_value" para texto)',
+    de='Standard (0, bei Text "missing_value")',
+    zh='默认（0，文本为 "missing_value"）',
+)
 
 
 class SimpleImputerSchema(BaseSchema):
@@ -73,7 +104,14 @@ class SimpleImputerSchema(BaseSchema):
         ),
     )  # type: ignore
     fill_value: schema_field(
-        none_type(union_type(int_field(), union_type(float_field(), string_field()))),
+        none_type(
+            union_type(
+                labeled(int_field(), WHOLE_NUMBER),
+                labeled(float_field(), DECIMAL_NUMBER),
+                labeled(string_field(), TEXT),
+            ),
+            none_label=DEFAULT_FILL,
+        ),
         None,
         description=MultilingualString(
             en="The value to replace missing values with.",
@@ -94,14 +132,17 @@ class SimpleImputerSchema(BaseSchema):
         bool_field(),
         False,
         description=MultilingualString(
-            en="If True, a MissingIndicator transform will stack onto output.",
-            es=("Si es True, se apilará un MissingIndicator sobre la salida."),
-            pt=("Se True, uma transformação MissingIndicator será empilhada na saída."),
-            de=(
-                "Wenn True, wird eine MissingIndicator-Transformation auf die Ausgabe "
-                "gestapelt."
+            en="When enabled, a MissingIndicator transform is stacked onto the output.",
+            es=("Cuando está activado, se apila un MissingIndicator sobre la salida."),
+            pt=(
+                "Quando ativado, uma transformação MissingIndicator é empilhada na "
+                "saída."
             ),
-            zh="如果为 True，则将 MissingIndicator 变换叠加到输出上。",
+            de=(
+                "Wenn aktiviert, wird eine MissingIndicator-Transformation auf die "
+                "Ausgabe gestapelt."
+            ),
+            zh="启用时，将 MissingIndicator 变换叠加到输出上。",
         ),
         alias=MultilingualString(
             en="Add missing indicator",
@@ -115,11 +156,11 @@ class SimpleImputerSchema(BaseSchema):
         bool_field(),
         False,
         description=MultilingualString(
-            en="If True, empty features will be kept.",
-            es="Si es True, se mantendrán las características vacías.",
-            pt="Se True, características vazias serão mantidas.",
-            de="Wenn True, werden leere Merkmale beibehalten.",
-            zh="如果为 True，则保留空特征。",
+            en="When enabled, empty features are kept.",
+            es="Cuando está activado, se conservan las características vacías.",
+            pt="Quando ativado, as características vazias são mantidas.",
+            de="Wenn aktiviert, werden leere Merkmale beibehalten.",
+            zh="启用时保留空特征。",
         ),
         alias=MultilingualString(
             en="Keep empty features",
@@ -149,22 +190,22 @@ class SimpleImputerSchema(BaseSchema):
             effect="disable",
             reason=MultilingualString(
                 en=(
-                    'The fill value is only used by the "constant" strategy; '
+                    "The fill value is only used by the “A fixed value” strategy; "
                     "the others compute the replacement from the data."
                 ),
                 es=(
-                    'El valor de relleno solo lo usa la estrategia "constant"; '
+                    "El valor de relleno solo lo usa la estrategia “Un valor fijo”; "
                     "las demás calculan el reemplazo a partir de los datos."
                 ),
                 pt=(
-                    'O valor de preenchimento só é usado pela estratégia "constant"; '
-                    "as outras calculam a substituição a partir dos dados."
+                    "O valor de preenchimento só é usado pela estratégia “Um valor "
+                    "fixo”; as outras calculam a substituição a partir dos dados."
                 ),
                 de=(
-                    'Der Füllwert wird nur von der Strategie "constant" verwendet; '
-                    "die anderen berechnen den Ersatzwert aus den Daten."
+                    "Der Füllwert wird nur von der Strategie “Ein fester Wert” "
+                    "verwendet; die anderen berechnen den Ersatzwert aus den Daten."
                 ),
-                zh="填充值仅用于 constant 策略；其他策略从数据中计算替换值。",
+                zh="填充值仅用于“固定值”策略；其他策略从数据中计算替换值。",
             ),
         ),
         Check(
@@ -173,24 +214,24 @@ class SimpleImputerSchema(BaseSchema):
             targets=["fill_value"],
             message=MultilingualString(
                 en=(
-                    'The "constant" strategy needs a fill value. Left empty, '
+                    "The “A fixed value” strategy needs a fill value. Left empty, "
                     "missing values become 0 for numeric columns."
                 ),
                 es=(
-                    'La estrategia "constant" necesita un valor de relleno. Si se '
+                    "La estrategia “Un valor fijo” necesita un valor de relleno. Si se "
                     "deja vacío, los valores faltantes quedan en 0 en las columnas "
                     "numéricas."
                 ),
                 pt=(
-                    'A estratégia "constant" precisa de um valor de preenchimento. '
-                    "Se ficar vazio, os valores ausentes tornam-se 0 nas colunas "
-                    "numéricas."
+                    "A estratégia “Um valor fixo” precisa de um valor de "
+                    "preenchimento. Se ficar vazio, os valores ausentes tornam-se 0 "
+                    "nas colunas numéricas."
                 ),
                 de=(
-                    'Die Strategie "constant" benötigt einen Füllwert. Bleibt er '
-                    "leer, werden fehlende Werte in numerischen Spalten zu 0."
+                    "Die Strategie “Ein fester Wert” benötigt einen Füllwert. Bleibt "
+                    "er leer, werden fehlende Werte in numerischen Spalten zu 0."
                 ),
-                zh="constant 策略需要填充值。留空时，数值列的缺失值将变为 0。",
+                zh="“固定值”策略需要填充值。留空时，数值列的缺失值将变为 0。",
             ),
         ),
     ]

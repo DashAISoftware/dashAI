@@ -24,16 +24,17 @@
   "lowerBound": "搜索空间下界",
   "mustBeGreaterThan": "“{{field}}”必须大于 {{limit}}",
   "mustBeLessThan": "“{{field}}”必须小于 {{limit}}",
-  "noColumn": "无列",
   "noColumnAvailable": "数据集中没有适用于此参数的列",
   "optimize": "优化超参数 {{name}}",
   "optionFalse": "假",
-  "optionNone": "无",
   "optionTrue": "真",
   "removeItem": "删除项",
   "searchedOptions": "要搜索的选项",
   "textItemEscapes": "用 \\n 表示换行，\\t 表示制表符，\\\\ 表示反斜杠。",
   "upperBound": "搜索空间上界",
   "searchRange": "搜索范围",
-  "rangeTo": "至"
+  "rangeTo": "至",
+  "setValue": "设置值",
+  "noValue": "不指定",
+  "notSpecified": "未指定"
 }

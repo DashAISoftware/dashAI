@@ -12,8 +12,8 @@ option sets. So the name belongs to the option set rather than to the field, and
 own. That is what makes this a table rather than 126 edits.
 
 What the tests below protect is mostly the boundaries: that a registered set is
-internally consistent, that the ambiguous sets stay out, and that the two
-families which must keep showing their raw value keep showing it.
+internally consistent, that the ambiguous sets stay out, that checkpoints and
+devices keep the names that identify them, and that no enum is left unnamed.
 """
 
 from typing import Dict, List, Tuple
@@ -155,18 +155,47 @@ def test_names_line_up_with_the_options_they_name(
 # --------------------------------------------------------------------------- #
 
 
-def test_model_checkpoints_are_left_alone():
-    """The identifier is what a user wants to see; renaming it loses information."""
-    for component, field, branch in BRANCHES:
-        if any("/" in option for option in branch["enum"]):
-            assert "enumNames" not in branch, (component, field)
+def _texts(name) -> List[str]:
+    """A label in every language, whether declared multilingual or plain."""
+    if isinstance(name, MultilingualString):
+        return [name.get(lang) for lang in LANGUAGES]
+    return [str(name)] * len(LANGUAGES)
 
 
-def test_device_lists_are_left_alone():
-    """One of them is built at import time from the machine's own GPU name."""
+def test_model_checkpoints_keep_their_name_in_every_language():
+    """A checkpoint is named by its identifier or its product name.
+
+    Both are proper names: a label that changed with the language would no
+    longer say which checkpoint is downloaded.
+    """
     for component, field, branch in BRANCHES:
-        if set(branch["enum"]) & {"GPU", "CPU", "cpu", "cuda"}:
-            assert "enumNames" not in branch, (component, field)
+        if not any("/" in str(option) for option in branch["enum"]):
+            continue
+        assert "enumNames" in branch, (component, field)
+        for name in branch["enumNames"]:
+            assert len(set(_texts(name))) == 1, (component, field, name)
+
+
+def test_a_device_list_names_the_cpu_and_keeps_each_card_name():
+    """The list is built at import time from the machine's own GPUs.
+
+    A GPU entry already names its card, so it is its own label; only the bare
+    ``CPU`` and ``GPU`` options get a name of their own.
+    """
+    from DashAI.back.core.schema_fields.device_labels import DEVICE_LABELS
+
+    seen = 0
+    for component, field, branch in BRANCHES:
+        options = branch["enum"]
+        if "CPU" not in options or not all(
+            o in DEVICE_LABELS or str(o).startswith("GPU ") for o in options
+        ):
+            continue
+        seen += 1
+        for option, name in zip(options, branch["enumNames"], strict=True):
+            expected = DEVICE_LABELS.get(option, option)
+            assert name == expected, (component, field, option, name)
+    assert seen > 20, seen
 
 
 # --------------------------------------------------------------------------- #
@@ -174,13 +203,12 @@ def test_device_lists_are_left_alone():
 # --------------------------------------------------------------------------- #
 
 
-def test_coverage_is_tracked():
-    """Not a target, a tripwire.
+def test_every_enum_is_named():
+    """Every dropdown names its options; see test_schema_labels_contract.py.
 
-    The floor catches a regression that silently drops the table; the ceiling
-    catches labels being added to the two families that must not have them,
-    which the two tests above would also catch but less legibly.
+    The shared table above is one way to name them, explicit ``labels=`` the
+    other, and a device list the third.
     """
-    labelled = [b for _, _, b in BRANCHES if b.get("enumNames")]
+    unnamed = [(c, f) for c, f, b in BRANCHES if not b.get("enumNames")]
     assert len(BRANCHES) > 200
-    assert 60 <= len(labelled) <= 140, (len(labelled), len(BRANCHES))
+    assert not unnamed, unnamed

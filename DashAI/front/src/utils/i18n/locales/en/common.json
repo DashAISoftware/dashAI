@@ -342,8 +342,6 @@
     "noSchema": "The component {{component}} has no configuration schema, so it cannot be selected.",
     "formUnavailable": "The settings form is not ready yet. Try again in a moment."
   },
-  "component": "Component",
-  "null": "Null",
   "fieldType": {
     "string": "String",
     "integer": "Int",

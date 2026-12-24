@@ -61,25 +61,49 @@ class TokenAblationSchema(BaseSchema):
     )  # type: ignore
 
     replacement: schema_field(
-        enum_field(enum=["remove", "unk"]),
+        enum_field(
+            enum=["remove", "unk"],
+            labels={
+                "remove": MultilingualString(
+                    en="Remove the token",
+                    es="Eliminar el token",
+                    pt="Remover o token",
+                    zh="删除 token",
+                    de="Token entfernen",
+                ),
+                "unk": MultilingualString(
+                    en="Replace with [UNK]",
+                    es="Reemplazar por [UNK]",
+                    pt="Substituir por [UNK]",
+                    zh="替换为 [UNK]",
+                    de="Durch [UNK] ersetzen",
+                ),
+            },
+        ),
         placeholder="remove",
         description=MultilingualString(
             en=(
-                "How an ablated token is handled: 'remove' deletes it from "
-                "the text, 'unk' replaces it with the [UNK] placeholder."
+                "How an ablated token is handled: “Remove the token” deletes it "
+                "from the text, “Replace with [UNK]” replaces it with the [UNK] "
+                "placeholder."
             ),
             es=(
-                "Cómo se trata un token eliminado: 'remove' lo borra del "
-                "texto, 'unk' lo reemplaza por el marcador [UNK]."
+                "Cómo se trata un token eliminado: “Eliminar el token” lo borra "
+                "del texto, “Reemplazar por [UNK]” lo reemplaza por el marcador "
+                "[UNK]."
             ),
             pt=(
-                "Como um token removido é tratado: 'remove' o exclui do "
-                "texto, 'unk' o substitui pelo marcador [UNK]."
+                "Como um token removido é tratado: “Remover o token” o exclui do "
+                "texto, “Substituir por [UNK]” o substitui pelo marcador [UNK]."
             ),
-            zh="被消融token的处理方式：'remove'从文本中删除，'unk'替换为[UNK]占位符。",
+            zh=(
+                "被消融token的处理方式：“删除 token”将其从文本中删除，"
+                "“替换为 [UNK]”将其替换为[UNK]占位符。"
+            ),
             de=(
-                "Behandlung eines entfernten Tokens: 'remove' löscht es aus "
-                "dem Text, 'unk' ersetzt es durch den Platzhalter [UNK]."
+                "Behandlung eines entfernten Tokens: “Token entfernen” löscht es "
+                "aus dem Text, “Durch [UNK] ersetzen” ersetzt es durch den "
+                "Platzhalter [UNK]."
             ),
         ),
         alias=MultilingualString(

@@ -35,23 +35,32 @@ class LinearSVCClassifierSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Regularisation parameter. The strength of the regularisation is "
-                "inversely proportional to C. Must be strictly positive."
+                "inversely proportional to “Regularization (C)”. Must be "
+                "strictly positive."
             ),
             es=(
                 "Parámetro de regularización. La fuerza de la regularización es "
-                "inversamente proporcional a C. Debe ser estrictamente positivo."
+                "inversamente proporcional a “Regularización (C)”. Debe ser "
+                "estrictamente positivo."
             ),
             pt=(
-                "Parâmetro de regularização. A força da regularização é "
-                "inversamente proporcional a C. Deve ser estritamente positivo."
+                "Parâmetro de regularização. A força da regularização é inversamente "
+                "proporcional a “Regularização (C)”. Deve ser estritamente positivo."
             ),
             de=(
                 "Regularisierungsparameter. Die Stärke der Regularisierung ist "
-                "umgekehrt proportional zu C. Muss strikt positiv sein."
+                "umgekehrt proportional zu “Regularisierung (C)”. Muss "
+                "strikt positiv sein."
             ),
-            zh="正则化参数。正则化强度与C成反比，必须严格为正。",
+            zh="正则化参数。正则化强度与“正则化 (C)”成反比，必须严格为正。",
         ),
-        alias=MultilingualString(en="C", es="C", pt="C", de="C", zh="C"),
+        alias=MultilingualString(
+            en="Regularization (C)",
+            es="Regularización (C)",
+            pt="Regularização (C)",
+            de="Regularisierung (C)",
+            zh="正则化 (C)",
+        ),
     )  # type: ignore
 
     loss: search_space(
@@ -59,22 +68,22 @@ class LinearSVCClassifierSchema(BaseSchema):
         fixed="squared_hinge",
         description=MultilingualString(
             en=(
-                "Specifies the loss function. 'squared_hinge' is the default; "
-                "'hinge' is the standard SVM loss."
+                "Specifies the loss function. “Squared hinge” is the default; “Hinge” "
+                "is the standard SVM loss."
             ),
             es=(
-                "Especifica la función de pérdida. 'squared_hinge' es el "
-                "predeterminado; 'hinge' es la pérdida estándar de SVM."
+                "Especifica la función de pérdida. “Bisagra cuadrática” es la "
+                "predeterminada; “Bisagra” es la pérdida estándar de SVM."
             ),
             pt=(
-                "Especifica a função de perda. 'squared_hinge' é o padrão; "
-                "'hinge' é a perda padrão do SVM."
+                "Especifica a função de perda. “Dobradiça quadrática” é o padrão; "
+                "“Dobradiça” é a perda padrão do SVM."
             ),
             de=(
-                "Gibt die Verlustfunktion an. 'squared_hinge' ist der Standard; "
-                "'hinge' ist der Standard-SVM-Verlust."
+                "Gibt die Verlustfunktion an. “Quadratischer Hinge-Verlust” ist der "
+                "Standard; “Hinge-Verlust” ist der Standard-SVM-Verlust."
             ),
-            zh="指定损失函数。'squared_hinge'为默认值；'hinge'为标准SVM损失。",
+            zh="指定损失函数。“平方铰链损失”为默认值；“铰链损失”为标准SVM损失。",
         ),
         alias=MultilingualString(
             en="Loss", es="Pérdida", pt="Perda", de="Verlust", zh="损失函数"
@@ -124,23 +133,22 @@ class LinearSVCClassifierSchema(BaseSchema):
         fixed=True,
         description=MultilingualString(
             en=(
-                "Whether to calculate the intercept for this model. If False, "
-                "the data is expected to be already centred."
+                "Whether to calculate the intercept for this model. When disabled, the "
+                "data is expected to be already centred."
             ),
             es=(
-                "Si se calcula el intercepto para este modelo. Si es False, "
-                "se espera que los datos ya estén centrados."
+                "Si se calcula el intercepto para este modelo. Cuando está "
+                "desactivado, se espera que los datos ya estén centrados."
             ),
             pt=(
-                "Se o intercepto deve ser calculado para este modelo. Se False, "
-                "espera-se que os dados já estejam centrados."
+                "Se o intercepto deve ser calculado para este modelo. Quando "
+                "desativado, espera-se que os dados já estejam centrados."
             ),
             de=(
-                "Ob der Achsenabschnitt für dieses Modell berechnet werden soll. Bei "
-                "False "
-                "wird erwartet, dass die Daten bereits zentriert sind."
+                "Ob der Achsenabschnitt für dieses Modell berechnet werden soll. Wenn "
+                "deaktiviert, wird erwartet, dass die Daten bereits zentriert sind."
             ),
-            zh="是否为模型计算截距。若为False，则数据应已中心化。",
+            zh="是否为该模型计算截距。禁用时，数据应已中心化。",
         ),
         alias=MultilingualString(
             en="Fit intercept",
@@ -156,24 +164,28 @@ class LinearSVCClassifierSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "The seed of the pseudorandom number generator. Pass an int for "
-                "reproducible output, or None to not set a specific seed."
+                "The seed of the pseudorandom number generator. Enter a whole number "
+                "for reproducible output; when not specified, no fixed seed is set."
             ),
             es=(
-                "La semilla del generador de números pseudoaleatorios. Pase un int "
-                "para salida reproducible, o None para no fijar una semilla."
+                "La semilla del generador de números pseudoaleatorios. Indique un "
+                "número entero para obtener resultados reproducibles; si no se indica, "
+                "no se fija ninguna semilla."
             ),
             pt=(
-                "A semente do gerador de números pseudoaleatórios. Passe um int para "
-                "saída reproduzível, ou None para não definir uma semente específica."
+                "A semente do gerador de números pseudoaleatórios. Indique um número "
+                "inteiro para obter resultados reproduzíveis; se não for indicado, "
+                "nenhuma semente fixa é definida."
             ),
             de=(
-                "Der Seed des Pseudozufallszahlengenerators. Übergeben Sie eine ganze "
-                "Zahl für "
-                "reproduzierbare Ausgaben oder None, um keinen bestimmten Seed "
-                "festzulegen."
+                "Der Startwert des Pseudozufallszahlengenerators. Geben Sie eine ganze "
+                "Zahl für reproduzierbare Ausgaben an; wenn nicht angegeben, wird kein "
+                "fester Startwert gesetzt."
             ),
-            zh="伪随机数生成器的随机种子。传入整数以获得可复现的输出，或传入None不固定种子。",
+            zh=(
+                "伪随机数生成器的种子。输入整数以获得可复现的输出；"
+                "未指定时不设置固定种子。"
+            ),
         ),
         alias=MultilingualString(
             en="Random state",
@@ -189,31 +201,34 @@ class LinearSVCClassifierSchema(BaseSchema):
         fixed=None,
         description=MultilingualString(
             en=(
-                "Weights associated with classes, used to correct for class "
-                "imbalance. 'balanced' automatically adjusts weights inversely "
-                "proportional to class frequencies. Use None for no weighting."
+                "Weights associated with classes, used to correct for class imbalance. "
+                "“Weighted by inverse class frequency” automatically adjusts weights "
+                "inversely proportional to class frequencies. When not specified, no "
+                "weighting is applied."
             ),
             es=(
-                "Pesos asociados a las clases, usados para corregir el desbalance "
-                "de clases. 'balanced' ajusta automáticamente los pesos de forma "
-                "inversamente proporcional a la frecuencia de cada clase. Use None "
-                "para no aplicar ponderación."
+                "Pesos asociados a las clases, usados para corregir el desbalance de "
+                "clases. “Ponderado por la frecuencia inversa de clase” ajusta "
+                "automáticamente los pesos de forma inversamente proporcional a la "
+                "frecuencia de cada clase. Si no se indica, no se aplica ponderación."
             ),
             pt=(
-                "Pesos associados às classes, usados para corrigir o "
-                "desbalanceamento de classes. 'balanced' ajusta automaticamente os "
-                "pesos de forma inversamente proporcional à frequência de cada "
-                "classe. Use None para não aplicar ponderação."
+                "Pesos associados às classes, usados para corrigir o desbalanceamento "
+                "de classes. “Ponderado pela frequência inversa da classe” ajusta "
+                "automaticamente os pesos de forma inversamente proporcional à "
+                "frequência de cada classe. Se não for indicado, não se aplica "
+                "ponderação."
             ),
             de=(
-                "Gewichte, die den Klassen zugeordnet sind, um "
-                "Klassenungleichgewichte auszugleichen. 'balanced' passt die "
-                "Gewichte automatisch umgekehrt proportional zur "
-                "Klassenhäufigkeit an. Verwenden Sie None für keine Gewichtung."
+                "Gewichte, die den Klassen zugeordnet sind, um Klassenungleichgewichte "
+                "auszugleichen. “Gewichtet nach inverser Klassenhäufigkeit” passt die "
+                "Gewichte automatisch umgekehrt proportional zur Klassenhäufigkeit an. "
+                "Wenn nicht angegeben, wird keine Gewichtung angewendet."
             ),
             zh=(
-                "与类别关联的权重，用于纠正类别不平衡。'balanced'会根据类别频率的"
-                "反比自动调整权重。使用None表示不加权。"
+                "与类别关联的权重，用于纠正类别不平衡。"
+                "“按类别频率的倒数加权”会根据类别频率的反比自动调整权重。"
+                "未指定时不加权。"
             ),
         ),
         alias=MultilingualString(

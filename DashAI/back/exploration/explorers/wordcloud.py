@@ -51,18 +51,21 @@ class WordcloudSchema(BaseExplorerSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "Background color of the word cloud. If None, the background is "
-                "transparent."
+                "Background color of the word cloud. When not specified, the "
+                "background is transparent."
             ),
             es=(
-                "Color de fondo de la nube de palabras. Si es None, el fondo es "
+                "Color de fondo de la nube de palabras. Si no se indica, el fondo es "
                 "transparente."
             ),
-            pt=("Cor de fundo da nuvem de palavras. Se None, o fundo é transparente."),
-            zh="词云的背景颜色。如果为None，则背景透明。",
+            pt=(
+                "Cor de fundo da nuvem de palavras. Se não for indicada, o fundo é "
+                "transparente."
+            ),
+            zh="词云的背景颜色。未指定时背景透明。",
             de=(
-                "Hintergrundfarbe der Wortwolke. Bei None ist der Hintergrund "
-                "transparent."
+                "Hintergrundfarbe der Wortwolke. Wenn nicht angegeben, ist der "
+                "Hintergrund transparent."
             ),
         ),
         alias=MultilingualString(
