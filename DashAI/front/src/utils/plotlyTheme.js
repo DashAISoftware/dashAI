@@ -54,7 +54,9 @@ function applyThemeToLayout(baseLayout, theme) {
         bordercolor: gridColor,
         font: {
           ...menu.font,
-          color: textColor,
+          color: menu.buttons?.some(({ method }) => method === "animate")
+            ? "#808080"
+            : textColor,
         },
         activecolor: theme.palette.primary.main,
         buttons: menu.buttons?.map((button) => {
@@ -79,6 +81,29 @@ function applyThemeToLayout(baseLayout, theme) {
             ),
           };
         }),
+      })),
+    }),
+    ...(baseLayout?.meta?.panels &&
+      Object.fromEntries(
+        Object.entries(baseLayout)
+          .filter(([key]) => /^[xy]axis\d+$/.test(key))
+          .map(([key, axis]) => [
+            key,
+            {
+              ...axis,
+              ...axisOverride,
+              tickfont: { ...axis.tickfont, color: textColor },
+            },
+          ]),
+      )),
+    ...(baseLayout?.sliders && {
+      sliders: baseLayout.sliders.map((slider) => ({
+        ...slider,
+        bgcolor: gridColor,
+        bordercolor: gridColor,
+        activebgcolor: theme.palette.primary.main,
+        tickcolor: gridColor,
+        font: { ...slider.font, color: textColor },
       })),
     }),
     ...(baseLayout?.polar && {
