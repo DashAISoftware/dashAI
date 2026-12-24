@@ -119,7 +119,7 @@ class Time(DashAIValue):
     dtype: str = "string"
 
     def __init__(self, arrow_type: object, format: Optional[str] = None):
-        import pyarrow as pa  # local import
+        import pyarrow as pa
 
         native = pa.types.is_time(arrow_type)
         self.format = None if native else format or "HH:mm:ss"
@@ -147,7 +147,7 @@ class Timestamp(DashAIValue):
     dtype: str = "string"
 
     def __init__(self, arrow_type: object, format: Optional[str] = None):
-        import pyarrow as pa  # local import
+        import pyarrow as pa
 
         native = pa.types.is_timestamp(arrow_type)
         self.format = None if native else format or "YYYY-MM-DD HH:mm:ss"
@@ -246,7 +246,7 @@ class Date(DashAIValue):
     dtype: str = "string"
 
     def __init__(self, arrow_type: object, format: Optional[str] = None):
-        import pyarrow as pa  # local import
+        import pyarrow as pa
 
         native = pa.types.is_date(arrow_type)
         self.format = "%Y-%m-%d" if native else format or "YYYY-MM-DD"

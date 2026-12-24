@@ -34,7 +34,7 @@ def has_text_form(arrow_type: "pa.DataType") -> bool:
     bool
         True for dates, times, timestamps, durations and decimals.
     """
-    import pyarrow as pa  # local import
+    import pyarrow as pa
 
     return pa.types.is_temporal(arrow_type) or pa.types.is_decimal(arrow_type)
 
@@ -52,7 +52,7 @@ def is_binary(arrow_type: "pa.DataType") -> bool:
     bool
         True for binary, large binary and fixed size binary.
     """
-    import pyarrow as pa  # local import
+    import pyarrow as pa
 
     return (
         pa.types.is_binary(arrow_type)
@@ -63,7 +63,7 @@ def is_binary(arrow_type: "pa.DataType") -> bool:
 
 def _type_with_unit(arrow_type: "pa.DataType", unit: str) -> "pa.DataType":
     """Return a time or timestamp type like ``arrow_type`` with another unit."""
-    import pyarrow as pa  # local import
+    import pyarrow as pa
 
     if pa.types.is_timestamp(arrow_type):
         return pa.timestamp(unit, arrow_type.tz)
@@ -72,7 +72,7 @@ def _type_with_unit(arrow_type: "pa.DataType", unit: str) -> "pa.DataType":
 
 def _coarsest_unit(column: Any) -> str:
     """Find the coarsest unit that holds every value of a column exactly."""
-    import pyarrow as pa  # local import
+    import pyarrow as pa
 
     own_unit = column.type.unit
     for unit in _UNITS[: _UNITS.index(own_unit)]:
@@ -86,8 +86,8 @@ def _coarsest_unit(column: Any) -> str:
 
 def _holds_plain_dates(column: Any) -> bool:
     """Check that no value of a timestamp column without zone has a time."""
-    import pyarrow as pa  # local import
-    import pyarrow.compute as pc  # local import
+    import pyarrow as pa
+    import pyarrow.compute as pc
 
     if column.type.tz is not None or column.null_count == len(column):
         return False
@@ -106,8 +106,8 @@ def _offset_text(seconds: int) -> str:
 
 def _zoned_text(column: Any, unit: str) -> Any:
     """Write timestamps with a zone as their local time and UTC offset."""
-    import pyarrow as pa  # local import
-    import pyarrow.compute as pc  # local import
+    import pyarrow as pa
+    import pyarrow.compute as pc
 
     exact = column.cast(pa.timestamp(unit, column.type.tz))
     aware = exact.to_pandas()
@@ -151,9 +151,9 @@ def moment_text(value: Any, plain_dates: bool = False) -> Any:
         The text of a date, time, timestamp or duration, None for a missing
         one, and any other value unchanged.
     """
-    import datetime  # local import
+    import datetime
 
-    import pandas as pd  # local import
+    import pandas as pd
 
     if value is pd.NaT:
         return None
@@ -187,8 +187,8 @@ def text_values(column: Any, reference: Any = None) -> Any:
     pyarrow.Array or pyarrow.ChunkedArray
         The text of each value. Missing values stay null.
     """
-    import pyarrow as pa  # local import
-    import pyarrow.compute as pc  # local import
+    import pyarrow as pa
+    import pyarrow.compute as pc
 
     arrow_type = column.type
     reference = column if reference is None else reference
@@ -266,7 +266,7 @@ def frame_with_text_values(
         A frame with text in place of dates, times, durations and decimals.
         ``frame`` itself is not changed.
     """
-    import pyarrow as pa  # local import
+    import pyarrow as pa
 
     if table is None:
         table = pa.Table.from_pandas(frame, preserve_index=False)
@@ -333,8 +333,8 @@ def parse_text_value(text: Any, arrow_type: "pa.DataType") -> Optional["pa.Scala
         The value, or None when the text is not a value of that kind. A time
         without an offset is read in the zone of the column.
     """
-    import pandas as pd  # local import
-    import pyarrow as pa  # local import
+    import pandas as pd
+    import pyarrow as pa
 
     text = str(text).strip()
     try:
@@ -386,10 +386,10 @@ def compare_values(column: Any, operator: str, text: Any) -> Any:
         True where the comparison holds. All False when the text is not a
         value of the column's kind.
     """
-    import operator as python_operators  # local import
+    import operator as python_operators
 
-    import pyarrow as pa  # local import
-    import pyarrow.compute as pc  # local import
+    import pyarrow as pa
+    import pyarrow.compute as pc
 
     value = parse_text_value(text, column.type)
     if value is None:

@@ -183,7 +183,7 @@ def to_arrow_types(dashai_type) -> Any:
     pyarrow.DataType or None
         The Arrow type, or None when the name is not the one of a type.
     """
-    import pyarrow as pa  # local import
+    import pyarrow as pa
 
     if not isinstance(dashai_type, str):
         return None
@@ -221,7 +221,7 @@ def is_native_temporal(arrow_type: Any) -> bool:
     bool
         True when values of the type are dates or times, not text.
     """
-    import pyarrow as pa  # local import
+    import pyarrow as pa
 
     return arrow_type is not None and (
         pa.types.is_date(arrow_type)
@@ -276,7 +276,7 @@ def _restore_type(info: Dict[str, Any], stored_type: Any) -> Optional[DashAIData
     DashAIDataType or None
         The type, or None when neither source names one.
     """
-    import pyarrow as pa  # local import
+    import pyarrow as pa
 
     _type = info.get("type")
     if _type == "Categorical":
@@ -293,10 +293,8 @@ def _restore_type(info: Dict[str, Any], stored_type: Any) -> Optional[DashAIData
         return DashAIImage(dtype=info.get("dtype", "struct"))
 
     arrow_type = to_arrow_types(info.get("dtype")) or stored_type
-    if _type in ("Date", "Time", "Timestamp") and not is_native_temporal(arrow_type):
-        # Stored as text plus a strptime format, so the dtype is "string" and
-        # the layout lives in "format". Going by the dtype alone would rebuild
-        # the column as Text and drop the format.
+    stored_as_text = not is_native_temporal(arrow_type)
+    if _type in ("Date", "Time", "Timestamp") and stored_as_text:
         _format = info.get("format")
         if _type == "Date":
             return Date(arrow_type=pa.string(), format=_format or DEFAULT_DATE_FORMAT)
