@@ -54,6 +54,8 @@
   "selectedFile": "Arquivo selecionado",
   "selectSourceSubtitle": "Escolha uma fonte de dados externa para navegar por conjuntos de dados públicos. Ao encontrar um conjunto de dados, baixe-o para o dashAI e importe-o como conjunto de dados para começar a treinar modelos.",
   "selectSourceTitle": "Selecionar uma fonte de dados",
+  "showLess": "Mostrar menos",
+  "showMore": "Mostrar mais",
   "size": "Tamanho",
   "source": "Fonte",
   "sourcesError": "Não foi possível carregar as fontes de dados.",

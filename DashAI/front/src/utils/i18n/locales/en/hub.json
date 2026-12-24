@@ -54,6 +54,8 @@
   "selectedFile": "Selected file",
   "selectSourceSubtitle": "Choose an external data source to browse public datasets. Once you find a dataset, download it to dashAI and import it as a dataset to start training models.",
   "selectSourceTitle": "Select a data source",
+  "showLess": "Show less",
+  "showMore": "Show more",
   "size": "Size",
   "source": "Source",
   "sourcesError": "Could not load the data sources.",

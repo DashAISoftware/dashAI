@@ -54,6 +54,8 @@
   "selectedFile": "Archivo seleccionado",
   "selectSourceSubtitle": "Elige una fuente de datos externa para explorar datasets públicos. Una vez que encuentres un dataset, descárgalo a dashAI e impórtalo como dataset para comenzar a entrenar modelos.",
   "selectSourceTitle": "Seleccionar fuente de datos",
+  "showLess": "Mostrar menos",
+  "showMore": "Mostrar más",
   "size": "Tamaño",
   "source": "Fuente",
   "sourcesError": "No se pudieron cargar las fuentes de datos.",

@@ -29,7 +29,10 @@ import HubDatasetRightBar from "../../components/hub/HubDatasetRightBar";
 import HubRowAction from "../../components/hub/HubRowAction";
 import HubDatasetDetailView from "../../components/hub/HubDatasetDetailView";
 import HubCrumb from "../../components/hub/HubCrumb";
-import useHubDatasetInfo from "../../components/hub/useHubDatasetInfo";
+import useHubDatasetInfo, {
+  loadHubDatasetInfo,
+  withHubDatasetInfo,
+} from "../../components/hub/useHubDatasetInfo";
 import Callout from "../../components/shared/Callout";
 import DashButton from "../../components/shared/DashButton";
 import LoadingText from "../../components/shared/LoadingText";
@@ -232,12 +235,16 @@ function HubContentInner() {
     if (!dataset || !sourceNameParam || starting[dataset.id]) return;
     setStarting((prev) => ({ ...prev, [dataset.id]: true }));
     try {
+      const full = withHubDatasetInfo(
+        dataset,
+        await loadHubDatasetInfo(sourceNameParam, dataset.id),
+      );
       const row = await createDatafile(
         sourceNameParam,
         dataset.id,
         dataset.name,
-        dataset.description ?? "",
-        dataset.tags ?? [],
+        full.description,
+        full.tags,
         dataset.url ?? "",
       );
       const job = await enqueueDatafileJob(row.id, sourceNameParam, dataset.id);

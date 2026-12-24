@@ -54,6 +54,8 @@
   "selectedFile": "Ausgewählte Datei",
   "selectSourceSubtitle": "Wählen Sie eine externe Datenquelle, um öffentliche Datensätze zu durchsuchen. Sobald Sie einen Datensatz gefunden haben, laden Sie ihn zu dashAI herunter und importieren Sie ihn als Datensatz, um Modelle zu trainieren.",
   "selectSourceTitle": "Datenquelle auswählen",
+  "showLess": "Weniger anzeigen",
+  "showMore": "Mehr anzeigen",
   "size": "Größe",
   "source": "Quelle",
   "sourcesError": "Die Datenquellen konnten nicht geladen werden.",

@@ -5,13 +5,14 @@ import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import { useTranslation } from "react-i18next";
 import TagChipList from "../shared/TagChip";
 import LoadingText from "../shared/LoadingText";
+import MarkdownText from "../shared/MarkdownText";
 import FactLine from "../models/session/FactLine";
 import { dashButtonSx } from "../../styles/dashButton";
 import { iconTileSx as iconTileSxJs } from "../../styles/surfaces";
-import type { Datafile, DatasetEntry } from "../../api/hub";
+import type { Datafile, DatasetEntry, DatasetInfo } from "../../api/hub";
 import HubCrumb from "./HubCrumb";
 import { HubDatasetButtons, HubDownloadCallout } from "./HubDatasetActions";
-import type { HubDatasetInfo } from "./useHubDatasetInfo";
+import { withHubDatasetInfo } from "./useHubDatasetInfo";
 import { downloadStatusLabel, formatBytes, licenseFromTags } from "./hubUtils";
 import { SourceLink } from "./HubDatasetRightBar";
 
@@ -25,7 +26,7 @@ interface HubDatasetDetailViewProps {
   dataset: DatasetEntry;
   sourceName: string;
   sourceLabel: string;
-  info: HubDatasetInfo | null;
+  info: DatasetInfo | null;
   infoLoading: boolean;
   download: Datafile | null;
   starting: boolean;
@@ -35,12 +36,6 @@ interface HubDatasetDetailViewProps {
   onStartImport: () => void;
   onBack: () => void;
 }
-
-const cleanText = (text: string) =>
-  text
-    .replace(/[ \t]+/g, " ")
-    .replace(/\n\s*\n\s*/g, "\n\n")
-    .trim();
 
 export default function HubDatasetDetailView({
   dataset,
@@ -58,9 +53,10 @@ export default function HubDatasetDetailView({
 }: HubDatasetDetailViewProps) {
   const theme = useTheme();
   const { t } = useTranslation(["hub", "common"]);
-  const description = cleanText(info?.description || dataset.description || "");
-  const tags = info?.tags ?? dataset.tags ?? [];
-  const size = formatBytes(info?.size_bytes ?? dataset.size_bytes);
+  const full = withHubDatasetInfo(dataset, info);
+  const tags = full.tags;
+  const description = full.description.trim();
+  const size = formatBytes(full.size_bytes);
   const license = licenseFromTags(tags);
   const status = download?.status ?? null;
 
@@ -74,18 +70,9 @@ export default function HubDatasetDetailView({
   const renderBody = () => {
     if (description) {
       return (
-        <Typography
-          variant="subtitle1"
-          sx={{
-            lineHeight: 1.65,
-            color: "text.primary",
-            whiteSpace: "pre-line",
-            overflowWrap: "anywhere",
-            maxWidth: 820,
-          }}
-        >
-          {description}
-        </Typography>
+        <Box sx={{ maxWidth: 820 }}>
+          <MarkdownText external text={description} />
+        </Box>
       );
     }
     if (infoLoading) {

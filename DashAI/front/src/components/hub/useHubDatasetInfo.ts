@@ -1,17 +1,51 @@
 import { useEffect, useState } from "react";
-import { getDatasetInfo, type DatasetEntry } from "../../api/hub";
+import {
+  getDatasetInfo,
+  type DatasetEntry,
+  type DatasetInfo,
+} from "../../api/hub";
 
-export interface HubDatasetInfo {
-  description?: string;
-  tags?: string[];
-  size_bytes?: number | null;
+const MAX_REMEMBERED = 200;
+
+const remembered = new Map<string, Promise<DatasetInfo>>();
+
+export function loadHubDatasetInfo(
+  sourceName: string,
+  datasetId: string,
+): Promise<DatasetInfo> {
+  const key = `${sourceName}::${datasetId}`;
+  const known = remembered.get(key);
+  if (known) return known;
+  const request = getDatasetInfo(sourceName, datasetId)
+    .catch((): DatasetInfo => ({}))
+    .then((info) => {
+      if (!info.id) remembered.delete(key);
+      return info;
+    });
+  remembered.set(key, request);
+  if (remembered.size > MAX_REMEMBERED) {
+    remembered.delete(remembered.keys().next().value as string);
+  }
+  return request;
+}
+
+export function withHubDatasetInfo(
+  dataset: DatasetEntry,
+  info: DatasetInfo | null,
+): DatasetEntry {
+  return {
+    ...dataset,
+    description: info?.description || dataset.description || "",
+    tags: info?.tags?.length ? info.tags : (dataset.tags ?? []),
+    size_bytes: info?.size_bytes ?? dataset.size_bytes,
+  };
 }
 
 export default function useHubDatasetInfo(
   sourceName: string | undefined,
   dataset: DatasetEntry | null,
 ) {
-  const [info, setInfo] = useState<HubDatasetInfo | null>(null);
+  const [info, setInfo] = useState<DatasetInfo | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -23,16 +57,11 @@ export default function useHubDatasetInfo(
     let active = true;
     setInfo(null);
     setLoading(true);
-    getDatasetInfo(sourceName, dataset.id)
-      .then((value) => {
-        if (active) setInfo(value as HubDatasetInfo);
-      })
-      .catch(() => {
-        if (active) setInfo({});
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+    loadHubDatasetInfo(sourceName, dataset.id).then((value) => {
+      if (!active) return;
+      setInfo(value);
+      setLoading(false);
+    });
     return () => {
       active = false;
     };

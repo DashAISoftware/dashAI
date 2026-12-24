@@ -11,9 +11,6 @@ import SelectableRowList, {
 } from "../shared/SelectableRowList";
 import { formatBytes } from "./hubUtils";
 
-const COLUMNS = "minmax(0, 1.3fr) minmax(0, 2fr) 132px";
-const COLUMNS_WITH_SIZE = "minmax(0, 1.3fr) minmax(0, 2fr) 72px 132px";
-
 interface HubDatasetRowsProps {
   datasets: DatasetEntry[];
   selectedId: string | null;
@@ -45,9 +42,16 @@ export default function HubDatasetRows({
   const { t } = useTranslation(["hub", "common"]);
 
   const showSize = datasets.some((dataset) => dataset.size_bytes != null);
+  const showDescription = datasets.some((dataset) => dataset.description);
+  const columns = [
+    "minmax(0, 1.3fr)",
+    ...(showDescription ? ["minmax(0, 2fr)"] : []),
+    ...(showSize ? ["72px"] : []),
+    "132px",
+  ].join(" ");
   const headers = [
     t("common:name"),
-    t("hub:description"),
+    ...(showDescription ? [t("hub:description")] : []),
     ...(showSize ? [t("hub:size")] : []),
     "",
   ];
@@ -56,7 +60,7 @@ export default function HubDatasetRows({
     <SelectableRowList
       rows={datasets}
       rowKey={(dataset) => dataset.id}
-      columns={showSize ? COLUMNS_WITH_SIZE : COLUMNS}
+      columns={columns}
       headers={headers}
       ariaLabel={t("hub:datasetsOnSource")}
       busy={busy}
@@ -69,7 +73,9 @@ export default function HubDatasetRows({
       renderCells={(dataset, selected) => (
         <>
           <RowListName name={dataset.name} selected={selected} />
-          <RowListText text={oneLine(dataset.description)} />
+          {showDescription && (
+            <RowListText text={oneLine(dataset.description)} />
+          )}
           {showSize && (
             <RowListMono text={formatBytes(dataset.size_bytes) ?? ""} />
           )}

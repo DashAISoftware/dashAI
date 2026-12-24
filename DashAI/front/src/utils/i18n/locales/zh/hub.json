@@ -54,6 +54,8 @@
   "selectedFile": "已选文件",
   "selectSourceSubtitle": "选择外部数据源以浏览公共数据集。找到数据集后，将其下载到 dashAI 并作为数据集导入，以开始训练模型。",
   "selectSourceTitle": "选择数据源",
+  "showLess": "收起",
+  "showMore": "显示更多",
   "size": "大小",
   "source": "来源",
   "sourcesError": "无法加载数据源。",
