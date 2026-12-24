@@ -31,21 +31,22 @@ class SMOTESchema(BaseSchema):
         "auto",
         description=MultilingualString(
             en=(
-                "Sampling strategy (float or 'auto') to determine minority class size."
+                "Sampling strategy (decimal or 'auto') to determine minority "
+                "class size."
             ),
             es=(
-                "Estrategia de muestreo (float o 'auto') para determinar el "
+                "Estrategia de muestreo (decimal o 'auto') para determinar el "
                 "tamaño de la clase minoritaria."
             ),
             pt=(
-                "Estratégia de amostragem (float ou 'auto') para determinar o "
+                "Estratégia de amostragem (decimal ou 'auto') para determinar o "
                 "tamanho da classe minoritária."
             ),
             de=(
-                "Abtaststrategie (float oder 'auto') zur Bestimmung der Größe "
+                "Abtaststrategie (Dezimalzahl oder 'auto') zur Bestimmung der Größe "
                 "der Minderheitsklasse."
             ),
-            zh="采样策略（浮点数或'auto'），用于确定少数类的大小。",
+            zh="采样策略（小数或'auto'），用于确定少数类的大小。",
         ),
         alias=MultilingualString(
             en="Sampling strategy",
