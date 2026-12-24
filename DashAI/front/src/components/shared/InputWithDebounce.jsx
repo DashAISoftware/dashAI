@@ -17,6 +17,7 @@ export default function InputWithDebounce({
   delay = 300,
   value,
   onBlur,
+  onKeyDown,
   ...rest
 }) {
   const [inputValue, setInputValue] = useState(value);
@@ -30,7 +31,7 @@ export default function InputWithDebounce({
   // action that reads the parent state immediately after the click (such as
   // the dialog's Done button) can run before the debounce fires and persist
   // the previous value.
-  const handleBlur = (event) => {
+  const commitPending = () => {
     // Normalize both sides to the wire form the change handler expects. Array
     // inputs keep their value as a list locally but consume comma-separated
     // text, and numeric inputs receive a string from the DOM event.
@@ -41,8 +42,22 @@ export default function InputWithDebounce({
     if (inputText !== currentText) {
       onChange(inputText);
     }
+  };
+
+  const handleBlur = (event) => {
+    commitPending();
     if (onBlur) {
       onBlur(event);
+    }
+  };
+
+  const handleKeyDown = (event) => {
+    const isComposing = event.nativeEvent.isComposing || event.keyCode === 229;
+    if (event.key === "Enter" && !isComposing && !rest.multiline) {
+      commitPending();
+    }
+    if (onKeyDown) {
+      onKeyDown(event);
     }
   };
 
@@ -61,6 +76,7 @@ export default function InputWithDebounce({
       value={inputValue}
       onChange={handleChange}
       onBlur={handleBlur}
+      onKeyDown={handleKeyDown}
       {...rest}
     />
   );
@@ -71,4 +87,5 @@ InputWithDebounce.propTypes = {
   delay: PropTypes.number,
   onChange: PropTypes.func.isRequired,
   onBlur: PropTypes.func,
+  onKeyDown: PropTypes.func,
 };
