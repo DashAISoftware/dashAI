@@ -31,19 +31,31 @@ def library_estimator(cls: type) -> Optional[type]:
     -------
     type or None
         The first class in ``cls.__mro__`` that is a scikit-learn compatible
-        estimator, defines its own ``__init__`` and lies outside DashAI. None
-        when there is none.
+        estimator, defines its own ``__init__`` and neither is nor extends a
+        DashAI class. None when there is none.
+
+    Notes
+    -----
+    A plugin's wrapper lives outside the DashAI package but extends DashAI's
+    wrapper bases, and may declare its own ``__init__(self, **kwargs)`` as the
+    wrappers in this package do. Checking only the module would return that
+    wrapper itself, whose ``_get_param_names`` calls back here without end.
     """
     from sklearn.base import BaseEstimator
 
     for base in cls.__mro__:
         if (
-            base.__module__.split(".")[0] != "DashAI"
-            and issubclass(base, BaseEstimator)
+            issubclass(base, BaseEstimator)
             and "__init__" in vars(base)
+            and not _extends_dashai(base)
         ):
             return base
     return None
+
+
+def _extends_dashai(cls: type) -> bool:
+    """Whether a class is or extends a class of the DashAI package."""
+    return any(klass.__module__.split(".")[0] == "DashAI" for klass in cls.__mro__)
 
 
 def library_param_names(cls: type) -> List[str]:
