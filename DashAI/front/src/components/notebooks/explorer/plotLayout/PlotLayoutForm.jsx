@@ -11,6 +11,17 @@ import LegendForm from "./forms/LegendForm";
 import DimensionsForm from "./forms/DimensionsForm";
 import { useTranslation } from "react-i18next";
 
+const WITHOUT_X_AND_Y = new Set([
+  "pie",
+  "sankey",
+  "scatter3d",
+  "scatterpolar",
+  "scatterternary",
+  "sunburst",
+  "surface",
+  "treemap",
+]);
+
 const PlotLayoutForm = memo(function PlotLayoutForm({
   data,
   setData,
@@ -27,6 +38,10 @@ const PlotLayoutForm = memo(function PlotLayoutForm({
   const [activeSection, setActiveSection] = useState("general");
 
   const hasDimensions = data?.[0]?.dimensions;
+  const hasXAndY =
+    !Array.isArray(data) ||
+    data.length === 0 ||
+    data.some((trace) => !WITHOUT_X_AND_Y.has(trace.type));
   const sections = useMemo(
     () => [
       { key: "general", label: t("datasets:label.generalSettings") },
@@ -35,19 +50,24 @@ const PlotLayoutForm = memo(function PlotLayoutForm({
             key: `trace-${i}`,
             label: t("datasets:label.traceIdx", {
               index: i + 1,
-              trace: trace.name || trace.type,
+              trace:
+                (trace.name || "")
+                  .replace(/_<br>/g, "_")
+                  .replace(/<br>/g, " ") || trace.type,
             }),
           }))
         : []),
       ...(hasDimensions
         ? [{ key: "dimensions", label: t("datasets:label.dimensionsLabels") }]
-        : [
-            { key: "xaxis", label: t("datasets:label.xAxis") },
-            { key: "yaxis", label: t("datasets:label.yAxis") },
-          ]),
+        : hasXAndY
+          ? [
+              { key: "xaxis", label: t("datasets:label.xAxis") },
+              { key: "yaxis", label: t("datasets:label.yAxis") },
+            ]
+          : []),
       { key: "legend", label: t("datasets:label.legend", "Legend") },
     ],
-    [data, t, hasDimensions],
+    [data, t, hasDimensions, hasXAndY],
   );
 
   // Ensure activeSection is valid when data changes
