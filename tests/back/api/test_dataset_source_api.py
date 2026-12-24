@@ -177,6 +177,47 @@ def test_post_preview_with_dataloader(client: TestClient, ready_datafile):
     assert len(data["sample"]) == 3
 
 
+@pytest.mark.parametrize("outside", ["absolute", "relative"])
+def test_preview_refuses_a_selected_file_outside_the_download(
+    client: TestClient, ready_datafile, tmp_path, outside
+):
+    secret = tmp_path / "secret.csv"
+    secret.write_text("col_a,col_b\nsecret,1\n")
+    selected = str(secret) if outside == "absolute" else "../secret.csv"
+
+    response = client.post(
+        "/api/v1/dataset-source/MockDatasetSource/mock%2Fdataset/preview",
+        json={
+            "dataloader": "MockDataLoader",
+            "params": {},
+            "n_rows": 3,
+            "datafile_id": ready_datafile,
+            "selected_file": selected,
+        },
+    )
+
+    assert response.status_code == 400
+    assert "secret" not in response.text
+
+
+def test_preview_reads_a_selected_file_inside_the_download(
+    client: TestClient, ready_datafile
+):
+    response = client.post(
+        "/api/v1/dataset-source/MockDatasetSource/mock%2Fdataset/preview",
+        json={
+            "dataloader": "MockDataLoader",
+            "params": {},
+            "n_rows": 3,
+            "datafile_id": ready_datafile,
+            "selected_file": "mock.csv",
+        },
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()["sample"]) == 3
+
+
 def test_post_preview_missing_datafile_id(client: TestClient):
     response = client.post(
         "/api/v1/dataset-source/MockDatasetSource/mock%2Fdataset/preview",
