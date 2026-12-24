@@ -212,6 +212,7 @@ from DashAI.back.exploration.explorers.parallel_cordinates import (
     ParallelCordinatesExplorer,
 )
 from DashAI.back.exploration.explorers.pie_chart import PieChartExplorer
+from DashAI.back.exploration.explorers.radar_chart import RadarChartExplorer
 from DashAI.back.exploration.explorers.sankey_diagram import SankeyDiagramExplorer
 from DashAI.back.exploration.explorers.scatter_3d_plot import Scatter3DPlotExplorer
 from DashAI.back.exploration.explorers.scatter_matrix import ScatterMatrixExplorer
@@ -1016,6 +1017,7 @@ def get_initial_components():
         TreemapExplorer,
         SunburstExplorer,
         SankeyDiagramExplorer,
+        RadarChartExplorer,
         # Converters
         ColumnRemover,
         Clustering,
