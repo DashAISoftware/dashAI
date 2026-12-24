@@ -6,6 +6,7 @@ from DashAI.back.core.schema_fields.search_space import SEARCH_DTYPE_KEY
 from DashAI.back.core.schema_fields.typed_values import typed_value
 from DashAI.back.metrics.base_metric import BaseMetric
 from DashAI.back.metrics.classification_metric import ClassificationMetric
+from DashAI.back.models.scikit_learn.legacy_parameters import is_former_fraction
 
 #: What an optimizer needs to know about one parameter: the kind of
 #: distribution to draw from, and the space to draw it out of.
@@ -24,23 +25,11 @@ def _search_space_of(field_schema: dict, value: dict) -> _Space:
     An interval hands the optimizer a ``(low, high)`` pair; a set of options
     hands it the options. Both land in the same slot of the tuple the
     optimizers consume, so nothing downstream changes shape.
-
-    An integer field whose stored interval has a fractional bound is searched
-    as a decimal. The schema refuses such an interval today, so the run was
-    stored when the field took a fraction (``min_samples_split`` of
-    GradientBoostingR, between 0.1 and 1 of the samples). Drawn as integers,
-    that interval only gives 0 and 1, which the library rejects; drawn as
-    decimals, it is the search the run was created with.
     """
     dtype = field_schema.get(SEARCH_DTYPE_KEY) or field_schema.get("type")
     if dtype == "categorical":
         return _Space(value.get("choices"), dtype)
-    bounds = (value.get("lower_bound"), value.get("upper_bound"))
-    if dtype == "integer" and any(
-        isinstance(bound, float) and not bound.is_integer() for bound in bounds
-    ):
-        dtype = "number"
-    return _Space(bounds, dtype)
+    return _Space((value.get("lower_bound"), value.get("upper_bound")), dtype)
 
 
 class ModelFactory:
@@ -238,6 +227,12 @@ class ModelFactory:
         elif isinstance(value, dict) and value.get("optimize") is True:
             fixed_value = value.get("fixed_value")
             space = _search_space_of(component_params.get(key, {}), value)
+            if is_former_fraction(
+                obj.__class__.__name__, key, value.get("upper_bound")
+            ):
+                # Drawn as integers, a stored interval between 0.1 and 1 only
+                # gives 0 and 1, which the library rejects.
+                space = space._replace(dtype="number")
 
             setattr(obj, key, fixed_value)
             local_refs.append((obj, key, space.values, space.dtype))
