@@ -186,6 +186,7 @@ class DocumentItemFilter(DocumentProcessingConverter, DocumentConverter):
         de="Elementfilter",
         zh="元素过滤器",
     )
+    IMAGE_PREVIEW = "document_item_filter.png"
     DESCRIPTION = MultilingualString(
         en=(
             "Drops document items that are too short or too long, that match a "

@@ -30,6 +30,7 @@ class AllMiniLML6V2Embedding(SentenceTransformerTextEmbedding):
     MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
     DOWNLOAD_SIZE_BYTES = 91632065
     DISPLAY_NAME = same_label("all-MiniLM-L6-v2")
+    IMAGE_PREVIEW = "all_minilm_l6_v2.png"
     DESCRIPTION = MultilingualString(
         en="Small, fast English model. A good first choice.",
         es="Modelo inglés pequeño y rápido. Buena primera opción.",
@@ -45,6 +46,7 @@ class AllMpnetBaseV2Embedding(SentenceTransformerTextEmbedding):
     MODEL_NAME = "sentence-transformers/all-mpnet-base-v2"
     DOWNLOAD_SIZE_BYTES = 438736539
     DISPLAY_NAME = same_label("all-mpnet-base-v2")
+    IMAGE_PREVIEW = "all_mpnet_base_v2.png"
     DESCRIPTION = MultilingualString(
         en="English model with better quality than MiniLM, slower.",
         es="Modelo inglés de mejor calidad que MiniLM, más lento.",
@@ -60,6 +62,7 @@ class MultiQAMiniLML6CosV1Embedding(SentenceTransformerTextEmbedding):
     MODEL_NAME = "sentence-transformers/multi-qa-MiniLM-L6-cos-v1"
     DOWNLOAD_SIZE_BYTES = 91619626
     DISPLAY_NAME = same_label("multi-qa-MiniLM-L6-cos-v1")
+    IMAGE_PREVIEW = "multi_qa_minilm_l6_cos_v1.png"
     DESCRIPTION = MultilingualString(
         en="Small English model trained to match questions with passages.",
         es="Modelo inglés pequeño entrenado para unir preguntas con pasajes.",
@@ -75,6 +78,7 @@ class MultiQAMpnetBaseCosV1Embedding(SentenceTransformerTextEmbedding):
     MODEL_NAME = "sentence-transformers/multi-qa-mpnet-base-cos-v1"
     DOWNLOAD_SIZE_BYTES = 438721871
     DISPLAY_NAME = same_label("multi-qa-mpnet-base-cos-v1")
+    IMAGE_PREVIEW = "multi_qa_mpnet_base_cos_v1.png"
     DESCRIPTION = MultilingualString(
         en="English model trained to match questions with passages.",
         es="Modelo inglés entrenado para unir preguntas con pasajes.",
@@ -90,6 +94,7 @@ class ParaphraseMultilingualMiniLML12V2Embedding(SentenceTransformerTextEmbeddin
     MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
     DOWNLOAD_SIZE_BYTES = 499562317
     DISPLAY_NAME = same_label("paraphrase-multilingual-MiniLM-L12-v2")
+    IMAGE_PREVIEW = "paraphrase_multilingual_minilm_l12_v2.png"
     DESCRIPTION = MultilingualString(
         en="Small multilingual model covering 50 languages.",
         es="Modelo multilingüe pequeño que cubre 50 idiomas.",
@@ -105,6 +110,7 @@ class ParaphraseMultilingualMpnetBaseV2Embedding(SentenceTransformerTextEmbeddin
     MODEL_NAME = "sentence-transformers/paraphrase-multilingual-mpnet-base-v2"
     DOWNLOAD_SIZE_BYTES = 1126359681
     DISPLAY_NAME = same_label("paraphrase-multilingual-mpnet-base-v2")
+    IMAGE_PREVIEW = "paraphrase_multilingual_mpnet_base_v2.png"
     DESCRIPTION = MultilingualString(
         en="Multilingual model covering 50 languages, better than MiniLM.",
         es="Modelo multilingüe de 50 idiomas, mejor que MiniLM.",
@@ -120,6 +126,7 @@ class LaBSEEmbedding(SentenceTransformerTextEmbedding):
     MODEL_NAME = "sentence-transformers/LaBSE"
     DOWNLOAD_SIZE_BYTES = 1903307356
     DISPLAY_NAME = same_label("LaBSE")
+    IMAGE_PREVIEW = "labse.png"
     DESCRIPTION = MultilingualString(
         en="Covers 109 languages, strongest at matching translations.",
         es="Cubre 109 idiomas, destaca al unir traducciones.",
@@ -136,6 +143,7 @@ class Qwen3Embedding06B(SentenceTransformerTextEmbedding):
     DOWNLOAD_SIZE_BYTES = 1207489041
     QUERY_PROMPT = QWEN3_QUERY_PROMPT
     DISPLAY_NAME = same_label("Qwen3-Embedding-0.6B")
+    IMAGE_PREVIEW = "qwen3_embedding_06b.png"
     DESCRIPTION = MultilingualString(
         en="Recent multilingual model, strong at retrieval. Best on a GPU.",
         es="Modelo multilingüe reciente, fuerte en recuperación. Mejor con GPU.",
@@ -152,6 +160,7 @@ class HarrierOSS270MEmbedding(SentenceTransformerTextEmbedding):
     DOWNLOAD_SIZE_BYTES = 570786062
     QUERY_PROMPT = HARRIER_QUERY_PROMPT
     DISPLAY_NAME = same_label("harrier-oss-v1-270m")
+    IMAGE_PREVIEW = "harrier_oss_270m.png"
     DESCRIPTION = MultilingualString(
         en="Small multilingual retrieval model with long context.",
         es="Modelo multilingüe pequeño de recuperación con contexto largo.",
@@ -168,6 +177,7 @@ class HarrierOSS06BEmbedding(SentenceTransformerTextEmbedding):
     DOWNLOAD_SIZE_BYTES = 1208039868
     QUERY_PROMPT = HARRIER_QUERY_PROMPT
     DISPLAY_NAME = same_label("harrier-oss-v1-0.6b")
+    IMAGE_PREVIEW = "harrier_oss_06b.png"
     DESCRIPTION = MultilingualString(
         en="Multilingual retrieval model with long context. Best on a GPU.",
         es="Modelo multilingüe de recuperación con contexto largo. Mejor con GPU.",

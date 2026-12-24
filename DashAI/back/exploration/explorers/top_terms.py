@@ -321,6 +321,7 @@ class TopTermsExplorer(TextAnalysisExplorer):
         de="Häufigste Begriffe",
         zh="高频词条",
     )
+    IMAGE_PREVIEW = "top_terms.png"
     DESCRIPTION = MultilingualString(
         en="Bar chart of the most frequent or most distinctive words and n-grams.",
         es="Gráfico de barras de las palabras y n-gramas más frecuentes o distintivos.",

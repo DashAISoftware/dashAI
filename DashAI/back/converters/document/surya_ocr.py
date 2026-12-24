@@ -311,6 +311,7 @@ class SuryaOCRConverter(ImageReader):
         de="Surya OCR",
         zh="Surya OCR",
     )
+    IMAGE_PREVIEW = "surya_ocr.png"
     DESCRIPTION = MultilingualString(
         en=(
             "Reads multilingual text and document structure from images with "

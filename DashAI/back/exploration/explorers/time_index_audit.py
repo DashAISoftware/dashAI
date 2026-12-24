@@ -46,6 +46,7 @@ class TimeIndexAuditExplorer(StatisticalExplorer):
         de="Prüfung des Zeitindex",
         zh="时间索引审查",
     )
+    IMAGE_PREVIEW = "time_index_audit.png"
     DESCRIPTION = MultilingualString(
         en=(
             "Checks whether a date column is fit to forecast from. Reports "

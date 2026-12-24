@@ -93,6 +93,7 @@ class E5MistralGGUFEmbedding(TextEmbeddingConverter):
     #: so the pooled vector is unchanged.
     EMBED_UBATCH = 512
     DISPLAY_NAME = same_label("E5-Mistral-7B-Instruct (Q5_K_M)")
+    IMAGE_PREVIEW = "e5_mistral_gguf.png"
     DESCRIPTION = MultilingualString(
         en="Multilingual retrieval model, quantized to Q5_K_M so it fits on one "
         "GPU. Strong quality, slow on a CPU.",

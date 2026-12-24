@@ -285,6 +285,7 @@ class TimeResamplerConverter(BasicPreprocessingConverter, BaseConverter):
         de="Zeitliches Resampling",
         zh="时间重采样",
     )
+    IMAGE_PREVIEW = "time_resampler.png"
 
     metadata = {
         "allowed_types": [Date, Float, Integer],

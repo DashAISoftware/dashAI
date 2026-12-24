@@ -382,6 +382,7 @@ class DistilBERTEmbedding(TransformerTextEmbedding):
     MODEL_NAME = "distilbert/distilbert-base-uncased"
     DOWNLOAD_SIZE_BYTES = 268_000_000
     DISPLAY_NAME = same_label("DistilBERT base uncased")
+    IMAGE_PREVIEW = "distilbert.png"
     DESCRIPTION = MultilingualString(
         en="Compact English encoder pooled into embeddings. Fast on a CPU.",
         es="Codificador inglés compacto agrupado en embeddings. Rápido en CPU.",
@@ -397,6 +398,7 @@ class RoBERTaEmbedding(TransformerTextEmbedding):
     MODEL_NAME = "FacebookAI/roberta-base"
     DOWNLOAD_SIZE_BYTES = 499_000_000
     DISPLAY_NAME = same_label("RoBERTa base")
+    IMAGE_PREVIEW = "roberta.png"
     DESCRIPTION = MultilingualString(
         en="English encoder larger than DistilBERT, pooled into embeddings.",
         es="Codificador inglés más grande que DistilBERT, agrupado en embeddings.",
