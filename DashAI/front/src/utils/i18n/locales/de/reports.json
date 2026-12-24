@@ -6,26 +6,34 @@
     "noCompatibleReportsFound": "Keine kompatiblen Berichte gefunden",
     "parameters": "Hyperparameter",
     "newReport": "Neuer Bericht",
-    "configureParameters": "Parameter konfigurieren"
+    "configureParameters": "Parameter konfigurieren",
+    "partitionsNotShown": "Nicht angezeigte Partitionen"
   },
   "button": {
     "create": "Erstellen",
-    "delete": "Bericht löschen"
+    "delete": "Bericht löschen",
+    "downloadPartitionsNotShown": "Nicht angezeigte Partitionen herunterladen"
   },
   "message": {
     "created": "Bericht erstellt",
     "computing": "Wird berechnet",
     "failed": "Dieser Bericht konnte nicht berechnet werden",
-    "cancelled": "Dieser Bericht wurde abgebrochen",
     "noData": "Dieser Bericht hat keine Ausgabe erzeugt",
     "empty": "Noch keine Berichte. Fügen Sie einen über das rechte Panel hinzu.",
     "noParameters": "Dieser Bericht hat keine konfigurierbaren Parameter.",
     "confirmDelete": "Möchten Sie diesen Bericht wirklich löschen? Dies kann nicht rückgängig gemacht werden.",
-    "coversEveryPartition": "Dieser Bericht deckt alle Auswertungspartitionen des Laufs ab."
+    "coversEveryPartition": "Dieser Bericht deckt alle Auswertungspartitionen des Laufs ab.",
+    "cancelled": "Dieser Bericht wurde abgebrochen"
   },
   "error": {
     "fetch": "Die Berichte konnten nicht geladen werden",
     "create": "Der Bericht konnte nicht erstellt werden",
     "delete": "Der Bericht konnte nicht gelöscht werden"
+  },
+  "partition": {
+    "train": "Training",
+    "test": "Test",
+    "validation": "Validierung",
+    "wholeDataset": "Gesamter Datensatz"
   }
 }

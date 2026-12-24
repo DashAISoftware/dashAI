@@ -10,6 +10,7 @@ from DashAI.back.core.schema_fields import (
     enum_field,
     float_field,
     int_field,
+    none_type,
     schema_field,
 )
 from DashAI.back.core.utils import MultilingualString
@@ -130,7 +131,7 @@ class TfIdfLogRegTextClassificationModelSchema(BaseSchema):
     )  # type: ignore
     max_iter: schema_field(
         int_field(ge=100),
-        placeholder=1000,
+        placeholder=100,
         description=MultilingualString(
             en="Maximum number of iterations for the logistic regression solver.",
             es=("Número máximo de iteraciones para el solver de regresión logística."),
@@ -179,6 +180,42 @@ class TfIdfLogRegTextClassificationModelSchema(BaseSchema):
         ),
         alias=MultilingualString(
             en="Solver", es="Solver", pt="Solver", de="Löser", zh="求解器"
+        ),
+    )  # type: ignore
+    random_state: schema_field(
+        none_type(int_field(ge=0)),
+        placeholder=None,
+        description=MultilingualString(
+            en=(
+                "The seed of the pseudorandom number generator. Enter a whole number "
+                "for reproducible output; when not specified, no fixed seed is set."
+            ),
+            es=(
+                "La semilla del generador de números pseudoaleatorios. Indique un "
+                "número entero para obtener resultados reproducibles; si no se indica, "
+                "no se fija ninguna semilla."
+            ),
+            pt=(
+                "A semente do gerador de números pseudoaleatórios. Indique um número "
+                "inteiro para obter resultados reproduzíveis; se não for indicado, "
+                "nenhuma semente fixa é definida."
+            ),
+            de=(
+                "Der Startwert des Pseudozufallszahlengenerators. Geben Sie eine ganze "
+                "Zahl für reproduzierbare Ausgaben an; wenn nicht angegeben, wird kein "
+                "fester Startwert gesetzt."
+            ),
+            zh=(
+                "伪随机数生成器的种子。输入整数以获得可复现的输出；"
+                "未指定时不设置固定种子。"
+            ),
+        ),
+        alias=MultilingualString(
+            en="Random state",
+            es="Estado aleatorio",
+            pt="Estado aleatório",
+            de="Zufallszustand",
+            zh="随机状态",
         ),
     )  # type: ignore
 
@@ -263,6 +300,8 @@ class TfIdfLogRegTextClassificationModel(TextClassificationModel):
             C=kwargs["C"],
             max_iter=kwargs["max_iter"],
             solver=kwargs["solver"],
+            # Absent from runs stored before the field existed.
+            random_state=kwargs.get("random_state"),
         )
         self.label_encoder = LabelEncoder()
 

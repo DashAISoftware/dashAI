@@ -26,15 +26,16 @@ from DashAI.back.core.component_validation import (
     find_component_refs,
     validate_component_refs,
 )
-from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
-from DashAI.back.core.schema_fields.utils import normalize_payload
+from DashAI.back.core.schema_fields.defaults import complete_component_params
+from DashAI.back.core.schema_fields.utils import (
+    ComponentSchemaError,
+    normalize_payload,
+    validate_component_class,
+)
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
-from DashAI.back.models.RAG.prompts.generation.default_QA_RAG_generation_prompt import (
-    DefaultQARAGGenerationPrompt,
-)
-from DashAI.back.models.RAG.prompts.generation.default_RAG_generation_prompt import (
-    DefaultRAGGenerationPrompt,
-)
+from DashAI.back.models.RAG.component_references import resolve_component_class
+from DashAI.back.models.RAG.exceptions import RAGReferenceValidationError
+from DashAI.back.models.RAG.prompts.base_prompt import BasePrompt
 from DashAI.back.models.RAG.RAG_constants import (
     RAG_MODEL_KEYS,
     RAG_OPTIONAL_MODEL_KEYS,
@@ -43,14 +44,13 @@ from DashAI.back.models.RAG.RAG_constants import (
     RAG_PARAM_KEYS,
     RAG_PARAM_RETRIEVER_MODEL,
 )
+from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.services.RAG.exceptions import RAGPromptValidationError
 from DashAI.back.services.RAG.prompt_service import PromptService
 from DashAI.back.services.RAG.query_transformation_validation import (
-    DEFAULT_TRANSFORMATION_PROMPT_NAMES,
     QueryTransformationValidationService,
 )
 from DashAI.back.services.RAG.retriever_evaluation_validation import (
-    DEFAULT_AGENTIC_PROMPT_NAMES,
     RetrieverEvaluationValidationService,
 )
 from DashAI.back.services.RAG.session_defaults_service import (
@@ -76,13 +76,6 @@ STALE_RETRIEVER_MESSAGE = (
 #: read by the pipeline.
 _ALLOWED_SESSION_KEYS = frozenset(
     {*RAG_PARAM_KEYS, *RAG_OPTIONAL_MODEL_KEYS, "prompt_id", "prompts"}
-)
-
-DEFAULT_PROMPT_NAMES = frozenset(
-    {
-        DefaultRAGGenerationPrompt.__name__,
-        DefaultQARAGGenerationPrompt.__name__,
-    }
 )
 
 
@@ -117,11 +110,9 @@ class SessionValidationService:
         self._db = db
         self._registry = registry
         self._prompt_service = PromptService(db, registry)
-        self._transformation_validator = QueryTransformationValidationService(
-            registry, self._prompt_service.validate_prompt_template
-        )
+        self._transformation_validator = QueryTransformationValidationService(registry)
         self._retriever_evaluation_validator = RetrieverEvaluationValidationService(
-            registry, self._prompt_service.validate_prompt_template
+            registry
         )
 
     # ------------------------------------------------------------------
@@ -190,19 +181,13 @@ class SessionValidationService:
         # Validate the optional query transformation stage.
         self._transformation_validator.validate(normalized)
 
-        # Validate the agentic retriever's nested refs.
-        self._validate_retriever_evaluation(normalized)
-
         # ── 2. Validate components exist in registry ──
         component_errors = validate_component_refs(normalized, self._registry)
         if component_errors:
             raise ValueError("; ".join(component_errors))
 
-        # ── 2b. Fill in the picked generation model's parameters ──
-        self._apply_generation_model_defaults(normalized)
-
-        self._transformation_validator.apply_defaults(normalized, is_new=True)
-        self._apply_retriever_evaluation_defaults(normalized)
+        # ── 2b. Fill in the defaults, then check the retriever tree ──
+        self._apply_defaults_and_validate_retrievers(normalized, is_new=True)
 
         # ── 3. Strictly validate every component's params against its schema ──
         param_errors = self._validate_component_params(normalized)
@@ -270,19 +255,13 @@ class SessionValidationService:
         # Validate the optional query transformation stage.
         self._transformation_validator.validate(normalized)
 
-        # Validate the agentic retriever's nested refs.
-        self._validate_retriever_evaluation(normalized)
-
         # ── 2. Validate components exist in registry ──
         component_errors = validate_component_refs(normalized, self._registry)
         if component_errors:
             raise ValueError("; ".join(component_errors))
 
-        # ── 2b. Fill in the picked generation model's parameters ──
-        self._apply_generation_model_defaults(normalized)
-
-        self._transformation_validator.apply_defaults(normalized, is_new=False)
-        self._apply_retriever_evaluation_defaults(normalized)
+        # ── 2b. Fill in the defaults, then check the retriever tree ──
+        self._apply_defaults_and_validate_retrievers(normalized, is_new=False)
 
         # ── 3. Strictly validate every component's params against its schema ──
         param_errors = self._validate_component_params(normalized)
@@ -418,10 +397,11 @@ class SessionValidationService:
             return
         name = ref.get("component")
         params = ref.get("params")
-        if not name or not isinstance(params, dict):
+        # An unregistered name is not an error here: validate() reports it, and
+        # the defaults are applied only to a reference that can be resolved.
+        if not name or not isinstance(params, dict) or name not in self._registry:
             return
-        defaults = resolve_component_defaults(name, self._registry)
-        ref["params"] = {**defaults, **params}
+        ref["params"] = complete_component_params(name, params, self._registry)
 
     def _validate_retriever_evaluation(self, normalized: dict[str, Any]) -> None:
         """Validate the nested refs of every agentic retriever, when used.
@@ -445,6 +425,65 @@ class SessionValidationService:
         self._retriever_evaluation_validator.validate_recursive(
             normalized.get(RAG_PARAM_RETRIEVER_MODEL)
         )
+
+    def _apply_defaults_and_validate_retrievers(
+        self, normalized: dict[str, Any], *, is_new: bool
+    ) -> None:
+        """Fill the omitted defaults, then check the retriever tree.
+
+        Create and update share this block. The agentic nested refs and the tree are
+        checked after the generation model and the agentic retriever's nested
+        defaults are applied, so the walks see the configuration that will be built.
+
+        Parameters
+        ----------
+        normalized : dict
+            Normalised parameters dict, mutated in place with the defaults.
+        is_new : bool
+            ``True`` on session creation, ``False`` on update.
+
+        Raises
+        ------
+        ValueError
+            If the retriever tree is malformed or misplaced.
+        """
+        self._apply_generation_model_defaults(normalized)
+        self._transformation_validator.apply_defaults(normalized, is_new=is_new)
+        self._apply_retriever_evaluation_defaults(normalized)
+        self._validate_retriever_evaluation(normalized)
+        self._validate_retriever_tree(normalized)
+        self._transformation_validator.validate_reranker_tree(normalized)
+
+    def _validate_retriever_tree(self, normalized: dict[str, Any]) -> None:
+        """Validate the retriever tree: every reference and composite child.
+
+        A composite declares the parent each child position needs (for example
+        the children of a reranker must be chunk scorers). The check walks the
+        whole retriever tree, so a misplaced child is rejected when the session
+        is validated instead of when retrieval runs.
+
+        Parameters
+        ----------
+        normalized : dict
+            Normalised parameters dict, read-only here.
+
+        Raises
+        ------
+        ValueError
+            If the retriever tree is malformed or misplaced.
+        """
+        ref = normalized.get(RAG_PARAM_RETRIEVER_MODEL)
+        if ref is None:
+            # The create path requires the key (step 1 of create), so an absent
+            # key only reaches this point on a partial update, which leaves the
+            # stored retriever unchanged. There is no tree to walk here.
+            return
+        if not isinstance(ref, dict):
+            raise RAGReferenceValidationError(
+                f"'{RAG_PARAM_RETRIEVER_MODEL}' must be a component reference, got "
+                f"{type(ref).__name__}."
+            )
+        BaseRetriever.validate_tree(ref, self._registry)
 
     def _apply_retriever_evaluation_defaults(self, normalized: dict[str, Any]) -> None:
         """Fill every agentic retriever's omitted nested params.
@@ -498,19 +537,14 @@ class SessionValidationService:
         # write-back of a child's normalised types survives the parent's
         # ``model_dump`` (which replaces the nested dict).
         for path, name, params in reversed(find_component_refs(normalized)):
-            try:
-                component = self._registry[name]
-            except KeyError:
+            if name not in self._registry:
                 continue  # already reported by validate_component_refs
-            schema = component["class"].SCHEMA
-            if schema is None:
-                continue
+            component_class = resolve_component_class(self._registry, name)
             candidate = dict(params)
             template = candidate.get("template")
             is_default_prompt = (
-                name in DEFAULT_PROMPT_NAMES
-                or name in DEFAULT_TRANSFORMATION_PROMPT_NAMES
-                or name in DEFAULT_AGENTIC_PROMPT_NAMES
+                issubclass(component_class, BasePrompt)
+                and component_class.TEMPLATE_INJECTED_FROM_METADATA
             )
             if is_default_prompt:
                 # A default prompt may leave its template blank so the language
@@ -531,15 +565,17 @@ class SessionValidationService:
                 # inject the language template before validating so an empty,
                 # whitespace-only or absent template can never be persisted
                 # (it would fail at runtime in ``Prompt.format``).
-                templates = getattr(component["class"], "metadata", {}).get("templates")
+                templates = component_class.metadata.get("templates")
                 language = candidate.get("language")
                 if templates and language and language in templates:
                     candidate["template"] = templates[language]
                     params["template"] = candidate["template"]
                 # A missing/unknown language is left for the schema to reject.
             try:
-                validated = schema.model_validate(candidate)
+                validated = validate_component_class(
+                    component_class, candidate, where=f"'{path}'"
+                )
                 params.update(validated.model_dump(exclude_unset=True))
-            except ValidationError as e:
+            except (ValidationError, ComponentSchemaError) as e:
                 errors.append(f"Invalid parameters for '{name}' at '{path}': {e}")
         return errors

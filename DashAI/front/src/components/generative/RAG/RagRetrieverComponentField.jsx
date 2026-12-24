@@ -1,20 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import {
-  Alert,
-  Box,
-  Button,
-  IconButton,
-  MenuItem,
-  Tooltip,
-} from "@mui/material";
+import { Alert, Box, IconButton, MenuItem, Tooltip } from "@mui/material";
 import { Settings } from "@mui/icons-material";
 import { useTranslation } from "react-i18next";
+import DashButton from "../../shared/DashButton";
 import { Input } from "../../configurableObject/Inputs/InputStyles";
 import FormSchemaFieldCard from "../../shared/FormSchemaFieldCard";
 import FormSchema from "../../shared/FormSchema";
 import FormSchemaContainer from "../../shared/FormSchemaContainer";
-import SingleSelectChipGroup from "../../shared/SingleSelectChipGroup";
 import { findChildrenField } from "../../shared/componentTree/componentTreeUtils";
 import useModelParents from "../../../hooks/useModelParents";
 import useSchema from "../../../hooks/useSchema";
@@ -36,9 +29,8 @@ import { RETRIEVER_FIELD_PARENTS } from "./retrieverParents";
 
 export { RETRIEVER_FIELD_PARENTS };
 
-/** The two states of a nullable retriever field, as the chip group's keys. */
-const FIELD_MODE_COMPONENT = "component";
-const FIELD_MODE_NULL = "null";
+/** The select's value for the "nothing" option; never a component name. */
+const NONE_VALUE = "__none__";
 
 /** The z-index that stacks the settings dialog above the dialog that holds the form. */
 const SETTINGS_DIALOG_Z_INDEX = 1400;
@@ -96,9 +88,9 @@ export function retrieverFieldInfo(fieldSchema) {
  * hidden behind a button, and the field reports through `onValidityChange`
  * whether every composite has its children. A component with no children is
  * configured through the settings button, as in any other nested component
- * field. When `nullable`, a Component/Null switch turns the field off; only an
- * explicit `null` value means off, so an unset value shows the selector with no
- * choice made.
+ * field. When `nullable`, the selector offers "nothing" next to the
+ * components, as any other optional field does; only an explicit `null` value
+ * means off, so an unset value shows the selector with no choice made.
  *
  * @param {object} props
  * @param {string} props.name - Field name, used as the card key.
@@ -108,8 +100,8 @@ export function retrieverFieldInfo(fieldSchema) {
  * @param {string} [props.description] - Card description.
  * @param {string} [props.errorMessage] - Validation message for the card.
  * @param {boolean} [props.nullable] - Whether null (feature off) is accepted.
- * @param {object} [props.placeholder] - Reference restored when the switch
- *   goes back from Null to Component.
+ * @param {string} [props.noneLabel] - What null means for the field, as the
+ *   backend declares it; a generic "Don't specify" without it.
  * @param {boolean} [props.disabled] - Renders the field inert.
  * @param {function(boolean): void} [props.onValidityChange] - Whether the
  *   field's value can be saved: false while a composite lacks children.
@@ -123,11 +115,11 @@ export default function RagRetrieverComponentField({
   description,
   errorMessage,
   nullable = false,
-  placeholder,
+  noneLabel,
   disabled = false,
   onValidityChange,
 }) {
-  const { t } = useTranslation(["common", "generative"]);
+  const { t } = useTranslation(["common", "generative", "configurableObject"]);
   const { models, error: modelsError } = useModelParents({ parent });
   const [openDialog, setOpenDialog] = useState(false);
   const [selectError, setSelectError] = useState(null);
@@ -192,6 +184,13 @@ export default function RagRetrieverComponentField({
    * @param {object} event - The select change event.
    */
   const handleSelect = async (event) => {
+    if (nullable && event.target.value === NONE_VALUE) {
+      // Also drops a component whose schema is still loading.
+      selectRequestRef.current += 1;
+      setSelectError(null);
+      field.onChange(null);
+      return;
+    }
     const model = models?.find((item) => item.name === event.target.value);
     selectRequestRef.current += 1;
     const requestId = selectRequestRef.current;
@@ -212,18 +211,6 @@ export default function RagRetrieverComponentField({
       if (requestId !== selectRequestRef.current) return;
       setSelectError(error?.message ?? String(error));
     }
-  };
-
-  /**
-   * Switches the field between a component and Null.
-   * @param {string} mode - FIELD_MODE_COMPONENT, or FIELD_MODE_NULL to turn it off.
-   */
-  const handleTypeChange = (mode) => {
-    if (mode === FIELD_MODE_NULL) {
-      field.onChange(null);
-      return;
-    }
-    field.onChange(placeholder);
   };
 
   /**
@@ -250,20 +237,6 @@ export default function RagRetrieverComponentField({
     (loadErrorReason
       ? t("common:componentTree.loadFailed", { reason: loadErrorReason })
       : undefined);
-  let modeSelected = FIELD_MODE_COMPONENT;
-  if (isNull) modeSelected = FIELD_MODE_NULL;
-
-  const typeSelector = nullable ? (
-    <SingleSelectChipGroup
-      options={[
-        { key: FIELD_MODE_COMPONENT, label: t("common:component") },
-        { key: FIELD_MODE_NULL, label: t("common:null") },
-      ]}
-      selected={modeSelected}
-      onChange={handleTypeChange}
-      disabled={disabled}
-    />
-  ) : null;
 
   const configureButton =
     selectedName && !containerField ? (
@@ -291,31 +264,27 @@ export default function RagRetrieverComponentField({
         paramKey={name}
         description={description}
         errorMessage={cardError}
-        headerRight={
-          typeSelector || configureButton ? (
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-              {typeSelector}
-              {configureButton}
-            </Box>
-          ) : null
-        }
+        headerRight={configureButton}
       >
-        {!isNull && (
-          <Input
-            select
-            size="small"
-            disabled={disabled}
-            value={selectedName ?? ""}
-            onChange={handleSelect}
-            sx={{ width: "100%" }}
-          >
-            {(models ?? []).map((model) => (
-              <MenuItem key={model.name} value={model.name}>
-                {model.display_name || model.name}
-              </MenuItem>
-            ))}
-          </Input>
-        )}
+        <Input
+          select
+          size="small"
+          disabled={disabled}
+          value={isNull ? NONE_VALUE : (selectedName ?? "")}
+          onChange={handleSelect}
+          sx={{ width: "100%" }}
+        >
+          {nullable && (
+            <MenuItem value={NONE_VALUE}>
+              {noneLabel ?? t("configurableObject:noValue")}
+            </MenuItem>
+          )}
+          {(models ?? []).map((model) => (
+            <MenuItem key={model.name} value={model.name}>
+              {model.display_name || model.name}
+            </MenuItem>
+          ))}
+        </Input>
         {!isNull && selectedName && containerField && rootParams && (
           <Box sx={{ mt: 2 }}>
             <CompositeRetrieverBuilder
@@ -339,12 +308,12 @@ export default function RagRetrieverComponentField({
         dialogProps={{ sx: { zIndex: SETTINGS_DIALOG_Z_INDEX } }}
         actions={
           <>
-            <Button onClick={() => setOpenDialog(false)} color="inherit">
+            <DashButton onClick={() => setOpenDialog(false)}>
               {t("common:cancel")}
-            </Button>
-            <Button onClick={handleDialogSave} variant="contained">
+            </DashButton>
+            <DashButton tone="primary" onClick={handleDialogSave}>
               {t("common:save")}
-            </Button>
+            </DashButton>
           </>
         }
       >
@@ -381,7 +350,7 @@ RagRetrieverComponentField.propTypes = {
   description: PropTypes.string,
   errorMessage: PropTypes.string,
   nullable: PropTypes.bool,
-  placeholder: PropTypes.object,
+  noneLabel: PropTypes.string,
   disabled: PropTypes.bool,
   onValidityChange: PropTypes.func,
 };

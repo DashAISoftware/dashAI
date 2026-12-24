@@ -15,6 +15,11 @@ from DashAI.back.dependencies.downloads.downloadable import (
 from DashAI.back.models.hugging_face.opus_mt_en_es_transformer import (
     OpusMtEnESTransformerSchema,
 )
+from DashAI.back.models.hugging_face.seq2seq_utils import (
+    first_column,
+    seq2seq_collator,
+    tokenize_translation_pairs,
+)
 from DashAI.back.models.translation_model import TranslationModel
 from DashAI.back.models.utils import (
     GPU_OR_CPU_PLACEHOLDER,
@@ -253,8 +258,7 @@ class NllbTransformer(HFPretrainedDownloadMixin, TranslationModel):
             "target_language",
         )
 
-        if hasattr(self.tokenizer, "src_lang"):
-            self.tokenizer.src_lang = self.source_language
+        self._set_language_pair()
 
         self.training_args = {
             "num_train_epochs": kwargs.get("num_train_epochs", 2),
@@ -287,11 +291,12 @@ class NllbTransformer(HFPretrainedDownloadMixin, TranslationModel):
     ) -> "DashAIDataset":
         """Tokenize input and optional target datasets for seq2seq training.
 
-        Sets ``tokenizer.src_lang`` to ``source_language`` before tokenizing
-        so the NLLB tokenizer inserts the correct language prefix token. Each
-        sample is tokenized with truncation and max length padding to 512
-        tokens. When ``y`` is provided, target tokens are stored under the
-        ``labels`` key.
+        Sets ``tokenizer.src_lang`` and ``tokenizer.tgt_lang`` before
+        tokenizing, so inputs start with the source language token and labels
+        with the target one (the token ``predict`` forces generation to begin
+        with). Samples are truncated to 512 tokens and left unpadded; the
+        training collator pads each batch. When ``y`` is provided, target
+        tokens are stored under the ``labels`` key.
 
         Parameters
         ----------
@@ -308,45 +313,17 @@ class NllbTransformer(HFPretrainedDownloadMixin, TranslationModel):
             Tokenized dataset with keys ``input_ids``, ``attention_mask``, and
             optionally ``labels``.
         """
-        from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
+        self._set_language_pair()
+        return tokenize_translation_pairs(
+            self.tokenizer,
+            first_column(x),
+            first_column(y) if y else None,
+        )
 
+    def _set_language_pair(self) -> None:
         if hasattr(self.tokenizer, "src_lang"):
             self.tokenizer.src_lang = self.source_language
-
-        is_y = bool(y)
-        if not y:
-            y = DashAIDataset.from_list([{"foo": 0}] * len(x))
-
-        dataset = []
-        input_column_name = x.column_names[0]
-        output_column_name = y.column_names[0] if is_y else None
-
-        for i, input_sample in enumerate(x):
-            tokenized_input = self.tokenizer(
-                input_sample[input_column_name],
-                truncation=True,
-                padding="max_length",
-                max_length=512,
-            )
-
-            sample = {
-                "input_ids": tokenized_input["input_ids"],
-                "attention_mask": tokenized_input["attention_mask"],
-            }
-
-            if is_y:
-                output_sample = y[i]
-                tokenized_output = self.tokenizer(
-                    output_sample[output_column_name],
-                    truncation=True,
-                    padding="max_length",
-                    max_length=512,
-                )
-                sample["labels"] = tokenized_output["input_ids"]
-
-            dataset.append(sample)
-
-        return DashAIDataset.from_list(dataset)
+        self.tokenizer.tgt_lang = self.target_language
 
     def train(
         self,
@@ -379,7 +356,6 @@ class NllbTransformer(HFPretrainedDownloadMixin, TranslationModel):
         from DashAI.back.models.hugging_face.metrics_callback import MetricsCallback
 
         dataset = self.tokenize_data(x_train, y_train)
-        dataset.set_format("torch", columns=["input_ids", "attention_mask", "labels"])
 
         has_validation_data = x_validation is not None and y_validation is not None
 
@@ -420,6 +396,7 @@ class NllbTransformer(HFPretrainedDownloadMixin, TranslationModel):
             model=self.model,
             args=training_args,
             train_dataset=dataset,
+            data_collator=seq2seq_collator(self.tokenizer, self.model),
             callbacks=[metrics_callback],
         )
 

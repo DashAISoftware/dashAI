@@ -57,10 +57,10 @@ Core (core/)
 |---------------------------------------------|---------------------------------------------------------------|
 | `RAG_constants.py`                          | Canonical parameter key constants, shared across all layers   |
 | `services/RAG/utils.py`                     | normalize_params(), build_parameters_hash() (SHA-256)         |
-| `models/RAG/utils.py`                       | Utility functions (`hash_function` for SHA-256 hashing)       |
+| `models/RAG/utils.py`                       | Utility functions (`hash_function` for SHA-256 hashing, `identity_token` for the short hash that names fitted folders) |
 | `exceptions/`                               | Unified exception hierarchy (RAGWorkflowError + 10 sub-trees) |
 | `retrievers/enums.py`                       | `MergeStrategy` enum for parallel retriever merge behavior    |
-| `retrievers/persistence.py`                 | `SparsePersistence` / `DensePersistence` dataclasses          |
+| `retrievers/persistence.py`                 | `SparsePersistence` / `DensePersistence` / `CompositePersistence` dataclasses |
 | `retrievers/similarity/`                   | `BaseSimilarityMetric` components (cosine, euclidean, manhattan distances) |
 ```
 
@@ -112,12 +112,12 @@ callable, so it never reaches into prompt internals.
   can use it to turn an existing stage off); a `dict` enables it and is checked:
   the outer `component` must resolve to a registered
   `BaseQueryTransformation` subclass; `params.prompt` must be present, be a
-  `QueryTransformationPrompt`, and belong to the transformer's
-  `TRANSFORMATION_PROMPT_BASE` family; `params.llm_model` must be present and
+  `QueryTransformationPrompt`, and belong to the family its schema field declares
+  (`component_field(parent=...)`); `params.llm_model` must be present and
   be a `TextToTextGenerationTaskModel`. A caller-provided template for a
   non-default prompt must be a non-blank string with the required placeholders
-  (validated through the injected callable); default transformation prompts may
-  omit or blank theirs.
+  (validated by the prompt class, `validate_nested_template`); default
+  transformation prompts may omit or blank theirs.
 - `apply_defaults(normalized)` — resolves the transformer's own schema
   defaults plus the nested prompt's and LLM's placeholders, sitting under
   whatever the caller sent. The nested LLM receives the shared RAG overrides
@@ -295,6 +295,29 @@ Full retriever lifecycle: DB lookup → factory invocation → embedding computa
 → persistence. Handles unit (dense/sparse) and composite retrievers with
 recursive child setup.
 
+The service holds no per-family branches. Each unit family declares its own
+persistence operations on `UnitRetriever`: `find_cached` (its stored row),
+`load_cached` (rebuilds the fitted model from that row), `build_persistence`
+(the content-addressed folders of a fresh fit), and `prepare_save`,
+`save_rows` and `discard_unsaved` (what it writes inside the transaction and
+what it removes when that fails). The service owns the transaction, the bridge
+row, and a SAVEPOINT around each setup's or save's writes, so a failure rolls
+back only those rows. `IndexStatusService` asks the same `find_cached` whether a
+configuration is fitted. A family that omits one of these operations cannot be
+instantiated.
+
+Dependency direction (a known trade-off): the family classes receive the
+setup service only as a `TYPE_CHECKING`-typed collaborator and write through its
+`db_service`, so the models layer performs DB writes for persistence. The
+alternative, a separate persistence adapter per family, was not taken in this
+refactor. The models never import the service or the database layer at runtime;
+they import only the pure storage-layout constants and the corpus hash.
+
+A failed unit setup is undone in full: the transaction is rolled back, and the
+family removes what it computed and no row records (for a dense retriever, the
+vector index folder and the matrix folders that attempt wrote). A cleanup
+failure is logged with its context and never replaces the original error.
+
 ### CleanupService
 
 Cascade deletion of RAG resources when a session is deleted or parameters
@@ -414,6 +437,18 @@ delegators. The backend follows a **strict validation contract**: every
 (the default prompt templates, the picked generation model's omitted params,
 and the optional transformation stage's defaults); it never guesses component
 identity.
+
+### Unregistered component names
+
+One rule covers every helper that looks up a referenced component by name
+(`ref_utils`). The lookup helpers (`resolve_component_class`, and the
+`component_is_subclass_of` predicate built on it) raise
+`RAGComponentNotFoundError`. The validation helper (`resolve_subclass`) reports
+an unknown name, or a class outside the required base, as
+`RAGReferenceValidationError`, a `ValueError`, because the API maps `ValueError`
+to a client-facing validation error. Code that intentionally tolerates an
+unregistered name says so in a comment at the call site; none returns a silent
+`False` or `None`.
 
 ### Generic Component Validation (`core/component_validation.py`)
 
@@ -535,9 +570,12 @@ include the first-use model construction inside that stage and exclude that
 stage's teardown; `total_ms` includes all teardowns.
 
 The hooks live on `BaseRetriever` / `CompositeRetriever` /
-`AgenticRetriever` and `BaseQueryTransformation` /
-`LLMQueryTransformation`. Their defaults are no-ops; subclasses holding a model
-extend them.
+`LLMJudgedComposite` (the base of the agentic retrievers and the agentic
+reranker, which owns the close of its judge model) and `BaseQueryTransformation`
+/ `LLMQueryTransformation`. Their defaults are no-ops; subclasses holding a model
+extend them. A retriever's close closes every owned resource that exposes a
+`close` hook: a failure is logged with its owner and resource class, the
+remaining resources still close, and the first failure is raised afterwards.
 
 ### Generation Flow
 
@@ -553,8 +591,8 @@ extend them.
    always non-empty and is what retrieval runs over. The transformer is closed
    after its timing is taken.
 3. Per-query retrieve through the single `multi_query_retrieval` path. Every
-   retriever's `retrieve()` returns a `(chunks, trace)` tuple, so this step
-   collects one trace node per query (`{"query", "retriever"}`), appends a
+   retriever's `retrieve()` returns a `RetrievalResult` (`chunks` and `trace`), so
+   this step collects one trace node per query (`{"query", "retriever"}`), appends a
    `{"stage": "rerank", "reranker"}` entry when the pool is reranked, and merges the
    per-query chunk lists round-robin by `merge_round_robin`, de-duplicating by
    `(document_id, document_position)`; a one-element list is effectively a
@@ -677,18 +715,66 @@ raises rather than being silently ignored.
 
 ```
 BaseRetriever (ABC, DashAI Component)
+  ├── ChunkScorer (ABC, scoring subtype: scores a pool of chunks)
+  │     └── ChunkVectorScorer (ABC, also returns chunk vectors; MMR's child)
   ├── UnitRetriever (ABC, leaf node)
   │     ├── SparseRetriever (ABC)
-  │     │     ├── TFIDFRetriever
-  │     │     └── BM25Retriever
-  │     └── DenseEmbeddingRetriever (any TextEmbeddingConverter)
+  │     │     ├── TFIDFRetriever           (ChunkVectorScorer)
+  │     │     └── BM25Retriever            (ChunkVectorScorer)
+  │     └── DenseEmbeddingRetriever        (ChunkVectorScorer, any TextEmbeddingConverter)
   └── CompositeRetriever (ABC, composite node)
-        ├── SequentialRetriever
+        ├── SequentialRetriever            (ChunkScorer)
         ├── ParallelRetriever
-        ├── MMRRerankerRetriever
-        └── CrossEncoderRetriever (ABC)       ← re-ranker over child retriever
+        ├── AgenticSingleRetriever         (not a scorer; any child)
+        ├── MMRRerankerRetriever           (ChunkScorer; child is a ChunkVectorScorer)
+        └── CrossEncoderRetriever (ABC)    (ChunkVectorScorer, child's vectors) ← re-ranker over child retriever
               └── SentenceTransformerCrossEncoderRetriever (17 SBERT models)
 ```
+
+`ChunkScorer` is a `BaseRetriever` subtype: a scoring retriever derives from it
+in addition to its family base, and the class hierarchy is the only way a
+scorer is recognized. It declares the abstract `score_chunks` and
+`retrieval_top_k`, and provides `rerank_chunks`. `ParallelRetriever` and
+`AgenticEnsembleRetriever` are not scorers: they fuse children whose scores need
+not cover the same chunks. `AgenticSingleRetriever` is not one either: its pool
+is built across rounds from the model's verdicts, not from its child's ranking
+alone. Schema fields that need a scorer declare it with
+`component_field(parent="ChunkScorer")`. Each composite declares the class its
+children must derive from (`CHILD_PARENT`, read through
+`CompositeRetriever.child_parent`). The rule is enforced once, in
+`CompositeRetriever.check_child_class`, which the constructor, `add()` and
+`validate_children` all call, so every construction path is checked. The
+config-level check (`RetrieverFactory.validate_composite`, through
+`validate_children`) runs before any child is built, and the constructor check
+guards the built instances. `BaseRetriever.validate_tree` walks a whole
+reference tree with the same rule. A concrete composite without `CHILD_PARENT`
+fails at class definition.
+
+Each concrete retriever declares `HONORS_TOP_K` in its own class body: `True`
+when its `retrieve` applies a `top_k` override, `False` when it does not (a
+`False` retriever raises `RAGRetrieverError` on an override). A class that
+defines `retrieve` without declaring it fails at class definition.
+`CompositeRetriever.retrieve_child` refuses a size its child cannot apply. The
+agentic loops use `BaseRetriever.effective_size`, which gives the size a child applies,
+and record it as `applied_top_k` in their trace.
+
+Third-party retrievers (plugins) follow the same contract: they must declare
+`HONORS_TOP_K` in their own body, and a composite must declare `CHILD_PARENT` (or override `child_parent`) in
+the same body.
+Otherwise the class definition raises `TypeError` as soon as the plugin module
+is imported.
+
+Nested component references (`llm_model`, `prompt`, a transformer's `reranker`)
+are declared once, in the schema: a field built with `component_field(parent="<Family>")`
+names the family its components must derive from. The family selects a strategy
+in `DashAI/back/models/RAG/nested_components.py` that validates and defaults the
+reference. The retriever factory builds it through `build_component_fields`
+(`DashAI/back/core/schema_fields/utils.py`). Retriever classes do not declare `COMPONENT_PARAMS` or
+`EVALUATION_PROMPT_BASE` any more, and a prompt's template rules live on the
+prompt class. Third-party retrievers (plugins) migrate by declaring each nested
+component as a schema field with its family as the parent. A field whose family
+has no registered strategy fails when the retriever is validated or built; it is
+not skipped.
 
 Files are organized in subdirectories (`dense/`, `sparse/`, `composite/`,
 `cross_encoder/`) within the `retrievers/` package. Utilities include
@@ -697,7 +783,10 @@ parallel retriever merging) and `retrievers/persistence.py` for
 `SparsePersistence` / `DensePersistence` dataclasses.
 
 - **Unit retrievers** are leaf nodes — they perform actual retrieval against
-  their index.
+  their index. Every unit retriever, built-in or from a plugin, must implement
+  `init_model`, `save` and `load`: the base class raises `NotImplementedError`
+  for them, and the setup service reaches them during setup. A retriever that
+  owns no state declares explicit no-ops, as `CompositeRetriever` does.
 - **Composite retrievers** wrap one or more child retrievers and combine their
   results via a strategy (sequential cascade, parallel merge, MMR re-ranking).
 - **Cross-encoder retrievers** are re-rankers: a first-stage child retriever
@@ -706,15 +795,38 @@ parallel retriever merging) and `retrievers/persistence.py` for
   results. The child's `top_k` controls the candidate set size (no separate
   `retrieval_factor` parameter).
 
-Every retriever's `retrieve(query, **kwargs)` returns a
-`(chunks, trace)` tuple; there is no optional/parallel API. The trace is a
+**Construction is double dispatch.** `RetrieverFactory.create` and
+`RetrieverSetupService.setup` hand the class to its own `build_with` /
+`setup_with`; the family (unit or composite) picks the factory or service path,
+so no caller inspects the class hierarchy. Each family declares
+`PERSISTENCE_TYPE`: `DensePersistence` or `SparsePersistence` for units, and
+`CompositePersistence` for composites. A composite persists nothing yet and
+receives `None`; any persistence of another type is rejected when it is injected.
+
+Every retriever's `retrieve(query, top_k=None)` returns a `RetrievalResult`
+(a frozen dataclass with `chunks: List[Chunk]` and `trace: TraceNode`); there is
+no optional/parallel API and callers read `.chunks` and `.trace`. The trace is a
 JSON-serializable node `{"name": <class name>, "chunks": [<refs in retrieval
-order>], "children": [<child nodes>], ...}` built by
-`retrievers/trace_utils.py::retriever_trace`. Chunk refs use
+order>], "children": [<child nodes>], ...}`, typed as `TraceNode` in
+`retrieval_result.py` and built by `BaseRetriever.build_trace_node(chunks,
+extension=None)`, which renders the class's own description and representation
+and its schema summary. Composites finish through `CompositeRetriever._result`,
+which finalizes the chunks once and builds the node. Chunk refs use
 `trace_utils.chunk_ref` — the single source of the `"<document_id>_<position>"`
 format that also keys the pipeline's `Dict` row. `children` is always a list
-(even for single-child composites) and is omitted for unit retrievers;
-techniques may add extras (the cross-encoder adds `scores` when it re-ranks).
+(even for single-child composites) and is omitted for unit retrievers. Techniques
+add their keys through `TraceExtension` (a `TypedDict` with `total=False`):
+`children`, `applied_top_k` (agentic reranker), `rounds` (agentic loops),
+`scores` (cross-encoder), `selection` (agentic reranker) and `pool` (pool
+reranker).
+Schema summaries and representations are resolved only from the factory's raw
+construction snapshot, stored by `set_trace_params`. A retriever built without
+the factory (a direct constructor or a plugin) has no snapshot: its
+representation is `None` and its summary omits every parameter. A summary label
+whose value is unresolved or `None` is omitted, never filled with a default.
+Before `inject_infra`, a retriever's chunk store is `None`; reading the corpus
+(`collect_corpus`) or retrieving raises `RAGRetrieverError`. Concrete retrievers
+must declare `DESCRIPTION`, which `__init_subclass__` enforces.
 Composites capture their children's nodes while keeping their merge/rerank
 mathematics unchanged. The agentic retrievers add a `rounds` list. A
 post-round verdict entry carries the canonical `call_retrievers`,
@@ -815,7 +927,9 @@ surfaces a database error instead.
 
 The chunk-set signature identifies *rows* (it includes `session_id`, so two
 sessions never share a chunk set). Fitted artifacts use a different, content-only
-identity so they *are* shared:
+identity so they *are* shared. Each folder name is an `identity_token`
+(`models/RAG/utils.py`): the first 16 hex characters of the SHA-256 of the
+key-sorted payload listed below.
 
 - `services/RAG/utils.build_corpus_content_hash` hashes the corpus content:
   documents sorted by id, chunks sorted by position, each contributing its

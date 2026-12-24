@@ -57,28 +57,28 @@ class RandomForestClassifierSchema(BaseSchema):
         ),
     )  # type: ignore
     max_depth: search_space(
-        int_field(ge=1),
-        fixed=2,
+        none_type(int_field(ge=1)),
+        fixed=None,
         low=2,
         high=10,
         description=MultilingualString(
             en=(
-                "The parameter corresponds to the maximum depth of the "
-                "tree. It must be an integer greater than or equal to 1."
+                "The maximum depth of each tree. When not specified, the depth is not "
+                "limited."
             ),
             es=(
-                "El parámetro corresponde a la profundidad máxima del "
-                "árbol. Debe ser un entero mayor o igual a 1."
+                "La profundidad máxima de cada árbol. Si no se indica, la profundidad "
+                "no tiene límite."
             ),
             pt=(
-                "O parâmetro corresponde à profundidade máxima da "
-                "árvore. Deve ser um inteiro maior ou igual a 1."
+                "A profundidade máxima de cada árvore. Se não for indicada, a "
+                "profundidade não tem limite."
             ),
             de=(
-                "Der Parameter entspricht der maximalen Tiefe des Baums. "
-                "Er muss eine ganze Zahl größer oder gleich 1 sein."
+                "Die maximale Tiefe jedes Baums. Wenn nicht angegeben, ist die Tiefe "
+                "nicht begrenzt."
             ),
-            zh="该参数对应树的最大深度，必须为大于或等于1的整数。",
+            zh=("每棵树的最大深度。未指定时，深度不受限制。"),
         ),
         alias=MultilingualString(
             en="Max depth",
@@ -161,28 +161,36 @@ class RandomForestClassifierSchema(BaseSchema):
         ),
     )  # type: ignore
     max_leaf_nodes: search_space(
-        int_field(ge=2),
-        fixed=2,
+        none_type(int_field(ge=2)),
+        fixed=None,
         low=2,
         high=10,
         description=MultilingualString(
             en=(
-                "This parameter sets the maximum number of leaf nodes. It must be an "
-                "integer greater than or equal to 2."
+                "Maximum number of leaf nodes per tree. Trees grow by expanding the "
+                "best nodes first until they reach this limit. When not specified, "
+                "the number of leaf nodes is unlimited."
             ),
             es=(
-                "Este parámetro establece el número máximo de nodos hoja. Debe ser un "
-                "entero mayor o igual a 2."
+                "Número máximo de nodos hoja por árbol. Los árboles crecen "
+                "expandiendo primero los mejores nodos hasta llegar a este límite. "
+                "Si no se indica, el número de nodos hoja no tiene límite."
             ),
             pt=(
-                "Este parâmetro define o número máximo de nós folha. Deve ser um "
-                "inteiro maior ou igual a 2."
+                "Número máximo de nós folha por árvore. As árvores crescem "
+                "expandindo primeiro os melhores nós até atingir esse limite. Se não "
+                "for indicado, o número de nós folha é ilimitado."
             ),
             de=(
-                "Dieser Parameter legt die maximale Anzahl von Blattknoten fest. "
-                "Er muss eine ganze Zahl größer oder gleich 2 sein."
+                "Maximale Anzahl der Blattknoten pro Baum. Die Bäume wachsen, indem "
+                "zuerst die besten Knoten erweitert werden, bis diese Grenze "
+                "erreicht ist. Wenn nicht angegeben, ist die Anzahl der Blattknoten "
+                "unbegrenzt."
             ),
-            zh="该参数设置最大叶节点数，必须为大于或等于2的整数。",
+            zh=(
+                "每棵树的最大叶节点数。树按最优优先的方式生长，"
+                "先扩展最好的节点，直到达到此上限。未指定时，叶节点数不受限制。"
+            ),
         ),
         alias=MultilingualString(
             en="Max leaf nodes",

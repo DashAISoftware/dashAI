@@ -132,6 +132,13 @@
   wrong function, or the backend raises, the pipeline raises and the chat turn
   errors out.
 
+- **Transformer prompts are checked against their own family.** Each query
+  transformer declares the prompt family it accepts (rewriting, expansion or
+  decomposition), and the validator rejects a prompt of another family. Stored
+  transformer configs that pair a transformer with a prompt from another family
+  therefore fail validation on the next save. There is no migration: the user
+  must select a prompt of the transformer's family again.
+
 - **The nested transformation and retrieval LLMs share the RAG LLM defaults.**
   The server-side override is `context_window=10000`, `max_tokens=300` and
   `temperature=0.1` (see `rag_llm_param_overrides()`). A value equal to the
@@ -183,6 +190,27 @@
   pool it has instead of failing the answer. Ensemble planning, which must call
   a retriever, still fails in that case.
 
+- **A `top_k` size request is applied or refused, never dropped by a composite.**
+  Every concrete retriever declares `HONORS_TOP_K` in its own body; a class that
+  defines `retrieve` without it fails at class definition. `ParallelRetriever`,
+  `SequentialRetriever`, `MMRRerankerRetriever` and the agentic single, reranker
+  and ensemble retrievers declare `False`. Parallel and Sequential refuse an
+  override: `CompositeRetriever.retrieve_child` raises `RAGRetrieverError` for a
+  child that cannot apply a size, and their output is set by the children's own
+  configured sizes (the merge budget is the sum of the children's
+  `retrieval_top_k`; the cascade returns the last child's size). Nothing in the
+  pipeline passes a `top_k`; only the agentic loops do.
+
+- **Agentic loops treat the size as a hint, not a refusal.** An agentic loop's
+  child can be fixed-size (MMR, the agentic reranker, Sequential, Parallel). A
+  strict rule would forbid them, so the loops never refuse. The semantics are: the requested size (`requested_top_k`)
+  is a hint; a child that honors `top_k` applies it, so `applied_top_k` equals the
+  request; a fixed-size child applies its own configured size, so `applied_top_k`
+  is `null`. Both values are written to the trace for every call. The loop does
+  not stop on a round that adds nothing by itself: it ends when the evaluator
+  reports the pool sufficient or after `max_iters` rounds, so a fixed-size child
+  that returns no new chunks keeps the loop running until one of those happens.
+
 - **`prompt` and `llm_model` refs are mandatory.** A transformer is built only
   from an explicit prompt component and an explicit text-to-text model
   reference; neither has an implicit default.
@@ -190,11 +218,14 @@
 ## Query transformation reranker
 
 The query-transformation stage has an optional `reranker` parameter. It is a
-component field whose parent is the `ChunkScorer` capability, so the offered
-components are the retrievers whose class inherits that interface (the dense,
-sparse, cross-encoder, MMR, sequential and agentic-single/reranker retrievers).
+component field whose parent is the `ChunkScorer` subtype, so the offered
+components are the retrievers whose class derives from it (the dense,
+sparse, cross-encoder, MMR, sequential and agentic reranker retrievers).
 The parallel and agentic-ensemble retrievers do not inherit it: they average
 children that may score different chunks, so their scores are not comparable.
+The agentic single retriever does not inherit it either, so it is not offered.
+Scoring is declared on `ChunkScorer`, a `BaseRetriever` subtype that declares
+`score_chunks` and `retrieval_top_k`; no non-scorer declares scoring.
 The default is the semantic retriever (multilingual paraphrase MiniLM L12 v2),
 and `null` disables reranking.
 
@@ -249,16 +280,46 @@ index infrastructure. Known limitations of the current implementation:
   and the reranker it had built before the error propagates, and the indexing
   job releases the ones of a successful run once it has recorded the result.
 
-- **A composite reranker must score through a chunk scorer.** A composite
-  scorer reports the scores of one child (`ChunkScorer.SCORING_CHILD`: the last
-  child of a sequential retriever, the single child of the MMR and the agentic
-  single and reranker retrievers). Validation follows that chain through the
-  nested references and rejects a reranker such as a sequential retriever whose
-  last child is a parallel retriever, because the averaged scores a parallel or
-  ensemble retriever returns are not comparable across the pool. A composite
-  scorer without children, or a reranker whose `params` is not a dict, is
-  rejected too. A reference without `params` is the minimal
-  `{"component": name}` and takes the schema defaults.
+- **Composite children are checked by class.** Each composite declares, in the class body that defines its `retrieve`, the
+  class its children must derive from (the `CHILD_PARENT` class attribute, returned by
+  `CompositeRetriever.child_parent`). The schema's `component_field(parent=...)`
+  carries the same class name for the frontend pickers, and a test keeps the two
+  in step. The children of a sequential retriever after the first, and the single
+  child of the agentic reranker retriever, must be chunk scorers; the single child
+  of the MMR reranker must be a chunk vector scorer (a dense, keyword or
+  cross-encoder retriever). The single child of the agentic single retriever may
+  be any retriever. A cross-encoder lends its own child's vectors, so under MMR
+  over a cross-encoder whose child has none, MMR keeps the child's order.
+  `BaseRetriever.validate_tree` checks this at every level of the tree. It runs
+  in the session validation (once, after the defaults are applied), in the
+  transformation reranker check and in the retriever factory's composite check,
+  so a parallel retriever or a bare embedding model in such a slot is rejected
+  when the session is saved instead of failing during retrieval. The check is
+  strict: a reference without `params`, or a composite without a `children` list,
+  is rejected with a validation error rather than completed by the schema
+  defaults. The session walk runs after the agentic nested defaults are applied,
+  so omitted nested prompts and models are filled before the check. The same
+  rule is enforced again by the composite constructor and `add()`, on every
+  construction path. Failures raise `RAGReferenceValidationError`, a `ValueError`,
+  so they reach the API as a 400.
+
+- **The sequential picker shows `BaseRetriever` at every position.** The schema
+  cannot express a per-position parent, so the frontend offers every retriever
+  for the first child and for the later ones alike. The later children must be
+  chunk scorers, and a configuration that breaks that rule is rejected on save.
+
+- **Default child of the agentic reranker retriever.** The default child changed
+  from the hybrid retriever (a parallel composite, which is not a chunk scorer)
+  to the semantic retriever. A stored configuration that still has the hybrid
+  default fails validation the next time it is saved or updated; set its child
+  to a chunk scorer, such as the semantic retriever, to fix it.
+
+- **The agentic single retriever is not a scorer.** It declares no
+  `score_chunks`, so it is refused as a query-transformation reranker, as the
+  child of an agentic reranker and as a sequential child after the first. A
+  stored configuration that uses it in one of those slots fails validation the
+  next time it is saved or updated; set that slot to a chunk scorer to fix it.
+  Its default child is the hybrid retriever.
 
 - **The rewriter has no reranker.** The `reranker` field lives on
   `MultiQueryTransformationSchema`, shared by decomposition and expansion. A
@@ -302,8 +363,14 @@ index infrastructure. Known limitations of the current implementation:
   that is not a component reference, a `params` that is not a dict, a composite
   without a list of children, a query count that is not a positive integer or
   `null`, or a transformer stage without a `params` dict. A reference without
-  `params` is the one documented minimal form; a disabled stage is an absent or
-  empty `query_transformation`.
+  `params` is not a minimal form: a name-only reranker in a session payload is
+  completed with its schema defaults on save, but a stored reranker reference
+  without `params` is refused when the index is built. A disabled stage is an
+  absent or empty `query_transformation`.
+  Sessions saved through the API always store the reranker with its `params`,
+  because the defaults step runs before the session is written. A stored
+  reranker without `params` can therefore only come from a row written outside
+  that path; it is refused, not repaired.
 
 - **The context budget prices the reranker as a cap on units.** The reranker's
   `top_k` bounds how many units of the merged pool reach the prompt, and each
@@ -437,3 +504,73 @@ an empty `documents` list:
   guard is load-bearing: without it `SetupService.build_pipeline` would create a
   chunk set over zero documents and fit a retriever on nothing, failing opaquely
   inside the vectorizer.
+
+## Unregistered component references
+
+A stored reference that names a component the registry does not hold, such as
+one provided by a plugin that was uninstalled, now fails loudly instead of being
+skipped or reported as not ready. This is a deliberate behavior change, and
+there is no fallback:
+
+- `IndexStatusService` raises `RAGComponentNotFoundError` while it reports a
+  session's index status. Before, the retriever was reported as not ready.
+- `RetrieverEvaluationValidationService.validate_recursive` raises
+  `RAGReferenceValidationError` (a `ValueError`, so the API answers with a
+  validation failure) for a nested language-model-judged `component` name that
+  is not registered. `apply_defaults_recursive` leaves such a reference
+  untouched, because the validation pass runs first and has already rejected it.
+- `CleanupService` raises `RAGComponentNotFoundError` when it must classify a
+  stored reference whose component is not registered.
+
+Reinstall the plugin, or change the session's configuration, before these paths
+can succeed.
+
+## Loud failures in the retriever persistence path
+
+These paths used to fill in a value and carry on. They now raise, and nothing
+falls back to the old value:
+
+- A dense retriever whose `embedding_model` reference is missing or malformed
+  raises `RAGRetrieverMissingParameterError`. Before, it was given an embedding
+  model id of `0`.
+- A cached retriever whose bridge record is missing raises `RAGRetrieverError`.
+  Before, it was returned with no record id.
+- `SequentialRetriever` with no children raises `RAGRetrieverEmptyChildrenError`
+  from `score_chunks` and `retrieval_top_k`. Before, it answered with an empty
+  ranking and a `top_k` of `1`. The schema requires at least two children, so
+  this only reaches a configuration built outside the schema.
+- The base `BaseRetriever` raises `NotImplementedError` from `init_model`,
+  `save` and `load`. A composite declares explicit no-ops for them because it
+  owns no state; a retriever family that persists implements them.
+- `IndexStatusService` raises `RAGPipelineConfigError` when a session's
+  `documents` entry is missing or is not a list, or when the chosen chunking
+  model has no `params`. Before, the documents were read as empty and the
+  chunking params as `{}`.
+- `IndexStatusService` raises `RAGReferenceValidationError` for a present but
+  malformed stored retriever reference, and `RAGComponentNotFoundError` for an
+  unregistered component, nested ones included. Before, both were reported as
+  not ready. An absent configuration (no retriever chosen, or an empty
+  reference) is still not ready. A reference with only a component or only
+  params is malformed and raises, and so does a composite whose children are
+  missing or empty, since its schema requires at least one child. A failed
+  lookup of a fitted row propagates instead of being reported as not ready.
+- The `documents` key is not guaranteed on every stored session. Sessions
+  created through the validation path always carry it (an empty list when no
+  documents are attached). No migration adds it to sessions stored before that
+  path, and the legacy-document backfill rebuilds it only for sessions that had
+  legacy documents. A stored session without the key now makes its index status
+  raise `RAGPipelineConfigError`; it is not read as empty. Such a session needs
+  its `documents` entry written, or it must be recreated.
+- A failed dense setup removes the matrix folders it computed, since no row
+  records them. Sparse fitted folders are content-addressed and may be shared,
+  so a failed sparse save keeps its folder; a folder no row references is not
+  reclaimed by this path.
+- Dense matrix folders are content-addressed and written by path, so the
+  existence check and the write are not atomic. Two sessions that write the
+  same folder at the same moment can race. The window is narrow because a
+  document belongs to one session, so sharing is rare. No lock is taken. A
+  failed setup removes only the folders it wrote, so in that race it could
+  remove a folder another writer has just started using.
+- A dense retriever queried before its index exists, or without injected
+  infrastructure, raises `RAGRetrieverError`. Before, it raised `ValueError`
+  or `RuntimeError`, so callers handle one type.

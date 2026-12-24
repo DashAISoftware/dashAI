@@ -1,15 +1,15 @@
 import React, { useCallback, useState } from "react";
-import { Box, Button, IconButton, Typography } from "@mui/material";
-import { CircularProgress } from "@mui/material";
+import { Box, IconButton, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import {
-  AddCircleOutline,
+  AddRounded,
   DeleteOutline,
-  PlayArrow as PlayArrowIcon,
+  PlayArrowRounded,
 } from "@mui/icons-material";
 import { useTranslation } from "react-i18next";
 
 import InputField from "./InputField";
+import DashButton from "../shared/DashButton";
 import { getTargetDecimals } from "../../utils/predictionFormat";
 
 const HEADER_HEIGHT = 40;
@@ -120,13 +120,13 @@ export default function ManualInputForm({
     whiteSpace: "nowrap",
     minWidth: 120,
     fontWeight: 600,
-    fontSize: 13,
+    fontSize: theme.typography.subtitle2.fontSize,
     color: textPrimary,
     height: HEADER_HEIGHT,
     background: headerBg,
     borderBottom: `1px solid ${headerBorder}`,
     verticalAlign: "middle",
-    textAlign: "left",
+    textAlign: "center",
     position: "sticky",
     top: 0,
     zIndex: 1,
@@ -136,7 +136,7 @@ export default function ManualInputForm({
     padding: "4px 10px",
     whiteSpace: "nowrap",
     minWidth: 120,
-    fontSize: 13,
+    fontSize: theme.typography.subtitle2.fontSize,
     color: textPrimary,
     height: ROW_HEIGHT,
     borderBottom: `1px solid ${divider}`,
@@ -162,33 +162,25 @@ export default function ManualInputForm({
         {subtitle ?? t("prediction:label.provideManualInput")}
       </Typography>
 
-      <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1, mb: 2 }}>
-        <Button
-          startIcon={<AddCircleOutline />}
-          variant="outlined"
-          size="small"
+      <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 2, mb: 3 }}>
+        <DashButton
+          type="button"
+          startIcon={<AddRounded sx={{ fontSize: 18 }} />}
           onClick={handleAddRow}
-          sx={{ textTransform: "none", fontWeight: 500 }}
         >
           {t("common:addRow")}
-        </Button>
+        </DashButton>
         {onRun && (
-          <Button
-            variant="contained"
-            size="small"
-            startIcon={
-              isPreviewing ? (
-                <CircularProgress size={14} color="inherit" />
-              ) : (
-                <PlayArrowIcon />
-              )
-            }
+          <DashButton
+            type="button"
+            tone="primary"
+            startIcon={<PlayArrowRounded sx={{ fontSize: 18 }} />}
+            loading={isPreviewing}
             onClick={onRun}
             disabled={isPreviewing || isSaving || rows.length === 0}
-            sx={{ textTransform: "none", fontWeight: 500 }}
           >
             {t("prediction:button.runPrediction")}
-          </Button>
+          </DashButton>
         )}
       </Box>
 
@@ -269,7 +261,6 @@ export default function ManualInputForm({
                       ...thStyle,
                       color: accent,
                       minWidth: 120,
-                      textAlign: "left",
                       background: targetHeaderBg,
                     }}
                   >

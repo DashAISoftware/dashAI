@@ -202,13 +202,13 @@ def test_a_file_that_is_not_a_package_is_refused(tmp_path):
 
     not_a_zip = tmp_path / "broken.dashai-model"
     not_a_zip.write_text("not a zip", encoding="utf-8")
-    with pytest.raises(ModelPackageError, match="not a DashAI model package"):
+    with pytest.raises(ModelPackageError, match="not a dashAI model package"):
         load_model(not_a_zip)
 
     zip_without_manifest = tmp_path / "empty.dashai-model"
     with zipfile.ZipFile(zip_without_manifest, "w") as archive:
         archive.writestr("something.txt", "hello")
-    with pytest.raises(ModelPackageError, match="not a DashAI model package"):
+    with pytest.raises(ModelPackageError, match="not a dashAI model package"):
         load_model(zip_without_manifest)
 
 
@@ -281,7 +281,7 @@ def test_a_zip_with_a_foreign_manifest_is_refused(tmp_path, manifest_bytes):
     from DashAI import load_model
 
     package = _zip_with_manifest(tmp_path / "foreign.zip", manifest_bytes)
-    with pytest.raises(ModelPackageError, match="not a DashAI model package"):
+    with pytest.raises(ModelPackageError, match="not a dashAI model package"):
         load_model(package)
 
 

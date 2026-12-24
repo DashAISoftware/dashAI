@@ -73,11 +73,23 @@ class RandomForestRegressionSchema(BaseSchema):
         low=1,
         high=32,
         description=MultilingualString(
-            en="The maximum depth of the tree.",
-            es="La profundidad máxima del árbol.",
-            pt="A profundidade máxima da árvore.",
-            de="Die maximale Tiefe des Baums.",
-            zh="树的最大深度。",
+            en=(
+                "The maximum depth of each tree. When not specified, the depth is not "
+                "limited."
+            ),
+            es=(
+                "La profundidad máxima de cada árbol. Si no se indica, la profundidad "
+                "no tiene límite."
+            ),
+            pt=(
+                "A profundidade máxima de cada árvore. Se não for indicada, a "
+                "profundidade não tem limite."
+            ),
+            de=(
+                "Die maximale Tiefe jedes Baums. Wenn nicht angegeben, ist die Tiefe "
+                "nicht begrenzt."
+            ),
+            zh=("每棵树的最大深度。未指定时，深度不受限制。"),
         ),
         alias=MultilingualString(
             en="Max depth",
@@ -179,7 +191,7 @@ class RandomForestRegressionSchema(BaseSchema):
             ),
             none_label=ALL_FEATURES,
         ),
-        fixed="sqrt",
+        fixed=1.0,
         description=MultilingualString(
             en=("The number of features to consider when looking for the best split."),
             es=(
@@ -202,31 +214,35 @@ class RandomForestRegressionSchema(BaseSchema):
     )  # type: ignore
 
     max_leaf_nodes: search_space(
-        none_type(int_field(ge=1)),
+        none_type(int_field(ge=2)),
         fixed=None,
         low=2,
         high=255,
         description=MultilingualString(
             en=(
                 "Maximum number of leaf nodes per tree. Trees grow by expanding the "
-                "best nodes first until they reach this limit."
+                "best nodes first until they reach this limit. When not specified, "
+                "the number of leaf nodes is unlimited."
             ),
             es=(
                 "Número máximo de nodos hoja por árbol. Los árboles crecen "
-                "expandiendo primero los mejores nodos hasta llegar a este límite."
+                "expandiendo primero los mejores nodos hasta llegar a este límite. "
+                "Si no se indica, el número de nodos hoja no tiene límite."
             ),
             pt=(
                 "Número máximo de nós folha por árvore. As árvores crescem "
-                "expandindo primeiro os melhores nós até atingir esse limite."
+                "expandindo primeiro os melhores nós até atingir esse limite. Se não "
+                "for indicado, o número de nós folha é ilimitado."
             ),
             de=(
                 "Maximale Anzahl der Blattknoten pro Baum. Die Bäume wachsen, indem "
                 "zuerst die besten Knoten erweitert werden, bis diese Grenze "
-                "erreicht ist."
+                "erreicht ist. Wenn nicht angegeben, ist die Anzahl der Blattknoten "
+                "unbegrenzt."
             ),
             zh=(
                 "每棵树的最大叶节点数。树按最优优先的方式生长，"
-                "先扩展最好的节点，直到达到此上限。"
+                "先扩展最好的节点，直到达到此上限。未指定时，叶节点数不受限制。"
             ),
         ),
         alias=MultilingualString(

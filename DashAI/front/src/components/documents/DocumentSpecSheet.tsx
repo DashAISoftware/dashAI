@@ -1,0 +1,104 @@
+import type { ReactNode } from "react";
+import { useTheme } from "@mui/material/styles";
+import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
+import { useTranslation } from "react-i18next";
+import SpecSheet, { type SpecCellData } from "../shared/SpecSheet";
+import { formatDate } from "../../pages/results/constants/formatDate";
+import { DOCUMENT_STATUS } from "../../hooks/datasets/useDocuments";
+import useComponentDisplayName from "../../hooks/useComponentDisplayName";
+import type { IDataDocument } from "../../api/documents";
+import type { DataFolder } from "../notebooks/dataTypes/dataModule";
+
+interface DocumentSpecSheetProps {
+  document: IDataDocument;
+  folders?: DataFolder[];
+  status?: ReactNode;
+  actions?: ReactNode;
+}
+
+export default function DocumentSpecSheet({
+  document,
+  folders,
+  status,
+  actions,
+}: DocumentSpecSheetProps) {
+  const theme = useTheme();
+  const { t, i18n } = useTranslation(["datasets"]);
+  const numberFormat = new Intl.NumberFormat(i18n.language);
+  const loaderName = useComponentDisplayName(document.dataloader);
+  const finished = document.status === DOCUMENT_STATUS.FINISHED;
+  const counts = document.content_counts ?? {};
+  const count = (value: number | null | undefined) =>
+    finished && value != null ? numberFormat.format(value) : null;
+  const folderName = (folders ?? []).find(
+    (folder) => folder.id === document.folder_id,
+  )?.name;
+  const sessions = (document.sessions ?? []).map((session) => session.name);
+
+  const cells: SpecCellData[] = [
+    {
+      key: "pages",
+      label: t("datasets:document.pages"),
+      value: count(document.total_pages),
+      mono: true,
+    },
+    {
+      key: "text",
+      label: t("datasets:document.textCount"),
+      value: count(counts.Text ?? 0),
+      mono: true,
+    },
+    {
+      key: "images",
+      label: t("datasets:document.imageCount"),
+      value: count(counts.Image ?? 0),
+      mono: true,
+    },
+    {
+      key: "type",
+      label: t("datasets:spec.fileType"),
+      value: document.file_type ? document.file_type.toUpperCase() : null,
+      mono: true,
+    },
+    {
+      key: "loader",
+      label: t("datasets:document.loader"),
+      value: loaderName,
+      truncate: true,
+    },
+    {
+      key: "folder",
+      label: t("datasets:spec.folder"),
+      value: folders ? (folderName ?? t("datasets:label.noFolder")) : null,
+    },
+    {
+      key: "created",
+      label: t("datasets:spec.created"),
+      value: document.created ? formatDate(document.created) : null,
+    },
+    {
+      key: "sessions",
+      label: t("datasets:document.usedBy"),
+      value: sessions.length > 0 ? sessions.join(", ") : null,
+      truncate: true,
+    },
+    {
+      key: "file",
+      label: t("datasets:document.fileName"),
+      value: document.file_name,
+      mono: true,
+      truncate: true,
+    },
+  ];
+
+  return (
+    <SpecSheet
+      title={document.name}
+      Icon={ArticleOutlinedIcon}
+      iconColor={theme.palette.accent.brown}
+      cells={cells}
+      status={status}
+      actions={actions}
+    />
+  );
+}

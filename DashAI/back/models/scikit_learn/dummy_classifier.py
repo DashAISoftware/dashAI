@@ -1,6 +1,12 @@
 from sklearn.dummy import DummyClassifier as _DummyClassifier
 
-from DashAI.back.core.schema_fields import BaseSchema, enum_field, schema_field
+from DashAI.back.core.schema_fields import (
+    BaseSchema,
+    enum_field,
+    int_field,
+    none_type,
+    schema_field,
+)
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.scikit_learn.sklearn_like_classifier import (
     SklearnLikeClassifier,
@@ -29,6 +35,42 @@ class DummyClassifierSchema(BaseSchema):
         ),
         alias=MultilingualString(
             en="Strategy", es="Estrategia", pt="Estratégia", de="Strategie", zh="策略"
+        ),
+    )  # type: ignore
+    random_state: schema_field(
+        none_type(int_field(ge=0)),
+        placeholder=None,
+        description=MultilingualString(
+            en=(
+                "The seed of the pseudorandom number generator. Enter a whole number "
+                "for reproducible output; when not specified, no fixed seed is set."
+            ),
+            es=(
+                "La semilla del generador de números pseudoaleatorios. Indique un "
+                "número entero para obtener resultados reproducibles; si no se indica, "
+                "no se fija ninguna semilla."
+            ),
+            pt=(
+                "A semente do gerador de números pseudoaleatórios. Indique um número "
+                "inteiro para obter resultados reproduzíveis; se não for indicado, "
+                "nenhuma semente fixa é definida."
+            ),
+            de=(
+                "Der Startwert des Pseudozufallszahlengenerators. Geben Sie eine ganze "
+                "Zahl für reproduzierbare Ausgaben an; wenn nicht angegeben, wird kein "
+                "fester Startwert gesetzt."
+            ),
+            zh=(
+                "伪随机数生成器的种子。输入整数以获得可复现的输出；"
+                "未指定时不设置固定种子。"
+            ),
+        ),
+        alias=MultilingualString(
+            en="Random state",
+            es="Estado aleatorio",
+            pt="Estado aleatório",
+            de="Zufallszustand",
+            zh="随机状态",
         ),
     )  # type: ignore
 
@@ -78,6 +120,9 @@ class DummyClassifier(
         **kwargs : dict
             Hyperparameter values forwarded to the parent sklearn wrapper.  See
             the associated schema class for available keys and their defaults.
+            A run stored before ``random_state`` existed leaves it out; it
+            trains with None, the library's default and what it trained with.
         """
+        kwargs.setdefault("random_state", None)
         kwargs = self.validate_and_transform(kwargs)
         super().__init__(**kwargs)

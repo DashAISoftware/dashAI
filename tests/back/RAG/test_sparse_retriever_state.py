@@ -22,6 +22,9 @@ import pytest
 from DashAI.back.converters.scikit_learn.bag_of_words import BagOfWordsConverter
 from DashAI.back.converters.scikit_learn.tf_idf import TFIDFConverter
 from DashAI.back.models.RAG.documents import Chunk
+from DashAI.back.models.RAG.retrievers.composite.mmr_reranker_retriever import (
+    MMRRerankerRetriever,
+)
 from DashAI.back.models.RAG.retrievers.persistence import SparsePersistence
 from DashAI.back.models.RAG.retrievers.similarity import CosineSimilarity
 from DashAI.back.models.RAG.retrievers.sparse.bm25_retriever import BM25Retriever
@@ -234,7 +237,9 @@ def test_a_reload_returns_the_current_sessions_chunk_objects(builder, tmp_path) 
     current = _session_corpus("alpha beta", "gamma delta")
     reloaded = builder(current, tmp_path)
 
-    results, trace = reloaded.retrieve("gamma")
+    retrieved = reloaded.retrieve("gamma")
+    results = retrieved.chunks
+    trace = retrieved.trace
 
     assert results[0] is current[2][0]
     assert trace["chunks"] == ["2_0", "1_0"]
@@ -256,7 +261,8 @@ def test_rows_follow_document_position_not_insertion_order(builder, tmp_path) ->
         0: OFFSET_CHUNK_ID,
         1: OFFSET_CHUNK_ID + 1,
     }
-    results, _ = retriever.retrieve("gamma")
+    retrieved = retriever.retrieve("gamma")
+    results = retrieved.chunks
     assert results[0] is corpus[1][1]
 
 
@@ -270,7 +276,8 @@ def test_a_folder_without_state_is_fitted_from_scratch(
     retriever = builder(_session_corpus("gamma delta"), tmp_path / "unsaved")
 
     assert refits == [1]
-    results, _ = retriever.retrieve("gamma")
+    retrieved = retriever.retrieve("gamma")
+    results = retrieved.chunks
     assert results[0].text == "gamma delta"
 
 
@@ -306,7 +313,7 @@ def test_an_unreadable_state_is_logged_as_an_error_and_refitted(
 def test_a_reused_folder_is_not_rewritten(builder, retriever_class, tmp_path) -> None:
     """A loaded folder reports that it needs no save; a fitted one does.
 
-    ``RetrieverSetupService._save_sparse`` persists only when ``needs_save()``
+    ``RetrieverSetupService._save_unit`` persists only when ``needs_save()``
     is true, so this predicate is what keeps a shared folder from being rewritten
     on every session that reuses it.
     """
@@ -338,5 +345,37 @@ def test_a_row_map_from_another_corpus_is_rejected(
 
     assert refits == [1]
     assert retriever.matrix_row_to_chunk_id == {0: 0, 1: 1}
-    results, _ = retriever.retrieve("gamma")
+    retrieved = retriever.retrieve("gamma")
+    results = retrieved.chunks
     assert results[0].text == "gamma delta"
+
+
+@pytest.mark.parametrize("builder", [_bm25, _tfidf], ids=BUILDER_IDS)
+def test_chunk_vectors_follow_the_requested_chunk_ids(builder, tmp_path) -> None:
+    """One matrix row per requested chunk, in order; unknown ids are skipped."""
+    corpus = _session_corpus("alpha beta", "gamma delta", "alpha gamma")
+    retriever = builder(corpus, tmp_path)
+
+    vectors = retriever.get_chunk_vectors([2, 0, 99])
+
+    assert vectors.shape[0] == 2
+    assert vectors[0].tolist() == retriever.get_chunk_vectors([2])[0].tolist()
+    assert vectors[1].tolist() == retriever.get_chunk_vectors([0])[0].tolist()
+    assert vectors[0].tolist() != vectors[1].tolist()
+    with pytest.raises(ValueError, match="None of the provided chunk_ids"):
+        retriever.get_chunk_vectors([99])
+
+
+@pytest.mark.parametrize("builder", [_bm25, _tfidf], ids=BUILDER_IDS)
+def test_mmr_over_a_keyword_retriever_skips_a_duplicate(builder, tmp_path) -> None:
+    """MMR over a keyword retriever diversifies through its chunk vectors."""
+    corpus = _session_corpus("alpha beta", "alpha beta", "alpha gamma", "delta epsilon")
+    mmr = MMRRerankerRetriever(
+        children=[builder(corpus, tmp_path)], mmr_lambda=0.3, top_k=2
+    )
+
+    ids = [chunk.id for chunk in mmr.retrieve("alpha beta").chunks]
+
+    assert len(ids) == 2
+    assert ids[0] in (0, 1)
+    assert set(ids) != {0, 1}

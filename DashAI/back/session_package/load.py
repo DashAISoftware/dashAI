@@ -30,6 +30,9 @@ from DashAI.back.model_package.manifest import (
     ModelPackageError,
     check_manifest,
 )
+from DashAI.back.models.scikit_learn.legacy_parameters import (
+    normalize_legacy_parameters,
+)
 from DashAI.back.session_package.export import (
     CONTENTS,
     DATASET_ENTRY,
@@ -51,7 +54,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-NOT_A_SESSION = "{path} is not a DashAI session file"
+NOT_A_SESSION = "{path} is not a dashAI session file"
 
 
 def _import_run_plots(
@@ -209,7 +212,7 @@ def _read_package(path: Union[str, Path], workdir: Path):
     unknown = [part for part in manifest.get("contents", []) if part not in CONTENTS]
     if unknown:
         notes.append(
-            "This file has parts this DashAI does not know and skipped: "
+            "This file has parts this dashAI does not know and skipped: "
             + ", ".join(unknown)
         )
 
@@ -321,7 +324,7 @@ def _check_components(recipe: Dict[str, Any], component_registry: Any) -> None:
     for name in needed:
         if name not in component_registry:
             raise MissingComponentError(
-                f"This session needs '{name}', which this DashAI does not have. "
+                f"This session needs '{name}', which this dashAI does not have. "
                 "Install the plugin that provides it and try again.",
                 component=name,
             )
@@ -521,6 +524,13 @@ def import_session_package(
                         run = Run(
                             model_session_id=session.id,
                             **{field: entry[field] for field in RUN_FIELDS},
+                        )
+                        # A package exported before scikit-learn validated
+                        # the wrappers may hold values it now rejects; they
+                        # are rewritten as migration 6ac09b35144b rewrites
+                        # the stored runs, so the run can be trained again.
+                        run.parameters, _ = normalize_legacy_parameters(
+                            run.model_name, run.parameters
                         )
                         if entry.get("created"):
                             run.created = _date(entry["created"])

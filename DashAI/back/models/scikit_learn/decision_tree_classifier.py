@@ -7,6 +7,7 @@ from DashAI.back.core.schema_fields import (
     int_field,
     labeled,
     none_type,
+    schema_field,
     search_space,
     union_type,
 )
@@ -32,7 +33,7 @@ class DecisionTreeClassifierSchema(BaseSchema):
 
     criterion: search_space(
         enum_field(enum=["entropy", "gini", "log_loss"]),
-        fixed="entropy",
+        fixed="gini",
         description=MultilingualString(
             en=(
                 "The function to measure the quality of a split. Supported criteria "
@@ -64,36 +65,33 @@ class DecisionTreeClassifierSchema(BaseSchema):
         ),
     )  # type: ignore
     max_depth: search_space(
-        int_field(ge=1),
-        fixed=1,
+        none_type(int_field(ge=1)),
+        fixed=None,
         low=1,
         high=10,
         description=MultilingualString(
             en=(
-                "The maximum depth of the tree. Nodes are expanded until they "
-                "reach this depth, until all leaves are pure or until all leaves "
-                "contain fewer samples than “Min samples split”."
+                "The maximum depth of the tree. When not specified, nodes are expanded "
+                "until all leaves are pure or until all leaves contain fewer samples "
+                "than “Min samples split”."
             ),
             es=(
-                "La profundidad máxima del árbol. Los nodos se expanden hasta "
-                "alcanzar esta profundidad, hasta que todas las hojas sean puras o "
-                "hasta que todas las hojas contengan menos muestras que "
-                "“Mínimas muestras de división”."
+                "La profundidad máxima del árbol. Si no se indica, los nodos se "
+                "expanden hasta que todas las hojas sean puras o hasta que todas las "
+                "hojas contengan menos muestras que “Mínimas muestras de división”."
             ),
             pt=(
-                "A profundidade máxima da árvore. Os nós são expandidos até "
-                "atingir essa profundidade, até que todas as folhas sejam puras ou "
-                "até que todas as folhas contenham menos amostras que "
-                "“Mín. amostras de divisão”."
+                "A profundidade máxima da árvore. Se não for indicada, os nós são "
+                "expandidos até que todas as folhas sejam puras ou até que todas as "
+                "folhas contenham menos amostras que “Mín. amostras de divisão”."
             ),
             de=(
-                "Die maximale Tiefe des Baums. Knoten werden erweitert, bis sie "
-                "diese Tiefe erreichen, bis alle Blätter rein sind oder bis alle "
-                "Blätter weniger Stichproben als “Minimale Aufteilungsstichproben” "
-                "enthalten."
+                "Die maximale Tiefe des Baums. Wenn nicht angegeben, werden Knoten "
+                "erweitert, bis alle Blätter rein sind oder bis alle Blätter weniger "
+                "Stichproben als “Minimale Aufteilungsstichproben” enthalten."
             ),
             zh=(
-                "树的最大深度。节点持续扩展，直至达到此深度、所有叶节点纯净，"
+                "树的最大深度。未指定时，节点持续扩展，直至所有叶节点纯净，"
                 "或叶节点包含的样本数少于“最小分裂样本数”。"
             ),
         ),
@@ -106,9 +104,9 @@ class DecisionTreeClassifierSchema(BaseSchema):
         ),
     )  # type: ignore
     min_samples_split: search_space(
-        int_field(ge=1),
-        fixed=1,
-        low=1,
+        int_field(ge=2),
+        fixed=2,
+        low=2,
         high=5,
         description=MultilingualString(
             en="The minimum number of samples required to split an internal node.",
@@ -226,6 +224,42 @@ class DecisionTreeClassifierSchema(BaseSchema):
             pt="Peso da classe",
             de="Klassengewicht",
             zh="类别权重",
+        ),
+    )  # type: ignore
+    random_state: schema_field(
+        none_type(int_field(ge=0)),
+        placeholder=None,
+        description=MultilingualString(
+            en=(
+                "The seed of the pseudorandom number generator. Enter a whole number "
+                "for reproducible output; when not specified, no fixed seed is set."
+            ),
+            es=(
+                "La semilla del generador de números pseudoaleatorios. Indique un "
+                "número entero para obtener resultados reproducibles; si no se indica, "
+                "no se fija ninguna semilla."
+            ),
+            pt=(
+                "A semente do gerador de números pseudoaleatórios. Indique um número "
+                "inteiro para obter resultados reproduzíveis; se não for indicado, "
+                "nenhuma semente fixa é definida."
+            ),
+            de=(
+                "Der Startwert des Pseudozufallszahlengenerators. Geben Sie eine ganze "
+                "Zahl für reproduzierbare Ausgaben an; wenn nicht angegeben, wird kein "
+                "fester Startwert gesetzt."
+            ),
+            zh=(
+                "伪随机数生成器的种子。输入整数以获得可复现的输出；"
+                "未指定时不设置固定种子。"
+            ),
+        ),
+        alias=MultilingualString(
+            en="Random state",
+            es="Estado aleatorio",
+            pt="Estado aleatório",
+            de="Zufallszustand",
+            zh="随机状态",
         ),
     )  # type: ignore
 

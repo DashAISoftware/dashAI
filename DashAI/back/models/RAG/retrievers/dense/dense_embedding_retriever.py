@@ -1,6 +1,6 @@
 import os
 from dataclasses import dataclass, field
-from typing import Any, Dict, Final, List, Tuple
+from typing import TYPE_CHECKING, Any, ClassVar, Dict, Final, List, Tuple
 
 import numpy as np
 
@@ -14,17 +14,29 @@ from DashAI.back.core.schema_fields import (
     int_field,
     schema_field,
 )
+from DashAI.back.core.schema_fields.component_field import is_component_ref
 from DashAI.back.core.utils import MultilingualString
+from DashAI.back.models.RAG.component_references import (
+    COMPONENT_KEY,
+    PARAMS_KEY,
+    resolve_component_class,
+)
 from DashAI.back.models.RAG.documents import Chunk
-from DashAI.back.models.RAG.exceptions import RAGEmbeddingLoadError
-from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
-from DashAI.back.models.RAG.retrievers.ref_utils import COMPONENT_KEY, PARAMS_KEY
+from DashAI.back.models.RAG.exceptions import (
+    RAGEmbeddingLoadError,
+    RAGRetrieverError,
+    RAGRetrieverMissingParameterError,
+)
+from DashAI.back.models.RAG.retrievers.base_retriever import Closeable
+from DashAI.back.models.RAG.retrievers.capabilities import ChunkVectorScorer
+from DashAI.back.models.RAG.retrievers.persistence import DensePersistence
+from DashAI.back.models.RAG.retrievers.persistence_signature import reference_signature
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     TOP_K_FIELD,
     RetrievalExpansionSchema,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.RAG.retrievers.similarity import CosineSimilarity
-from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 from DashAI.back.models.RAG.retrievers.unit_retriever import UnitRetriever
 from DashAI.back.models.RAG.retrievers.vector_database import (
     BaseVectorDatabase,
@@ -35,6 +47,20 @@ from DashAI.back.models.RAG.retrievers.vector_database.index_storage import (
     load_vector_index,
     save_vector_index,
 )
+from DashAI.back.models.RAG.utils import identity_token
+from DashAI.back.services.RAG.storage_layout import (
+    EMBEDDINGS_DIRNAME,
+    VECTOR_INDEXES_DIRNAME,
+)
+from DashAI.back.services.RAG.utils import build_corpus_content_hash
+
+if TYPE_CHECKING:
+    from DashAI.back.dependencies.database.models import RAGDenseRetriever
+    from DashAI.back.services.RAG.retriever_db_service import RetrieverDBService
+    from DashAI.back.services.RAG.retriever_setup_service import (
+        RetrieverSetupResult,
+        RetrieverSetupService,
+    )
 
 #: Schema param name of the vector database the chunk embeddings are searched in.
 VECTOR_DATABASE_FIELD: Final[str] = "vector_database"
@@ -44,6 +70,14 @@ EMBEDDING_MODEL_FIELD: Final[str] = "embedding_model"
 
 #: Name of the file holding one document's embedding matrix.
 EMBEDDINGS_FILENAME: Final[str] = "embeddings.npy"
+
+#: Prefix of the folder that holds one dense retriever's saved vector index.
+VECTOR_INDEX_DIR_PREFIX: Final[str] = "vector_index-"
+
+#: Format of the folder a matrix had before folders were addressed by content.
+LEGACY_MATRIX_DIR_FORMAT: Final[str] = (
+    "doc_id-{doc_id}__chunk_set_id-{chunk_set_id}__embedding_model_id-{model_id}"
+)
 
 
 @dataclass
@@ -152,7 +186,7 @@ class DenseEmbeddingRetrieverSchema(RetrievalExpansionSchema):
     )  # type: ignore
 
 
-class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
+class DenseEmbeddingRetriever(UnitRetriever, ChunkVectorScorer):
     """Dense retriever that accepts any text embedding converter.
 
     The embedding component is specified in the schema and instantiated by
@@ -165,6 +199,9 @@ class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
     """
 
     SCHEMA = DenseEmbeddingRetrieverSchema
+    HONORS_TOP_K: ClassVar[bool] = True
+
+    PERSISTENCE_TYPE = DensePersistence
 
     #: ``top_k`` is applied to the search results at query time. The vector
     #: database stays in the signature, resolved through its own declaration: its
@@ -264,6 +301,351 @@ class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
         self.vector_database = vector_database
         self._indexed = False
         self._released = False
+        self._written_matrix_dirs: list[str] = []
+
+    # ── Persistence family (embedding matrices and the saved vector index) ─
+
+    @staticmethod
+    def matrix_dir_name(doc_id: int, content_key: str, embedding_model_id: int) -> str:
+        """Return the content-addressed folder name of one document's matrix.
+
+        Args:
+            doc_id: Owning document id.
+            content_key: Content hash of the document's chunks, independent of any
+                database id, so the same content resolves to the same folder across
+                sessions.
+            embedding_model_id: Embedding model identifier.
+
+        Returns:
+            ``doc_id-{doc_id}__content-{content_key}__embedding_model_id-{id}``.
+        """
+        return (
+            f"doc_id-{doc_id}__content-{content_key}__"
+            f"embedding_model_id-{embedding_model_id}"
+        )
+
+    @staticmethod
+    def matrix_path(matrix_dir: str) -> str:
+        """Return the embedding matrix file inside a document's matrix folder.
+
+        Args:
+            matrix_dir: The matrix folder of one document.
+
+        Returns:
+            The path of its ``embeddings.npy`` file.
+        """
+        return os.path.join(matrix_dir, EMBEDDINGS_FILENAME)
+
+    @classmethod
+    def find_cached(
+        cls,
+        db: "RetrieverDBService",
+        identity_params: Dict[str, Any],
+        chunk_set_id: int,
+    ) -> "RAGDenseRetriever | None":
+        """Return the stored dense row of this class for a configuration.
+
+        Args:
+            db: The retriever database service.
+            identity_params: The persistence signature of the configuration.
+            chunk_set_id: The chunk set the retriever was fitted on.
+
+        Returns:
+            The matching dense row, or ``None`` when it is not fitted.
+        """
+        return db.find_dense(cls.__name__, identity_params, chunk_set_id)
+
+    @classmethod
+    def load_cached(
+        cls,
+        service: "RetrieverSetupService",
+        identity_params: Dict[str, Any],
+        model_params: Dict[str, Any],
+    ) -> "RetrieverSetupResult | None":
+        """Rebuild this class's retriever on the embeddings of its stored row.
+
+        Args:
+            service: The setup service that owns the infrastructure.
+            identity_params: The persistence signature of the configuration.
+            model_params: Full configuration, used to build the live model.
+
+        Returns:
+            The initialized retriever with its bridge id, or ``None`` if the
+            configuration is not fitted yet.
+        """
+        record = cls.find_cached(
+            service.db_service, identity_params, service.chunk_set_id
+        )
+        if record is None:
+            return None
+        persistence = cls.persistence_for(
+            service, record.embedding_model_id, model_params
+        )
+        return service.restore_unit(cls, record, persistence, model_params)
+
+    @classmethod
+    def build_persistence(
+        cls,
+        service: "RetrieverSetupService",
+        params: Dict[str, Any],
+    ) -> DensePersistence:
+        """Return the persistence of a dense retriever built from *params*.
+
+        The embedding model is resolved through the database first, so its
+        record id keys every matrix folder.
+
+        Args:
+            service: The setup service that owns the infrastructure.
+            params: Raw configuration parameters, with ``embedding_model`` in
+                component-reference format.
+
+        Returns:
+            A DensePersistence with per-document matrix folders and the folder of
+            the vector index, when the vector database keeps one.
+
+        Raises:
+            RAGRetrieverMissingParameterError: If ``embedding_model`` is missing or
+                is not a component reference with its params.
+        """
+        embedding_model_id = cls._embedding_model_id(service, params)
+        return cls.persistence_for(service, embedding_model_id, params)
+
+    @classmethod
+    def _embedding_model_id(
+        cls, service: "RetrieverSetupService", params: Dict[str, Any]
+    ) -> int:
+        """Return the record id of the embedding model that *params* references.
+
+        Raises:
+            RAGRetrieverMissingParameterError: If the reference is malformed.
+        """
+        reference = params.get(EMBEDDING_MODEL_FIELD)
+        if not is_component_ref(reference) or not isinstance(
+            reference[PARAMS_KEY], dict
+        ):
+            raise RAGRetrieverMissingParameterError(
+                f"{cls.__name__} needs an '{EMBEDDING_MODEL_FIELD}' component "
+                f"reference with its params, got {reference!r}."
+            )
+        # Query-time/speed knobs (e.g. batch_size) must not key the embedding
+        # row, or changing them would re-embed every document.
+        identity_parameters = reference_signature(reference, service.registry)[
+            PARAMS_KEY
+        ]
+        record = service.db_service.find_or_create_embedding_model(
+            reference[COMPONENT_KEY],
+            identity_parameters,
+            commit=False,
+        )
+        return record.id
+
+    @classmethod
+    def persistence_for(
+        cls,
+        service: "RetrieverSetupService",
+        embedding_model_id: int,
+        params: Dict[str, Any],
+    ) -> DensePersistence:
+        """Return the persistence of the given embedding model over every document.
+
+        Each folder is addressed by the document's own content, so the same
+        document and embedding model reuse one matrix across sessions and
+        ``compute_missing_embeddings`` skips re-embedding it.
+
+        Args:
+            service: The setup service that owns the infrastructure.
+            embedding_model_id: FK to the embedding model record.
+            params: The retriever's configuration, whose ``vector_database``
+                reference decides where the vector index is saved.
+
+        Returns:
+            A DensePersistence over every document of the service's corpus.
+        """
+        matrix_dirs = {
+            doc_id: cls._matrix_dir_for(
+                service, doc_id, document_chunks, embedding_model_id
+            )
+            for doc_id, document_chunks in service.chunks.items()
+        }
+        return DensePersistence(
+            matrix_dirs=matrix_dirs,
+            embedding_model_id=embedding_model_id,
+            vector_index_dir=cls._vector_index_dir(service, embedding_model_id, params),
+        )
+
+    @classmethod
+    def _matrix_dir_for(
+        cls,
+        service: "RetrieverSetupService",
+        doc_id: int,
+        document_chunks: Dict[int, Chunk],
+        embedding_model_id: int,
+    ) -> str:
+        """Return the folder to read or write one document's matrix from.
+
+        A session indexed before the folders were addressed by content keeps
+        its matrices under the legacy name; while the content folder holds no
+        matrix yet, that folder is used instead, so the first answer after an
+        upgrade does not embed the documents again.
+        """
+        content_key = identity_token(
+            {
+                "corpus": build_corpus_content_hash({doc_id: document_chunks}),
+                "chunking": service.chunking_key,
+            }
+        )
+        content_dir = service.artifact_folder(
+            EMBEDDINGS_DIRNAME,
+            cls.matrix_dir_name(doc_id, content_key, embedding_model_id),
+        )
+        if os.path.isfile(cls.matrix_path(content_dir)):
+            return content_dir
+        legacy_dir = service.artifact_folder(
+            EMBEDDINGS_DIRNAME,
+            LEGACY_MATRIX_DIR_FORMAT.format(
+                doc_id=doc_id,
+                chunk_set_id=service.chunk_set_id,
+                model_id=embedding_model_id,
+            ),
+        )
+        if os.path.isfile(cls.matrix_path(legacy_dir)):
+            return legacy_dir
+        return content_dir
+
+    @classmethod
+    def _vector_index_dir(
+        cls,
+        service: "RetrieverSetupService",
+        embedding_model_id: int,
+        params: Dict[str, Any],
+    ) -> str | None:
+        """Return the folder that holds a dense retriever's saved vector index.
+
+        The index belongs to one retriever over one chunk set, so the folder is
+        named after the chunk set, the embedding model and the vector database's
+        persistence signature (its query-time knobs are left out, so tuning them
+        reuses the index). It is not shared between sessions: the rows of an
+        index are addressed by the chunk set's ordinals, and the folder goes with
+        the dense retriever row that records it.
+
+        Returns:
+            The absolute folder path, or ``None`` when the vector database does
+            not persist its index.
+
+        Raises:
+            KeyError: If ``params`` has no ``vector_database`` reference.
+            RAGComponentNotFoundError: If the vector database is not registered.
+        """
+        reference = params[VECTOR_DATABASE_FIELD]
+        database_class = resolve_component_class(
+            service.registry, reference[COMPONENT_KEY]
+        )
+        if not database_class.PERSISTS_INDEX:
+            return None
+        identity = identity_token(
+            {
+                "chunk_set_id": service.chunk_set_id,
+                "corpus": build_corpus_content_hash(service.chunks),
+                "chunking": service.chunking_key,
+                "embedding_model_id": embedding_model_id,
+                "vector_database": reference_signature(reference, service.registry),
+            }
+        )
+        return service.artifact_folder(
+            VECTOR_INDEXES_DIRNAME, f"{VECTOR_INDEX_DIR_PREFIX}{identity}"
+        )
+
+    @classmethod
+    def prepare_save(
+        cls,
+        service: "RetrieverSetupService",
+        model: UnitRetriever,
+    ) -> None:
+        """Record the embedding matrices that were computed but not yet stored.
+
+        A matrix already recorded for this chunk set is skipped, and a folder
+        without a matrix file is skipped too.
+
+        Args:
+            service: The setup service that owns the infrastructure.
+            model: The initialized dense retriever being saved.
+        """
+        persistence = model.persistence
+        for doc_id, matrix_dir in persistence.matrix_dirs.items():
+            path = cls.matrix_path(matrix_dir)
+            if not os.path.exists(path):
+                continue
+            if service.db_service.find_embedding_matrix(
+                doc_id, service.chunk_set_id, persistence.embedding_model_id
+            ):
+                continue
+            shape = list(np.load(path).shape)
+            service.db_service.save_embedding_matrix(
+                doc_id,
+                service.chunk_set_id,
+                persistence.embedding_model_id,
+                matrix_dir,
+                shape,
+                commit=False,
+            )
+
+    @classmethod
+    def save_rows(
+        cls,
+        service: "RetrieverSetupService",
+        model: UnitRetriever,
+        sorted_params: Dict[str, Any],
+        bridge_id: int,
+    ) -> None:
+        """Write this class's dense row, pointing at its embedding model and index.
+
+        Args:
+            service: The setup service that owns the infrastructure.
+            model: The initialized dense retriever being saved.
+            sorted_params: Deterministically sorted parameters, the cache key.
+            bridge_id: Primary key of the bridge record of *model*.
+        """
+        persistence = model.persistence
+        service.db_service.save_dense(
+            cls.__name__,
+            sorted_params,
+            bridge_id,
+            service.chunk_set_id,
+            persistence.embedding_model_id,
+            vector_index_folder=persistence.vector_index_dir,
+            commit=False,
+        )
+
+    @classmethod
+    def discard_unsaved(
+        cls,
+        service: "RetrieverSetupService",
+        model: "DenseEmbeddingRetriever",
+    ) -> None:
+        """Delete what a failed dense setup computed and no row records.
+
+        The vector index folder and the matrix folders this attempt wrote are
+        removed. No row records either of them, so nothing else would remove
+        them. Matrices that were already on disk are kept, since other sessions
+        may read them.
+
+        Args:
+            service: The setup service that owns the infrastructure.
+            model: The retriever whose persistence failed.
+        """
+        if model.persistence.vector_index_dir is not None:
+            service.delete_storage(model.persistence.vector_index_dir)
+        for matrix_dir in model.written_matrix_dirs:
+            service.delete_storage(matrix_dir)
+
+    @property
+    def written_matrix_dirs(self) -> tuple[str, ...]:
+        """The matrix folders this instance computed, not the ones it found.
+
+        A matrix folder that already held a matrix before this instance ran is
+        shared with other sessions and is never listed here.
+        """
+        return tuple(self._written_matrix_dirs)
 
     def init_model(self) -> None:
         """Embed missing chunks and build, or load, the vector index.
@@ -285,9 +667,8 @@ class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
         The call is idempotent and safe when the converter has no ``close``
         hook of its own.
         """
-        close_embedding = getattr(self.embedding_model, "close", None)
-        if callable(close_embedding):
-            close_embedding()
+        if isinstance(self.embedding_model, Closeable):
+            self.embedding_model.close()
         self.vector_database.close()
         self._released = self._released or self._indexed
         self._indexed = False
@@ -308,12 +689,12 @@ class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
         ``np.save`` writes to the open temporary file, so it does not append
         a second ``.npy`` suffix to the final name.
         """
-        for doc_id in sorted(self.chunks):
-            doc_chunks = self.chunks[doc_id]
+        for doc_id in sorted(self._require_chunks()):
+            doc_chunks = self._require_chunks()[doc_id]
             matrix_dir = self._persistence.matrix_dirs.get(doc_id)
             if matrix_dir is None or not doc_chunks:
                 continue
-            matrix_path = os.path.join(matrix_dir, EMBEDDINGS_FILENAME)
+            matrix_path = self.matrix_path(matrix_dir)
             if os.path.exists(matrix_path):
                 continue
             chunk_texts = [chunk.text for _, chunk in sorted(doc_chunks.items())]
@@ -321,14 +702,14 @@ class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
             os.makedirs(matrix_dir, exist_ok=True)
             with atomic_open(matrix_path, "wb") as f:
                 np.save(f, embeddings)
+            self._written_matrix_dirs.append(matrix_dir)
 
     def init_vector_index(self):
         """Fill the vector database with the persisted embeddings of every chunk.
 
-        Builds the ``chunk_id_to_doc_id`` (chunk id -> document id) and
-        ``_chunk_key_by_id`` (chunk id -> ``(document id, dict key)``) lookup
-        mappings, then either loads the database's saved index or builds it from
-        the per-document ``embeddings.npy`` matrices stacked in row order.
+        Builds the ``_chunk_key_by_id`` (chunk id -> ``(document id, dict key)``)
+        lookup mapping, then either loads the database's saved index or builds it
+        from the per-document ``embeddings.npy`` matrices stacked in row order.
 
         Chunks are keyed by their ordinal in the chunk set (``Chunk.id``),
         which is what composite retrievers (MMR reranker, sequential,
@@ -386,11 +767,10 @@ class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
             Embedding runs before indexing, so a missing matrix means the
             document's chunks would silently never be retrieved.
         """
-        self.chunk_id_to_doc_id: Dict[int, int] = {}
         self._chunk_key_by_id: Dict[int, Tuple[int, int]] = {}
         rows = _IndexRows()
-        for doc_id in sorted(self.chunks):
-            chunks = self.chunks[doc_id]
+        for doc_id in sorted(self._require_chunks()):
+            chunks = self._require_chunks()[doc_id]
             if not chunks:
                 continue
             matrix_dir = self._persistence.matrix_dirs.get(doc_id)
@@ -399,7 +779,7 @@ class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
                     f"Document {doc_id} has {len(chunks)} chunks but no embeddings "
                     "folder."
                 )
-            matrix_path = os.path.join(matrix_dir, EMBEDDINGS_FILENAME)
+            matrix_path = self.matrix_path(matrix_dir)
             if not os.path.exists(matrix_path):
                 raise RAGEmbeddingLoadError(
                     f"Document {doc_id} has {len(chunks)} chunks but {matrix_path} "
@@ -410,7 +790,6 @@ class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
             for chunk_key, chunk in sorted(chunks.items()):
                 rows.ids.append(chunk.id)
                 rows.keys.append((doc_id, chunk.document_position))
-                self.chunk_id_to_doc_id[chunk.id] = doc_id
                 self._chunk_key_by_id[chunk.id] = (doc_id, chunk_key)
         return rows
 
@@ -487,14 +866,15 @@ class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
         closed.
 
         Raises:
-            ValueError: If :meth:`init_vector_index` has never produced an index.
+            RAGRetrieverError: If :meth:`init_vector_index` has never produced an
+                index.
         """
         if self._indexed:
             return
         if self._released:
             self.init_vector_index()
         if not self._indexed:
-            raise ValueError("Vector index not initialized.")
+            raise RAGRetrieverError("Vector index not initialized.")
         self._released = False
 
     @property
@@ -506,9 +886,7 @@ class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
         """
         return self._top_k
 
-    def retrieve(
-        self, query: str, top_k: int | None = None
-    ) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Retrieve the top-k chunks by embedding similarity.
 
         Args:
@@ -523,7 +901,7 @@ class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
             node.
 
         Raises:
-            ValueError: If the vector index has not been initialised.
+            RAGRetrieverError: If the vector index has not been initialised.
         """
         self._check_infra()
         self._require_index()
@@ -532,9 +910,9 @@ class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
         results = []
         for chunk_id, _ in self.vector_database.search(query_embedding, k):
             doc_id, chunk_key = self._chunk_key_by_id[chunk_id]
-            results.append(self.chunks[doc_id][chunk_key])
-        results = self._apply_retrieval_expansion(results)
-        return results, retriever_trace(self, results)
+            results.append(self._require_chunks()[doc_id][chunk_key])
+        results = self._finalize_retrieval(results)
+        return RetrievalResult(results, self.build_trace_node(results))
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Score a set of chunk IDs against the query.
@@ -547,7 +925,7 @@ class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
             A list of ``(chunk_id, distance)`` tuples sorted by distance.
 
         Raises:
-            ValueError: If the vector index has not been initialised.
+            RAGRetrieverError: If the vector index has not been initialised.
         """
         self._check_infra()
         self._require_index()
@@ -564,7 +942,7 @@ class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
             A 2D numpy array of embedding vectors.
 
         Raises:
-            ValueError: If the vector index has not been initialised, or none
+            RAGRetrieverError: If the vector index has not been initialised, or none
                 of the chunk IDs are found.
         """
         self._require_index()

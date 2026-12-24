@@ -168,9 +168,13 @@ def _dense_leaf(
     return _Fitted(bridge_id=bridge_id, folder=folder, model_id=model_id)
 
 
-def _invalidate(db: Session, scenario: _TwoChunkSets, chunk_set_id: int) -> None:
+def _invalidate(
+    db: Session, scenario: _TwoChunkSets, chunk_set_id: int, client
+) -> None:
     """Invalidate one chunk set, leaving the commit to the caller."""
-    CleanupService(db, rag_path=scenario.rag)._invalidate_chunk_set(chunk_set_id)
+    CleanupService(
+        db, client.app.container["component_registry"], rag_path=scenario.rag
+    )._invalidate_chunk_set(chunk_set_id)
 
 
 def _assert_gone(db: Session, bridge_ids: list[int]) -> None:
@@ -233,13 +237,13 @@ def _nest(
 # ===================================================================
 
 
-def test_sparse_leaf_alone_is_released_after_commit(orm_db, tmp_path):
+def test_sparse_leaf_alone_is_released_after_commit(orm_db, tmp_path, client):
     """A lone sparse leaf goes with its folder, and the sibling root survives."""
     scenario = _two_chunk_sets(orm_db, tmp_path)
     leaf = _sparse_leaf(orm_db, scenario, scenario.doomed_set, "alone", LEAF_K1)
     orm_db.commit()
 
-    _invalidate(orm_db, scenario, scenario.doomed_set)
+    _invalidate(orm_db, scenario, scenario.doomed_set, client)
     assert leaf.folder.exists(), "folders must outlive the transaction"
     orm_db.commit()
 
@@ -250,13 +254,13 @@ def test_sparse_leaf_alone_is_released_after_commit(orm_db, tmp_path):
     _assert_sound(orm_db)
 
 
-def test_dense_leaf_alone_takes_its_matrix_and_model(orm_db, tmp_path):
+def test_dense_leaf_alone_takes_its_matrix_and_model(orm_db, tmp_path, client):
     """A lone dense leaf goes with its matrix folder and its embedding model."""
     scenario = _two_chunk_sets(orm_db, tmp_path)
     leaf = _dense_leaf(orm_db, scenario, scenario.doomed_set, "dense_alone")
     orm_db.commit()
 
-    _invalidate(orm_db, scenario, scenario.doomed_set)
+    _invalidate(orm_db, scenario, scenario.doomed_set, client)
     orm_db.commit()
 
     _assert_gone(orm_db, [leaf.bridge_id])
@@ -266,7 +270,7 @@ def test_dense_leaf_alone_takes_its_matrix_and_model(orm_db, tmp_path):
     _assert_sound(orm_db)
 
 
-def test_composite_over_leaves_is_released_with_them(orm_db, tmp_path):
+def test_composite_over_leaves_is_released_with_them(orm_db, tmp_path, client):
     """A composite over a sparse and a dense leaf goes with both of them."""
     scenario = _two_chunk_sets(orm_db, tmp_path)
     sparse = _sparse_leaf(orm_db, scenario, scenario.doomed_set, "over_sparse", LEAF_K1)
@@ -274,7 +278,7 @@ def test_composite_over_leaves_is_released_with_them(orm_db, tmp_path):
     top = _composite(orm_db, scenario.pipeline_id, [sparse.bridge_id, dense.bridge_id])
     orm_db.commit()
 
-    _invalidate(orm_db, scenario, scenario.doomed_set)
+    _invalidate(orm_db, scenario, scenario.doomed_set, client)
     orm_db.commit()
 
     _assert_gone(orm_db, [top, sparse.bridge_id, dense.bridge_id])
@@ -287,7 +291,7 @@ def test_composite_over_leaves_is_released_with_them(orm_db, tmp_path):
 
 @pytest.mark.parametrize("levels", [2, 3], ids=["two_levels", "three_levels"])
 def test_nested_composites_over_leaves_leave_no_composite_behind(
-    orm_db, tmp_path, levels
+    orm_db, tmp_path, levels, client
 ):
     """Every composite of a nested chain goes, whatever its depth."""
     scenario = _two_chunk_sets(orm_db, tmp_path)
@@ -304,7 +308,7 @@ def test_nested_composites_over_leaves_leave_no_composite_behind(
     )
     orm_db.commit()
 
-    _invalidate(orm_db, scenario, scenario.doomed_set)
+    _invalidate(orm_db, scenario, scenario.doomed_set, client)
     orm_db.commit()
 
     doomed = composites + wrapping_leaves + [sparse.bridge_id, dense.bridge_id]
@@ -314,7 +318,7 @@ def test_nested_composites_over_leaves_leave_no_composite_behind(
     _assert_sound(orm_db)
 
 
-def test_a_leaf_shared_with_a_surviving_tree_is_kept(orm_db, tmp_path):
+def test_a_leaf_shared_with_a_surviving_tree_is_kept(orm_db, tmp_path, client):
     """A live-set leaf that a live composite also uses survives the invalidation."""
     scenario = _two_chunk_sets(orm_db, tmp_path)
     shared = _sparse_leaf(orm_db, scenario, scenario.live_set, "shared", SHARED_K1)
@@ -327,7 +331,7 @@ def test_a_leaf_shared_with_a_surviving_tree_is_kept(orm_db, tmp_path):
     live_top = _composite(orm_db, scenario.pipeline_id, [shared.bridge_id])
     orm_db.commit()
 
-    _invalidate(orm_db, scenario, scenario.doomed_set)
+    _invalidate(orm_db, scenario, scenario.doomed_set, client)
     orm_db.commit()
 
     _assert_gone(orm_db, [stale_top, doomed.bridge_id])
@@ -349,7 +353,9 @@ def test_a_leaf_shared_with_a_surviving_tree_is_kept(orm_db, tmp_path):
 
 
 @pytest.mark.parametrize("levels", [2, 3], ids=["two_levels", "three_levels"])
-def test_post_index_release_removes_nested_stale_composites(orm_db, tmp_path, levels):
+def test_post_index_release_removes_nested_stale_composites(
+    orm_db, tmp_path, levels, client
+):
     """Stale composites nested over stale leaves go; the live tree keeps its leaves."""
     session = _insert_rag_session(orm_db, f"nested_post_{uuid.uuid4().hex[:6]}")
     document = _insert_data_document(
@@ -367,7 +373,7 @@ def test_post_index_release_removes_nested_stale_composites(orm_db, tmp_path, le
         )
     orm_db.commit()
 
-    _cleanup(orm_db, index)
+    _cleanup(orm_db, index, client)
 
     _assert_gone(orm_db, stale + [index.stale_sparse_id, index.stale_dense_id])
     assert not index.stale_sparse_folder.exists()
@@ -385,11 +391,18 @@ def test_post_index_release_removes_nested_stale_composites(orm_db, tmp_path, le
 
 
 def _composite_params(child_k1: float) -> dict[str, Any]:
-    """Parameters of a round-robin composite over one BM25 child."""
+    """Parameters of a round-robin composite over two identical BM25 children.
+
+    The composite schema requires at least two children; identical children
+    share one bridge, so the tree still holds a single child bridge.
+    """
     child = {**bm25_retriever_params(), "k1": child_k1}
     return {
         "merge_strategy": "round_robin",
-        "children": [{"component": SPARSE_CLASS, "params": child}],
+        "children": [
+            {"component": SPARSE_CLASS, "params": child},
+            {"component": SPARSE_CLASS, "params": dict(child)},
+        ],
     }
 
 
@@ -453,7 +466,9 @@ def test_changing_a_child_creates_a_new_composite_root(orm_db, client, tmp_path)
 # ===================================================================
 
 
-def test_tree_walk_lists_a_shared_child_once_and_survives_a_cycle(orm_db, tmp_path):
+def test_tree_walk_lists_a_shared_child_once_and_survives_a_cycle(
+    orm_db, tmp_path, client
+):
     """A shared child is listed once; a cycle or a dangling link ends the walk."""
     scenario = _two_chunk_sets(orm_db, tmp_path)
     shared = _sparse_leaf(orm_db, scenario, scenario.live_set, "walk", SHARED_K1)
@@ -468,7 +483,9 @@ def test_tree_walk_lists_a_shared_child_once_and_survives_a_cycle(orm_db, tmp_pa
     )
     orm_db.commit()
 
-    order = CleanupService(orm_db, rag_path=scenario.rag)._tree_order([top])
+    order = CleanupService(
+        orm_db, client.app.container["component_registry"], rag_path=scenario.rag
+    )._tree_order([top])
 
     assert order == [top, left, shared.bridge_id, right, MISSING_BRIDGE_ID]
 
@@ -581,7 +598,7 @@ def test_unit_cascade_keeps_a_child_of_a_surviving_composite(orm_db, client, tmp
     _assert_sound(orm_db)
 
 
-def test_invalidation_releases_a_leaf_behind_a_rootless_cycle(orm_db, tmp_path):
+def test_invalidation_releases_a_leaf_behind_a_rootless_cycle(orm_db, tmp_path, client):
     """A leaf that no root reaches is still released with its chunk set."""
     scenario = _two_chunk_sets(orm_db, tmp_path)
     other = _insert_rag_session(orm_db, f"cycle_{uuid.uuid4().hex[:8]}")
@@ -595,7 +612,7 @@ def test_invalidation_releases_a_leaf_behind_a_rootless_cycle(orm_db, tmp_path):
     orm_db.add(RAGRetrieverChild(parent_id=first, child_id=second, child_order=1))
     orm_db.commit()
 
-    _invalidate(orm_db, scenario, scenario.doomed_set)
+    _invalidate(orm_db, scenario, scenario.doomed_set, client)
     orm_db.commit()
 
     _assert_gone(orm_db, [leaf_bridge])
@@ -605,7 +622,9 @@ def test_invalidation_releases_a_leaf_behind_a_rootless_cycle(orm_db, tmp_path):
     _assert_sound(orm_db)
 
 
-def test_a_bridge_with_a_sparse_and_a_dense_detail_releases_both(orm_db, tmp_path):
+def test_a_bridge_with_a_sparse_and_a_dense_detail_releases_both(
+    orm_db, tmp_path, client
+):
     """Both details of one bridge go with it, and no detail is left dangling."""
     scenario = _two_chunk_sets(orm_db, tmp_path)
     folder = scenario.rag / SPARSE_DIR / "both"
@@ -626,7 +645,7 @@ def test_a_bridge_with_a_sparse_and_a_dense_detail_releases_both(orm_db, tmp_pat
     orm_db.commit()
     dense_id = dense.id
 
-    _invalidate(orm_db, scenario, scenario.doomed_set)
+    _invalidate(orm_db, scenario, scenario.doomed_set, client)
     orm_db.commit()
 
     _assert_gone(orm_db, [bridge_id])

@@ -8,6 +8,7 @@ from DashAI.back.core.schema_fields import (
     float_field,
     int_field,
     none_type,
+    schema_field,
     search_space,
 )
 from DashAI.back.core.utils import MultilingualString
@@ -28,7 +29,7 @@ class HistGradientBoostingClassifierSchema(BaseSchema):
     """
 
     learning_rate: search_space(
-        float_field(ge=0.0),
+        float_field(gt=0.0),
         fixed=0.1,
         low=0.1,
         high=1,
@@ -63,7 +64,7 @@ class HistGradientBoostingClassifierSchema(BaseSchema):
         ),
     )  # type: ignore
     max_iter: search_space(
-        int_field(ge=0),
+        int_field(ge=1),
         fixed=100,
         low=100,
         high=250,
@@ -95,8 +96,8 @@ class HistGradientBoostingClassifierSchema(BaseSchema):
         ),
     )  # type: ignore
     max_depth: search_space(
-        int_field(ge=0),
-        fixed=1,
+        none_type(int_field(ge=1)),
+        fixed=None,
         low=1,
         high=10,
         description=MultilingualString(
@@ -253,6 +254,42 @@ class HistGradientBoostingClassifierSchema(BaseSchema):
             pt="Peso da classe",
             de="Klassengewicht",
             zh="类别权重",
+        ),
+    )  # type: ignore
+    random_state: schema_field(
+        none_type(int_field(ge=0)),
+        placeholder=None,
+        description=MultilingualString(
+            en=(
+                "The seed of the pseudorandom number generator. Enter a whole number "
+                "for reproducible output; when not specified, no fixed seed is set."
+            ),
+            es=(
+                "La semilla del generador de números pseudoaleatorios. Indique un "
+                "número entero para obtener resultados reproducibles; si no se indica, "
+                "no se fija ninguna semilla."
+            ),
+            pt=(
+                "A semente do gerador de números pseudoaleatórios. Indique um número "
+                "inteiro para obter resultados reproduzíveis; se não for indicado, "
+                "nenhuma semente fixa é definida."
+            ),
+            de=(
+                "Der Startwert des Pseudozufallszahlengenerators. Geben Sie eine ganze "
+                "Zahl für reproduzierbare Ausgaben an; wenn nicht angegeben, wird kein "
+                "fester Startwert gesetzt."
+            ),
+            zh=(
+                "伪随机数生成器的种子。输入整数以获得可复现的输出；"
+                "未指定时不设置固定种子。"
+            ),
+        ),
+        alias=MultilingualString(
+            en="Random state",
+            es="Estado aleatorio",
+            pt="Estado aleatório",
+            de="Zufallszustand",
+            zh="随机状态",
         ),
     )  # type: ignore
 

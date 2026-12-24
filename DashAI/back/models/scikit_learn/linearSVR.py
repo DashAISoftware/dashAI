@@ -55,7 +55,7 @@ class LinearSVRSchema(BaseSchema):
     )  # type: ignore
 
     tol: search_space(
-        float_field(ge=0.0),
+        float_field(gt=0.0),
         fixed=0.0001,
         low=1e-05,
         high=0.1,

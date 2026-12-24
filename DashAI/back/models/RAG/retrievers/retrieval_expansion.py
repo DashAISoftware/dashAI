@@ -1,28 +1,26 @@
 """Shared retrieve-then-expand options for every retriever schema.
 
 Retrieval returns isolated chunks, so an answer that spans a chunk boundary
-loses part of its context. Retrieve-then-expand keeps the retrieval (and, in a
-composite, the re-ranking) untouched and widens only the retriever's **final**
-output: each retrieved chunk is replaced by a window of
-``expand_window`` consecutive chunks around it, and overlapping windows are
-merged into one concatenated unit.
+loses part of its context. Retrieve-then-expand keeps the retrieval untouched
+and widens only the **output** of each retriever layer: each returned chunk is
+replaced by a window of ``expand_window`` consecutive chunks around it, and
+overlapping windows are merged into one concatenated unit.
 
 The options live in this module instead of in each retriever so the semantics,
 the defaults and the user-facing labels stay identical across all retrievers.
 """
 
-from typing import Any, Dict, Final, List, Tuple
+from typing import Any, Dict, Final, Tuple
 
-from pydantic import field_validator
+from pydantic import ConfigDict, StrictBool
 
 from DashAI.back.core.schema_fields import (
     BaseSchema,
-    bool_field,
     int_field,
     schema_field,
 )
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.models.RAG.documents.chunk import Chunk
+from DashAI.back.models.RAG.component_references import ParamsRecurse, map_params
 
 #: Schema param name of the retrieve-then-expand switch.
 ENABLE_FIELD: Final[str] = "enable_retrieve_then_expand"
@@ -62,19 +60,15 @@ def _strip_ignored_keys(value: Any, ignored_keys: Tuple[str, ...]) -> Any:
     Any
         A deep-enough copy without the ignored keys.
     """
-    if isinstance(value, dict):
-        stripped: Dict[str, Any] = {}
-        for key, item in value.items():
-            if key in ignored_keys:
-                continue
-            stripped[key] = _strip_ignored_keys(item, ignored_keys)
-        return stripped
-    if isinstance(value, list):
-        stripped_list: List[Any] = []
-        for item in value:
-            stripped_list.append(_strip_ignored_keys(item, ignored_keys))
-        return stripped_list
-    return value
+
+    def on_mapping(mapping: Dict[str, Any], recurse: ParamsRecurse) -> Dict[str, Any]:
+        return {
+            key: recurse(item)
+            for key, item in mapping.items()
+            if key not in ignored_keys
+        }
+
+    return map_params(value, on_mapping=on_mapping)
 
 
 def strip_expansion_options(params: Dict[str, Any]) -> Dict[str, Any]:
@@ -101,52 +95,6 @@ def strip_expansion_options(params: Dict[str, Any]) -> Dict[str, Any]:
     return _strip_ignored_keys(params, (ENABLE_FIELD, WINDOW_FIELD))
 
 
-def expansion_span(chunk: Chunk) -> int:
-    """Return how many document positions *chunk* covers.
-
-    Parameters
-    ----------
-    chunk : Chunk
-        Retrieved chunk, possibly expanded.
-
-    Returns
-    -------
-    int
-        The number of covered positions, or ``1`` for a stored chunk.
-    """
-    covered: Tuple[int, ...] | None = getattr(chunk, "source_positions", None)
-    if not covered:
-        return 1
-    return max(covered) - min(covered) + 1
-
-
-def prefer_wider_chunk(current: Chunk, candidate: Chunk) -> Chunk:
-    """Return the chunk covering more document positions.
-
-    Two chunks sharing ``(document_id, document_position)`` are the same
-    retrieval slot seen twice. When one of them is an expanded unit it covers
-    more than that anchor position, so keeping the wider one preserves the
-    context the narrower one would drop. A tie keeps the first chunk, which
-    preserves the existing first-wins ordering.
-
-    Parameters
-    ----------
-    current : Chunk
-        Chunk already placed in the merged result.
-    candidate : Chunk
-        Later chunk with the same ``(document_id, document_position)`` key.
-
-    Returns
-    -------
-    Chunk
-        *current* when it covers at least as many positions as *candidate*,
-        otherwise *candidate*.
-    """
-    if expansion_span(candidate) > expansion_span(current):
-        return candidate
-    return current
-
-
 class RetrievalExpansionSchema(BaseSchema):
     """Schema mixin adding the shared retrieve-then-expand options.
 
@@ -160,10 +108,16 @@ class RetrievalExpansionSchema(BaseSchema):
             clamped to the document bounds, and overlapping windows are merged
             into a single unit. Bounded by ``[1, MAX_EXPAND_WINDOW]`` so one
             window cannot inflate the prompt without limit.
+
+    Every retriever schema inherits this class, so the ``extra="forbid"``
+    configuration below applies to all of them: a parameter the schema does not
+    declare is a configuration error, never silently dropped.
     """
 
+    model_config = ConfigDict(extra="forbid")
+
     enable_retrieve_then_expand: schema_field(
-        bool_field(),
+        StrictBool,
         placeholder=DEFAULT_ENABLE_RETRIEVE_THEN_EXPAND,
         description=MultilingualString(
             en="Widen each retrieved chunk with its neighbouring chunks before"
@@ -186,7 +140,7 @@ class RetrievalExpansionSchema(BaseSchema):
     ) = DEFAULT_ENABLE_RETRIEVE_THEN_EXPAND  # type: ignore
 
     expand_window: schema_field(
-        int_field(ge=1, le=MAX_EXPAND_WINDOW),
+        int_field(ge=1, le=MAX_EXPAND_WINDOW, strict=True),
         placeholder=DEFAULT_EXPAND_WINDOW,
         description=MultilingualString(
             en="Total number of chunks in the expanded window, the retrieved"
@@ -221,72 +175,3 @@ class RetrievalExpansionSchema(BaseSchema):
             zh="扩展窗口",
         ),
     ) = DEFAULT_EXPAND_WINDOW  # type: ignore
-
-    @field_validator(ENABLE_FIELD, mode="before")
-    @classmethod
-    def _reject_non_boolean_flag(cls, value: Any) -> Any:
-        """Reject a non-boolean switch instead of coercing it.
-
-        Pydantic would accept ``"false"``, ``0`` or ``None`` and silently turn
-        the feature off; the retriever constructor rejects those values, so the
-        schema has to reject them too or a stored configuration would validate
-        and then fail at construction.
-
-        Parameters
-        ----------
-        value : Any
-            Raw field value.
-
-        Returns
-        -------
-        Any
-            The unchanged value when it is a real ``bool``.
-
-        Raises
-        ------
-        ValueError
-            If the value is not a real ``bool``.
-        """
-        if not isinstance(value, bool):
-            raise ValueError(
-                f"“Retrieve then expand” must be a boolean, got "
-                f"{type(value).__name__} {value!r}."
-            )
-        return value
-
-    @field_validator(WINDOW_FIELD, mode="before")
-    @classmethod
-    def _reject_invalid_window(cls, value: Any) -> Any:
-        """Reject a non-integer or out-of-range window instead of coercing it.
-
-        ``True`` would otherwise become ``1``, ``3.0`` would be truncated and
-        ``"3"`` parsed; the constructor rejects all of them, and the upper
-        bound keeps a window from inflating the prompt without limit.
-
-        Parameters
-        ----------
-        value : Any
-            Raw field value.
-
-        Returns
-        -------
-        Any
-            The unchanged value when it is a real ``int`` within bounds.
-
-        Raises
-        ------
-        ValueError
-            If the value is not a real ``int`` or lies outside
-            ``[1, MAX_EXPAND_WINDOW]``.
-        """
-        if isinstance(value, bool) or not isinstance(value, int):
-            raise ValueError(
-                f"“Expansion window” must be an integer, got "
-                f"{type(value).__name__} {value!r}."
-            )
-        if value < 1 or value > MAX_EXPAND_WINDOW:
-            raise ValueError(
-                f"“Expansion window” must be between 1 and {MAX_EXPAND_WINDOW}, "
-                f"got {value}."
-            )
-        return value

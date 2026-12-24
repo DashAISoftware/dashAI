@@ -52,7 +52,7 @@ def _add_chat_history(db, session_id: int) -> int:
     return process.id
 
 
-def test_delete_a_session_with_chat_history(orm_db, tmp_path):
+def test_delete_a_session_with_chat_history(orm_db, tmp_path, client):
     session = _insert_rag_session(orm_db, "with-chat")
     session_id = session.id
     document = _insert_data_document(orm_db, tmp_path, "chat.txt", ["hello"])
@@ -61,7 +61,12 @@ def test_delete_a_session_with_chat_history(orm_db, tmp_path):
     orm_db.commit()
     chunk_set_id = _own_chunk_set(orm_db, session_id)
 
-    assert SessionDocumentService(orm_db).delete_session(session_id) is True
+    assert (
+        SessionDocumentService(
+            orm_db, component_registry=client.app.container["component_registry"]
+        ).delete_session(session_id)
+        is True
+    )
 
     assert orm_db.get(GenerativeSession, session_id) is None
     assert orm_db.get(GenerativeProcess, process_id) is None
@@ -95,7 +100,7 @@ def _bind_prompt(db, session_id: int, slot_path: str, template: str) -> int:
     return prompt.id
 
 
-def test_delete_a_session_removes_its_prompt_bindings(orm_db):
+def test_delete_a_session_removes_its_prompt_bindings(orm_db, client):
     """A deleted session leaves no rag_session_prompt row behind.
 
     SQLite runs with foreign keys disabled, so the model's ondelete=CASCADE
@@ -117,7 +122,12 @@ def test_delete_a_session_removes_its_prompt_bindings(orm_db):
         == 1
     )
 
-    assert SessionDocumentService(orm_db).delete_session(session_id) is True
+    assert (
+        SessionDocumentService(
+            orm_db, component_registry=client.app.container["component_registry"]
+        ).delete_session(session_id)
+        is True
+    )
 
     assert orm_db.get(GenerativeSession, session_id) is None
     assert (
@@ -128,13 +138,15 @@ def test_delete_a_session_removes_its_prompt_bindings(orm_db):
     )
 
 
-def test_delete_without_commit_can_be_rolled_back(orm_db, tmp_path):
+def test_delete_without_commit_can_be_rolled_back(orm_db, tmp_path, client):
     session = _insert_rag_session(orm_db, "rollback")
     session_id = session.id
     _insert_data_document(orm_db, tmp_path, "rollback.txt", ["hello"])
     chunk_set_id = _own_chunk_set(orm_db, session_id)
 
-    SessionDocumentService(orm_db).delete_session(session_id, commit=False)
+    SessionDocumentService(
+        orm_db, component_registry=client.app.container["component_registry"]
+    ).delete_session(session_id, commit=False)
     orm_db.rollback()
 
     assert orm_db.get(GenerativeSession, session_id) is not None

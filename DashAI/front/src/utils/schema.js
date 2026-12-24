@@ -1,5 +1,4 @@
 import * as Yup from "yup";
-import { t } from "i18next";
 import { getComponents } from "../api/component";
 import i18n from "./i18n";
 import { withRules } from "./ruleEngine";
@@ -22,6 +21,15 @@ import {
  * keeps them.
  */
 export const SCHEMA_RULES = Symbol.for("dashai.schemaRules");
+
+export const fieldTitle = (title, key) => {
+  if (title) return title;
+  return String(key ?? "")
+    .split(".")
+    .pop()
+    .replace(/_/g, " ")
+    .replace(/\w/g, (letter) => letter.toUpperCase());
+};
 
 /**
  * Read the cross-field rules off a formatted schema.
@@ -229,7 +237,7 @@ const generateField = (subSchema) => {
 
       categorical = categorical.test(
         "choices-validation",
-        () => t("configurableObject:atLeastTwoOptions"),
+        () => i18n.t("configurableObject:atLeastTwoOptions"),
         function (value) {
           if (!value?.optimize) return true;
           const choices = value.choices ?? [];
@@ -296,7 +304,7 @@ const generateField = (subSchema) => {
       })
       .test(
         "bounds-validation",
-        () => t("configurableObject:error.lowerAboveUpper"),
+        () => i18n.t("configurableObject:error.lowerAboveUpper"),
         function (value) {
           if (!value) return true;
           const { lower_bound, upper_bound } = value;
@@ -398,6 +406,12 @@ export const minValueMessage = ({ path, min }) =>
 export const maxValueMessage = ({ path, max }) =>
   i18n.t("configurableObject:error.maxValue", { field: path, limit: max });
 
+export const greaterThanMessage = ({ path, more }) =>
+  i18n.t("configurableObject:mustBeGreaterThan", { field: path, limit: more });
+
+export const lessThanMessage = ({ path, less }) =>
+  i18n.t("configurableObject:mustBeLessThan", { field: path, limit: less });
+
 const oneOfMessage = ({ path, resolved }) =>
   i18n.t("configurableObject:error.oneOf", {
     field: path,
@@ -448,17 +462,10 @@ const applyMinMax = (
     validator = validator.max(maximum, maxValueMessage);
   }
   if (exclusiveMinimum !== undefined) {
-    validator = validator.moreThan(exclusiveMinimum, ({ path, more }) =>
-      i18n.t("configurableObject:mustBeGreaterThan", {
-        field: path,
-        limit: more,
-      }),
-    );
+    validator = validator.moreThan(exclusiveMinimum, greaterThanMessage);
   }
   if (exclusiveMaximum !== undefined) {
-    validator = validator.lessThan(exclusiveMaximum, ({ path, less }) =>
-      i18n.t("configurableObject:mustBeLessThan", { field: path, limit: less }),
-    );
+    validator = validator.lessThan(exclusiveMaximum, lessThanMessage);
   }
   return validator;
 };

@@ -326,6 +326,17 @@ control of that instance: its datasets, models and stored credentials.
 
       $ DASHAI_ALLOWED_HOSTS=localhost,dashai.example.org docker compose -f docker-compose.demo.yml up
 
+* **Proxies that change the** ``Host`` **header:** dashAI only accepts changes
+  from its own pages, so it compares the address in the browser with the
+  ``Host`` header it receives. If the proxy does not keep that header, the app
+  opens but nothing can be saved (error ``403``) and live charts stay empty.
+  Make the proxy keep the header (``proxy_set_header Host $http_host;`` in
+  nginx), or add the public address to ``CORS_ALLOWED_ORIGINS``:
+
+  .. code:: bash
+
+      $ docker run -p 8000:8000 -e ALLOWED_HOSTS=localhost,dashai.example.org -e CORS_ALLOWED_ORIGINS=https://dashai.example.org dashai
+
 * **Calling the API from scripts:** every API request must carry a secret that
   dashAI generates on each launch. Browsers get it automatically in a cookie
   when they open the app, so nothing changes for people using the interface.
@@ -338,6 +349,26 @@ control of that instance: its datasets, models and stored credentials.
       $ curl -H "Authorization: Bearer change-me" http://localhost:8000/api/v1/dataset/
 
   Treat ``API_TOKEN`` like a password: anyone who has it can use the API.
+
+* **Stored credentials:** Hugging Face, Kaggle and GitHub tokens are stored
+  encrypted. The desktop app keeps the encryption key in the system keyring
+  (macOS Keychain, Windows Credential Manager or Secret Service on Linux), not
+  in the data folder. A container has no keyring, so the key falls back to a
+  file in the data folder; to keep it out of that folder, pass your own key
+  in ``DASHAI_CREDENTIALS_SECRET``:
+
+  .. code:: bash
+
+      $ python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+      $ docker run -p 127.0.0.1:8000:8000 -e DASHAI_CREDENTIALS_SECRET=<generated key> dashai
+
+  Keep that key like a password, and keep it the same across restarts: stored
+  tokens can only be read with the key that encrypted them. For the same
+  reason, after copying the data folder to another computer dashAI asks for
+  the tokens again. Moving or renaming the folder on the same computer keeps
+  them: the keyring entry follows an id file kept in the folder. If the
+  keyring is locked or missing when dashAI starts, the stored tokens show as
+  not configured until a launch finds it again.
 
 
 Test datasets

@@ -5,7 +5,9 @@ import {
   applyMultipleOf,
   getAnyOfValidator,
   getValidator,
+  greaterThanMessage,
   integerMessage,
+  lessThanMessage,
   maxValueMessage,
   minValueMessage,
   requiredMessage,
@@ -20,19 +22,18 @@ const minLengthMessage = ({ path, min }: { path: string; min: number }) =>
 const maxLengthMessage = ({ path, max }: { path: string; max: number }) =>
   i18n.t("configurableObject:error.maxLength", { field: path, limit: max });
 
-const greaterThanMessage = ({ path, more }: { path: string; more: number }) =>
-  i18n.t("configurableObject:mustBeGreaterThan", { field: path, limit: more });
+export interface NamedComponent {
+  name?: string | null;
+  display_name?: string | null;
+}
 
-const lessThanMessage = ({ path, less }: { path: string; less: number }) =>
-  i18n.t("configurableObject:mustBeLessThan", { field: path, limit: less });
-
-/**
- * Strips trailing "Task" and "Generation" suffixes from a task name
- * to produce a human-readable base used for auto-naming sessions.
- */
-export function formatTaskNameForSession(taskName: string): string {
-  if (!taskName) return "";
-  return taskName.replace(/Task$/, "").replace(/Generation$/, "");
+export function componentLabel(
+  component?: NamedComponent | null,
+  fallback = "",
+): string {
+  const display = component?.display_name?.trim();
+  if (display) return display;
+  return component?.name?.trim() || fallback;
 }
 
 export type SchemaProperty = {

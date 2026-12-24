@@ -17,10 +17,14 @@ from DashAI.back.dependencies.database.models import (
     Run,
 )
 from DashAI.back.job.predict_job import run_manual_prediction
+from DashAI.back.job.prediction_availability import prediction_availability
 from DashAI.back.models.forecasting.single_series_forecasting_model import (
     used_exogenous,
 )
-from DashAI.back.splitters.splits_payload import predictable_splits
+from DashAI.back.splitters.splits_payload import (
+    makes_no_partitions,
+    predictable_splits,
+)
 from DashAI.back.tasks.session_roles import session_io, session_raw_columns
 
 if TYPE_CHECKING:
@@ -122,6 +126,18 @@ async def create_prediction(
         if params.dataset_id is not None and used_exogenous(run):
             future = db.get(Dataset, params.dataset_id)
             future_rows = getattr(future, "total_rows", None)
+        # Refused before the row exists: a prediction the run cannot make
+        # would otherwise be created only for its job to fail.
+        if task is not None:
+            availability = prediction_availability(
+                run, model_session, component_registry
+            )
+            if not availability.available:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail=availability.detail,
+                )
+        _check_partition(params, model_session, component_registry)
         unevaluated_steps = _check_prediction_mode(
             params, run, model_session, task, future_rows
         )
@@ -141,6 +157,30 @@ async def create_prediction(
             prediction.unevaluated_steps = unevaluated_steps
             prediction.evaluated_horizon = _evaluated_horizon(run, task)
         return prediction
+
+
+def _check_partition(params, model_session, component_registry) -> None:
+    """Refuse a partition to a run whose strategy makes none.
+
+    A run of a strategy that fits on the whole dataset predicts on all of its
+    rows: ``None`` or ``"all"``. Any other name is refused here rather than
+    read against a splitter the session never had.
+
+    Raises
+    ------
+    HTTPException
+        422 for a named partition of such a run.
+    """
+    if params.split in (None, "all"):
+        return
+    if makes_no_partitions(model_session.evaluation_strategy, component_registry):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=(
+                f"{model_session.evaluation_strategy} fits on the whole dataset "
+                "and makes no partitions: predict on all of its rows."
+            ),
+        )
 
 
 def _check_prediction_mode(params, run, model_session, task, future_rows=None) -> int:
@@ -365,6 +405,8 @@ async def get_prediction_splits(
         session_splits = model_session.splits
         split_indexes = run.split_indexes
         training_dataset_id = model_session.dataset_id
+        training_dataset = db.get(Dataset, training_dataset_id)
+        training_rows = getattr(training_dataset, "total_rows", None)
         task_name = model_session.task_name
         evaluation_strategy = model_session.evaluation_strategy
         task = (
@@ -380,13 +422,18 @@ async def get_prediction_splits(
         )
 
     try:
-        splits = predictable_splits(
-            session_splits,
-            split_indexes,
-            component_registry,
-            task_name=task_name,
-            evaluation_strategy=evaluation_strategy,
-        )
+        if makes_no_partitions(evaluation_strategy, component_registry):
+            # The whole dataset is the only set of rows such a run has; its
+            # empty splits payload is not a splitter's to describe.
+            splits = [{"name": "all", "rows": training_rows}]
+        else:
+            splits = predictable_splits(
+                session_splits,
+                split_indexes,
+                component_registry,
+                task_name=task_name,
+                evaluation_strategy=evaluation_strategy,
+            )
     except ValueError as e:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e)

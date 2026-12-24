@@ -642,25 +642,25 @@ _TOP_P_DESCRIPTION = _with_vendor_note(
     {
         "en": (
             "Nucleus sampling: each token is chosen only among the most likely "
-            "tokens whose probabilities add up to this value (range 0.0至1.0). "
+            "tokens whose probabilities add up to this value (range 0.0 to 1.0). "
             "Lower values give more focused answers; 1.0 disables the filter."
         ),
         "es": (
             "Muestreo de núcleo: cada token se elige solo entre los tokens más "
-            "probables cuyas probabilidades suman este valor (rango 0.0至1.0). "
+            "probables cuyas probabilidades suman este valor (rango 0.0 a 1.0). "
             "Valores más bajos dan respuestas más enfocadas; 1.0 desactiva el "
             "filtro."
         ),
         "pt": (
             "Amostragem de núcleo: cada token é escolhido apenas entre os tokens "
             "mais prováveis cujas probabilidades somam este valor (intervalo "
-            "0.0至1.0). Valores menores dão respostas mais focadas; 1.0 desativa o "
+            "0.0 a 1.0). Valores menores dão respostas mais focadas; 1.0 desativa o "
             "filtro."
         ),
         "de": (
             "Nucleus Sampling: Jeder Token wird nur aus den wahrscheinlichsten "
             "Token gewählt, deren Wahrscheinlichkeiten zusammen diesen Wert "
-            "ergeben (0.0至1.0). Niedrigere Werte geben fokussiertere Antworten; "
+            "ergeben (0.0 bis 1.0). Niedrigere Werte geben fokussiertere Antworten; "
             "1.0 deaktiviert den Filter."
         ),
         "zh": (
@@ -791,28 +791,28 @@ _PRESENCE_PENALTY_DESCRIPTION = _with_vendor_note(
     {
         "en": (
             "Penalizes every token that already appeared in the output by the same "
-            "amount, however often it appeared (range 0.0至2.0). At 0.0 there is "
+            "amount, however often it appeared (range 0.0 to 2.0). At 0.0 there is "
             "no penalty. Qwen suggests raising it up to 1.5 when a model repeats "
             "itself endlessly; high values can mix languages or make the model "
             "avoid exact names and figures."
         ),
         "es": (
             "Penaliza por igual todo token que ya apareció en la salida, sin "
-            "importar cuántas veces (rango 0.0至2.0). En 0.0 no hay penalización. "
+            "importar cuántas veces (rango 0.0 a 2.0). En 0.0 no hay penalización. "
             "Qwen sugiere subirla hasta 1.5 cuando un modelo se repite sin fin; "
             "valores altos pueden mezclar idiomas o hacer que el modelo evite "
             "nombres y cifras exactos."
         ),
         "pt": (
             "Penaliza igualmente todo token que já apareceu na saída, não importa "
-            "quantas vezes (intervalo 0.0至2.0). Em 0.0 não há penalização. A Qwen "
+            "quantas vezes (intervalo 0.0 a 2.0). Em 0.0 não há penalização. A Qwen "
             "sugere aumentá-la até 1.5 quando um modelo se repete sem parar; "
             "valores altos podem misturar idiomas ou fazer o modelo evitar nomes "
             "e números exatos."
         ),
         "de": (
             "Bestraft jeden Token, der bereits in der Ausgabe vorkam, gleich "
-            "stark, egal wie oft (0.0至2.0). Bei 0.0 gibt es keine Strafe. Qwen "
+            "stark, egal wie oft (0.0 bis 2.0). Bei 0.0 gibt es keine Strafe. Qwen "
             "empfiehlt bis zu 1.5, wenn sich ein Modell endlos wiederholt; hohe "
             "Werte können Sprachen mischen oder exakte Namen und Zahlen meiden."
         ),
@@ -1342,7 +1342,7 @@ class GGUFTextGenerationModel(HFDownloadableMixin, TextToTextGenerationTaskModel
             return
         if model.chat_handler is not None:
             raise RuntimeError(
-                f"{label} backend already has a custom chat handler; DashAI cannot "
+                f"{label} backend already has a custom chat handler; dashAI cannot "
                 f"add template variables to it."
             )
         template = _require_gguf_chat_template(model, label)

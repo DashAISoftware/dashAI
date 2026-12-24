@@ -111,8 +111,8 @@ class RidgeRegressionSchema(BaseSchema):
     )  # type: ignore
 
     max_iter: search_space(
-        int_field(ge=10),
-        fixed=100,
+        none_type(int_field(ge=10)),
+        fixed=None,
         low=10,
         high=10000,
         description=MultilingualString(
@@ -137,7 +137,7 @@ class RidgeRegressionSchema(BaseSchema):
     )  # type: ignore
     tol: search_space(
         float_field(ge=0.0),
-        fixed=0.001,
+        fixed=1e-4,
         low=1e-05,
         high=0.1,
         description=MultilingualString(

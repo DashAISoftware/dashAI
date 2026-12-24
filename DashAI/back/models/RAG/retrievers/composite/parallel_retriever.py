@@ -1,4 +1,4 @@
-from typing import Any, Dict, Final, List, Tuple
+from typing import ClassVar, Dict, Final, List, Set, Tuple
 
 from DashAI.back.core.schema_fields import (
     component_field,
@@ -8,18 +8,16 @@ from DashAI.back.core.schema_fields import (
 )
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
+from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
     CompositeRetriever,
 )
+from DashAI.back.models.RAG.retrievers.composite.retrieval_pool import chunk_key
 from DashAI.back.models.RAG.retrievers.enums import MergeStrategy
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
-    unpack_retrieval_result,
-)
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     RetrievalExpansionSchema,
-    prefer_wider_chunk,
 )
-from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 
 #: Schema param name of the strategy used to merge the children's results.
 MERGE_STRATEGY_FIELD: Final[str] = "merge_strategy"
@@ -120,6 +118,8 @@ class ParallelRetriever(CompositeRetriever):
     """
 
     SCHEMA = ParallelRetrieverSchema
+    CHILD_PARENT: ClassVar[type[BaseRetriever]] = BaseRetriever
+    HONORS_TOP_K: ClassVar[bool] = False
     DISPLAY_NAME: str = MultilingualString(
         en="Parallel Retriever",
         es="Recuperador Paralelo",
@@ -173,27 +173,26 @@ class ParallelRetriever(CompositeRetriever):
         """
         return sum(c.retrieval_top_k for c in self._children)
 
-    def retrieve(self, query, **kwargs) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Retrieve chunks from all children in parallel and merge.
 
         Args:
             query: The search query string.
-            **kwargs: Additional retrieval parameters forwarded to each
-                child.
+            top_k: Must be ``None``; the merge budget is the children's own
+                ``retrieval_top_k``, so an override raises RAGRetrieverError.
 
         Returns:
-            A ``(chunks, trace)`` tuple: the deduplicated, merged list of
+            A :class:`RetrievalResult`: the deduplicated, merged list of
             :class:`Chunk` instances and a trace node whose ``children`` list
             holds each child's own trace node, in child order.
         """
+        self._check_top_k_honored(top_k)
         all_child_results = []
         child_nodes = []
         for child in self._children:
-            child_chunks, child_node = unpack_retrieval_result(
-                child.retrieve(query, **kwargs)
-            )
-            all_child_results.append(child_chunks)
-            child_nodes.append(child_node)
+            child_result = self.retrieve_child(child, query, top_k)
+            all_child_results.append(child_result.chunks)
+            child_nodes.append(child_result.trace)
 
         total_k = sum(c.retrieval_top_k for c in self._children)
 
@@ -201,53 +200,7 @@ class ParallelRetriever(CompositeRetriever):
             merged = self._merge_round_robin(all_child_results, total_k)
         else:
             merged = self._merge_interleave(all_child_results, total_k)
-        merged = self._apply_retrieval_expansion(merged)
-        return merged, retriever_trace(self, merged, children=child_nodes)
-
-    def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
-        """Aggregate chunk scores across all children.
-
-        Each child scores the chunks independently, then all scores
-        for the same chunk are averaged. Results sorted by distance
-        (ascending = more relevant). Chunks that no child scored
-        are omitted.
-
-        Args:
-            chunk_ids: List of chunk IDs to score.
-            query: The search query string.
-
-        Returns:
-            A list of ``(chunk_id, average_distance)`` tuples sorted by
-            distance.
-        """
-        if not chunk_ids or not self._children:
-            return []
-
-        accumulator = {cid: [] for cid in chunk_ids}
-        for child in self._children:
-            for cid, dist in child.score_chunks(chunk_ids, query):
-                accumulator[cid].append(dist)
-
-        merged = []
-        for cid, dists in accumulator.items():
-            if dists:
-                merged.append((cid, sum(dists) / len(dists)))
-        merged.sort(key=lambda pair: pair[1])
-        return merged
-
-    @staticmethod
-    def _chunk_key(chunk: Chunk) -> Tuple[int, int]:
-        """Build a hashable dedup key from document_id and position.
-
-        Both values are ints — see Chunk model definition.
-
-        Args:
-            chunk: The chunk to generate a key for.
-
-        Returns:
-            A ``(document_id, document_position)`` tuple.
-        """
-        return (chunk.document_id, chunk.document_position)
+        return self._result(merged, child_nodes)
 
     def _merge_round_robin(
         self, child_results_list: List[List[Chunk]], total_k: int
@@ -255,10 +208,7 @@ class ParallelRetriever(CompositeRetriever):
         """Merge results using round-robin alternation.
 
         Takes turns picking from each child's result list. A repeated
-        ``(document_id, document_position)`` key does not add a new entry: the
-        chunk covering more document positions replaces the earlier one in
-        place, so a widened window is never dropped in favour of the plain chunk
-        or narrower window anchored on the same position.
+        ``(document_id, document_position)`` key is skipped (first wins).
 
         Args:
             child_results_list: Results from each child retriever.
@@ -268,19 +218,17 @@ class ParallelRetriever(CompositeRetriever):
             A deduplicated list of up to *total_k* chunks.
         """
         results: List[Chunk] = []
-        seen_positions: Dict[Tuple[int, int], int] = {}
+        seen_keys: Set[Tuple[int, int]] = set()
         max_len = max(len(r) for r in child_results_list) if child_results_list else 0
 
         for i in range(max_len):
             for child_results in child_results_list:
                 if i < len(child_results):
                     chunk = child_results[i]
-                    key = self._chunk_key(chunk)
-                    position = seen_positions.get(key)
-                    if position is not None:
-                        results[position] = prefer_wider_chunk(results[position], chunk)
+                    key = chunk_key(chunk)
+                    if key in seen_keys:
                         continue
-                    seen_positions[key] = len(results)
+                    seen_keys.add(key)
                     results.append(chunk)
                     if len(results) >= total_k:
                         return results
@@ -292,9 +240,7 @@ class ParallelRetriever(CompositeRetriever):
         """Merge results by interleaving in child order.
 
         Concatenates each child's list in order. A repeated
-        ``(document_id, document_position)`` key replaces the earlier entry in
-        place with the chunk covering more document positions, exactly like
-        :meth:`_merge_round_robin`.
+        ``(document_id, document_position)`` key is skipped (first wins).
 
         Args:
             child_results_list: Results from each child retriever.
@@ -304,16 +250,14 @@ class ParallelRetriever(CompositeRetriever):
             A deduplicated list of up to *total_k* chunks.
         """
         results: List[Chunk] = []
-        seen_positions: Dict[Tuple[int, int], int] = {}
+        seen_keys: Set[Tuple[int, int]] = set()
 
         for child_results in child_results_list:
             for chunk in child_results:
-                key = self._chunk_key(chunk)
-                position = seen_positions.get(key)
-                if position is not None:
-                    results[position] = prefer_wider_chunk(results[position], chunk)
+                key = chunk_key(chunk)
+                if key in seen_keys:
                     continue
-                seen_positions[key] = len(results)
+                seen_keys.add(key)
                 results.append(chunk)
                 if len(results) >= total_k:
                     return results

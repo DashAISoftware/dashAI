@@ -190,29 +190,36 @@ class FaissDBSCANClustering(FaissLikeClusterer):
         return self
 
     def get_cluster_labels(self, x: "DashAIDataset | None" = None) -> np.ndarray:
-        """Return cluster labels from the fitted model.
+        """Return the labels of the fit.
 
-        DBSCAN does not support assigning labels to unseen samples (it is a
-        non-parametric algorithm with no predict step). Passing a dataset with
-        a different number of rows than the training set raises an error.
+        DBSCAN does not assign labels to unseen samples (it is a
+        non-parametric algorithm with no predict step), so any rows given are
+        refused. It used to accept rows of the same length as the fit and hand
+        them the labels of the fit, whichever rows they were.
 
         Parameters
         ----------
         x : DashAIDataset, optional
-            If provided, must have the same number of rows as the training set.
+            Must be omitted: the labels of the fit are all this model has.
 
         Returns
         -------
         numpy.ndarray
             Cluster label per sample. Noise points are labelled ``-1``.
+
+        Raises
+        ------
+        ValueError
+            If rows are given, or if the model has not been fitted.
         """
+        if x is not None:
+            raise ValueError(
+                f"{self.__class__.__name__} cannot assign labels to unseen "
+                "samples: ask for the labels of its fit with no rows."
+            )
         if self._labels is None:
             raise ValueError(
                 f"{self.__class__.__name__} must be fitted before returning labels."
-            )
-        if x is not None and len(x) != len(self._labels):
-            raise ValueError(
-                f"{self.__class__.__name__} cannot assign labels to unseen samples."
             )
         return self._labels
 

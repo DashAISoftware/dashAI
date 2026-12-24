@@ -117,7 +117,7 @@ function ColumnSelector({
                           getColorByColumnType(type, cellTheme),
                         color: "#fff",
                         fontWeight: 600,
-                        fontSize: "0.65rem",
+                        fontSize: "body2.fontSize",
                         height: "18px",
                         ml: 1,
                       }}
@@ -355,6 +355,7 @@ function ColumnSelector({
   const columnSelectorTable = useMaterialReactTable({
     columns,
     data: rows,
+    muiTableHeadCellProps: { align: "center" },
     muiTableBodyCellProps: ({ row }) => ({
       sx: {
         whiteSpace: "pre",
@@ -379,16 +380,22 @@ function ColumnSelector({
     enablePagination: true,
     autoResetPageIndex: false,
     muiPaginationProps: { rowsPerPageOptions: [10, 15, 20] },
+    paginationDisplayMode: "pages",
     initialState: {
       pagination: { pageSize: 10, pageIndex: 0 },
       density: "compact",
     },
     mrtTheme: {
-      baseBackgroundColor: theme.palette.ui.panelDark,
+      baseBackgroundColor: theme.palette.background.paper,
     },
     muiTablePaperProps: {
       elevation: 0,
-      sx: { border: "1px solid", borderColor: "divider" },
+      sx: {
+        border: `1px solid ${theme.palette.ui.borderMed}`,
+        borderRadius: `${theme.layout.radius.surface}px`,
+        overflow: "hidden",
+        backgroundImage: "none",
+      },
     },
     muiTableBodyRowProps: ({ row }) => ({
       sx: isTypeInvalid(row.original.id)
@@ -425,11 +432,12 @@ function ColumnSelector({
       <Box
         sx={{
           mb: 3,
-          p: 3,
-          borderRadius: 2,
-          backgroundColor: theme.palette.ui.hover,
-          border: `1px solid ${theme.palette.ui.divider}`,
-          textAlign: "center",
+          px: 4,
+          py: 3,
+          borderRadius: `${theme.layout.radius.surface}px`,
+          backgroundColor: theme.palette.background.box,
+          border: `1px solid ${theme.palette.ui.borderMed}`,
+          textAlign: "left",
         }}
       >
         {Object.keys(inputCardinality).length > 0 && (
@@ -490,7 +498,7 @@ function ColumnSelector({
         {allowedDtypes.length > 0 && (
           <Typography
             variant="caption"
-            sx={{ color: "text.disabled", mt: 1, display: "block" }}
+            sx={{ color: "text.secondary", mt: 1, display: "block" }}
           >
             {t("common:allowedTypes")}:{" "}
             <Box

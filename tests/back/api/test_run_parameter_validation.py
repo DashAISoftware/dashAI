@@ -1,10 +1,14 @@
-"""A run's parameters are checked against its model's schema.
+"""A run's parameters are completed and checked against its model's schema.
 
 A run seeded with Decision tree ``max_features`` fixed at ``"bogus"`` used to
 be stored with 201 and then crash inside the fit with "cannot access local
 variable 'max_features'", because nothing checked run parameters and the
-sklearn wrapper skips sklearn's own check. The run API now refuses such a run
-with a 422 naming the parameter, on create and on update.
+sklearn wrapper skipped sklearn's own check. The run API now refuses such a
+run with a 422 naming the parameter, on create and on update.
+
+A parameter the run leaves out is stored with the default its model's schema
+declares, and so is an optimizer parameter: the run names every value it
+trains with, whoever created it.
 """
 
 import json
@@ -15,7 +19,10 @@ from kink import di
 
 from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
 from DashAI.back.dependencies.database.models import Dataset
-from DashAI.back.models.parameter_validation import run_parameter_errors
+from DashAI.back.models.parameter_validation import (
+    complete_parameters,
+    run_parameter_errors,
+)
 
 IRIS_FEATURES = ["SepalLengthCm", "SepalWidthCm", "PetalLengthCm", "PetalWidthCm"]
 
@@ -112,7 +119,82 @@ def test_valid_run_with_search_range_and_omitted_defaults_is_stored(client, sess
     response = _create_run(client, session_id, parameters, "accepted")
 
     assert response.status_code == 201, response.text
-    assert response.json()["parameters"] == parameters
+    assert response.json()["parameters"] == {**_tree_defaults(), **parameters}
+
+
+def _tree_defaults():
+    registry = di["component_registry"]
+    return resolve_component_defaults("DecisionTreeClassifier", registry)
+
+
+def _optuna_defaults():
+    return resolve_component_defaults("OptunaOptimizer", di["component_registry"])
+
+
+def test_run_created_without_parameters_is_stored_with_every_default(
+    client, session_id
+):
+    response = client.post(
+        "/api/v1/run/",
+        json={
+            "model_session_id": session_id,
+            "model_name": "DecisionTreeClassifier",
+            "name": "all defaults",
+            "parameters": {},
+            "optimizer_name": "OptunaOptimizer",
+            "optimizer_parameters": {"n_trials": 3},
+            "goal_metric": "Accuracy",
+        },
+    )
+
+    assert response.status_code == 201, response.text
+    run = response.json()
+    assert run["parameters"] == _tree_defaults()
+    assert run["parameters"]["min_samples_split"]["fixed_value"] == 2
+    assert run["optimizer_parameters"] == {**_optuna_defaults(), "n_trials": 3}
+
+
+def test_run_without_a_search_keeps_its_empty_optimizer_parameters(client, session_id):
+    response = client.post(
+        "/api/v1/run/",
+        json={
+            "model_session_id": session_id,
+            "model_name": "DecisionTreeClassifier",
+            "name": "no search",
+            "parameters": {"criterion": "log_loss"},
+            "optimizer_name": "",
+            "optimizer_parameters": {},
+            "goal_metric": "",
+        },
+    )
+
+    assert response.status_code == 201, response.text
+    run = response.json()
+    assert run["parameters"] == {**_tree_defaults(), "criterion": "log_loss"}
+    assert run["optimizer_parameters"] == {}
+
+
+def test_update_completes_parameters_and_optimizer_parameters(client, session_id):
+    created = _create_run(client, session_id, {"criterion": "gini"}, "to complete")
+    assert created.status_code == 201, created.text
+    run_id = created.json()["id"]
+
+    updated = client.patch(
+        f"/api/v1/run/{run_id}",
+        json={"parameters": {"max_depth": 4}, "optimizer_parameters": {}},
+    )
+
+    assert updated.status_code == 200, updated.text
+    run = updated.json()
+    assert run["parameters"] == {**_tree_defaults(), "max_depth": 4}
+    assert run["optimizer_parameters"] == _optuna_defaults()
+
+
+def test_a_value_the_old_default_allowed_is_now_refused(client, session_id):
+    response = _create_run(client, session_id, {"min_samples_split": 1}, "old")
+
+    assert response.status_code == 422, response.text
+    assert "min_samples_split" in response.json()["detail"]
 
 
 def test_update_with_invalid_parameter_is_refused_and_keeps_the_run(client, session_id):
@@ -127,7 +209,7 @@ def test_update_with_invalid_parameter_is_refused_and_keeps_the_run(client, sess
     assert refused.status_code == 422, refused.text
     assert "min_samples_leaf" in refused.json()["detail"]
     stored = client.get(f"/api/v1/run/{run_id}").json()
-    assert stored["parameters"] == {"criterion": "gini"}
+    assert stored["parameters"] == {**_tree_defaults(), "criterion": "gini"}
 
 
 @pytest.mark.parametrize(
@@ -158,6 +240,53 @@ def test_nested_and_cross_field_errors_are_reported(parameters, reason):
 
     assert len(errors) == 1
     assert errors[0].startswith(reason)
+
+
+@pytest.mark.parametrize(
+    "tabular_classifier",
+    [
+        {"component": "SVC", "params": {"C": 2.0}},
+        {
+            "component": "TabularClassificationModel",
+            "params": {"comp": {"component": "SVC", "params": {"C": 2.0}}},
+        },
+    ],
+    ids=["reference", "form_shape"],
+)
+def test_nested_component_is_completed_with_its_own_defaults(tabular_classifier):
+    registry = di["component_registry"]
+
+    completed = complete_parameters(
+        "BagOfWordsTextClassificationModel",
+        {"tabular_classifier": tabular_classifier},
+        registry,
+    )
+
+    svc = {**resolve_component_defaults("SVC", registry), "C": 2.0}
+    nested = completed["tabular_classifier"]
+    if nested["component"] == "SVC":
+        assert nested == {"component": "SVC", "params": svc}
+    else:
+        assert nested["params"]["comp"] == {"component": "SVC", "params": svc}
+    assert completed["ngram_min_n"] == 1
+    assert (
+        run_parameter_errors("BagOfWordsTextClassificationModel", completed, registry)
+        == []
+    )
+
+
+def test_given_values_and_unknown_keys_are_kept():
+    registry = di["component_registry"]
+
+    completed = complete_parameters(
+        "DecisionTreeClassifier",
+        {"max_depth": None, "not_a_field": 7},
+        registry,
+    )
+
+    assert completed["max_depth"] is None
+    assert completed["not_a_field"] == 7
+    assert completed["criterion"] == _tree_defaults()["criterion"]
 
 
 def test_every_registered_model_accepts_its_own_defaults():

@@ -6,12 +6,32 @@ DB concerns are handled by LLMService.
 """
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Final
 
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
-from DashAI.back.models.RAG.exceptions import RAGComponentNotFoundError
+from DashAI.back.models.RAG.component_references import (
+    CoreErrorTypes,
+    build_rag_component,
+)
+from DashAI.back.models.RAG.exceptions import (
+    RAGComponentNotFoundError,
+    RAGGenerationModelError,
+)
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
+)
+
+#: The family every LLM component derives from.
+_LLM_FAMILY: Final[str] = TextToTextGenerationTaskModel.__name__
+
+#: Location of an LLM component, used in the error messages.
+_LLM_WHERE: Final[str] = "the LLM factory"
+
+#: RAG error types the core's component errors are reported as.
+_LLM_ERRORS: Final[CoreErrorTypes] = CoreErrorTypes(
+    not_registered=RAGComponentNotFoundError,
+    family=RAGGenerationModelError,
+    field=None,
 )
 
 
@@ -47,16 +67,15 @@ class LLMFactory:
         Raises:
             RAGComponentNotFoundError: If the component_name is not found
                 in the registry.
+            RAGGenerationModelError: If the registered class is not a
+                text-to-text generation model.
         """
-        try:
-            model_class = self._registry[component_name]["class"]
-        except KeyError as err:
-            raise RAGComponentNotFoundError(
-                f"Component '{component_name}' not found in registry"
-            ) from err
-
-        if hasattr(model_class, "SCHEMA") and model_class.SCHEMA is not None:
-            model_class.SCHEMA(**params)
-
-        model = model_class(**params)
+        model: TextToTextGenerationTaskModel = build_rag_component(
+            self._registry,
+            component_name,
+            params,
+            family=_LLM_FAMILY,
+            where=_LLM_WHERE,
+            errors=_LLM_ERRORS,
+        )
         return LLMFactoryResult(model=model)

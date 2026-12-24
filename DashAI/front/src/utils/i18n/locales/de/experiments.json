@@ -69,7 +69,7 @@
     "noDatasetsAvailableGoToDataTab": "Gehen Sie zum <1>Daten-Tab</1>, um zuerst einen hochzuladen.",
     "noModelsAvailable": "Keine Modelle verfügbar",
     "noOptimizersNoMetric": "Keine Hyperparameter-Optimierung",
-    "noSplitConfigNeeded": "Dieser Aufgabentyp trainiert mit dem gesamten Datensatz — es muss keine Aufteilung in Training/Validierung/Test konfiguriert werden.",
+    "noSplitConfigNeeded": "Diese Aufgabe trainiert mit dem gesamten Datensatz, daher gibt es keine Aufteilung in Training, Validierung oder Test zu konfigurieren.",
     "numFolds": "Anzahl der Folds (k)",
     "numFoldsDescription": "Anzahl der Folds bei der Kreuzvalidierung. Mehr Folds können die Stabilität der Bewertung verbessern, erhöhen aber die Verarbeitungszeit. Muss eine ganze Zahl größer als 1 sein.",
     "numRepeats": "Anzahl der Wiederholungen",
@@ -137,7 +137,7 @@
   "splitPreview": {
     "title": "Vorschau der Aufteilung",
     "unavailable": "Dieser Splitter beschreibt seine Form noch nicht, daher gibt es nichts zu zeichnen.",
-    "loading": "Aufteilung wird gezeichnet…",
+    "loading": "Aufteilung wird gezeichnet",
     "failed": "Die Vorschau konnte nicht berechnet werden ({{reason}}). Sie können fortfahren: Die Sitzung prüft diese Hyperparameter beim Erstellen.",
     "retry": "Erneut versuchen",
     "invalid": "Der Aufteiler kann diese Hyperparameter nicht verwenden; prüfen Sie die markierten Felder seines Formulars.",

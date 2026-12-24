@@ -1,24 +1,19 @@
-import {
-  Box,
-  CircularProgress,
-  ToggleButton,
-  Tooltip,
-  Typography,
-  Button,
-  ButtonGroup,
-} from "@mui/material";
-import { useTheme, alpha } from "@mui/material/styles";
-import Plot from "../shared/LazyPlot";
+import { Box, CircularProgress, Tooltip, Typography } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import Plot, { usePlotReady } from "../shared/LazyPlot";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import ResultsGraphsParameters from "../../pages/results/components/ResultsGraphsParameters";
-import PillToggleButtonGroup from "../shared/PillToggleButtonGroup";
+import SegmentedControl from "../shared/SegmentedControl";
 import PlotActions from "../shared/PlotActions";
 import { getTraceColors } from "../../utils/chartColors";
 import { useStrategyMetadata } from "../../hooks/useStrategyKind";
 import { STRATEGY_KINDS } from "../../utils/splitsPayload";
 import { useModels } from "./ModelsContext";
 import { metricSummary } from "../../utils/metricSummary";
+import { componentLabels } from "../../utils/componentLabel";
+import EmptyStateMark from "../shared/logo/EmptyStateMark";
+import { logoPatternSx } from "../shared/logo/logoPatternSx";
 
 const SPLITS = ["TRAIN", "VALIDATION", "TEST"];
 
@@ -68,10 +63,14 @@ function hasAnyRealMetrics(splitData) {
 export function LiveMetricsChart({ run, modelSessionDetail = null }) {
   const { t } = useTranslation("models");
   const theme = useTheme();
+  const plotReady = usePlotReady();
   const [pickedLevel, setPickedLevel] = useState(null);
   const [split, setSplit] = useState("TRAIN");
-  const selectedSession = useModels()?.selectedSession ?? null;
+  const modelsContext = useModels();
+  const selectedSession = modelsContext?.selectedSession ?? null;
   const strategyName = selectedSession?.evaluation_strategy ?? null;
+  const allMetrics = modelsContext?.allMetrics;
+  const metricLabels = useMemo(() => componentLabels(allMetrics), [allMetrics]);
   const strategyMetadata = useStrategyMetadata(strategyName);
   // A strategy that carves nothing (clustering) records one full-dataset score
   // per metric and nothing else, so FULL is the only split there is to show.
@@ -380,6 +379,7 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
           handleToggleMetric={handleToggleMetric}
           handleSelectAll={handleSelectAll}
           handleClearAll={handleClearAll}
+          labels={metricLabels}
         />
       </Box>
 
@@ -399,32 +399,23 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
             zIndex: 2,
           }}
         >
-          <PillToggleButtonGroup
-            value={split}
-            onChange={(e, newValue) => {
-              if (newValue !== null) setSplit(newValue);
-            }}
+          <Box
             sx={{
-              bgcolor: (theme) => alpha(theme.palette.ui.box, 0.8),
-              backdropFilter: "blur(8px)",
+              width: availableSplits.length * 96,
+              bgcolor: "background.paper",
+              borderRadius: `${theme.layout.radius.control}px`,
             }}
           >
-            {availableSplits.includes("TRAIN") && (
-              <ToggleButton value="TRAIN" sx={{ px: 1.5 }}>
-                {t("models:label.train")}
-              </ToggleButton>
-            )}
-            {availableSplits.includes("VALIDATION") && (
-              <ToggleButton value="VALIDATION" sx={{ px: 1.5 }}>
-                {t("models:label.validation")}
-              </ToggleButton>
-            )}
-            {availableSplits.includes("TEST") && (
-              <ToggleButton value="TEST" sx={{ px: 1.5 }}>
-                {t("models:label.test")}
-              </ToggleButton>
-            )}
-          </PillToggleButtonGroup>
+            <SegmentedControl
+              ariaLabel={t("models:label.metricSplit")}
+              value={split}
+              onChange={setSplit}
+              options={availableSplits.map((name) => ({
+                value: name,
+                label: t(`models:label.${name.toLowerCase()}`),
+              }))}
+            />
+          </Box>
         </Box>
       )}
 
@@ -437,11 +428,11 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
               flexWrap: "wrap",
               gap: 4,
               mb: 4,
-              px: 3,
-              py: 2,
-              border: 1,
-              borderColor: "divider",
-              borderRadius: 1,
+              px: 4,
+              py: 2.5,
+              border: `1px solid ${theme.palette.ui.borderMed}`,
+              borderRadius: `${theme.layout.radius.surface}px`,
+              bgcolor: "background.paper",
             }}
           >
             {summaryMetrics.map(({ name, value, reason }) => (
@@ -449,21 +440,30 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
                 key={name}
                 sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}
               >
-                <Typography variant="caption" color="text.secondary">
-                  {name}
+                <Typography variant="body2" sx={{ color: "text.secondary" }}>
+                  {metricLabels[name] ?? name}
                 </Typography>
                 {value === null ? (
                   <Tooltip title={reason} arrow>
                     <Typography
                       variant="body2"
                       aria-label={reason}
-                      sx={{ fontWeight: 600, cursor: "help" }}
+                      sx={{
+                        color: "text.secondary",
+                        cursor: "help",
+                      }}
                     >
-                      -
+                      {t("models:compare.noValue")}
                     </Typography>
                   </Tooltip>
                 ) : (
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                  <Typography
+                    variant="subtitle1"
+                    sx={{
+                      fontFamily: "fontFamilyMono",
+                      fontWeight: 600,
+                    }}
+                  >
                     {value.toFixed(4)}
                   </Typography>
                 )}
@@ -472,24 +472,35 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
           </Box>
         )}
 
-        {loadedRunId !== run.id ? (
+        {loadedRunId !== run.id || (panels.length > 0 && !plotReady) ? (
           <Box
-            height={350}
-            display="flex"
-            alignItems="center"
-            justifyContent="center"
+            sx={{
+              height: 320,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
           >
             <CircularProgress />
           </Box>
         ) : panels.length === 0 ? (
           <Box
-            height={350}
-            display="flex"
-            alignItems="center"
-            justifyContent="center"
-            border="1px dashed grey"
+            sx={{
+              height: 320,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 2,
+              px: 6,
+              textAlign: "center",
+              border: `1px dashed ${theme.palette.ui.borderMed}`,
+              borderRadius: `${theme.layout.radius.surface}px`,
+              ...logoPatternSx(theme),
+            }}
           >
-            <Typography color="textSecondary">
+            <EmptyStateMark />
+            <Typography variant="subtitle1" sx={{ color: "text.secondary" }}>
               {t("models:label.noMetricsAvailableForThisView")}
             </Typography>
           </Box>
@@ -556,10 +567,10 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
                     containerEl = node;
                   }}
                   sx={{
-                    border: 1,
-                    borderColor: "divider",
-                    borderRadius: 1,
-                    p: 2,
+                    border: `1px solid ${theme.palette.ui.border}`,
+                    borderRadius: `${theme.layout.radius.surface}px`,
+                    bgcolor: "background.paper",
+                    p: 2.5,
                     "& .plot-actions": {
                       opacity: 0,
                       transition: "opacity 0.15s ease",
@@ -581,8 +592,8 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
                       px: 1,
                     }}
                   >
-                    <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-                      {panel.metric}
+                    <Typography variant="subtitle1" sx={{ fontWeight: 650 }}>
+                      {metricLabels[panel.metric] ?? panel.metric}
                     </Typography>
                     <PlotActions
                       getContainer={() => containerEl}
@@ -605,30 +616,31 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
         )}
 
         {!usesFullMetrics && (
-          <Box display="flex" justifyContent="flex-end" mt={2}>
-            <ButtonGroup size="small" variant="outlined">
-              <Button
-                variant={level === "TRIAL" ? "contained" : "outlined"}
-                onClick={() => handleLevelChange("TRIAL")}
-                disabled={!hasTrialData}
-              >
-                {t("models:label.trial")}
-              </Button>
-              <Button
-                variant={level === "STEP" ? "contained" : "outlined"}
-                onClick={() => handleLevelChange("STEP")}
-                disabled={!hasStepData}
-              >
-                {t("models:label.step")}
-              </Button>
-              <Button
-                variant={level === "EPOCH" ? "contained" : "outlined"}
-                onClick={() => handleLevelChange("EPOCH")}
-                disabled={!hasEpochData}
-              >
-                {t("models:label.epoch")}
-              </Button>
-            </ButtonGroup>
+          <Box display="flex" justifyContent="flex-end" mt={3}>
+            <Box sx={{ width: 240 }}>
+              <SegmentedControl
+                ariaLabel={t("models:session.metricLevel")}
+                value={level}
+                onChange={handleLevelChange}
+                options={[
+                  {
+                    value: "TRIAL",
+                    label: t("models:label.trial"),
+                    disabled: !hasTrialData,
+                  },
+                  {
+                    value: "STEP",
+                    label: t("models:label.step"),
+                    disabled: !hasStepData,
+                  },
+                  {
+                    value: "EPOCH",
+                    label: t("models:label.epoch"),
+                    disabled: !hasEpochData,
+                  },
+                ]}
+              />
+            </Box>
           </Box>
         )}
       </Box>

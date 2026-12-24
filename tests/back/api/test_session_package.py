@@ -880,7 +880,7 @@ def test_the_import_endpoint_answers_409_for_a_newer_format(
     detail = response.json()["detail"]
     assert detail["code"] == "newer_format"
     assert detail["params"]["version"] == 99
-    assert "Update DashAI" in detail["detail"]
+    assert "Update dashAI" in detail["detail"]
 
 
 def test_the_import_endpoint_links_a_missing_plugin_to_the_plugins_module(
@@ -1038,3 +1038,52 @@ def test_files_are_copied_before_the_database_is_locked(
     _import(client, package)
 
     assert other_writes == [True]
+
+
+def test_an_old_package_imports_its_runs_without_values_sklearn_rejects(
+    client, classifier, tmp_path
+):
+    """A package from before scikit-learn validated the wrappers may hold the
+    old decision tree and SVC defaults; they import as the equivalent valid
+    values, so the runs can be trained again."""
+    package = _export_all(
+        client, classifier, tmp_path / "recipe.dashai", include_trained_models=False
+    )
+
+    def old_defaults(recipe):
+        run = recipe["runs"][0]
+        run["model_name"] = "DecisionTreeClassifier"
+        run["parameters"] = {
+            "criterion": "entropy",
+            "min_samples_split": {
+                "optimize": False,
+                "fixed_value": 1,
+                "lower_bound": 1,
+                "upper_bound": 5,
+            },
+        }
+        svc = {**run, "name": "old svc", "model_name": "SVC"}
+        svc["parameters"] = {"degree": 1.0, "tol": 1.0}
+        recipe["runs"].append(svc)
+        return recipe
+
+    old = _rewrite(package, tmp_path / "old.dashai", recipe=old_defaults)
+
+    result = _import(client, old)
+
+    with client.app.container["session_factory"]() as db:
+        runs = {
+            run.model_name: run.parameters
+            for run in db.query(Run).filter_by(model_session_id=result["session_id"])
+        }
+    assert runs["DecisionTreeClassifier"] == {
+        "criterion": "entropy",
+        "min_samples_split": {
+            "optimize": False,
+            "fixed_value": 2,
+            "lower_bound": 2,
+            "upper_bound": 5,
+        },
+    }
+    assert runs["SVC"] == {"degree": 1, "tol": 1.0}
+    assert type(runs["SVC"]["degree"]) is int

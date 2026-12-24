@@ -1,10 +1,21 @@
 import logging
+import os
+import sqlite3
+import sys
+from types import SimpleNamespace
 
+from alembic import command
 from fastapi.testclient import TestClient
+from kink import di
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
 
-from DashAI.__main__ import _start_backend_server
+from DashAI.__main__ import _start_backend_server, main
 from DashAI.back.app import create_app
 from DashAI.back.core.enums.logging_levels import LoggingLevel
+from DashAI.back.dependencies.database.migrate import alembic_config
+from DashAI.back.dependencies.job_queues.huey_job_queue import HueyJobQueue
+from DashAI.back.job.model_job import ModelJob
 
 
 def test_app_front(tmp_path):
@@ -107,3 +118,56 @@ def test_startup_log_shows_the_host_and_port_uvicorn_binds(
 
     assert bound["host"] == "0.0.0.0"
     assert f"Starting Uvicorn server on http://0.0.0.0:{bound['port']}" in caplog.text
+
+
+def test_a_run_interrupted_before_an_upgrade_is_closed_on_the_first_start(
+    monkeypatch, tmp_path
+):
+    """The external consumer must find the database already migrated.
+
+    It closes the jobs the previous version left running as soon as it starts,
+    and that fails on the old schema, which left their runs started forever
+    (#1156). Here the consumer process is replaced by that closing step, run
+    at the moment the process would be spawned.
+    """
+    # main() exports the data folder and the plugins directory
+    monkeypatch.setattr(os, "environ", os.environ.copy())
+    monkeypatch.setattr(sys, "path", sys.path.copy())
+    for name in ("DATABASE_URL", "APPIMAGE", "APPDIR"):
+        monkeypatch.delenv(name, raising=False)
+
+    db_url = f"sqlite:///{tmp_path / 'db.sqlite'}"
+    # The revision before the one that added run.resolved_parameters
+    command.upgrade(alembic_config(db_url), "b5d7e9f1a3c6")
+    engine = create_engine(db_url)
+    with engine.begin() as conn:
+        conn.exec_driver_sql(
+            "INSERT INTO run (id, created, last_modified, model_name, parameters,"
+            " optimizer_name, optimizer_parameters, goal_metric, name, status,"
+            " model_session_id) VALUES (1, '2026-01-01 00:00:00',"
+            " '2026-01-01 00:00:00', 'SVC', '{}', '', '{}', '', 'run',"
+            " 'STARTED', 1)"
+        )
+    monkeypatch.setitem(di._services, "session_factory", sessionmaker(engine))
+
+    queue = HueyJobQueue("job_queue", path_db=str(tmp_path))
+    queue.put(ModelJob(run_id=1))
+    with sqlite3.connect(queue.db_path) as conn:
+        conn.execute("UPDATE task_copy SET status = 'started'")
+
+    closed = []
+
+    def start_consumer(*args, **kwargs):
+        closed.append(queue.reconcile_interrupted_jobs())
+        return SimpleNamespace(pid=0, terminate=lambda: None, wait=lambda timeout: None)
+
+    monkeypatch.setattr("DashAI.__main__.subprocess.Popen", start_consumer)
+    monkeypatch.setattr("DashAI.__main__._start_backend_server", lambda **kwargs: None)
+
+    main(local_path=tmp_path, logging_level=LoggingLevel.ERROR, no_browser=True)
+
+    with engine.connect() as conn:
+        status = conn.exec_driver_sql("SELECT status FROM run").scalar_one()
+    engine.dispose()
+    assert closed == [1]
+    assert status == "ERROR"

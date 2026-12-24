@@ -204,10 +204,15 @@ export const choiceForValue = (choices, value, preferredKey = null) => {
  */
 export const startingValue = (choices, choice, remembered, placeholder) => {
   if (remembered !== undefined && remembered !== null) return remembered;
-  if (placeholder === null || placeholder === undefined) return null;
-  return choiceForValue(choices, placeholder) === choice.key
-    ? placeholder
-    : null;
+  if (
+    placeholder !== null &&
+    placeholder !== undefined &&
+    choiceForValue(choices, placeholder) === choice.key
+  ) {
+    return placeholder;
+  }
+  // A list is edited row by row, so it starts as one with no rows.
+  return choice.branch.type === "array" ? [] : null;
 };
 
 /**

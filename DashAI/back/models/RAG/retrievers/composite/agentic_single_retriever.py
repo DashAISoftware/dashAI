@@ -25,7 +25,6 @@ from DashAI.back.core.schema_fields import (
     schema_field,
 )
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions.retriever import (
     RAGRetrieverEvaluationError,
 )
@@ -42,17 +41,17 @@ from DashAI.back.models.RAG.RAG_defaults import (
     default_function_calling_llm,
     default_hybrid_retriever,
 )
-from DashAI.back.models.RAG.retrievers.capabilities import (
-    ChunkScorer,
-    ScoringChild,
+from DashAI.back.models.RAG.retrievers.agentic_evaluation_contract import (
+    CALL_RETRIEVERS_KEY,
+    DISCARD_KEY,
+    REQUEST_CHUNKS_KEY,
+    SUFFICIENT_KEY,
 )
+from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite.agentic_retriever import (
     AgenticRetriever,
     IncrementalFetch,
     plan_incremental_fetch,
-)
-from DashAI.back.models.RAG.retrievers.composite.agentic_retriever_support import (
-    LLM_RETRIEVER_CATEGORY,
 )
 from DashAI.back.models.RAG.retrievers.composite.evaluation_output import (
     RetrievalVerdict,
@@ -66,14 +65,14 @@ from DashAI.back.models.RAG.retrievers.composite.retrieval_pool import (
     chunk_key,
 )
 from DashAI.back.models.RAG.retrievers.exceptions import CompositeValidationError
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
-    CALL_RETRIEVERS_KEY,
-    DISCARD_KEY,
-    REQUEST_CHUNKS_KEY,
-    SUFFICIENT_KEY,
-)
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     RetrievalExpansionSchema,
+)
+from DashAI.back.models.RAG.retrievers.retrieval_result import (
+    TRACE_ROUNDS,
+    AgenticRound,
+    RetrievalResult,
+    TraceNode,
 )
 
 
@@ -93,7 +92,9 @@ class AgenticSingleRetrieverSchema(RetrievalExpansionSchema):
     """
 
     children: schema_field(
-        list_field(component_field(parent="BaseRetriever"), min_items=1, max_items=1),
+        list_field(
+            component_field(parent=BaseRetriever.__name__), min_items=1, max_items=1
+        ),
         placeholder=[default_hybrid_retriever()],
         description=MultilingualString(
             en="The single child retriever that is delegated to. The retriever"
@@ -124,7 +125,7 @@ class AgenticSingleRetrieverSchema(RetrievalExpansionSchema):
     )  # type: ignore
 
     max_chunks: schema_field(
-        int_field(gt=0),
+        int_field(gt=0, strict=True),
         placeholder=DEFAULT_MAX_CHUNKS,
         description=MultilingualString(
             en="Maximum number of chunks the accumulated pool may hold.",
@@ -143,7 +144,7 @@ class AgenticSingleRetrieverSchema(RetrievalExpansionSchema):
     )  # type: ignore
 
     max_iters: schema_field(
-        int_field(gt=0),
+        int_field(gt=0, strict=True),
         placeholder=DEFAULT_MAX_ITERS,
         description=MultilingualString(
             en="Maximum number of retrieval rounds. The final round is not"
@@ -246,7 +247,7 @@ class AgenticSingleRetrieverSchema(RetrievalExpansionSchema):
     )  # type: ignore
 
 
-class AgenticSingleRetriever(AgenticRetriever, ChunkScorer):
+class AgenticSingleRetriever(AgenticRetriever):
     """Iteratively deepens a single child's retrieval under LLM supervision.
 
     Round 1 delegates to the child with no size override (its own configuration
@@ -268,8 +269,8 @@ class AgenticSingleRetriever(AgenticRetriever, ChunkScorer):
     """
 
     SCHEMA = AgenticSingleRetrieverSchema
-    SCORING_CHILD = ScoringChild.FIRST
-    CATEGORY: MultilingualString = LLM_RETRIEVER_CATEGORY
+    CHILD_PARENT: ClassVar[type[BaseRetriever]] = BaseRetriever
+    HONORS_TOP_K: ClassVar[bool] = False
     DISPLAY_NAME: str = MultilingualString(
         en="Agentic Single Retriever",
         es="Recuperador Agéntico Único",
@@ -402,19 +403,20 @@ class AgenticSingleRetriever(AgenticRetriever, ChunkScorer):
                 f"got {len(self._children)}."
             )
 
-    def retrieve(self, query: str, **kwargs: Any) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Retrieve by delegating to the child and iteratively deepening.
 
         Parameters
         ----------
         query : str
             The search query string.
-        **kwargs
-            Unused; additional chunk counts come from the LLM verdicts.
+        top_k : int | None
+            Must be ``None``: the pool size is ``max_chunks`` and additional
+            chunk counts come from the LLM verdicts. A size request is refused.
 
         Returns
         -------
-        Tuple[List[Chunk], Dict[str, Any]]
+        RetrievalResult
             The final pool (at most ``max_chunks`` chunks) and this retriever's
             trace node, whose ``children`` holds every delegated child node and
             whose ``rounds`` holds one summary per retrieval round.
@@ -426,11 +428,12 @@ class AgenticSingleRetriever(AgenticRetriever, ChunkScorer):
             index, chunk reference, contradictory action, capacity violation or
             empty-refill-less decision rejects the whole verdict and is retried.
         """
-        child = self._children[0]
+        self._check_top_k_honored(top_k)
+        child = self._single_child()
         context = RetrievalContext.from_retriever(self)
         pool = RetrievalPool(self.max_chunks, context)
-        child_nodes: List[Dict[str, Any]] = []
-        rounds: List[Dict[str, Any]] = []
+        child_nodes: List[TraceNode] = []
+        rounds: List[AgenticRound] = []
         contributed: Set[ChunkKey] = set()
         pending_fetch: IncrementalFetch | None = None
         should_delegate = True
@@ -479,8 +482,7 @@ class AgenticSingleRetriever(AgenticRetriever, ChunkScorer):
                 verdict, pool, contributed
             )
 
-        pool_chunks = self._apply_retrieval_expansion(pool.materialize())
-        return pool_chunks, self._build_trace(pool_chunks, child_nodes, rounds)
+        return self._result(pool.materialize(), child_nodes, {TRACE_ROUNDS: rounds})
 
     def _delegate_round(
         self,
@@ -489,8 +491,8 @@ class AgenticSingleRetriever(AgenticRetriever, ChunkScorer):
         pool: RetrievalPool,
         fetch: IncrementalFetch | None,
         contributed: Set[ChunkKey],
-        entry: Dict[str, Any],
-        child_nodes: List[Dict[str, Any]],
+        entry: AgenticRound,
+        child_nodes: List[TraceNode],
     ) -> None:
         """Delegate one depth round and merge only unseen chunk identities.
 
@@ -516,9 +518,9 @@ class AgenticSingleRetriever(AgenticRetriever, ChunkScorer):
             The planned cumulative fetch, or ``None`` for the initial round.
         contributed : Set[ChunkKey]
             Identities already contributed by the child. Updated in place.
-        entry : Dict[str, Any]
+        entry : AgenticRound
             The round trace entry to update.
-        child_nodes : List[Dict[str, Any]]
+        child_nodes : List[TraceNode]
             The accumulated child trace nodes.
 
         Returns
@@ -527,8 +529,9 @@ class AgenticSingleRetriever(AgenticRetriever, ChunkScorer):
             The pool, the identity history and the trace entry are updated.
         """
         top_k = None if fetch is None else fetch.top_k
-        chunks, node = self._delegate(child, query, top_k)
-        child_nodes.append(node)
+        delegated = self._delegate(child, query, top_k)
+        chunks = delegated.chunks
+        child_nodes.append(delegated.trace)
         before = pool.size()
         new_chunks = chunks if fetch is None else fetch.select_new(chunks, contributed)
         pool.add(new_chunks)
@@ -584,7 +587,7 @@ class AgenticSingleRetriever(AgenticRetriever, ChunkScorer):
         round_index: int,
         fetch: IncrementalFetch | None,
         delegating: bool,
-    ) -> Dict[str, Any]:
+    ) -> AgenticRound:
         """Build the trace entry for one depth round.
 
         Parameters
@@ -600,38 +603,18 @@ class AgenticSingleRetriever(AgenticRetriever, ChunkScorer):
 
         Returns
         -------
-        Dict[str, Any]
+        AgenticRound
             A JSON-serializable round summary with the action maps initialized.
             ``requested_top_k`` is the actual cumulative call size, ``returned``
             is the raw child response count and ``added`` is the number of
             chunks the pool gained from this call.
         """
         requested_top_k = fetch.top_k if fetch is not None and delegating else None
-        return {
-            "round": round_index + 1,
-            "name": type(child).__name__,
-            "requested_top_k": requested_top_k,
-            "returned": 0,
-            "added": 0,
-            "verdict": None,
-            CALL_RETRIEVERS_KEY: {},
-            REQUEST_CHUNKS_KEY: {},
-            DISCARD_KEY: {},
-        }
-
-    def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
-        """Score chunks by delegating to the single child.
-
-        Parameters
-        ----------
-        chunk_ids : List[int]
-            List of chunk IDs to score.
-        query : str
-            The search query string.
-
-        Returns
-        -------
-        List[Tuple[int, float]]
-            A list of ``(chunk_id, distance)`` tuples from the child.
-        """
-        return self._children[0].score_chunks(chunk_ids, query)
+        return self._round_entry(
+            round_index,
+            name=type(child).__name__,
+            requested_top_k=requested_top_k,
+            applied_top_k=child.effective_size(requested_top_k),
+            returned=0,
+            added=0,
+        )

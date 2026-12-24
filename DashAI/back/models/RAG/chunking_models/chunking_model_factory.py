@@ -4,14 +4,34 @@ Resolves a component name and parameters into a BaseChunkingModel instance.
 """
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Final
 
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 from DashAI.back.models.RAG.chunking_models.base_chunking_model import (
     BaseChunkingModel,
 )
+from DashAI.back.models.RAG.component_references import (
+    CoreErrorTypes,
+    build_rag_component,
+)
 from DashAI.back.models.RAG.documents.chunk import Chunk
-from DashAI.back.models.RAG.exceptions import RAGComponentNotFoundError
+from DashAI.back.models.RAG.exceptions import (
+    RAGComponentNotFoundError,
+    RAGReferenceValidationError,
+)
+
+#: The family every chunking model derives from.
+_CHUNKING_FAMILY: Final[str] = BaseChunkingModel.__name__
+
+#: Location of a chunking model, used in the error messages.
+_CHUNKING_WHERE: Final[str] = "the chunking model factory"
+
+#: RAG error types the core's component errors are reported as.
+_CHUNKING_ERRORS: Final[CoreErrorTypes] = CoreErrorTypes(
+    not_registered=RAGComponentNotFoundError,
+    family=RAGReferenceValidationError,
+    field=None,
+)
 
 
 @dataclass(frozen=True)
@@ -62,11 +82,17 @@ class ChunkingModelFactory:
         ------
         RAGComponentNotFoundError
             If the component is not registered.
+        RAGReferenceValidationError
+            If the registered class is not a chunking model.
+        pydantic.ValidationError
+            If *params* do not satisfy the model's schema.
         """
-        try:
-            model_class = self._registry[component_name]["class"]
-        except KeyError as err:
-            raise RAGComponentNotFoundError(
-                f"Component '{component_name}' not found in registry"
-            ) from err
-        return model_class(**params)
+        model: BaseChunkingModel = build_rag_component(
+            self._registry,
+            component_name,
+            params,
+            family=_CHUNKING_FAMILY,
+            where=_CHUNKING_WHERE,
+            errors=_CHUNKING_ERRORS,
+        )
+        return model

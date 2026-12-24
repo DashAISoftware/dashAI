@@ -35,34 +35,31 @@ from __future__ import annotations
 import logging
 from abc import ABC
 from dataclasses import dataclass, replace
-from typing import Any, Callable, ClassVar, Dict, List, Set, Tuple
+from typing import Any, Callable, Dict, List, Set, Tuple
 
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
-from DashAI.back.models.RAG.exceptions import (
-    RAGRetrieverCompositeValidationError,
-    RAGRetrieverEvaluationError,
-)
+from DashAI.back.models.RAG.exceptions import RAGRetrieverEvaluationError
 from DashAI.back.models.RAG.progress_utils import report_progress
 from DashAI.back.models.RAG.RAG_constants import (
     RAG_PROGRESS_JUSTIFICATION_KEY,
     RAG_PROGRESS_MESSAGE_KEY,
     RAG_PROGRESS_STAGE_RETRIEVING,
 )
-from DashAI.back.models.RAG.RAG_defaults import (
-    DEFAULT_FUNCTION_CALL_MAX_TRIALS,
-    MAX_FUNCTION_CALL_TRIALS,
+from DashAI.back.models.RAG.retrievers.agentic_evaluation_contract import (
+    CALL_RETRIEVERS_KEY,
+    DISCARD_KEY,
+    DROPPED_OPERATIONS_KEY,
+    REQUEST_CHUNKS_KEY,
 )
 from DashAI.back.models.RAG.retrievers.composite.agentic_retriever_support import (
-    close_llm,
-    pop_positive_int,
     pop_required,
-)
-from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
-    CompositeRetriever,
 )
 from DashAI.back.models.RAG.retrievers.composite.evaluation_output import (
     RetrievalVerdict,
+)
+from DashAI.back.models.RAG.retrievers.composite.llm_judged_composite import (
+    LLMJudgedComposite,
 )
 from DashAI.back.models.RAG.retrievers.composite.retrieval_context import (
     RetrievalContext,
@@ -78,27 +75,27 @@ from DashAI.back.models.RAG.retrievers.composite.retrieval_pool import (
 from DashAI.back.models.RAG.retrievers.composite.structured_output import (
     cap_errors,
 )
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
-    CALL_RETRIEVERS_KEY,
-    DISCARD_KEY,
-    DROPPED_OPERATIONS_KEY,
-    REQUEST_CHUNKS_KEY,
-    unpack_retrieval_result,
+from DashAI.back.models.RAG.retrievers.retrieval_result import (
+    AgenticRound,
+    RetrievalResult,
 )
-from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 
 log = logging.getLogger(__name__)
 
 #: Schema/param key names hoisted to avoid magic strings.
 _PARAM_MAX_ITERS = "max_iters"
 _PARAM_MAX_CHUNKS = "max_chunks"
-_PARAM_PROMPT = "prompt"
-_PARAM_LLM_MODEL = "llm_model"
-_PARAM_FUNCTION_CALL_MAX_TRIALS = "function_call_max_trials"
 
 #: Trace round-entry keys hoisted to avoid magic strings.
 _ENTRY_VERDICT_KEY = "verdict"
 _ENTRY_APPLIED_KEY = "applied"
+
+#: Round-entry keys of the ensemble's planning verdict, recorded on its first
+#: round so a later post-round verdict cannot overwrite them.
+PLANNING_MESSAGE_KEY = f"planning_{RAG_PROGRESS_MESSAGE_KEY}"
+PLANNING_JUSTIFICATION_KEY = f"planning_{RAG_PROGRESS_JUSTIFICATION_KEY}"
+PLANNING_CALL_RETRIEVERS_KEY = f"planning_{CALL_RETRIEVERS_KEY}"
+PLANNING_DROPPED_OPERATIONS_KEY = f"planning_{DROPPED_OPERATIONS_KEY}"
 
 
 class _NoCapacityForRetrieverCallError(RAGRetrieverEvaluationError):
@@ -222,39 +219,22 @@ def plan_incremental_fetch(
     return IncrementalFetch(top_k=fetched + additional, additional=additional)
 
 
-class AgenticRetriever(CompositeRetriever, ABC):
+class AgenticRetriever(LLMJudgedComposite, ABC):
     """Shared behaviour of the agentic composite retrievers.
 
-    Handles construction/validation of the common parameters, the delegation
-    contract, the pool merge/cap rules and the prompt rendering + LLM call +
-    verdict parsing pipeline. Concrete subclasses implement :meth:`retrieve` and
+    Handles construction of the round and pool budgets, the delegation contract,
+    the pool merge/cap rules and the verdict application pipeline. The prompt,
+    language model, retry budget and evaluator are shared through
+    :class:`LLMJudgedComposite`. Concrete subclasses implement :meth:`retrieve`;
+    only a subclass that also inherits :class:`ChunkScorer` provides
     :meth:`score_chunks`.
 
     Attributes:
         max_iters: Maximum number of retrieval rounds (``>= 1``).
         max_chunks: Maximum number of chunks the pool may hold (``>= 1``).
-        prompt: The :class:`AgenticRetrieverPrompt` instance used to judge
-            the pool. Required — no artificial default is assumed.
-        llm_model: The :class:`TextToTextGenerationTaskModel` used to judge the
-            pool. It must support function calling. Required — no artificial
-            default is assumed.
-        function_call_max_trials: Maximum number of evaluation attempts, the
-            first call included. Unusable verdicts are retried on the
-            function-calling route.
-            Defaults to :data:`DEFAULT_FUNCTION_CALL_MAX_TRIALS`.
-        EXPECTED_FUNCTION: The function name a function-calling model must call.
-        FUNCTION_DESCRIPTION: Human-readable description of that function.
-        FUNCTION_PARAMETERS: JSON schema of the function's arguments.
     """
 
-    #: Nested ``{component, params}`` reference parameters the factories must
-    #: resolve into live component instances before construction.
-    COMPONENT_PARAMS: tuple[str, ...] = (_PARAM_LLM_MODEL, _PARAM_PROMPT)
-
-    #: Function-calling contract declared by each concrete retriever.
-    EXPECTED_FUNCTION: ClassVar[str] = ""
-    FUNCTION_DESCRIPTION: ClassVar[str] = ""
-    FUNCTION_PARAMETERS: ClassVar[Dict[str, Any]] = {}
+    EVALUATOR_TYPE = RetrievalEvaluator
 
     def __init__(self, **kwargs: Any) -> None:
         """Initialize the retriever with its common parameters.
@@ -263,9 +243,8 @@ class AgenticRetriever(CompositeRetriever, ABC):
         ----------
         **kwargs
             Must contain ``children`` (handled by the composite base),
-            ``max_iters``, ``max_chunks``, ``prompt`` and ``llm_model``.
-            ``function_call_max_trials`` is optional and defaults to
-            :data:`DEFAULT_FUNCTION_CALL_MAX_TRIALS`.
+            ``max_iters``, ``max_chunks``, ``function_call_max_trials``,
+            ``prompt`` and ``llm_model``; the schema supplies the defaults.
 
         Raises
         ------
@@ -273,52 +252,20 @@ class AgenticRetriever(CompositeRetriever, ABC):
             If ``max_iters``, ``max_chunks``, ``prompt`` or ``llm_model`` is
             absent.
         RAGRetrieverCompositeValidationError
-            If ``max_iters``, ``max_chunks`` or ``function_call_max_trials`` is
-            not a positive integer, or if ``llm_model`` does not support
-            function calling.
+            If ``llm_model`` does not support function calling.
         """
         super().__init__(**kwargs)
-        self.max_iters = pop_positive_int(
+        self.max_iters = pop_required(
             self.params,
             _PARAM_MAX_ITERS,
             component_label="agentic retriever",
         )
-        self.max_chunks = pop_positive_int(
+        self.max_chunks = pop_required(
             self.params,
             _PARAM_MAX_CHUNKS,
             component_label="agentic retriever",
         )
-        self.function_call_max_trials = pop_positive_int(
-            self.params,
-            _PARAM_FUNCTION_CALL_MAX_TRIALS,
-            component_label="agentic retriever",
-            default=DEFAULT_FUNCTION_CALL_MAX_TRIALS,
-            maximum=MAX_FUNCTION_CALL_TRIALS,
-        )
-        self.prompt = pop_required(
-            self.params,
-            _PARAM_PROMPT,
-            component_label="agentic retriever",
-        )
-        self.llm_model = pop_required(
-            self.params,
-            _PARAM_LLM_MODEL,
-            component_label="agentic retriever",
-        )
-        if not self.llm_model.supports_function_calling():
-            raise RAGRetrieverCompositeValidationError(
-                f"{type(self).__name__} requires an llm_model with function "
-                f"calling support; {type(self.llm_model).__name__} does not "
-                "support function calling."
-            )
-        self._evaluator = RetrievalEvaluator(
-            self.prompt,
-            self.llm_model,
-            self.EXPECTED_FUNCTION,
-            self.FUNCTION_DESCRIPTION,
-            self.FUNCTION_PARAMETERS,
-            self.function_call_max_trials,
-        )
+        self._init_llm_judge(component_label="agentic retriever")
 
     REPRESENTATION = MultilingualString(
         en="max_iters {max_iters}, max_chunks {max_chunks}, {prompt}",
@@ -328,14 +275,11 @@ class AgenticRetriever(CompositeRetriever, ABC):
         zh="最大迭代 {max_iters}，最大片段 {max_chunks}，{prompt}",
     )
 
-    #: The agentic loop, its pool cap, prompt, language model and retry budget
-    #: act at query time; the children are the only persisted state.
-    NON_PERSISTENT_PARAMS = CompositeRetriever.NON_PERSISTENT_PARAMS + (
+    #: The agentic loop and its pool cap act at query time, as do the shared
+    #: judge parameters of :class:`LLMJudgedComposite`.
+    NON_PERSISTENT_PARAMS = LLMJudgedComposite.NON_PERSISTENT_PARAMS + (
         _PARAM_MAX_ITERS,
         _PARAM_MAX_CHUNKS,
-        _PARAM_PROMPT,
-        _PARAM_LLM_MODEL,
-        _PARAM_FUNCTION_CALL_MAX_TRIALS,
     )
 
     @classmethod
@@ -343,38 +287,20 @@ class AgenticRetriever(CompositeRetriever, ABC):
         """Return the round and pool budget paths."""
         return {"max_iters": "max_iters", "max_chunks": "max_chunks"}
 
-    def close(self) -> None:
-        """Release the evaluation LLM and nested agentic children.
-
-        The LLM is closed when it exposes a ``close`` hook; a failure while
-        closing it is suppressed so cleanup never masks the retrieval failure
-        that ended the stage. Nested composites are released through the
-        composite base, which also covers deeper agentic descendants.
-
-        Returns
-        -------
-        None
-            Nothing.
-        """
-        close_llm(self.llm_model, type(self).__name__, "evaluation LLM", log)
-        super().close()
-
     @property
     def retrieval_top_k(self) -> int:
         """Return the pool cap (``max_chunks``)."""
         return self.max_chunks
 
-    def _delegate(
-        self, child: Any, query: str, top_k: int | None
-    ) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def _delegate(self, child: Any, query: str, top_k: int | None) -> RetrievalResult:
         """Retrieve from a child retriever under the shared delegation contract.
 
-        ``top_k`` is a **retrieval-size hint**, not a hard final count. Unit
-        children (BM25/TFIDF/dense) honour it as the number of candidates to
-        return; composite children interpret it per their own contract, e.g. the
-        cross-encoder treats it as a final count and the MMR reranker ignores it.
-        That asymmetry is accepted and documented here rather than worked around
-        at the call site.
+        ``top_k`` is the cumulative size the loop asks this child for. It is a
+        hint: a child that honors ``top_k`` applies it, and a child that does not
+        returns its own configured size (see
+        :meth:`BaseRetriever.effective_size`). The loop records the size actually
+        applied as ``applied_top_k`` in its trace, so a request that was not applied
+        is never silent.
 
         The agentic subclasses pass a *cumulative* size: a child consulted again
         is asked for the identities it already contributed plus the new request,
@@ -395,12 +321,10 @@ class AgenticRetriever(CompositeRetriever, ABC):
 
         Returns
         -------
-        Tuple[List[Chunk], Dict[str, Any]]
-            The child's ``(chunks, trace node)``.
+        RetrievalResult
+            The child's result.
         """
-        if top_k is None:
-            return unpack_retrieval_result(child.retrieve(query))
-        return unpack_retrieval_result(child.retrieve(query, top_k=top_k))
+        return self.retrieve_child(child, query, child.effective_size(top_k))
 
     def _prepare_insufficient_verdict(
         self,
@@ -548,35 +472,37 @@ class AgenticRetriever(CompositeRetriever, ABC):
 
     @staticmethod
     def _record_round_narrative(
-        entry: Dict[str, Any],
+        entry: AgenticRound,
         verdict: RetrievalVerdict,
         *,
-        key_prefix: str = "",
+        planning: bool = False,
     ) -> None:
         """Attach a verdict's optional narrative to a trace round entry.
 
         Parameters
         ----------
-        entry : Dict[str, Any]
+        entry : AgenticRound
             The JSON-serializable round summary.
         verdict : RetrievalVerdict
             The validated verdict whose narrative is recorded.
-        key_prefix : str, optional
-            Prefix applied to the recorded keys. The ensemble uses
-            ``"planning_"`` for its pre-round planning verdict so a later
-            post-round verdict cannot overwrite it.
+        planning : bool, optional
+            Record under the ``planning_*`` keys. The ensemble uses this for its
+            pre-round planning verdict so a later post-round verdict cannot
+            overwrite it.
 
         Returns
         -------
         None
             ``message``/``justification`` are added only when non-empty.
         """
+        message_key = PLANNING_MESSAGE_KEY if planning else RAG_PROGRESS_MESSAGE_KEY
+        justification_key = (
+            PLANNING_JUSTIFICATION_KEY if planning else RAG_PROGRESS_JUSTIFICATION_KEY
+        )
         if verdict.message:
-            entry[f"{key_prefix}{RAG_PROGRESS_MESSAGE_KEY}"] = verdict.message
+            entry[message_key] = verdict.message
         if verdict.justification:
-            entry[f"{key_prefix}{RAG_PROGRESS_JUSTIFICATION_KEY}"] = (
-                verdict.justification
-            )
+            entry[justification_key] = verdict.justification
 
     def _evaluate(
         self,
@@ -716,12 +642,12 @@ class AgenticRetriever(CompositeRetriever, ABC):
         return verdict, prepared[0]
 
     @staticmethod
-    def _record_verdict(entry: Dict[str, Any], verdict: RetrievalVerdict) -> None:
+    def _record_verdict(entry: AgenticRound, verdict: RetrievalVerdict) -> None:
         """Record a finalized verdict's proposal and application state.
 
         Parameters
         ----------
-        entry : Dict[str, Any]
+        entry : AgenticRound
             The JSON-serializable round summary.
         verdict : RetrievalVerdict
             The successfully finalized verdict.
@@ -741,14 +667,14 @@ class AgenticRetriever(CompositeRetriever, ABC):
 
     def _emit_verdict(
         self,
-        entry: Dict[str, Any],
+        entry: AgenticRound,
         verdict: RetrievalVerdict,
     ) -> None:
         """Report and record a finalized verdict's narrative.
 
         Parameters
         ----------
-        entry : Dict[str, Any]
+        entry : AgenticRound
             The JSON-serializable round summary.
         verdict : RetrievalVerdict
             The successfully finalized verdict.
@@ -761,26 +687,30 @@ class AgenticRetriever(CompositeRetriever, ABC):
         self._report_verdict_progress(verdict)
         self._record_round_narrative(entry, verdict)
 
-    def _build_trace(
-        self,
-        pool: List[Chunk],
-        child_nodes: List[Dict[str, Any]],
-        rounds: List[Dict[str, Any]],
-    ) -> Dict[str, Any]:
-        """Build the retriever trace node with ``children`` and ``rounds``.
+    @staticmethod
+    def _round_entry(round_index: int, **fields: Any) -> AgenticRound:
+        """Build the trace entry of one retrieval round with its action maps.
+
+        Every round records the verdict and the action maps, initialized empty
+        so a round that never reaches the evaluator still has the same shape.
 
         Parameters
         ----------
-        pool : List[Chunk]
-            The final chunk pool.
-        child_nodes : List[Dict[str, Any]]
-            The child trace nodes captured across all rounds.
-        rounds : List[Dict[str, Any]]
-            The JSON-serializable per-round summaries.
+        round_index : int
+            Zero-based round index.
+        **fields : Any
+            The round's own summary fields (its delegation record).
 
         Returns
         -------
-        Dict[str, Any]
-            The trace node for this retriever.
+        AgenticRound
+            A JSON-serializable round summary.
         """
-        return retriever_trace(self, pool, children=child_nodes, rounds=rounds)
+        return {
+            "round": round_index + 1,
+            **fields,
+            _ENTRY_VERDICT_KEY: None,
+            CALL_RETRIEVERS_KEY: {},
+            REQUEST_CHUNKS_KEY: {},
+            DISCARD_KEY: {},
+        }

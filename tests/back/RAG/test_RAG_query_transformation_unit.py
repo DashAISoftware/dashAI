@@ -14,6 +14,9 @@ import pytest
 from pydantic import ValidationError
 
 from DashAI.back.core.schema_fields import BaseSchema
+from DashAI.back.core.schema_fields.component_field import (
+    declared_component_fields,
+)
 from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
 from DashAI.back.models.hugging_face.gguf_text_generation_base import (
     GGUFTextGenerationModel,
@@ -36,6 +39,9 @@ from DashAI.back.models.RAG.RAG_defaults import (
     DEFAULT_FUNCTION_CALL_MAX_TRIALS,
     MAX_FUNCTION_CALL_TRIALS,
     default_function_calling_llm,
+)
+from DashAI.back.models.RAG.retrievers.composite.agentic_single_retriever import (
+    AgenticSingleRetriever,
 )
 from DashAI.back.models.RAG.retrievers.composite.mmr_reranker_retriever import (
     MMRRerankerRetriever,
@@ -819,19 +825,6 @@ class TestFunctionCallRetries:
         assert len(CapturingStubLLM.received) == 1
 
     @pytest.mark.parametrize(
-        "value", [0, -1, True, "3", 3.5, MAX_FUNCTION_CALL_TRIALS + 1]
-    )
-    def test_invalid_function_call_max_trials_rejected(self, value):
-        with pytest.raises(
-            RAGTransformationConfigError, match="function_call_max_trials"
-        ):
-            LLMQueryRewriter(
-                prompt=DefaultQueryRewritingPrompt(language="en"),
-                llm_model=StubTransformationLLM(response=[REWRITE_JSON]),
-                function_call_max_trials=value,
-            )
-
-    @pytest.mark.parametrize(
         "value", [0, -1, None, True, "3", 3.0, MAX_FUNCTION_CALL_TRIALS + 1]
     )
     def test_schema_rejects_invalid_trials(self, value):
@@ -1487,6 +1480,7 @@ def _validator_registry() -> _FakeRegistry:
             "StubTransformationLLM": StubTransformationLLM,
             "DenseEmbeddingRetriever": DenseEmbeddingRetriever,
             "ParallelRetriever": ParallelRetriever,
+            "AgenticSingleRetriever": AgenticSingleRetriever,
             "SequentialRetriever": SequentialRetriever,
             "MMRRerankerRetriever": MMRRerankerRetriever,
             "BM25Retriever": BM25Retriever,
@@ -1494,11 +1488,17 @@ def _validator_registry() -> _FakeRegistry:
     )
 
 
+def test_transformer_without_prompt_or_model_is_rejected():
+    with pytest.raises(RAGTransformationConfigError, match="prompt"):
+        LLMQueryRewriter(llm_model=object())
+    with pytest.raises(RAGTransformationConfigError, match="LLM model"):
+        LLMQueryRewriter(prompt=object(), llm_model=None)
+
+
 def _validate_transformation(ref: dict) -> None:
-    service = QueryTransformationValidationService(
-        _validator_registry(), lambda name, template: None
-    )
+    service = QueryTransformationValidationService(_validator_registry())
     service.validate({"query_transformation": ref})
+    service.validate_reranker_tree({"query_transformation": ref})
 
 
 def _transformation_ref(component: str, prompt_component: str) -> dict:
@@ -1511,17 +1511,22 @@ def _transformation_ref(component: str, prompt_component: str) -> dict:
     }
 
 
+def _prompt_parent(transformer: type) -> str:
+    """Return the prompt family a transformer's schema declares for its prompt."""
+    return declared_component_fields(transformer.SCHEMA)["prompt"].parent
+
+
 class TestTransformationPromptFamily:
     """Each technique anchors a prompt family; mismatches are rejected."""
 
-    def test_rewriter_prompt_base(self):
-        assert LLMQueryRewriter.TRANSFORMATION_PROMPT_BASE is QueryRewritingPrompt
+    def test_rewriter_prompt_family(self):
+        assert _prompt_parent(LLMQueryRewriter) == QueryRewritingPrompt.__name__
 
-    def test_expander_prompt_base(self):
-        assert LLMQueryExpander.TRANSFORMATION_PROMPT_BASE is QueryExpansionPrompt
+    def test_expander_prompt_family(self):
+        assert _prompt_parent(LLMQueryExpander) == QueryExpansionPrompt.__name__
 
-    def test_decomposer_prompt_base(self):
-        assert LLMQueryDecomposer.TRANSFORMATION_PROMPT_BASE is QueryDecompositionPrompt
+    def test_decomposer_prompt_family(self):
+        assert _prompt_parent(LLMQueryDecomposer) == QueryDecompositionPrompt.__name__
 
     def test_valid_pairing_accepted(self):
         _validate_transformation(
@@ -1529,21 +1534,21 @@ class TestTransformationPromptFamily:
         )
 
     def test_rewriter_with_expansion_prompt_rejected(self):
-        with pytest.raises(ValueError, match="family") as exc_info:
+        with pytest.raises(ValueError, match="QueryRewritingPrompt") as exc_info:
             _validate_transformation(
                 _transformation_ref("LLMQueryRewriter", "DefaultQueryExpansionPrompt")
             )
         message = str(exc_info.value)
-        assert "LLMQueryRewriter" in message
+        assert "query_transformation.params.prompt" in message
         assert "DefaultQueryExpansionPrompt" in message
 
     def test_expander_with_rewriting_prompt_rejected(self):
-        with pytest.raises(ValueError, match="family") as exc_info:
+        with pytest.raises(ValueError, match="QueryExpansionPrompt") as exc_info:
             _validate_transformation(
                 _transformation_ref("LLMQueryExpander", "DefaultQueryRewritingPrompt")
             )
         message = str(exc_info.value)
-        assert "LLMQueryExpander" in message
+        assert "query_transformation.params.prompt" in message
         assert "DefaultQueryRewritingPrompt" in message
 
 
@@ -1596,6 +1601,16 @@ class TestTransformationRerankerValidation:
             )
         assert "ParallelRetriever" in str(exc_info.value)
 
+    def test_agentic_single_without_the_scorer_capability_rejected(self):
+        """AgenticSingle delegates to its child but declares no scores."""
+        with pytest.raises(ValueError, match="ChunkScorer") as exc_info:
+            _validate_transformation(
+                self._ref_with_reranker(
+                    {"component": "AgenticSingleRetriever", "params": {}}
+                )
+            )
+        assert "AgenticSingleRetriever" in str(exc_info.value)
+
     def test_non_retriever_component_rejected(self):
         with pytest.raises(ValueError, match="ChunkScorer") as exc_info:
             _validate_transformation(
@@ -1629,10 +1644,11 @@ class TestTransformationRerankerValidation:
             )
         assert "reranker" in str(exc_info.value)
 
-    def test_reference_without_params_is_the_minimal_reference(self):
-        _validate_transformation(
-            self._ref_with_reranker({"component": "DenseEmbeddingRetriever"})
-        )
+    def test_reference_without_params_is_rejected(self):
+        with pytest.raises(ValueError, match="'params'"):
+            _validate_transformation(
+                self._ref_with_reranker({"component": "DenseEmbeddingRetriever"})
+            )
 
     @staticmethod
     def _composite(component: str, *children: str) -> dict:
@@ -1647,13 +1663,17 @@ class TestTransformationRerankerValidation:
         with pytest.raises(ValueError, match="ChunkScorer") as exc_info:
             _validate_transformation(
                 self._ref_with_reranker(
-                    self._composite("SequentialRetriever", "ParallelRetriever")
+                    self._composite(
+                        "SequentialRetriever",
+                        "DenseEmbeddingRetriever",
+                        "ParallelRetriever",
+                    )
                 )
             )
         assert "ParallelRetriever" in str(exc_info.value)
 
-    def test_composite_scoring_through_a_non_scorer_first_child_is_rejected(self):
-        with pytest.raises(ValueError, match="ChunkScorer") as exc_info:
+    def test_mmr_over_a_child_without_chunk_vectors_is_rejected(self):
+        with pytest.raises(ValueError, match="ChunkVectorScorer") as exc_info:
             _validate_transformation(
                 self._ref_with_reranker(
                     self._composite("MMRRerankerRetriever", "ParallelRetriever")
@@ -1661,14 +1681,21 @@ class TestTransformationRerankerValidation:
             )
         assert "ParallelRetriever" in str(exc_info.value)
 
-    def test_sequential_only_needs_its_last_child_to_be_a_scorer(self):
+    def test_sequential_accepts_a_composite_first_child_then_scorers(self):
+        parallel = self._composite(
+            "ParallelRetriever", "DenseEmbeddingRetriever", "BM25Retriever"
+        )
         _validate_transformation(
             self._ref_with_reranker(
-                self._composite(
-                    "SequentialRetriever",
-                    "ParallelRetriever",
-                    "DenseEmbeddingRetriever",
-                )
+                {
+                    "component": "SequentialRetriever",
+                    "params": {
+                        "children": [
+                            parallel,
+                            {"component": "DenseEmbeddingRetriever", "params": {}},
+                        ]
+                    },
+                }
             )
         )
 
@@ -1680,23 +1707,27 @@ class TestTransformationRerankerValidation:
         )
 
     def test_composite_scorer_without_children_is_rejected(self):
-        with pytest.raises(ValueError, match="at least one child"):
+        """A composite without its child list fails the tree check, strictly."""
+        with pytest.raises(ValueError, match="children"):
             _validate_transformation(
                 self._ref_with_reranker(
                     {"component": "SequentialRetriever", "params": {}}
                 )
             )
+        with pytest.raises(ValidationError):
+            SequentialRetriever.SCHEMA.model_validate({"children": []})
 
-    def test_nested_non_scorer_is_rejected_through_the_chain(self):
+    def test_nested_misplaced_child_is_rejected_through_the_tree(self):
         nested = {
             "component": "SequentialRetriever",
             "params": {
                 "children": [
-                    self._composite("MMRRerankerRetriever", "ParallelRetriever")
+                    {"component": "DenseEmbeddingRetriever", "params": {}},
+                    self._composite("MMRRerankerRetriever", "ParallelRetriever"),
                 ]
             },
         }
-        with pytest.raises(ValueError, match="ChunkScorer") as exc_info:
+        with pytest.raises(ValueError, match="ChunkVectorScorer") as exc_info:
             _validate_transformation(self._ref_with_reranker(nested))
         assert "MMRRerankerRetriever" in str(exc_info.value)
 
@@ -1739,7 +1770,7 @@ class TestApplyDefaultsTransformationLLM:
 
     def _apply(self, ref: dict) -> dict:
         service = QueryTransformationValidationService(
-            _transformation_defaults_registry(), lambda name, template: None
+            _transformation_defaults_registry()
         )
         normalized = {"query_transformation": ref}
         service.apply_defaults(normalized, is_new=True)
@@ -1802,7 +1833,7 @@ class TestApplyDefaultsTransformationLLM:
     def test_absent_stage_is_untouched(self):
         normalized: dict = {}
         QueryTransformationValidationService(
-            _transformation_defaults_registry(), lambda name, template: None
+            _transformation_defaults_registry()
         ).apply_defaults(normalized, is_new=True)
 
         assert normalized == {}
@@ -1810,7 +1841,7 @@ class TestApplyDefaultsTransformationLLM:
     def test_null_stage_is_untouched(self):
         normalized = {"query_transformation": None}
         QueryTransformationValidationService(
-            _transformation_defaults_registry(), lambda name, template: None
+            _transformation_defaults_registry()
         ).apply_defaults(normalized, is_new=True)
 
         assert normalized == {"query_transformation": None}
@@ -1851,7 +1882,7 @@ class TestApplyDefaultsDecompositionCap:
         }
         normalized = {"query_transformation": ref}
         QueryTransformationValidationService(
-            _decomposition_defaults_registry(), lambda name, template: None
+            _decomposition_defaults_registry()
         ).apply_defaults(normalized, is_new=is_new)
         return normalized["query_transformation"]["params"]
 

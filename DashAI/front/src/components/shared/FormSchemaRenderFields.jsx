@@ -5,7 +5,11 @@ import ChoiceField from "./ChoiceField";
 import FormSchemaFieldWithCollapse from "./FormSchemaFieldWithCollapse";
 import FormSchemaFieldWithOptimizers from "./FormSchemaFieldWithOptimizers";
 import FormSchemaFieldWithParent from "./FormSchemaFieldWithParent";
-import { getSchemaRules, normalizeEmptyValue } from "../../utils/schema";
+import {
+  fieldTitle,
+  getSchemaRules,
+  normalizeEmptyValue,
+} from "../../utils/schema";
 import { evaluateRules } from "../../utils/ruleEngine";
 import { NONE_LABEL_KEY } from "../../utils/unionSchema";
 import { FormCardProvider } from "../../contexts/FormCardContext";
@@ -72,7 +76,14 @@ function SubFieldItem({
         },
       }}
     >
-      <SubFieldHeader label={fieldSubschema.title ?? subField} />
+      <Typography
+        variant="body2"
+        fontWeight={600}
+        color="text.primary"
+        sx={{ mb: 1 }}
+      >
+        {fieldTitle(fieldSubschema.title, subField)}
+      </Typography>
       <FormCardProvider>
         {/* A nested field may admit null or take several shapes just like a
             top-level one, and FormSchemaField has no single `type` to switch
@@ -98,24 +109,12 @@ function SubFieldItem({
       {fieldSubschema.description && (
         <Typography
           variant="caption"
-          color="text.disabled"
+          color="text.secondary"
           sx={{ display: "block", mt: 2, lineHeight: 1.5 }}
         >
           {fieldSubschema.description}
         </Typography>
       )}
-    </Box>
-  );
-}
-
-// The label the backend declares, and nothing else: the parameter's key is an
-// implementation detail, and the top-level cards never showed it either.
-function SubFieldHeader({ label }) {
-  return (
-    <Box sx={{ mb: 1 }}>
-      <Typography variant="body2" fontWeight={600} color="text.primary">
-        {label}
-      </Typography>
     </Box>
   );
 }
@@ -129,10 +128,6 @@ SubFieldItem.propTypes = {
   setError: PropTypes.func,
   fieldSubschema: PropTypes.object.isRequired,
   formik: PropTypes.object.isRequired,
-};
-
-SubFieldHeader.propTypes = {
-  label: PropTypes.string,
 };
 
 /**
@@ -162,6 +157,7 @@ function FormSchemaRenderFields({
   errorsMessage,
   spacing = 1,
   excludeFields = [],
+  columns = 1,
   component = "",
 }) {
   const handleChange = useCallback(
@@ -239,7 +235,8 @@ function FormSchemaRenderFields({
   );
 
   const renderFields = useCallback(() => {
-    const fields = [];
+    const entries = [];
+    const addField = (layout, node) => entries.push({ ...layout, node });
 
     for (const key in modelSchema) {
       // Fields the caller renders by hand: a schema field whose input needs
@@ -274,8 +271,6 @@ function FormSchemaRenderFields({
       const value = formik?.values?.[objName];
       const error = formik?.errors?.[objName];
       const isOptimizable = fieldSchema.placeholder?.optimize !== undefined;
-      // A column of the dataset admits null, so its schema carries `anyOf`;
-      // it is still one control, drawn by FormSchemaField in a plain card.
       const isColumn = fieldSchema["x-dashai-column"] !== undefined;
 
       const baseField = {
@@ -293,7 +288,8 @@ function FormSchemaRenderFields({
         // order: until now every such field carried `placeholder=None`, which
         // means no optimize signal at all, so none of them reached this branch
         // anyway.
-        fields.push(
+        addField(
+          { wide: Boolean(value?.optimize) },
           <FormSchemaFieldWithOptimizers
             key={objName}
             objName={objName}
@@ -302,10 +298,8 @@ function FormSchemaRenderFields({
           />,
         );
       } else if (nullableParentBranch(fieldSchema)) {
-        // A component field that also admits null (none_type around a
-        // component_field): the component selector with a "None" choice.
-        // Checked before `anyOf`, whose type chips only know scalars.
-        fields.push(
+        addField(
+          { wide: true },
           <FormSchemaFieldWithParent
             key={objName}
             name={objName}
@@ -320,7 +314,8 @@ function FormSchemaRenderFields({
       } else if ("anyOf" in fieldSchema && !isColumn) {
         // A value or nothing, or a choice between shapes: a dropdown named
         // only by what the backend declares, in its own card.
-        fields.push(
+        addField(
+          { wide: false },
           <ChoiceField
             key={`${component}.${objName}`}
             schema={fieldSchema}
@@ -334,7 +329,8 @@ function FormSchemaRenderFields({
       } else if (fieldSchema.type === "object") {
         if (Boolean(fieldSchema?.parent)) {
           // FormSchemaFieldWithParent renders its own card
-          fields.push(
+          addField(
+            { wide: true },
             <FormSchemaFieldWithParent
               key={objName}
               name={objName}
@@ -346,7 +342,8 @@ function FormSchemaRenderFields({
           );
         } else {
           // FormSchemaFieldWithCollapse renders its own card
-          fields.push(
+          addField(
+            { wide: true },
             <FormSchemaFieldWithCollapse
               key={objName}
               name={objName}
@@ -379,7 +376,8 @@ function FormSchemaRenderFields({
         }
       } else {
         // Simple scalar fields — wrap in a card here
-        fields.push(
+        addField(
+          { wide: false },
           <FormSchemaFieldCard
             key={objName}
             label={fieldSchema.title}
@@ -397,7 +395,7 @@ function FormSchemaRenderFields({
       }
     }
 
-    return fields;
+    return entries;
   }, [
     modelSchema,
     formik.values,
@@ -412,7 +410,39 @@ function FormSchemaRenderFields({
 
   if (!modelSchema) return null;
 
-  return <Stack spacing={spacing}>{renderFields()}</Stack>;
+  const entries = renderFields();
+
+  if (columns > 1) {
+    return (
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "minmax(0, 1fr)",
+            sm: `repeat(${columns}, minmax(0, 1fr))`,
+          },
+          gap: 3,
+        }}
+      >
+        {entries.map(({ node, wide }) => (
+          <Box
+            key={node.key}
+            sx={{
+              gridColumn: wide ? "1 / -1" : "auto",
+              display: "flex",
+              flexDirection: "column",
+              minWidth: 0,
+              "& > *": { flex: 1 },
+            }}
+          >
+            {node}
+          </Box>
+        ))}
+      </Box>
+    );
+  }
+
+  return <Stack spacing={spacing}>{entries.map(({ node }) => node)}</Stack>;
 }
 
 FormSchemaRenderFields.propTypes = {
@@ -425,6 +455,7 @@ FormSchemaRenderFields.propTypes = {
   errorsMessage: PropTypes.object,
   spacing: PropTypes.number,
   excludeFields: PropTypes.arrayOf(PropTypes.string),
+  columns: PropTypes.number,
   // The component whose fields these are. What a field remembers of its own
   // (the option picked) is kept per component, not per field name.
   component: PropTypes.string,

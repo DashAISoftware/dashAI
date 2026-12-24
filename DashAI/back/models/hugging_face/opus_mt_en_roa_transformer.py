@@ -8,7 +8,7 @@ file so the shared :class:`OpusMtTransformerMixin` stays single-pair.
 """
 
 from pathlib import Path
-from typing import TYPE_CHECKING, Optional, Union
+from typing import TYPE_CHECKING, List, Optional, Union
 
 from DashAI.back.core.schema_fields import enum_field, schema_field
 from DashAI.back.core.utils import MultilingualString
@@ -187,48 +187,14 @@ class OpusMtEnRoaTransformer(OpusMtTransformerMixin):
             )
         return f">>{token}<< "
 
-    def tokenize_data(
-        self, x: "DashAIDataset", y: Optional["DashAIDataset"] = None
-    ) -> "DashAIDataset":
-        """Tokenize like the base class but prepend the target language token.
+    def _source_texts(self, x: "DashAIDataset") -> List[str]:
+        """Source texts with the target language token prepended.
 
         The ``opus-mt-en-roa`` checkpoint requires a sentence-initial ``>>id<<``
         token on the source to pick the output language; the target side is
         left untouched.
         """
-        from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
-
-        is_y = bool(y)
-        if not y:
-            y = DashAIDataset.from_list([{"foo": 0}] * len(x))
-
-        dataset = []
-        input_column_name = x.column_names[0]
-        output_column_name = y.column_names[0] if is_y else None
-
-        for i, input_sample in enumerate(x):
-            tokenized_input = self.tokenizer(
-                self.lang_prefix + input_sample[input_column_name],
-                truncation=True,
-                padding="max_length",
-                max_length=512,
-            )
-            sample = {
-                "input_ids": tokenized_input["input_ids"],
-                "attention_mask": tokenized_input["attention_mask"],
-            }
-            if is_y:
-                output_sample = y[i]
-                tokenized_output = self.tokenizer(
-                    output_sample[output_column_name],
-                    truncation=True,
-                    padding="max_length",
-                    max_length=512,
-                )
-                sample["labels"] = tokenized_output["input_ids"]
-            dataset.append(sample)
-
-        return DashAIDataset.from_list(dataset)
+        return [self.lang_prefix + text for text in super()._source_texts(x)]
 
     def save(self, filename: Union[str, "Path"]) -> None:
         """Persist the model, recording the chosen target language."""

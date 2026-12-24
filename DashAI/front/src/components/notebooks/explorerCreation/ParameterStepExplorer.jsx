@@ -1,9 +1,10 @@
 import React, { useEffect } from "react";
-import { Box, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 import FormSchemaWithSelectedModel from "../../shared/FormSchemaWithSelectedModel";
 import FormSchemaContainer from "../../shared/FormSchemaContainer";
 import { useTourContext } from "../../tour/TourProvider";
 import { useTranslation } from "react-i18next";
+import { InfoHeading } from "../../models/session/InfoSheet";
 
 export default function ParameterStepExplorer({
   explorer,
@@ -55,12 +56,7 @@ export default function ParameterStepExplorer({
       }}
       data-tour="explorer-parameters"
     >
-      <Typography
-        variant="h6"
-        sx={{ fontWeight: 700, color: "primary.main", mb: 2 }}
-      >
-        {t("datasets:label.configureParameters")}
-      </Typography>
+      <InfoHeading>{t("datasets:label.configureParameters")}</InfoHeading>
       <FormSchemaContainer>
         <FormSchemaWithSelectedModel
           onFormSubmit={handleSave}
@@ -69,6 +65,7 @@ export default function ParameterStepExplorer({
           onCancel={() => setStep(0)}
           saveButtonText={t("datasets:button.createExplorer")}
           hideButtons={hideButtons}
+          columns={2}
         />
       </FormSchemaContainer>
     </Box>

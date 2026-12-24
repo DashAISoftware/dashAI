@@ -107,7 +107,7 @@ export default function GenerativeContent() {
 
   const renderRight = () => {
     if (isCreating) return <CreateSessionRight />;
-    return <ParamsBar onToggle={threePanelLayout.handleToggleRight} />;
+    return <ParamsBar />;
   };
 
   return (
@@ -115,7 +115,7 @@ export default function GenerativeContent() {
       <ThreePanelLayoutContext.Provider value={threePanelLayout}>
         <ModuleContainer>
           <LeftPanel data-tour="sessions-left-panel">
-            <SessionBar onToggle={threePanelLayout.handleToggleLeft} />
+            <SessionBar />
           </LeftPanel>
           <CenterPanel>{renderCenter()}</CenterPanel>
           <RightPanel toggleButtonTop="50%" data-tour="parameters-right-panel">

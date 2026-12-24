@@ -14,6 +14,7 @@ from DashAI.back.api.api_v1.api import api_router_v1
 from DashAI.back.api.datetime_encoder import install_datetime_encoder
 from DashAI.back.api.front_api import router as app_router
 from DashAI.back.api.launch_secret import LaunchSecretMiddleware, new_launch_secret
+from DashAI.back.api.same_origin import SameOriginMiddleware
 from DashAI.back.container import build_container
 from DashAI.back.dependencies.config_builder import build_config_dict
 from DashAI.back.dependencies.database.backfill import (
@@ -164,6 +165,7 @@ def create_app(
         for origin in config["CORS_ALLOWED_ORIGINS"].split(",")
         if origin.strip()
     ]
+    app.add_middleware(SameOriginMiddleware, allowed_origins=allowed_origins)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=allowed_origins,

@@ -103,7 +103,7 @@ class AgglomerativeClusteringSchema(BaseSchema):
     )  # type: ignore
     compute_distances: schema_field(
         bool_field(),
-        True,
+        False,
         description=MultilingualString(
             en=(
                 "Whether to compute and store merge distances during fitting. "

@@ -46,6 +46,7 @@ class _RunRow:
         self.model_name = model_name
         self.run_path = run_path
         self.parameters = parameters if parameters is not None else {"depth": 3}
+        self.resolved_parameters = None
 
 
 class _DatasetRow:
@@ -281,6 +282,26 @@ def test_the_run_model_is_built_with_its_parameters_before_loading(registry, fak
 
     assert RecordingModel.built_with == {"depth": 3}
     assert ctx.require("model").loaded_from == "somewhere"
+
+
+def test_the_run_model_is_built_with_the_values_it_trained_with(registry, fake_db):
+    """Envelopes as their fixed value, and what the training resolved.
+
+    Built with the stored envelope itself, a forecaster refused its empty
+    ``season_length`` before ``load`` was reached.
+    """
+    run = fake_db["Run"][5]
+    run.parameters = {
+        "depth": {"optimize": False, "fixed_value": 4},
+        "season_length": {"optimize": False, "fixed_value": None},
+    }
+    run.resolved_parameters = {
+        "season_length": {"value": 12, "reason": {"key": "seasonFromFrequency"}}
+    }
+
+    LoadRunModelUnit(run_id=5)(ExecutionContext())
+
+    assert RecordingModel.built_with == {"depth": 4, "season_length": 12}
 
 
 def test_a_missing_run_is_reported_by_id(registry, fake_db):

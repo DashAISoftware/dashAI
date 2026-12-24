@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import { Box, Typography } from "@mui/material";
+import { Box, CardContent, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import Plot from "../../../components/shared/LazyPlot";
 import { useTranslation } from "react-i18next";
@@ -21,6 +21,10 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { safeLocalStorage } from "../../../utils/storage";
+import EmptyStateMark from "../../../components/shared/logo/EmptyStateMark";
+import { logoPatternSx } from "../../../components/shared/logo/logoPatternSx";
+import { cardSurfaceSx } from "../../../styles/surfaces";
+import { HEATMAP_CONFIG } from "../../../styles/heatmapDesign";
 
 const PANEL_ORDER_STORAGE_KEY = "dashai-results-panel-order";
 const HEATMAP_ID = "__heatmap__";
@@ -31,21 +35,28 @@ const PANEL_MIN_WIDTH = 340;
 const GRID_GAP = 24; // gap: 3 → 3 * 8px
 
 function EmptyState({ message }) {
+  const theme = useTheme();
   return (
     <Box
       flex={1}
       display="flex"
+      flexDirection="column"
       alignItems="center"
       justifyContent="center"
+      gap={2}
       sx={{
         minHeight: 400,
         border: "1px dashed",
         borderColor: "divider",
         borderRadius: 1,
         m: 4,
+        ...logoPatternSx(theme),
       }}
     >
-      <Typography color="text.secondary">{message}</Typography>
+      <EmptyStateMark />
+      <Typography variant="body1" color="text.secondary">
+        {message}
+      </Typography>
     </Box>
   );
 }
@@ -62,8 +73,10 @@ function SortableCard({
   gridColumn,
   plotData,
   plotLayout,
+  surface,
   children,
 }) {
+  const theme = useTheme();
   const {
     attributes,
     listeners,
@@ -81,34 +94,15 @@ function SortableCard({
     gridColumn,
   };
 
-  return (
-    <Box
-      ref={(node) => {
-        setNodeRef(node);
-        containerRef.current = node;
-      }}
-      style={style}
-      sx={{
-        border: 1,
-        borderColor: "divider",
-        borderRadius: 1,
-        p: 2,
-        "& .plot-actions": { opacity: 0, transition: "opacity 0.15s ease" },
-        "&:hover .plot-actions, &:focus-within .plot-actions": {
-          opacity: 1,
-        },
-        "@media (hover: none)": {
-          "& .plot-actions": { opacity: 1 },
-        },
-      }}
-    >
+  const content = (
+    <>
       <Box
         sx={{
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          mb: 1,
-          px: 1,
+          mb: surface ? 6 : 1,
+          px: surface ? 0 : 1,
         }}
       >
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
@@ -126,9 +120,13 @@ function SortableCard({
           >
             <DragIndicator fontSize="small" />
           </Box>
-          <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-            {title}
-          </Typography>
+          {surface ? (
+            <Typography variant="h5">{title}</Typography>
+          ) : (
+            <Typography variant="body1" sx={{ fontWeight: 600 }}>
+              {title}
+            </Typography>
+          )}
         </Box>
         <PlotActions
           getContainer={() => containerRef.current}
@@ -138,6 +136,30 @@ function SortableCard({
         />
       </Box>
       {children}
+    </>
+  );
+
+  return (
+    <Box
+      ref={(node) => {
+        setNodeRef(node);
+        containerRef.current = node;
+      }}
+      style={style}
+      sx={{
+        ...(surface
+          ? cardSurfaceSx(theme)
+          : { border: 1, borderColor: "divider", borderRadius: 1, p: 2 }),
+        "& .plot-actions": { opacity: 0, transition: "opacity 0.15s ease" },
+        "&:hover .plot-actions, &:focus-within .plot-actions": {
+          opacity: 1,
+        },
+        "@media (hover: none)": {
+          "& .plot-actions": { opacity: 1 },
+        },
+      }}
+    >
+      {surface ? <CardContent>{content}</CardContent> : content}
     </Box>
   );
 }
@@ -165,7 +187,7 @@ function ResultsGraphsPlot({ chartData, onToggleRun, sessionId }) {
 
   const [order, setOrder] = useState(() => {
     try {
-      const saved = localStorage.getItem(storageKey);
+      const saved = safeLocalStorage.getItem(storageKey);
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
@@ -348,11 +370,6 @@ function ResultsGraphsPlot({ chartData, onToggleRun, sessionId }) {
           >
             {orderedIds.map((id) => {
               if (id === HEATMAP_ID) {
-                const heatmapLayout = {
-                  ...(chartData.generalLayout ?? {}),
-                  autosize: true,
-                  width: undefined,
-                };
                 return (
                   <SortableCard
                     key={id}
@@ -360,21 +377,16 @@ function ResultsGraphsPlot({ chartData, onToggleRun, sessionId }) {
                     title={t("models:label.heatmap")}
                     gridColumn={canSpanTwoColumns ? "span 2" : undefined}
                     plotData={heatmapData}
-                    plotLayout={heatmapLayout}
+                    plotLayout={chartData.heatmapLayout}
+                    surface
                   >
-                    <Box sx={{ height: 480 }}>
-                      <Plot
-                        data={heatmapData}
-                        layout={heatmapLayout}
-                        useResizeHandler
-                        style={{ width: "100%", height: "100%" }}
-                        config={{
-                          responsive: true,
-                          displayModeBar: false,
-                          staticPlot: true,
-                        }}
-                      />
-                    </Box>
+                    <Plot
+                      data={heatmapData}
+                      layout={chartData.heatmapLayout}
+                      config={HEATMAP_CONFIG}
+                      useResizeHandler
+                      style={{ width: "100%" }}
+                    />
                   </SortableCard>
                 );
               }
@@ -412,11 +424,13 @@ SortableCard.propTypes = {
   gridColumn: PropTypes.string,
   plotData: PropTypes.array.isRequired,
   plotLayout: PropTypes.object,
+  surface: PropTypes.bool,
   children: PropTypes.node.isRequired,
 };
 
 SortableCard.defaultProps = {
   gridColumn: undefined,
+  surface: false,
 };
 
 ResultsGraphsPlot.propTypes = {

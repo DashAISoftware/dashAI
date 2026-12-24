@@ -90,7 +90,9 @@ def sklearn_estimator(regressor: Any):
 
     skforecast clones the estimator it is handed, and scikit-learn's ``clone``
     rebuilds an estimator from ``get_params``. A DashAI regressor takes
-    ``**kwargs``, which scikit-learn's ``_get_param_names`` cannot read, so
+    ``**kwargs``, which scikit-learn's ``_get_param_names`` cannot read. The
+    ``SklearnLikeModel`` wrappers report the wrapped estimator's names
+    instead (``library_params``), but a plugin's wrapper may not, and then
     ``get_params`` is empty and the clone silently falls back to the defaults:
     a forest configured with 7 trees would be fitted with 100. The estimator
     built here is the regressor's own scikit-learn compatible class

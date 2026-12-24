@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import { Paper, Typography, Tooltip } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
+import { cardSurfaceSx } from "../../../styles/surfaces";
 
 export const StatBox = ({ label, value }) => {
   const theme = useTheme();
@@ -15,23 +16,25 @@ export const StatBox = ({ label, value }) => {
 
   return (
     <Paper
-      elevation={1}
+      elevation={0}
       sx={{
-        p: 4,
-        textAlign: "center",
-        borderRadius: 2,
-        bgcolor: theme.palette.ui.panelMedium,
+        px: 3.5,
+        py: 3,
+        textAlign: "left",
+        ...cardSurfaceSx(theme),
         width: "200px",
         overflow: "hidden",
       }}
     >
       <Tooltip title={isTruncated ? String(value) : ""} placement="top">
         <Typography
+          component="p"
+          variant="h2"
           ref={textRef}
-          variant="h5"
-          fontWeight="bold"
+          fontWeight={700}
           onMouseEnter={handleMouseEnter}
           sx={{
+            fontFamily: "fontFamilyMono",
             color: theme.palette.text.primary,
             overflow: "hidden",
             textOverflow: "ellipsis",
@@ -41,7 +44,7 @@ export const StatBox = ({ label, value }) => {
           {value}
         </Typography>
       </Tooltip>
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" sx={{ mt: 0.5, color: "text.secondary" }}>
         {label}
       </Typography>
     </Paper>

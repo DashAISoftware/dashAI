@@ -56,6 +56,13 @@ from DashAI.back.models.RAG.RAG_constants import (
     RAG_PROGRESS_JUSTIFICATION_KEY,
     RAG_PROGRESS_MESSAGE_KEY,
 )
+from DashAI.back.models.RAG.retrievers.agentic_evaluation_contract import (
+    CALL_RETRIEVERS_KEY,
+    DISCARD_KEY,
+    DROPPED_OPERATIONS_KEY,
+    REQUEST_CHUNKS_KEY,
+    SUFFICIENT_KEY,
+)
 from DashAI.back.models.RAG.retrievers.composite.structured_output import (
     cap_errors,
     coerce_int,
@@ -63,13 +70,6 @@ from DashAI.back.models.RAG.retrievers.composite.structured_output import (
     parse_json_object,
     preview,
     preview_value,
-)
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
-    CALL_RETRIEVERS_KEY,
-    DISCARD_KEY,
-    DROPPED_OPERATIONS_KEY,
-    REQUEST_CHUNKS_KEY,
-    SUFFICIENT_KEY,
 )
 
 # Re-exported so existing imports keep working.

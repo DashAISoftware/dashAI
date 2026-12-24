@@ -201,3 +201,76 @@ def test_an_empty_class_column_fails_with_its_own_message(client, notebook):
         "choose it."
     )
     assert _status(client, explorer_id) == ExplorerStatus.ERROR
+
+
+def test_an_old_class_column_among_the_selected_columns_still_runs(client, notebook):
+    """Before the column field, ClassOverlap took its class column among the
+    selected ones and left it out of the features. The API now refuses that,
+    and the job does not check the scope, so a saved one runs as it did: the
+    table is the one without the class column selected."""
+    selected = [*IRIS_NUMERIC, "Species"]
+    explorer_id = _create(
+        client,
+        notebook,
+        "ClassOverlapExplorer",
+        selected,
+        {**CLASS_OVERLAP_PARAMS, "target_column": COLUMNS.index("Species")},
+    )
+
+    ExplorerJob(explorer_id=explorer_id).run()
+
+    row = _row(client, explorer_id)
+    assert row.status == ExplorerStatus.FINISHED
+    assert row.parameters == {**CLASS_OVERLAP_PARAMS, "target_column": "Species"}
+    assert row.columns == [{"columnName": name} for name in selected]
+    by_name = _saved_overlap(client, notebook, "Species")
+    ExplorerJob(explorer_id=by_name).run()
+    assert _artifact(client, explorer_id) == _artifact(client, by_name)
+
+
+def test_an_old_key_set_to_none_runs_without_the_column(client, notebook):
+    scope, others, _ = _net_case("ScatterPlotExplorer", "color_column")
+    explorer_id = _create(
+        client,
+        notebook,
+        "ScatterPlotExplorer",
+        scope,
+        {**others, "color_group": None},
+    )
+
+    ExplorerJob(explorer_id=explorer_id).run()
+
+    row = _row(client, explorer_id)
+    assert row.status == ExplorerStatus.FINISHED
+    assert row.parameters == {**others, "color_column": None}
+    without = _run(
+        client,
+        notebook,
+        "ScatterPlotExplorer",
+        scope,
+        {**others, "color_column": None},
+    )
+    assert _figure(client, explorer_id) == _figure(client, without)
+
+
+def test_a_patch_does_not_upgrade_an_old_exploration(client, notebook):
+    """A PATCH checks the parameters as a new exploration does, so one saved
+    with an index as its class column fails even when the request only
+    changes the name, and the row is left as it was."""
+    explorer_id = _saved_overlap(client, notebook, COLUMNS.index("Species"))
+    saved = _row(client, explorer_id)
+
+    response = client.patch(
+        f"/api/v1/explorer/{explorer_id}/",
+        json={
+            "columns": saved.columns,
+            "parameters": saved.parameters,
+            "name": "renamed",
+        },
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Error while validating explorer parameters"
+    row = _row(client, explorer_id)
+    assert row.name == ""
+    assert row.parameters == saved.parameters
