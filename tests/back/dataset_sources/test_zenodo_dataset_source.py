@@ -151,3 +151,18 @@ def test_every_request_to_zenodo_names_the_application(
         "/records/7/files": agent,
         "/records/7/files/a.csv/content": agent,
     }
+
+
+def test_a_refused_search_is_an_error(strict_zenodo, monkeypatch):
+    monkeypatch.setattr(zenodo_dataset_source, "_headers", dict)
+    with pytest.raises(ConnectionError, match="answered with the code 403"):
+        ZenodoDatasetSource().search("seven")
+
+
+def test_a_search_without_connection_is_an_error(monkeypatch):
+    def _get(url, **values):
+        raise httpx.ConnectError("no route")
+
+    monkeypatch.setattr(zenodo_dataset_source.httpx, "get", _get)
+    with pytest.raises(ConnectionError, match="could not be reached: no route"):
+        ZenodoDatasetSource().search("seven")

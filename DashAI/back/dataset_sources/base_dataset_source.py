@@ -94,6 +94,12 @@ class BaseDatasetSource(ConfigObject, ABC):
         -------
         SearchPage
             Matching datasets and an optional cursor for the next page.
+
+        Raises
+        ------
+        ConnectionError
+            If the source could not be searched. Its message is shown to the
+            user, so it must say what happened.
         """
         ...
 

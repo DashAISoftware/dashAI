@@ -207,6 +207,11 @@ class ZenodoDatasetSource(BaseDatasetSource):
         -------
         SearchPage
             Matching datasets and cursor for the next page (or ``None``).
+
+        Raises
+        ------
+        ConnectionError
+            If Zenodo cannot be reached or refuses the search.
         """
         try:
             page = int(cursor) if cursor else 1
@@ -234,8 +239,9 @@ class ZenodoDatasetSource(BaseDatasetSource):
                 timeout=15,
             )
             if resp.status_code != 200:
-                log.warning("Zenodo API returned %s", resp.status_code)
-                return SearchPage()
+                raise ConnectionError(
+                    f"Zenodo answered with the code {resp.status_code}."
+                )
 
             data = resp.json()
             hits = data.get("hits", {}).get("hits", [])
@@ -259,9 +265,8 @@ class ZenodoDatasetSource(BaseDatasetSource):
             has_next = "next" in data.get("links", {})
             next_cursor = str(page + 1) if has_next else None
             return SearchPage(entries=entries, next_cursor=next_cursor)
-        except Exception:
-            log.exception("Error searching Zenodo datasets")
-            return SearchPage()
+        except httpx.HTTPError as error:
+            raise ConnectionError(f"Zenodo could not be reached: {error}") from error
 
     def get_info(self, dataset_id: str) -> DatasetEntry | None:
         """Return full metadata for a single Zenodo record.
