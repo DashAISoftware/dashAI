@@ -44,6 +44,14 @@ const floatingPanelSx = floatingPanelSxJs as unknown as (
   theme: Theme,
 ) => Record<string, unknown>;
 
+const BASE_COLUMN_TYPES: Record<string, string> = {
+  boolean: "Boolean",
+  float: "Float",
+  float_comma: "Float",
+  integer: "Integer",
+  string: "Text",
+};
+
 const RULE_DESCRIPTIONS: Record<string, string> = {
   boolean_always_categorical: "datasets:inferenceReason.rule.boolean",
   date_type_excluded: "datasets:inferenceReason.rule.dateExcluded",
@@ -108,13 +116,16 @@ export default function InferenceReasonPopover({
     !SKIP_THRESHOLD_RULES.has(reason.rule ?? "") && maxRatio != null;
   const tone = getColorByColumnType(reason.final_type, theme);
   const samples = reason.sample_values ?? [];
+  const baseColumnType = BASE_COLUMN_TYPES[reason.inferred_base_type ?? ""];
 
   const cells = [
     {
       key: "base",
       label: t("datasets:inferenceReason.baseTypeLabel"),
-      value: reason.inferred_base_type ?? "",
-      mono: true,
+      value: baseColumnType
+        ? getColumnTypeLabel(baseColumnType, t)
+        : (reason.inferred_base_type ?? ""),
+      mono: !baseColumnType,
     },
     {
       key: "unique",
