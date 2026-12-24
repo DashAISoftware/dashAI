@@ -326,6 +326,17 @@ control of that instance: its datasets, models and stored credentials.
 
       $ DASHAI_ALLOWED_HOSTS=localhost,dashai.example.org docker compose -f docker-compose.demo.yml up
 
+* **Proxies that change the** ``Host`` **header:** dashAI only accepts changes
+  from its own pages, so it compares the address in the browser with the
+  ``Host`` header it receives. If the proxy does not keep that header, the app
+  opens but nothing can be saved (error ``403``) and live charts stay empty.
+  Make the proxy keep the header (``proxy_set_header Host $http_host;`` in
+  nginx), or add the public address to ``CORS_ALLOWED_ORIGINS``:
+
+  .. code:: bash
+
+      $ docker run -p 8000:8000 -e ALLOWED_HOSTS=localhost,dashai.example.org -e CORS_ALLOWED_ORIGINS=https://dashai.example.org dashai
+
 * **Calling the API from scripts:** every API request must carry a secret that
   dashAI generates on each launch. Browsers get it automatically in a cookie
   when they open the app, so nothing changes for people using the interface.
