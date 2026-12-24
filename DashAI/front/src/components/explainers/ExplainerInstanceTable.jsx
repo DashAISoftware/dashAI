@@ -1,7 +1,7 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 
-import { getTableRows } from "../../api/datasets";
+import { getTableRows, getTableTypes } from "../../api/datasets";
 import { tableSourcePropType } from "../../utils/tableSource";
 import ArtifactGroupSelector from "../shared/ArtifactGroupSelector";
 import LeanDatasetTable from "../shared/leanDatasetTable/LeanDatasetTable";
@@ -19,6 +19,16 @@ export default function ExplainerInstanceTable({
   selectedIndex,
   onSelect,
 }) {
+  const [rowsLoaded, setRowsLoaded] = useState(false);
+  const [columnTypes, setColumnTypes] = useState({});
+
+  useEffect(() => {
+    if (!tableSource || !rowsLoaded) return;
+    getTableTypes(tableSource)
+      .then(setColumnTypes)
+      .catch(() => {});
+  }, [tableSource, rowsLoaded]);
+
   if (!tableSource) {
     return (
       <ArtifactGroupSelector
@@ -31,9 +41,12 @@ export default function ExplainerInstanceTable({
 
   return (
     <LeanDatasetTable
-      fetchPage={(fetchPageIndex, pageSize) =>
-        getTableRows(tableSource, fetchPageIndex, pageSize)
-      }
+      fetchPage={async (fetchPageIndex, pageSize) => {
+        const page = await getTableRows(tableSource, fetchPageIndex, pageSize);
+        setRowsLoaded(true);
+        return page;
+      }}
+      columnTypes={columnTypes}
       tableSource={tableSource}
       initialPageSize={10}
       enableFilters={false}
