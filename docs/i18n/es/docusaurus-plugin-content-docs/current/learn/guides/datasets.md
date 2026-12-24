@@ -173,18 +173,18 @@ El dataset original nunca se modifica. Todos los cambios están aislados en la c
 
 Los Exploradores generan visualizaciones y resúmenes estadísticos del estado actual de los datos. No modifican los datos. Los exploradores disponibles están organizados en ocho categorías:
 
-| Categoría                      | Qué contiene                                                                                                                                                                                                                  |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Inspección de Vista Previa** | Describir Dataset (tabla de resumen estadístico)                                                                                                                                                                              |
-| **Análisis de Relaciones**     | Mapa de calor de densidad, Gráfico de dispersión múltiple, Gráfico de dispersión, Gráfico de serie temporal, Descomposición estacional                                                                                        |
-| **Análisis Estadístico**       | Matriz de correlación, Matriz de covarianza, Gráfico de autocorrelación, Auditoría del índice temporal                                                                                                                        |
-| **Análisis de Distribución**   | Diagrama de caja, Distribución empírica acumulada, Histograma, Nube de palabras                                                                                                                                               |
-| **Análisis Multidimensional**  | Diagrama de caja multicolumna, Categorías paralelas, Coordenadas paralelas                                                                                                                                                    |
-| **Análisis de Agrupamiento**   | Perfil de agrupamiento, Gráfico de dispersión de agrupamiento, Mapa de calor de características por clúster, Distribución de características por clúster, Gráfico de silueta, Dendrograma, Estabilidad de clústeres (HDBSCAN) |
-| **Complejidad de los Datos**   | Solapamiento de clases                                                                                                                                                                                                        |
-| **Análisis de Texto**          | Estadísticas de texto, Términos principales, Entidades nombradas                                                                                                                                                              |
+| Categoría                      | Qué contiene                                                                                                                                                                              |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Inspección de Vista Previa** | Describir Dataset (tabla de resumen estadístico)                                                                                                                                          |
+| **Análisis de Relaciones**     | Mapa de calor de densidad, Gráfico de dispersión múltiple, Gráfico de dispersión, Gráfico de serie temporal, Descomposición estacional                                                    |
+| **Análisis Estadístico**       | Matriz de correlación, Matriz de covarianza, Gráfico de autocorrelación, Auditoría del índice temporal                                                                                    |
+| **Análisis de Distribución**   | Diagrama de caja, Distribución empírica acumulada, Histograma, Nube de palabras                                                                                                           |
+| **Análisis Multidimensional**  | Diagrama de caja multicolumna, Categorías paralelas, Coordenadas paralelas                                                                                                                |
+| **Análisis de Agrupamiento**   | Perfil de agrupamiento, Gráfico de dispersión de agrupamiento, Mapa de calor de características por clúster, Distribución de características por clúster, Gráfico de silueta, Dendrograma |
+| **Complejidad de los Datos**   | Solapamiento de clases                                                                                                                                                                    |
+| **Análisis de Texto**          | Estadísticas de texto, Términos principales, Entidades nombradas                                                                                                                          |
 
-Los exploradores de Análisis de Agrupamiento requieren aplicar antes un converter **Clustering** en el mismo notebook, ya que leen los clusters que este produjo.
+Los exploradores de Análisis de Agrupamiento leen el clúster de cada fila desde la columna que elijas en su parámetro **Etiquetas de clúster**, como la que agrega el convertidor **Clustering**. La etiqueta -1 marca ruido.
 
 Cada explorador tiene una configuración de dos pasos: primero seleccionar qué columnas incluir (alcance) y luego establecer los parámetros del explorador. Los resultados se renderizan en línea en la línea de tiempo del notebook debajo de la vista previa de datos.
 

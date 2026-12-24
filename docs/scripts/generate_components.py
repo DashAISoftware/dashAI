@@ -2,6 +2,7 @@
 
 import inspect
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -34,7 +35,16 @@ def _escape_mdx_text(text: str) -> str:
     s = str(text)
     s = s.replace("{", "&#123;").replace("}", "&#125;")
     s = s.replace("<", "&lt;").replace(">", "&gt;")
-    return s
+    # Sphinx roles mean nothing here: ":meth:`save`" is shown as `save`.
+    s = re.sub(r":[a-z]+:(?=`)", "", s)
+    # Docusaurus reads ``:name`` as a directive and drops it, as in "HH:MM".
+    # Code spans are left as they are: entities are not decoded inside them.
+    return re.sub(
+        r"(`+).*?\1|:(?=[^\W\d_])",
+        lambda match: match.group() if match.group(1) else "&#58;",
+        s,
+        flags=re.DOTALL,
+    )
 
 
 SCRIPT_DIR = Path(__file__).parent

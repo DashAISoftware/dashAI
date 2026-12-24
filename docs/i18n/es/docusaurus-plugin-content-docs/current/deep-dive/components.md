@@ -141,7 +141,7 @@ La utilidad `component_field()` (`back/core/schema_fields/component_field.py`) c
 ```python
 class BagOfWordsSchema(BaseSchema):
     tabular_classifier: schema_field(
-        component_field(component_type="TabularClassificationModel"),
+        component_field(parent="TabularClassificationModel"),
         placeholder=None,
         description=MultilingualString(
             en="Tabular classifier used as the underlying model.",

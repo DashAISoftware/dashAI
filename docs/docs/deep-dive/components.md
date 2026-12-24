@@ -168,7 +168,7 @@ model as a parameter:
 ```python
 class BagOfWordsSchema(BaseSchema):
     tabular_classifier: schema_field(
-        component_field(component_type="TabularClassificationModel"),
+        component_field(parent="TabularClassificationModel"),
         placeholder=None,
         description=MultilingualString(
             en="Tabular classifier used as the underlying model.",

@@ -168,6 +168,13 @@ Then open [http://localhost:8000](http://localhost:8000) in the browser. The
 image also needs the card drivers and the
 [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
 
+To open dashAI from other computers, publish the port on every interface
+(`-p 8000:8000`) and add the server's name or IP address to the `ALLOWED_HOSTS`
+setting, for example `-e ALLOWED_HOSTS=localhost,192.168.1.50`. The API has no
+login, so read the [security notes in the README](https://github.com/DashAISoftware/DashAI#security)
+before doing it. If a reverse proxy changes the `Host` header, also add the address
+users open to `CORS_ALLOWED_ORIGINS`, or dashAI refuses their changes.
+
 ## Updating dashAI
 
 When a new version is available, dashAI lets you know. Datasets, models and

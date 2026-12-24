@@ -487,3 +487,25 @@ def test_escape_table_cell_escapes_angle_brackets():
     from generate_components import _escape_table_cell
 
     assert _escape_table_cell("a < b > c") == "a &lt; b &gt; c"
+
+
+# ------------------------------------------------------------------ #
+# _escape_mdx_text                                                    #
+# ------------------------------------------------------------------ #
+def test_escape_mdx_text_keeps_a_colon_from_starting_a_directive():
+    from generate_components import _escape_mdx_text
+
+    assert _escape_mdx_text("HH:MM[:SS]") == "HH&#58;MM[&#58;SS]"
+
+
+def test_escape_mdx_text_leaves_other_colons_and_code_alone():
+    from generate_components import _escape_mdx_text
+
+    text = "See https://dash-ai.com: at 10:30 ``[:o]``"
+    assert _escape_mdx_text(text) == text
+
+
+def test_escape_mdx_text_drops_sphinx_roles():
+    from generate_components import _escape_mdx_text
+
+    assert _escape_mdx_text("written by :meth:`save`.") == "written by `save`."

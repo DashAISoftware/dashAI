@@ -170,6 +170,14 @@ opción `-v` conserva tus datos en un volumen aunque se elimine el contenedor. L
 imagen para NVIDIA también necesita los controladores de la tarjeta y el
 [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
 
+Para abrir dashAI desde otros computadores, publica el puerto en todas las
+interfaces (`-p 8000:8000`) y agrega el nombre o la dirección IP del servidor a
+la opción `ALLOWED_HOSTS`, por ejemplo `-e ALLOWED_HOSTS=localhost,192.168.1.50`.
+La API no tiene inicio de sesión, así que lee antes las
+[notas de seguridad del README](https://github.com/DashAISoftware/DashAI#security). Si un
+proxy inverso cambia el encabezado `Host`, agrega también a `CORS_ALLOWED_ORIGINS`
+la dirección que abren los usuarios, o dashAI rechaza sus cambios.
+
 ## Actualizar dashAI {#updating-dashai}
 
 Cuando hay una versión nueva, dashAI avisa. Los datasets, modelos y experimentos se

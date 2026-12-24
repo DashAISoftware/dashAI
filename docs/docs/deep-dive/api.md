@@ -11,10 +11,15 @@ with **FastAPI**, and its interactive documentation is at `/api/v1/docs` (Swagge
 
 The API has no login, but every request must carry the secret of the current launch.
 dashAI generates a random secret each time it starts and gives it to its own frontend in
-an `HttpOnly` cookie when it serves the app, so requests from other pages are refused.
+an `HttpOnly` cookie when it serves the app, and refuses requests without it.
 Scripts and server deployments send it in an `Authorization: Bearer <secret>` header;
 set the `API_TOKEN` setting to make it a fixed value. Requests without the secret get a
 `401` response.
+
+Besides, requests that change something (`POST`, `PUT`, `PATCH`, `DELETE`) and WebSocket
+connections are refused with a `403` when their `Origin` is a site other than the one
+serving dashAI, unless that origin is listed in the `CORS_ALLOWED_ORIGINS` setting.
+Requests without an `Origin` header, such as those of scripts, are not affected.
 
 ## Router Structure
 
