@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING, Any, Dict, List
 
 from DashAI.back.core.artifacts import PlotlyArtifact
+from DashAI.back.core.chart_theme import NEGATIVE
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
 from DashAI.back.exploration.clustering_explorer import ClusteringExplorer
@@ -213,7 +214,7 @@ class SilhouettePlotExplorer(ClusteringExplorer):
         fig.add_vline(
             x=mean_score,
             line_dash="dash",
-            line_color="red",
+            line_color=NEGATIVE,
             annotation_text=f"Mean = {mean_score:.3f}",
             annotation_position="top right",
         )

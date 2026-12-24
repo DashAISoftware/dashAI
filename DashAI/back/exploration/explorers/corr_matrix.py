@@ -7,6 +7,7 @@ from DashAI.back.core.artifacts import (
     TableArtifact,
     TablePayload,
 )
+from DashAI.back.core.chart_theme import surface_scale
 from DashAI.back.core.schema_fields import (
     bool_field,
     enum_field,
@@ -275,6 +276,7 @@ class CorrelationMatrixExplorer(StatisticalExplorer):
                 result.round(4),
                 text_auto=".4~f",
                 aspect="auto",
+                **surface_scale(result),
                 title=f"Correlation Matrix of {len(explorer_info.columns)} columns",
             )
             if explorer_info.name is not None and explorer_info.name != "":

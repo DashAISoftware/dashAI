@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING, Any, Dict, List
 
 from DashAI.back.core.artifacts import PlotlyArtifact
+from DashAI.back.core.chart_theme import surface_scale
 from DashAI.back.core.schema_fields import bool_field, schema_field
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
@@ -85,8 +86,8 @@ class ClusteringHeatmapExplorer(ClusteringExplorer):
     visually comparable and highlighting which clusters are the most distinctive
     for each feature.
 
-    A diverging red–blue colour scale is used: red cells indicate values well
-    above the global mean, blue cells indicate values well below it.
+    A diverging orange to blue colour scale is used: blue cells indicate values
+    well above the global mean, orange cells indicate values well below it.
 
     Select the numeric features to average; the cluster labels come from the
     column the ``cluster_column`` parameter names.
@@ -222,8 +223,7 @@ class ClusteringHeatmapExplorer(ClusteringExplorer):
             color_df,
             text_auto=False,
             aspect="auto",
-            color_continuous_scale="RdBu_r",
-            color_continuous_midpoint=0 if self.normalize else None,
+            **surface_scale(color_df),
             title="Cluster Feature Heatmap",
             labels={"x": "Feature", "y": "Cluster", "color": color_label},
         )
@@ -238,7 +238,7 @@ class ClusteringHeatmapExplorer(ClusteringExplorer):
                         y=r_idx,
                         text=f"{val:.2f}",
                         showarrow=False,
-                        font={"size": 11, "color": "black"},
+                        font={"size": 11},
                         xref="x",
                         yref="y",
                     )
