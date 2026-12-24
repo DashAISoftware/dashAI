@@ -700,7 +700,7 @@
     "Float": "Float",
     "Text": "Text",
     "Time": "Time",
-    "Timestamp": "Timestamp",
+    "Timestamp": "Date and time",
     "Duration": "Duration",
     "Decimal": "Decimal",
     "Date": "Date",

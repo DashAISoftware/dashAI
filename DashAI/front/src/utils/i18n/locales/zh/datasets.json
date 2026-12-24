@@ -696,7 +696,7 @@
     "Float": "浮点数",
     "Text": "文本",
     "Time": "时间",
-    "Timestamp": "时间戳",
+    "Timestamp": "日期和时间",
     "Duration": "时长",
     "Decimal": "定点小数",
     "Date": "日期",
