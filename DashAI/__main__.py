@@ -320,6 +320,17 @@ def main(
     else:
         logger.info("Running in development mode.")
 
+        # The consumer closes the jobs a previous run left started as soon as it
+        # starts, which fails on a database from an older version. create_app
+        # migrates too, but only after the consumer process is running.
+        from DashAI.back.config import DefaultSettings
+        from DashAI.back.dependencies.database.migrate import migrate_on_startup
+
+        resolved_local.mkdir(parents=True, exist_ok=True)
+        migrate_on_startup(
+            sqlite_file_path=resolved_local / DefaultSettings().SQLITE_DB_PATH
+        )
+
         huey_cmd = [
             sys.executable,
             "-m",
