@@ -1567,14 +1567,15 @@ def get_dataset_info(dataset_path: str) -> object:
     object
         Dictionary with the information of the dataset, including
         ``predefined_splits``: the share of each partition the dataset carries
-        of its own, or None when it carries none.
+        of its own, or None when it carries none. A statistic without a value,
+        such as the kurtosis of three numbers, is None.
     """
     import json
 
     metadata_filepath = os.path.join(dataset_path, "splits.json")
     if os.path.exists(metadata_filepath):
         with open(metadata_filepath, "r", encoding="utf-8") as f:
-            splits_data = json.load(f)
+            splits_data = json.load(f, parse_constant=lambda _: None)
     else:
         splits_data = {"split_indices": {}}
 

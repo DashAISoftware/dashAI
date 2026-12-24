@@ -210,6 +210,18 @@ def test_every_page_is_written_with_the_same_precision(client, save):
     assert page.json()["rows"][0]["value"] == "2024-01-05 00:00:00"
 
 
+@pytest.mark.parametrize("arrow_type", [pa.decimal128(12, 2), pa.float64()], ids=str)
+def test_the_overview_of_a_few_numbers_opens(client, save, arrow_type):
+    dataset_id = save(arrow_type, [1, None, 4])
+
+    response = client.get(f"/api/v1/dataset/{dataset_id}/info")
+
+    assert response.status_code == 200, response.text
+    statistics = response.json()["numeric_stats"]["value"]
+    assert statistics["mean"] == 2.5
+    assert statistics["kurtosis"] is None
+
+
 @pytest.mark.parametrize("arrow_type", [pa.binary(), pa.large_binary()], ids=str)
 def test_binary_is_shown_and_exported_as_hexadecimal(client, save, arrow_type):
     dataset_id = save(arrow_type, [b"abc", None, b"\xff\x00"])
