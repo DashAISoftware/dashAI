@@ -43,6 +43,7 @@ declare module "@mui/material/styles" {
       palette: string[];
     };
     dataType: Record<string, string>;
+    dataTypeText: Record<string, string>;
   }
   interface PaletteOptions {
     cancelled?: PaletteColorOptions & { text?: string };
@@ -57,6 +58,7 @@ declare module "@mui/material/styles" {
       palette: string[];
     };
     dataType?: Record<string, string>;
+    dataTypeText?: Record<string, string>;
   }
   interface TypeBackground {
     box: string;
