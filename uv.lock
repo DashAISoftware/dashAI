@@ -4669,7 +4669,7 @@ wheels = [
 
 [[package]]
 name = "openml"
-version = "0.15.1"
+version = "0.15.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "liac-arff" },
@@ -4686,9 +4686,9 @@ dependencies = [
     { name = "tqdm" },
     { name = "xmltodict" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/88/9b/729dc6377bbfdbf0828d5567a335670d4e7c2866065ca4593ab525a5809c/openml-0.15.1.tar.gz", hash = "sha256:58ae3840b6ea736bb6c69bcbb30d587b817f64db070dc691adb9e09b99018816", size = 146141, upload-time = "2025-01-25T10:56:28.351Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/cc/18/f3a9758f66b252a102fe273acbda80b154b4c568d6ee75a4bb8c111468dc/openml-0.15.2.tar.gz", hash = "sha256:22e196b5f3278ee7517cde700af0ed38879d55c16be5dbdc14d1d56781797659", size = 146634, upload-time = "2026-12-11T10:31:42.438Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/4a/f3/462c16d9e80177d22a036abd3df0f114bf311e566ff906adbb3d82790c20/openml-0.15.1-py3-none-any.whl", hash = "sha256:14d25afb7a3007a70da26b0d1f46cf93df6f5784c31dd76d6a415066c6051961", size = 160384, upload-time = "2025-01-25T10:56:24.84Z" },
+    { url = "https://files.pythonhosted.org/packages/57/39/8c7e3f366a2d902faf05611f5ec318a96e32276eaeb6cab370e96053dcb4/openml-0.15.2-py3-none-any.whl", hash = "sha256:f246925d69e44f935e898af9fbb9d6cb5998c5867b204ed1b2b8f8aca46aac52", size = 160816, upload-time = "2026-12-11T10:31:40.757Z" },
 ]
 
 [[package]]
