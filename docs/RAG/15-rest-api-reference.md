@@ -522,6 +522,9 @@ requires_download, downloaded,
 credentials_satisfied, required_credentials   # generation model
 ```
 
+The query-transformation section carries `enabled` (false when the stage is off)
+instead of the chunking and retrieval fields.
+
 `context_budget`:
 
 ```
@@ -536,6 +539,7 @@ while an indexing job runs."
 ```
 {
   "status": "no_documents" | "not_indexed" | "stale" | "indexing" | "indexed",
+  "reindexing": bool,
   "chunk_set_id": int | null,
   "total_chunks": int,                  # sum of n_chunks over the chunk set
   "retriever_ready": bool,

@@ -30,8 +30,8 @@ User query
 │                  1. Document Loading                      │
 │   Load the parsed Data-module documents (txt, pdf, md,   │
 │   csv, rst, tex, docx, pptx, xlsx, html, eml, msg) and   │
-│   build in-memory RAGDocument objects that keep the Text  │
-│   items and map offsets back to pages.                    │
+│   return a SourceDocument (id, file name, content) for   │
+│   each document; chunking happens in the next stage.     │
 └──────────────────────────────────────────────────────────┘
      │
      ▼
@@ -88,7 +88,7 @@ User query
 | Constants                       | `DashAI/back/models/RAG/RAG_constants.py`                                                                                                                                                        |
 | Utilities                       | `DashAI/back/models/RAG/utils.py`                                                                                                                                                                |
 | Exceptions                      | `DashAI/back/models/RAG/exceptions/`                                                                                                                                                             |
-| Retrievers                      | `DashAI/back/models/RAG/retrievers/` (subdirs: `dense/`, `sparse/`, `composite/`, `cross_encoder/`)                                                                                              |
+| Retrievers                      | `DashAI/back/models/RAG/retrievers/` (subdirs: `dense/`, `sparse/`, `composite/`, `cross_encoder/`, `similarity/`, `vector_database/`)                                                                                              |
 | Chunking                        | `DashAI/back/models/RAG/chunking_models/`                                                                                                                                                        |
 | Prompts                         | `DashAI/back/models/RAG/prompts/` (subdirs: `generation/`, `transformation/`, `evaluation/`)                                                                                                      |
 | Documents                       | `DashAI/back/models/RAG/documents/`                                                                                                                                                              |

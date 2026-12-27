@@ -11,7 +11,7 @@ with the optional pre-retrieval query transformation stage described in
 [`01-overview.md`](./01-overview.md). It does not support more complex
 retrieval strategies such as:
 
-- **Iterative retrieval**: alternating between retrieval and generation steps, using intermediate LLM outputs to refine subsequent queries.
+- **Iterative retrieval**: alternating between retrieval and generation steps, using intermediate LLM outputs to refine subsequent queries. The agentic retrievers already loop over retrieval and LLM judgement inside the retrieve step; what is missing is feeding a draft answer back into retrieval.
 - **Generate-then-retrieve**: generating a preliminary answer and using it to retrieve supporting evidence.
 - **Corrective RAG**: evaluating retrieved chunks for relevance and triggering re-retrieval when no chunk is relevant.
 - **HyDE (Hypothetical Document Embeddings)**: generating a hypothetical ideal document from the query and retrieving by its embedding rather than the raw query.
@@ -57,8 +57,8 @@ metadata or versions. Future work could include:
 
 ## Tree-Based Retrieval
 
-Only flat (sparse + dense) and composite (sequential / parallel / MMR /
-cross-encoder) retrievers are implemented. Cross-encoder re-rankers
+Only flat (sparse + dense), composite (sequential / parallel / MMR /
+cross-encoder) and agentic (single / ensemble / reranker) retrievers are implemented. Cross-encoder re-rankers
 (`SentenceTransformerCrossEncoderRetriever` with 17 SBERT models) act as
 second-stage re-rankers over a child ranker. There is no tree-based indexing
 or hierarchical retrieval.
@@ -69,15 +69,15 @@ When chatting, the user might want a given response to use only a specific subse
 
 ## Static (FastText) Embeddings
 
-`FastTextEmbedding` is not part of the current code, and no converter replaces it: every registered one loads a Sentence
-Transformers checkpoint. Supporting static word vectors would need a new
+`FastTextEmbedding` is not part of the current code, and no converter replaces it: every registered one loads a pretrained
+transformer checkpoint (Sentence Transformers, plain Hugging Face transformers, Instructor, or a GGUF model run through llama.cpp). None is a static word-vector model. Supporting static word vectors would need a new
 `TextEmbeddingConverter` subclass for a `facebook/fasttext-*-vectors` checkpoint,
 added to `TEXT_EMBEDDING_CONVERTERS` in
 `converters/hugging_face/text_embedding/__init__.py`.
 
 ## Multi-Modal Document Support
 
-Currently only text-based documents are supported (txt, pdf, md, rst, tex, csv). A major challenge is extending the pipeline to handle other modalities:
+Currently only text-based documents are supported (txt, pdf, docx, pptx, xlsx, md, rst, tex, csv, html, eml, msg). A major challenge is extending the pipeline to handle other modalities:
 
 - **Graph documents**: knowledge graphs, property graphs, RDF data.
 - **Datasets**: structured tabular data as found in the rest of DashAI (e.g., CSV datasets used for ML training).

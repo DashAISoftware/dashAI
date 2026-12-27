@@ -278,9 +278,9 @@ File: `DashAI/back/models/RAG/chunking_models/recursive_character_chunk_model.py
 | `chunk_overlap` | `int_field(ge=0)`, zero allowed | `100` | Overlap, used **only** by the force-split fallback |
 | `separators` | `list_field(string_field(), min_items=1)` | `["\n\n", "\n", ".", " ", ""]` | Ordered hierarchy |
 
-Unlike the character schema, these fields declare **no** `alias=`, so no
-multilingual display names; the same `chunk_overlap < chunk_size` validator
-applies. The class also has **no `DESCRIPTION`**, only `DISPLAY_NAME`.
+Like the character schema, these fields carry multilingual `alias=` labels, and
+the same `chunk_overlap < chunk_size` validator applies. The class has **no
+`DESCRIPTION`**, only `DISPLAY_NAME`.
 
 Recursion (`chunk_text` → `_split_text` → `_recursive_split` → `_force_split`):
 
@@ -634,7 +634,7 @@ It is an approximation for display and budgeting, not a tokenizer.
 
 An extra parameter, a missing one, or a different overlap is therefore custom.
 The matching rule is mirrored in the frontend
-(`RAGConfigPanel.jsx`, `presetMatching.js`) and pinned by shared test cases.
+(`RAGConfigPanel.tsx`, `presetMatching.js`) and pinned by shared test cases.
 
 `get_default_chunking(registry)` returns only
 `{"component": "CharacterChunkModel", "params": {"chunk_size": 500, "chunk_overlap": 50}}`;
@@ -680,16 +680,18 @@ not execute the converter package's `__init__`.
 
 `encode(texts, role=PASSAGE) -> np.ndarray`:
 
-- rejects a bare string with
+- rejects a bare string (or any non-list/tuple) with
   `TypeError("encode() expects a list of strings, got str; pass [text] for a single text.")`
   (otherwise it would iterate characters);
-- `None` items become `""`;
+- rejects an unknown `role` with `ValueError`;
+- `None` items become `""`; an empty input returns a `(0, dim)` array without
+  calling `encode` (the model is still loaded to read its dimension);
 - returns `(len(texts), dim)` **float32**;
 - calls `model.encode(..., batch_size, prompt=self.prompt(role),
-  normalize_embeddings=False, convert_to_numpy=True, show_progress_bar=False)`
-  and normalises itself in float32 (`l2_normalize`, epsilon `1e-12`), and the
-  docstring explains that float16/bfloat16 checkpoints normalise ~2e-3 off unit
-  length if asked to do it themselves.
+  normalize_embeddings=False, convert_to_numpy=True, show_progress_bar=False)`.
+  When `normalize` is on (the default), it normalises the rows itself in float32
+  (`l2_normalize`, epsilon `1e-12`); the docstring explains that float16/bfloat16
+  checkpoints normalise ~2e-3 off unit length if asked to do it themselves.
 
 `overflow_strategy="aggregate"` splits each text into token windows of
 `max_seq_length - 2 - prompt_tokens` tokens, encodes every window and averages
@@ -722,20 +724,28 @@ notebook. RAG uses only `encode`.
 ### 5.2 The dense retriever's matrix layout
 
 `DenseEmbeddingRetriever` (`models/RAG/retrievers/dense/dense_embedding_retriever.py`)
-is the only dense leaf. Its schema:
+is the only dense leaf. Its schema (`DenseEmbeddingRetrieverSchema`, which
+extends `RetrievalExpansionSchema`):
 
 | Parameter | Type / constraint | Placeholder | Persisted? |
 | --- | --- | --- | --- |
 | `embedding_model` | `component_field(parent="TextEmbeddingConverter")` | `ParaphraseMultilingualMiniLML12V2Embedding` | yes (its own signature) |
-| `similarity_metric` | `component_field(parent="BaseSimilarityMetric")` | `CosineSimilarity` | **no** |
+| `vector_database` | `component_field(parent="BaseVectorDatabase")` | `InMemoryVectorDatabase` with `CosineSimilarity` | yes, except the database's own non-persistent params |
 | `top_k` | `int_field(gt=0)` | `5` | **no** |
 | `enable_retrieve_then_expand` | `bool_field()`, default `False` | `False` | **no** |
 | `expand_window` | `int_field(ge=1, le=32)`, default `3` | `3` | **no** |
 
-`NON_PERSISTENT_PARAMS` is the four excluded names. Each document gets **one
-`.npy` file**; there is no single concatenated index on disk. On load the
-retriever stacks the per-document arrays into one `similarity_matrix` in
-memory.
+There is no `similarity_metric` on the retriever itself: the distance metric is a
+field of the vector database (see §5.4). `NON_PERSISTENT_PARAMS` is the
+retriever's two retrieve-then-expand names (from `BaseRetriever`) plus `top_k`.
+The vector database declares its own: `InMemoryVectorDatabase` excludes
+`similarity_metric`, and the FAISS indexes exclude their query-time knobs
+(`ef_search` for HNSW, `nprobe` for IVF).
+
+Each document gets **one `.npy` file**; there is no single concatenated index on
+disk. The in-memory vector database loads the per-document arrays into one matrix
+in memory; the FAISS databases build an index from them and save it under
+`vector_index-*`.
 
 The row-order contract is the thing to remember:
 
@@ -786,17 +796,21 @@ rows to the index.
 
 ```python
 query_embedding = embedding_model.encode([query], role=QUERY)[0]
-distances       = similarity_metric.distances(query_embedding.reshape(1, -1),
-                                              similarity_matrix)[0]
-top_indices     = np.argsort(distances)[:k]        # not stable on ties
-results         = [chunks[doc][key] for idx in top_indices ...]
-results         = self._apply_retrieval_expansion(results)
+hits            = vector_database.search(query_embedding, k)  # [(chunk_id, distance)]
+results         = [self._require_chunks()[doc_id][chunk_key]
+                   for doc_id, chunk_key in
+                   (self._chunk_key_by_id[chunk_id] for chunk_id, _ in hits)]
+results         = self._finalize_retrieval(results)
 ```
 
-The default metric is cosine, `1 - (q·v)/(‖q‖‖v‖)`, and rows are already unit
-length, so it reduces to `1 - q·v`. `k` comes from the call or `top_k`; it is
-not validated against the matrix size. `similarity_matrix is None` raises
-`ValueError("Similarity matrix not initialized.")`.
+The metric belongs to the vector database: `search(query, k)` ranks the stored
+rows by its own `similarity_metric` and returns chunk ids with their distances
+(`retrievers/vector_database/base_vector_database.py`). With the default
+`InMemoryVectorDatabase` and `CosineSimilarity` the distance is
+`1 - (q·v)/(‖q‖‖v‖)`, and rows are already unit length, so it reduces to
+`1 - q·v`. The FAISS databases compute the distances in FAISS and convert them
+to the metric's distance. `k` comes from the call or `top_k`. The snippet is a
+simplification; the lookup of chunks by id is done inside the retriever.
 
 Retrieve-then-expand happens in `BaseRetriever`, after ranking: windows are
 centred on the retrieved chunk, clamped to the document, overlapping windows
@@ -962,7 +976,7 @@ replaced by *their* class's signature.
 | --- | --- |
 | `BaseRetriever` / `UnitRetriever` | `enable_retrieve_then_expand`, `expand_window` |
 | `TFIDFRetriever`, `BM25Retriever` | the two above + `similarity_function`, `top_k` |
-| `DenseEmbeddingRetriever` | the two above + `similarity_metric`, `top_k` |
+| `DenseEmbeddingRetriever` | the two above + `top_k` (the vector database's own: `similarity_metric` for the in-memory database, `ef_search`/`nprobe` for FAISS) |
 | `TextEmbeddingConverter` | `batch_size`, `device` |
 
 Everything else counts: `k1`, `b`, `delta`, the vectorizer component and its
@@ -1104,7 +1118,8 @@ means no re-computation and no new folder.
 | Embedding model component or its `normalize` / `overflow_strategy` / `instruction` | no | no | **yes** | New `rag_embedding_model` row → new folder name |
 | `batch_size` or `device` | no | no | **no** | `NON_PERSISTENT_PARAMS` of the converter |
 | `top_k` | no | no | no | Query-time only |
-| `similarity_metric` / `similarity_function` | no | no | no | Query-time only |
+| `similarity_function` (sparse) | no | no | no | Query-time only |
+| `similarity_metric` of the in-memory vector database | no | no | no | Query-time only (excluded from its persistence signature) |
 | `enable_retrieve_then_expand`, `expand_window` | no | no | no | Applied to the result list after ranking |
 | Prompt text, prompt template, prompt language | no | no | no | Prompts are not part of chunking or retriever identity |
 | Generation model, temperature, max tokens | no | no | no | Generation stage only |

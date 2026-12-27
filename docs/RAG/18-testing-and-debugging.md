@@ -12,7 +12,7 @@ It does not describe what the pipeline does; start at
 
 | Concern | Where |
 | --- | --- |
-| RAG backend tests | `tests/back/RAG/` (81 modules plus `conftest.py`) |
+| RAG backend tests | `tests/back/RAG/` (93 modules plus `conftest.py`) |
 | RAG-related migrations | `tests/back/migrations/` |
 | Workflow dispatch tests | `tests/back/workflows/test_workflows_unit.py` |
 | Workflow session service tests | `tests/back/services/test_workflow_session_services.py` |
@@ -42,15 +42,17 @@ Three fixtures in `tests/back/conftest.py` decide the environment:
 app = create_app(local_path=test_path, logging_level="ERROR")
 job_queue.set_test_mode(True)          # immediate execution
 _mark_download_required_components_present(app)
-TestClient(app)
+test_client = TestClient(app)
+test_client.get("/api/v1/auth/launch")  # API secret cookie, as the frontend does
 ```
 
 `_mark_download_required_components_present` writes placeholder artefacts under
 `COMPONENT_PATH` for every component with `REQUIRES_DOWNLOAD`, so creating a
 session does not need Hugging Face. GGUF components get a file matching their
 `GGUF_PATTERN`; every other component gets a `config.json`. An autouse fixture
-also monkeypatches `TextEmbeddingConverter.is_downloaded` to `True`, so a
-dense retriever can be selected without a download. Nothing fakes the encoder
+also monkeypatches `TextEmbeddingConverter.is_downloaded` to `True` and points
+`_pretrained_source` at the model name, so a dense retriever can be selected
+without a download. Nothing fakes the encoder
 itself: a test that really encodes still fetches the checkpoint from the Hub.
 
 The `client` fixture disposes the engine and removes the app's local directory
@@ -177,8 +179,8 @@ panel, documents bar or trace panel are listed in the manual checklist below.
 
 | What | Where |
 | --- | --- |
-| Database | `<LOCAL_PATH>/sqlite.db` (default `~/.DashAI/sqlite.db`) |
-| RAG artefacts | `<LOCAL_PATH>/rag/`: `chunk_sets/`, `sparse_retrievers/`, `embeddings/` |
+| Database | `<LOCAL_PATH>/db.sqlite` (default `~/.DashAI/db.sqlite`) |
+| RAG artefacts | `<LOCAL_PATH>/RAG/`: `chunk_sets/`, `sparse_retrievers/`, `embeddings/` |
 | Data documents | `<LOCAL_PATH>/documents/<uuid>/` (`source/`, `document/`) |
 | Component downloads | `<COMPONENT_PATH>/<ComponentName>/<repo>/` |
 | Job queue | Huey's SQLite file under its storage path; `task_copy` is authoritative |
@@ -204,32 +206,33 @@ panel, documents bar or trace panel are listed in the manual checklist below.
 The database is plain SQLite, so the quickest diagnosis is a query:
 
 ```bash
-sqlite3 ~/.DashAI/sqlite.db \
+sqlite3 ~/.DashAI/db.sqlite \
   "select id, name, workflow_name, task_name, model_name, index_job_id
      from generative_session where id = 1;"
 
-sqlite3 ~/.DashAI/sqlite.db \
+sqlite3 ~/.DashAI/db.sqlite \
   "select id, signature, session_id, parameters from rag_chunk_set
      where session_id = 1;"
 
-sqlite3 ~/.DashAI/sqlite.db \
+sqlite3 ~/.DashAI/db.sqlite \
   "select prompt_id, slot_path, language from rag_session_prompt
      where session_id = 1;"
 ```
 
 `generative_session.parameters` is JSON. It should contain `documents`,
-`prompt`, `chunking_model`, `retriever_model` and `generation_model`, plus
-`query_transformation` only when the stage is enabled. Prompts are not stored
-there any more; the `rag_session_prompt` rows are the bindings, and
-`rag_pipeline.prompt_id` is only a last-build snapshot.
+`chunking_model`, `retriever_model` and `generation_model`, plus
+`query_transformation` only when the stage is enabled. The prompt is not stored
+there: the `rag_session_prompt` rows are the bindings, the API adds `prompt`
+back when it materializes parameters, and `rag_pipeline.prompt_id` is only a
+last-build snapshot.
 
 On disk, the chunk set folder name is the `rag_chunk_set.id`:
 
 ```text
-<LOCAL_PATH>/rag/chunk_sets/<chunk_set_id>/<document_id>/text.arrow
-<LOCAL_PATH>/rag/chunk_sets/<chunk_set_id>/<document_id>/document.json
-<LOCAL_PATH>/rag/sparse_retrievers/sparse_retriever_id-<16 hex>/
-<LOCAL_PATH>/rag/embeddings/doc_id-<d>__content-<hash>__embedding_model_id-<m>/embeddings.npy
+<LOCAL_PATH>/RAG/chunk_sets/<chunk_set_id>/<document_id>/text.arrow
+<LOCAL_PATH>/RAG/chunk_sets/<chunk_set_id>/<document_id>/document.json
+<LOCAL_PATH>/RAG/sparse_retrievers/sparse_retriever_id-<16 hex>/
+<LOCAL_PATH>/RAG/embeddings/doc_id-<d>__content-<hash>__embedding_model_id-<m>/embeddings.npy
 ```
 
 A missing `text.arrow` for a document the membership row claims is a corrupt

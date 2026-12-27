@@ -16,13 +16,13 @@ traces in
 | --------------------------- | -------- |
 | `retrievers/base_retriever.py` | `BaseRetriever`: contract, expansion, schema summary |
 | `retrievers/unit_retriever.py` | `UnitRetriever`: leaf base, child API, `_check_infra` |
-| `retrievers/capabilities.py` | `ChunkScorer` (§9) |
-| `retrievers/retrieval_expansion.py` | shared schema, window/merge helpers, constants |
+| `retrievers/capabilities.py` | `ChunkScorer` and `ChunkVectorScorer` (§9) |
+| `retrievers/retrieval_expansion.py` | shared schema and constants (the window and merge helpers are in `base_retriever.py`) |
 | `retrievers/retrieval_result.py` | `RetrievalResult`, `TraceNode`, `TraceExtension` and the per-technique TypedDicts |
 | `retrievers/trace_utils.py` | `chunk_ref`, the reference join key |
 | `retrievers/persistence.py` | `SparsePersistence`, `DensePersistence` |
 | `retrievers/persistence_signature.py` | the query-time-free identity of a configuration |
-| `retrievers/ref_utils.py` | class lookup and subclass checks for references (`resolve_component_class`, `resolve_subclass`, `component_is_subclass_of`, `map_params`) |
+| `models/RAG/component_references.py` | class lookup and subclass checks for references (`resolve_component_class`, `resolve_subclass`, `component_is_subclass_of`, `map_params`); outside `retrievers/` |
 | `retrievers/retriever_factory.py` | `RetrieverFactory` (Phase 1, no I/O) |
 | `retrievers/similarity/` | `BaseSimilarityMetric` + cosine / euclidean / manhattan |
 | `retrievers/dense/`, `sparse/`, `cross_encoder/` | the unit retrievers of §6–§8 |
@@ -60,6 +60,8 @@ classDiagram
     class CrossEncoderRetriever
     class SentenceTransformerCrossEncoder
     class ChunkScorer
+    class ChunkVectorScorer
+    class MMRRerankerRetriever
     BaseRetriever <|-- UnitRetriever
     BaseRetriever <|-- CompositeRetriever
     UnitRetriever <|-- SparseRetriever
@@ -68,23 +70,27 @@ classDiagram
     UnitRetriever <|-- DenseEmbeddingRetriever
     CompositeRetriever <|-- CrossEncoderRetriever
     CrossEncoderRetriever <|-- SentenceTransformerCrossEncoder
+    CompositeRetriever <|-- MMRRerankerRetriever
     BaseRetriever <|-- ChunkScorer
-    ChunkScorer <|-- TFIDFRetriever
-    ChunkScorer <|-- BM25Retriever
-    ChunkScorer <|-- DenseEmbeddingRetriever
-    ChunkScorer <|-- CrossEncoderRetriever
+    ChunkScorer <|-- ChunkVectorScorer
+    ChunkVectorScorer <|-- TFIDFRetriever
+    ChunkVectorScorer <|-- BM25Retriever
+    ChunkVectorScorer <|-- DenseEmbeddingRetriever
+    ChunkVectorScorer <|-- CrossEncoderRetriever
+    ChunkScorer <|-- MMRRerankerRetriever
 ```
 
 `UnitRetriever` is the leaf: "A unit retriever cannot contain children; it is
 the leaf node in the Composite design pattern. Concrete subclasses must be
 either sparse or dense retrievers." `CompositeRetriever` holds `children` and is
 documented in [`11`](./11-composite-and-agentic-retrievers.md). Every concrete
-retriever also inherits `ChunkScorer` when it can score a pool it did not
-retrieve (§9). `ChunkScorer` is a `BaseRetriever` subtype, so the class hierarchy is what marks a scorer.
+retriever that can score a pool it did not retrieve also inherits `ChunkScorer`,
+and one that also returns a vector per chunk inherits `ChunkVectorScorer` (§9).
+Both are `BaseRetriever` subtypes, so the class hierarchy is what marks a scorer.
 
 Component metadata: `TYPE = "Retriever"`, `COLOR = "#9C27B0"`,
 `ICON = "Search"`, and multilingual `DISPLAY_NAME`, `DESCRIPTION`,
-`CATEGORY` ("Other retrievers"). `get_metadata()` is a classmethod the registry
+`CATEGORY` ("Other retrievers"; `CompositeRetriever` sets "Composite retrievers"). `get_metadata()` is a classmethod the registry
 calls at registration time; it returns `{"icon", "category"}` plus
 `"representation"` when `REPRESENTATION` is not `None` and
 `"schema_summary_parameters"` when `_get_main_parameters()` is non-empty.
@@ -188,8 +194,8 @@ accept `persistence=None`: a composite has no fitted state of its own.
 | `remove(child)` | `NotImplementedError` | same `TypeError` | `list.remove` |
 | `get_children()` | `[]` | `[]` | `list(self._children)` |
 | `init_model()` | `NotImplementedError` | overridden by `TFIDFRetriever`, `BM25Retriever`, `DenseEmbeddingRetriever`, `CrossEncoderRetriever` | explicit no-op |
-| `save(filename="")` | `NotImplementedError` | sparse and cross-encoder overrides; dense inherits the base | explicit no-op |
-| `load(filename="")` | `NotImplementedError` | sparse and cross-encoder overrides return `bool`; dense inherits the base | explicit no-op |
+| `save(filename="")` | `NotImplementedError` | sparse overrides; the cross-encoder overrides and raises `NotImplementedError`; dense inherits the base | explicit no-op |
+| `load(filename="")` | `NotImplementedError` | sparse overrides return `bool`; the cross-encoder overrides and raises `NotImplementedError` (its concrete subclass overrides it again); dense inherits the base | explicit no-op |
 
 A unit never gets a `children` key in its schema summary, because `get_children()`
 returns `[]`. The sparse overrides of `save()` and `load()` take no `filename`, and
@@ -197,9 +203,11 @@ returns `[]`. The sparse overrides of `save()` and `load()` take no `filename`, 
 That signature differs from the base's, so a caller holding a `BaseRetriever`
 cannot rely on the base signature for sparse retrievers.
 
-The sparse family and `CrossEncoderRetriever` implement `save()` and `load()`;
-`CrossEncoderRetriever` and its sentence-transformer subclass call `load()`
-during `init_model` and `inject_infra`. `DenseEmbeddingRetriever`
+The sparse family implements `save()` and `load()`. `CrossEncoderRetriever`
+overrides both only to refuse them (its model is not persisted), and its
+sentence-transformer subclass overrides `load()` to initialise the model; that
+subclass's `inject_infra` calls `load()`, and so does `init_model`, which it
+inherits from `CrossEncoderRetriever`. `DenseEmbeddingRetriever`
 implements neither: its state is the embedding matrices and the vector index,
 written through `prepare_save` and `save_rows` (§3.6).
 
@@ -218,8 +226,8 @@ def retrieval_top_k(self) -> int:
 `BaseRetriever.retrieval_top_k` is not abstract. Its body raises
 `NotImplementedError`, and every concrete retriever overrides it. Unit retrievers
 return `self._top_k`. `ParallelRetriever` returns the sum of its children's values,
-`SequentialRetriever` returns its last child's value, and the other composites
-return their own configured value.
+`SequentialRetriever` returns its last child's value, the agentic loops return
+their `max_chunks`, and the other composites return their own configured value.
 
 `score_chunks(chunk_ids, query)` is not declared on `BaseRetriever`. It is
 abstract only on `ChunkScorer` (§9), so a retriever that does not score has no
@@ -244,7 +252,7 @@ error.
 `get_schema_summary()` returns a recursive, JSON-serializable description. Every
 trace node carries it as `schema_summary`. The agentic evaluator's catalog is
 `RetrieverCatalog = Dict[int, SchemaSummary]`, which maps 1-based indices to
-summaries (`composite/agentic_evaluation_contract.py`).
+summaries (`retrievers/agentic_evaluation_contract.py`).
 
 ```python
 {"class": type(self).__name__,
@@ -277,8 +285,8 @@ The only schema genuinely shared by every retriever is
 
 | Field | Type | Placeholder | Class default |
 | ----- | ---- | ----------- | ------------- |
-| `enable_retrieve_then_expand` | `bool_field()` | `False` | `False` |
-| `expand_window` | `int_field(ge=1, le=32)` | `3` | `3` |
+| `enable_retrieve_then_expand` | `StrictBool` | `False` | `False` |
+| `expand_window` | `int_field(ge=1, le=32, strict=True)` | `3` | `3` |
 
 Aliases: "Retrieve then expand" / "Expansion window" (en/es/pt/de/zh). The
 `expand_window` description states the semantics outright: "Total number of
@@ -288,20 +296,15 @@ Windows never leave the document, and overlapping windows merge into one
 concatenated chunk."
 
 Both fields carry class-level defaults, which is what makes them optional in a
-payload; `placeholder=` only seeds the generated form. Each field has a
-`mode="before"` validator that calls `require_bool` or `require_int`
-(`models/RAG/utils.py`). Each returns the value unchanged, or raises when the
-value is not of the declared type:
+payload; `placeholder=` only seeds the generated form. The field types are strict: the flag is
+`StrictBool`, and the window is `int_field(ge=1, le=32, strict=True)`. There is no
+custom validator; a value of the wrong type is rejected by pydantic's own
+validation error.
 
-```text
-ValueError("'enable_retrieve_then_expand' must be a boolean, got {type} {value!r}.")
-ValueError("'expand_window' must be an integer between 1 and 32, got {type} {value!r}.")
-```
-
-The rationale: pydantic would accept `"false"`, `0` or `None` for the flag, turn
-`True` into `1`, truncate `3.0` or parse `"3"`. The schema is the only gate: the
-retriever constructor assumes validated input and does not check these values
-again.
+The rationale: a lax pydantic model would accept `"false"`, `0` or `None` for the
+flag, turn `True` into `1`, truncate `3.0` or parse `"3"`. The schema is the only
+gate: the retriever constructor assumes validated input and does not check these
+values again.
 
 Every retriever schema inherits `RetrievalExpansionSchema`, whose
 `model_config = ConfigDict(extra="forbid")` applies to all of them. A parameter the
@@ -354,9 +357,10 @@ fitted state instead of re-indexing." Subclasses extend the tuple:
 | `AgenticRetriever` | `max_iters`, `max_chunks` (plus the `LLMJudgedComposite` keys) |
 | `AgenticRerankerRetriever` | `k1`, `top_k` (plus the `LLMJudgedComposite` keys) |
 
-Two comments state the reason verbatim: dense: "The distance metric and `top_k`
-are applied to the stored embeddings at query time; only the embedding model
-shapes what is persisted." BM25: "The distance metric and `top_k` are applied at
+Two comments state the reason. Dense: "`top_k` is applied to the search results at
+query time. The vector database stays in the signature, resolved through its own
+declaration: its query-time knobs (and, in memory, its metric) are left out there."
+BM25: "The distance metric and `top_k` are applied at
 query time; the vectorizer and the BM25 weights shape the fitted matrix."
 Persisting a query-time knob would make "tuning a query-time knob force a
 re-index".
@@ -453,7 +457,7 @@ class's `NON_PERSISTENT_PARAMS`, resolved recursively:
    * anything else: unchanged.
 4. An unknown component name raises
    `RAGComponentNotFoundError(f"Component '{name}' not found in registry")`, from
-   `resolve_component_class` (`retrievers/ref_utils.py`). A value that is not a
+   `resolve_component_class` (`models/RAG/component_references.py`). A value that is not a
    `{component, params}` reference raises
    `ValueError(f"Expected a {{component, params}} reference, got {reference!r}.")`
    from `reference_signature`.
@@ -478,7 +482,7 @@ identity ─┬─► rag_sparse_retriever / rag_dense_retriever natural-key loo
           └─► persisted `parameters` column of the detail row
 ```
 
-`RetrieverSetupService.setup()` computes `identity_params` and uses it for the
+`RetrieverSetupService.setup_unit()` computes `identity_params` and uses it for the
 cache lookup and the persisted row, while the live model is still built from the
 **full** params, "so toggling them never forces a re-index". The dense path keys
 the embedding-model row with the embedding reference's own
@@ -831,9 +835,9 @@ unchanged when no two chunks of one document overlap.
 ### 5.4 `_build_expanded_chunk` and `source_positions`
 
 ```python
-selected = ordered[bisect_left(positions, start) : bisect_right(positions, end)]
-if not selected:
-    return None
+# _merge_by_range picks the stored chunks whose positions fall in the merged range,
+# then _build_expanded_chunk(document_id, selected) returns:
+first = selected[0]
 if len(selected) == 1:
     return first                       # the stored chunk object itself
 return Chunk(id=first.id, document_id=document_id,
@@ -1050,7 +1054,7 @@ can be closed between queries.
 
 `SparseRetriever(UnitRetriever)` in `retrievers/sparse/sparse_retriever.py` is the
 abstract base for keyword/term-frequency retrievers. It is not a `ChunkScorer`
-itself; the concrete classes add it. Module constant
+itself; the concrete classes add `ChunkVectorScorer`. Module constant
 `SIMILARITY_FUNCTION_FIELD = "similarity_function"`. The dense retriever has no such
 key: its metric belongs to its vector database (§6.2).
 
@@ -1076,7 +1080,7 @@ folder executes arbitrary code on load; a corrupt file instead hits the broad
 
 ### 7.2 TF-IDF
 
-`TFIDFRetriever(SparseRetriever, ChunkScorer)` adds
+`TFIDFRetriever(SparseRetriever, ChunkVectorScorer)` adds
 `NON_PERSISTENT_PARAMS = base + ("similarity_function", "top_k")` with the
 comment "The distance metric and `top_k` are applied at query time; only the
 vectorizer shapes the fitted matrix."
@@ -1140,7 +1144,7 @@ describe the current corpus; refitting from the injected chunks."`).
 
 ### 7.3 BM25
 
-`BM25Retriever(SparseRetriever, ChunkScorer)` adds
+`BM25Retriever(SparseRetriever, ChunkVectorScorer)` adds
 `NON_PERSISTENT_PARAMS = base + ("similarity_function", "top_k")` with "The
 distance metric and `top_k` are applied at query time; the vectorizer and the
 BM25 weights shape the fitted matrix."
@@ -1161,7 +1165,8 @@ references), stored as attributes and exposed by `_get_main_parameters()` as
 `_fit()`:
 
 ```python
-tf = self._converter.fit_matrix(chunk_texts).copy()      # CountVectorizer counts
+self._tf_matrix = self._converter.fit_matrix(chunk_texts)  # CountVectorizer counts
+tf = self._tf_matrix.copy()
 n_docs = tf.shape[0]
 doc_lengths = np.array(tf.sum(axis=1)).flatten()
 avgdl = np.mean(doc_lengths)
@@ -1234,7 +1239,7 @@ vector per requested chunk.
 
 ### 8.1 Contract
 
-`CrossEncoderRetriever(CompositeRetriever, ChunkScorer, ABC)`. A cross-encoder
+`CrossEncoderRetriever(CompositeRetriever, ChunkVectorScorer, ABC)`. A cross-encoder
 runs one joint transformer pass per `(query, document)` pair, so it cannot score
 the corpus; it is a **re-ranker**: a fast child (BM25, TF-IDF, dense) fetches a
 candidate set and the cross-encoder re-scores and re-orders it.
@@ -1254,8 +1259,8 @@ persisted state, so only the child is persisted." `_get_main_parameters()` is
 The cross-encoder scores through its own model, so its `score_chunks` (§8.6) does
 not go through a child. Persistence is not supported: `save()` raises
 `NotImplementedError`, explaining that the model is downloaded on demand. The base
-`load()` does nothing. `init_model()` calls `self.load()`, and the concrete
-subclass overrides `load()` to initialise its model.
+`load()` also raises `NotImplementedError`. `init_model()` calls `self.load()`, and the
+concrete subclass overrides `load()` to initialise its model.
 
 ### 8.2 `retrieve()`
 
@@ -1310,8 +1315,11 @@ returns three logits per pair (contradiction / entailment / neutral), and index
 configured index is a hard error:
 
 ```text
-RAGRetrieverError("Model '{name}' returned multi-column scores but no score_index is configured.")
+RAGRetrieverError("Model '{name}' returned several score columns but no score_index is configured.")
 ```
+
+The error is raised inside the prediction `try` of `_cross_score` (§8.4), so the
+same wrapper re-raises it with the `Cross-encoder prediction failed:` prefix.
 
 `languages` includes the sentinel `"multi"` in the mmarco entry; neither
 `languages` nor `description` is read by code.
@@ -1321,7 +1329,7 @@ RAGRetrieverError("Model '{name}' returned multi-column scores but no score_inde
 `SentenceTransformerCrossEncoderRetriever` has
 `DISPLAY_NAME = "SentenceTransformer Cross-Encoder"`, `COLOR = "#FF5722"`,
 `ICON = "Shuffle"` (the only retriever overriding the base colour/icon), and
-`REPRESENTATION = "model {model_name} · top-k {top_k}"`.
+`REPRESENTATION` renders `model {model_name}, top-k {top_k}` (§4.3).
 `NON_PERSISTENT_PARAMS` adds `model_name`: "The cross-encoder only scores chunks
 at query time and persists nothing."
 
@@ -1334,7 +1342,8 @@ at query time and persists nothing."
 
 `load()` is idempotent, rejects an unknown model
 (`RAGRetrieverError("Unknown cross-encoder model '{name}'. Choose one from CROSS_ENCODER_MODELS.")`),
-imports `sentence_transformers` and `torch` lazily, and constructs:
+imports `sentence_transformers` and `torch` lazily, and constructs (a construction
+failure is re-raised as `RAGRetrieverError("Failed to load cross-encoder model '{name}': {exc}")`):
 
 ```python
 CrossEncoder(self.model_name, max_length=512, activation_fn=nn.Identity())
@@ -1351,19 +1360,18 @@ downloads the checkpoint immediately.
 
 `_cross_score(query, chunks)` builds `(query, chunk.text)` pairs, runs one
 `predict(pairs, show_progress_bar=False)`, converts to `np.asarray`, and, when
-the result is 2-D, selects `scores[:, score_index]`. Failures are wrapped once:
-`RAGRetrieverError(f"Cross-encoder prediction failed: {exc}")`.
+the result is 2-D, selects `scores[:, score_index]`. Any exception inside that
+block is re-raised as `RAGRetrieverError(f"Cross-encoder prediction failed: {exc}")`.
+Calling it before `load()` raises `RAGRetrieverError` ("Cross-encoder model not loaded.").
 
 ### 8.5 Scores in the trace
 
-`_score_trace(results, scored)` returns
-`[{"ref": "<doc>_<pos>", "score": <raw logit>}, …]`: every scored candidate keeps
-an entry (not only the winners, so the trace can show the discarded candidates),
-an expanded unit's entry takes the **maximum** score among the candidate positions
-it covers (or its own ref when it was a candidate), and insertion order is score
-order followed by expanded units whose ref was not a candidate. Without this "the
-frontend could not label the units it renders". Retrieval never returns scores to
-the caller: the trace is the only score surface.
+`_score_trace(scored)` returns
+`[{"ref": "<doc>_<pos>", "score": <raw logit>}, …]`, one entry per scored
+candidate, in score order (best first). Every candidate keeps an entry, not only
+the winners, so the trace can show the discarded candidates. Each entry's `ref` is
+`chunk_ref` of the candidate chunk the child supplied. Retrieval never returns
+scores to the caller: the trace is the only score surface.
 
 ### 8.6 `score_chunks`
 
@@ -1381,16 +1389,22 @@ if not valid:
 scores = self._cross_score(query, [chunk for _, chunk in valid])
 
 distances = [1.0 - float(expit(score)) for score in scores]   # scipy.special.expit
+scored = list(zip([cid for cid, _ in valid], distances, strict=True))
 scored.sort(key=lambda x: x[1])
+return scored
 ```
 
 `distance = 1 − sigmoid(logit) ∈ (0, 1)`, lower is more relevant, so a
 cross-encoder is comparable with the other scorers' distances when used as a pool
-re-ranker. Unknown ids are dropped; all-unknown returns `[]`. `get_chunk_vectors`
-is delegated to the single child (so a cross-encoder can itself sit under an
-`MMRRerankerRetriever`); without a child it raises
-`RAGRetrieverEmptyChildrenError`, and a child without the method raises
-`RAGRetrieverError(f"Child retriever {ChildCls} does not support get_chunk_vectors().")`.
+re-ranker. Unknown ids are dropped; all-unknown returns `[]`.
+
+`get_chunk_vectors` lends the child's vectors, so a cross-encoder can sit under an
+`MMRRerankerRetriever` when its child is a `ChunkVectorScorer` (§9). It raises
+`RAGRetrieverEmptyChildrenError` without a child. When the child is not a
+`ChunkVectorScorer`, it raises
+`RAGRetrieverError(f"Child retriever {ChildCls} returns no chunk vectors.")`. An MMR
+parent catches that error and degrades to plain top-k (see §9). It does not require
+the chunk store.
 
 ### 8.7 No release hook
 
@@ -1421,6 +1435,14 @@ The scorers in the code are `TFIDFRetriever`, `BM25Retriever`,
 other composites are not scorers: `ParallelRetriever`, `AgenticSingleRetriever`
 and `AgenticEnsembleRetriever`.
 
+`ChunkVectorScorer(ChunkScorer, ABC)` (same file) narrows the scorer capability to
+one that also returns a vector for each chunk it holds. The MMR reranker compares
+candidates through these vectors, so its child must be a `ChunkVectorScorer`. The
+vector scorers are `TFIDFRetriever`, `BM25Retriever`, `DenseEmbeddingRetriever`
+and `CrossEncoderRetriever`, which lends its child's vectors (§8.6). `SequentialRetriever`,
+`MMRRerankerRetriever` and `AgenticRerankerRetriever` are scorers but not vector
+scorers.
+
 ```python
 class ChunkScorer(BaseRetriever, ABC):
     @abstractmethod
@@ -1431,6 +1453,10 @@ class ChunkScorer(BaseRetriever, ABC):
     def retrieval_top_k(self) -> int: ...          # redeclared abstract
 
     def rerank_chunks(self, chunks: List[Chunk], query: str) -> List[Chunk]: ...
+
+class ChunkVectorScorer(ChunkScorer, ABC):
+    @abstractmethod
+    def get_chunk_vectors(self, chunk_ids: List[int]) -> np.ndarray: ...
 ```
 
 **The contract.** `score_chunks` gives **every candidate it holds** a distance from
@@ -1446,7 +1472,8 @@ why `ParallelRetriever` and the agentic ensemble are not scorers.
 their own code:
 
 * `SequentialRetriever`: its last child, which produces the final ranking.
-* `MMRRerankerRetriever`: its dense child.
+* `MMRRerankerRetriever`: its single child, which must be a `ChunkVectorScorer`
+  (`CHILD_PARENT`, checked when the tree is validated).
 * `AgenticRerankerRetriever`: its single child.
 * `CrossEncoderRetriever`: its own model. It resolves the ids through the injected
   chunk store and converts each logit to the distance `1 - sigmoid(logit)`.
@@ -1468,7 +1495,10 @@ silently rank the unscored chunks last, so it fails loudly instead.
 
 Adding a scorer means subclassing `ChunkScorer` next to its family base,
 implementing `score_chunks` and `retrieval_top_k`, and declaring `ChunkScorer` as the
-`parent` of every schema field that needs a scorer.
+`parent` of every schema field that needs a scorer. A scorer that must also return
+vectors subclasses `ChunkVectorScorer` instead, implements `get_chunk_vectors`, and
+is declared with `component_field(parent="ChunkVectorScorer")` where vectors are
+needed (the MMR child).
 
 ---
 
@@ -1540,9 +1570,10 @@ RetrieverFactory(registry, RAG_path, chunks, documents=None, persistence_resolve
    one raises `RAGRetrieverError`.
 2. `persistence` must be an instance of that type. Otherwise the call raises
    `RAGRetrieverMissingParameterError`.
-3. `_schema_of(model_class).model_validate(params)` validates the configuration. A
-   class without its own `SCHEMA` raises `RAGRetrieverError`.
-4. `fill_objects` replaces the references with live instances, the class is
+3. `validate_rag_component_class` validates the configuration against the class's
+   own `SCHEMA`. A class without one raises `ComponentSchemaError`, which the factory
+   maps to `RAGReferenceValidationError`.
+4. `_build_own_fields` replaces the references with live instances, the class is
    constructed, and `inject_infra(RAG_path, chunks, persistence, documents)` runs.
 
 `create_composite(model_class, params, persistence)`:
@@ -1647,7 +1678,7 @@ lifecycle in
 | Add a similarity metric | subclass `BaseSimilarityMetric` with `SKLEARN_METRIC` (and the FAISS metric kind if a FAISS database should accept it, `similarity/compatibility.py`), add its schema, and register it |
 | Add a vector database | subclass `BaseVectorDatabase` with `METRIC_CAPABILITY`, `PERSISTS_INDEX` and `NON_PERSISTENT_PARAMS`, and register it |
 | Add an embedding model | a `TextEmbeddingConverter` subclass, registered with the text-embedding converters (`TEXT_EMBEDDING_CONVERTERS`) |
-| Add a dense or sparse technique | subclass `UnitRetriever`/`SparseRetriever`, implement `retrieve`, `init_model` and `HONORS_TOP_K`, add `ChunkScorer` if it can score a pool, extend `NON_PERSISTENT_PARAMS`, and register it |
+| Add a dense or sparse technique | subclass `UnitRetriever`/`SparseRetriever`, implement `retrieve`, `init_model` and `HONORS_TOP_K`, add `ChunkScorer` if it can score a pool (and `ChunkVectorScorer` if it also returns vectors), extend `NON_PERSISTENT_PARAMS`, and register it |
 | Add a cross-encoder checkpoint | `CROSS_ENCODER_MODELS` (+ `score_index` for multi-logit heads) |
 | Change `ChunkScorer` semantics | `capabilities.py`: every scorer inherits the change |
 
@@ -1678,9 +1709,10 @@ lifecycle in
 "{cls} requires exactly one child retriever."                                  RAGRetrieverEmptyChildrenError
 "top_k must be an integer >= 1, got {k}."                                      RAGRetrieverError
 "{cls} could not score {n} of the {m} pooled chunks; its index does not hold them." RAGRetrieverRerankError
-"'enable_retrieve_then_expand' must be a boolean, got {type} {value!r}."      ValueError (schema)
-"'expand_window' must be an integer between 1 and 32, got {type} {value!r}."  ValueError (schema)
 ```
+
+The two expansion fields have no custom message: a wrong type or an out-of-range
+`expand_window` is reported by pydantic's validation error.
 
 ### 12.5 Tests that pin this layer
 
@@ -1697,6 +1729,7 @@ lifecycle in
 | `tests/back/RAG/test_similarity_metrics.py` | cosine / euclidean / manhattan |
 | `tests/back/RAG/test_cross_encoder_retriever.py` | short-circuit, ordering, trace scores |
 | `tests/back/RAG/test_retrieval_pool.py` | pool identity and `ChunkScorer` semantics |
+| `tests/back/RAG/test_retriever_scorer_contracts.py` | `ChunkScorer` / `ChunkVectorScorer` membership, and the composite child-parent rules that depend on them |
 
 Running a single suite, and what each one asserts, is documented in
 [`18-testing-and-debugging.md`](./18-testing-and-debugging.md).

@@ -109,8 +109,8 @@ metadata = {
 when needed." The prompt asks for exactly one self-contained search query and
 says to use the history *only* when the new message depends on earlier context.
 
-* Parsing requires a non-empty `query` string, else
-  `RAGTransformationOutputError("The rewriting model did not return a non-empty 'query' string.")`.
+* Parsing requires a `query` string with text, else
+  `RAGTransformationOutputError("The rewriting model did not return a 'query' string with text.")`.
 * `_finalize_queries` is the base no-op, so a successful rewrite always yields
   exactly one query.
 * It is the only technique whose schema has **no** `reranker` field.
@@ -210,7 +210,7 @@ def format_history(history: Sequence[Dict[str, str]], window: int) -> str
 | Condition | Error (`RAGTransformationConfigError`) |
 | --- | --- |
 | entry is not a mapping | `"Conversation history entry at index {i} is not a mapping (got {type})."` |
-| `role` missing/not a non-empty string | `"Conversation history entry at index {i} must have a non-empty string 'role'."` |
+| `role` missing/not a non-empty string | `"Conversation history entry at index {i} must have a 'role' string with text."` |
 | `content` missing/not a string | `"Conversation history entry at index {i} must have a string 'content'."` |
 
 `{i}` is the index in the **full** history list, not in the slice, so it matches
@@ -291,7 +291,7 @@ Every failure is one of four types (see
 | Type | Raised when |
 | --- | --- |
 | `RAGQueryTransformationError` | the pipeline wraps the stage; also raised for "returned no queries" |
-| `RAGTransformationConfigError` | missing prompt/model, bad `function_call_max_trials`, no function spec, FC reported but not implemented, malformed history entry |
+| `RAGTransformationConfigError` | missing prompt/model, no function spec, FC reported but not implemented, malformed history entry |
 | `RAGTransformationOutputError` | output shape unusable: no JSON, wrong function, non-object arguments, empty/non-string generation, missing or empty argument list, blank rewritten query |
 | `RAGTransformationGenerationError` | the backend was reached but failed to emit a call |
 
@@ -299,13 +299,13 @@ Representative messages (verbatim):
 
 | Situation | Message |
 | --- | --- |
-| no prompt / no model | `"A prompt instance is required to build a query transformer; no default prompt is assumed."` / `"An LLM model instance is required …"` |
-| bad trials | `"'function_call_max_trials' must be an integer between 1 and 10, got {value!r}."` |
+| no prompt / no model | `"A prompt instance is required to build a query transformer; no default is assumed for 'prompt'."` / `"An LLM model instance is required to build a query transformer; no default is assumed for 'llm_model'."` |
+| bad trials | not raised by the transformer: `function_call_max_trials` is bounded by the schema (strict integer, 1 to 10), so a bad value fails schema validation before construction |
 | no JSON at all | `"The model output does not contain a JSON object. Preview: …"` |
 | unusable JSON | `"Failed to parse the 'rewrite_query' output as JSON (expected argument 'query'). Preview: …"` |
 | wrong function | `"The model called 'x' instead of the expected 'y'."` |
 | wrong FC shape | `"The function-calling model returned an unexpected output shape: {type}."` |
-| empty list | `"The model output does not contain a non-empty 'queries' list."` |
+| empty list | `"The model output does not contain a 'queries' list with at least one entry."` |
 | backend failure | `"Function calling failed: {err}"` |
 
 The pipeline re-wraps component errors as
@@ -418,12 +418,15 @@ as-is, anything else yields `None`.
 All descriptions are multilingual (en/es/pt/de/zh), with display aliases
 ("History window", "Function call max trials").
 
-The default LLM is `Qwen3_8B` with `max_tokens=300`, `temperature=0.1`,
-`frequency_penalty=0.1`, `context_window=10000`, `device="CPU"`,
-`enable_thinking=False`. It shares the RAG LLM overrides with the agentic
-retrievers because the shared schema placeholders (512/100/0.7) cannot hold the
-technique prompt plus history nor keep a structured call deterministic; a caller
-value equal to a placeholder counts as "not customized" and is replaced. See
+The default LLM recipe is `default_function_calling_llm()` (`RAG_defaults.py`):
+`Qwen3_8B` with `temperature=0.1` and `enable_thinking=False` (the recipe's
+`_FUNCTION_CALLING_LLM_PARAMS`). Its other parameters are not set by the recipe:
+they resolve to the placeholders of the model's own schema. The sampling
+temperature is applied by `merge_rag_helper_llm_params()` (`RAG_defaults.py`)
+to helper LLMs whose schema declares a `temperature`: the helper value
+(`DEFAULT_RAG_HELPER_LLM_TEMPERATURE = 0.1`) is placed over the schema defaults,
+and a value the caller sent always wins. The same helper merge applies to the
+agentic retrievers' LLMs. See
 [`05-known-limitations.md`](./05-known-limitations.md#query-transformation).
 
 ### 5.2 Added by the multi-query schema
@@ -496,9 +499,11 @@ receives `3`.
 `TransformationFactory.create(component_name, params)`: normalise the payload
 (unwrapping the frontend `{"properties": ...}` envelope), resolve the component
 (`RAGComponentNotFoundError` if unknown), check it is a `BaseQueryTransformation`
-(`RAGTransformationConfigError` otherwise), validate against `SCHEMA`, force
-`reranker=None`, then `fill_objects(..., lazy_model_classes=(TextToTextGenerationTaskModel,))`
-and apply `STORED_ABSENT_VALUES` before constructing the class.
+(`RAGTransformationConfigError` otherwise), validate against `SCHEMA`, build the
+nested fields with `build_rag_component_fields` (the LLM becomes a `LazyLLM`
+through a builder), hand `None` to the constructor for every
+`DEFERRED_COMPONENT_FIELDS` entry (the reranker), and apply `STORED_ABSENT_VALUES`
+for the keys the stored params did not carry, before constructing the class.
 
 Two consequences: the **prompt is built eagerly** (a bad template fails at
 assembly) while the **LLM is a `LazyLLM`** whose schema is still validated now, so
@@ -614,7 +619,7 @@ create, `validate_update_payload` for update).
 | 8 | `params.prompt` not a ref dict | `"'prompt' is required in 'query_transformation' and must be a component reference."` |
 | 9 | prompt `component` not a string | `"'component' of 'query_transformation.params.prompt' must be a string, got {type}."` |
 | 10 | prompt unregistered / not a `QueryTransformationPrompt` | `"Component '{p}' at 'query_transformation.params.prompt' is not registered."` / `"... must be a QueryTransformationPrompt."` |
-| 11 | **prompt family mismatch** (the family's `PromptStrategy`) | `"Transformer '{name}' requires a prompt of type {family} family, got {class}."` |
+| 11 | **prompt family mismatch** (the family's `PromptStrategy`) | `"Component '{p}' at 'query_transformation.params.prompt' must be a {Family}."` (for example `QueryRewritingPrompt`) |
 | 12 | `prompt.params` present but not a dict | `"'params' of 'query_transformation.params.prompt' must be a dict, got {type}."` |
 | 13 | template blank/absent on a **default** prompt | accepted; the language template is injected later |
 | 14 | template blank/absent on a **custom** prompt | `"'query_transformation.params.prompt.params.template' must not be blank; provide a template containing the required placeholders."` |
@@ -661,7 +666,7 @@ factory's schema construction.
 3. if not is_new:
        for key in ("reranker", "max_subqueries"):
            if key in merged and key not in params: merged[key] = None
-4. llm_model params  → merge_rag_llm_params(schema defaults, caller, RAG overrides)
+4. llm_model params  → LLMStrategy: merge_rag_helper_llm_params(schema defaults, caller)
 5. prompt params     → schema defaults under the caller's values
 6. reranker params   → schema defaults under the caller's values (null stays null)
 7. ref["params"] = merged
@@ -946,7 +951,7 @@ whole (forking, storage, localization and template injection).
 | A new parameter on all techniques | `LLMQueryTransformationSchema` + the corresponding `kwargs.pop` in `__init__` |
 | A new parameter on multi-query techniques only | `MultiQueryTransformationSchema` (and `STORED_OPTIONAL_KEYS` if absence must mean "off") |
 | Per-technique caps | `_finalize_queries` in `expansion.py` / `decomposition.py` |
-| Default LLM or RAG LLM overrides | `RAG_defaults.py` (`default_function_calling_llm`, `rag_llm_param_overrides`) |
+| Default LLM or helper-LLM sampling | `RAG_defaults.py` (`default_function_calling_llm`, `_FUNCTION_CALLING_LLM_PARAMS`, `DEFAULT_RAG_HELPER_LLM_TEMPERATURE`, `merge_rag_helper_llm_params`) |
 | Default reranker | `RAG_defaults.py` (`default_query_reranker`) |
 | Validation rules or messages | `DashAI/back/services/RAG/query_transformation_validation.py` |
 | Preset ordering, texts or recipe shape | `DashAI/back/services/RAG/query_transformation_presets.py` and the transformer's `metadata` |

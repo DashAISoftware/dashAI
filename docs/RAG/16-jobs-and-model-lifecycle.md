@@ -376,7 +376,7 @@ single query it is working on. `progress` is cleared on finish and on error.
 ### Status transitions
 
 `RunStatus` (`DashAI/back/core/enums/status.py`): `NOT_STARTED = 0`,
-`DELIVERED = 1`, `STARTED = 2`, `FINISHED = 3`, `ERROR = 4`.
+`DELIVERED = 1`, `STARTED = 2`, `FINISHED = 3`, `ERROR = 4`, `CANCELLED = 5`.
 
 ```
 insert            NOT_STARTED   (GenerativeProcess default)
@@ -384,12 +384,13 @@ POST /job/        DELIVERED     (job.set_status_as_delivered(), delivery_time)
 setup commit      STARTED       (start_time)
 save commit       FINISHED      (end_time)
 failure           ERROR         (fail_process, error detail row, progress cleared)
-retry (P4)        NOT_STARTED   (output rows deleted, all times/progress/metadata cleared)
+cancel            CANCELLED     (set_status_as_cancelled(), user cancel path; clears progress)
+retry             NOT_STARTED   (output rows deleted, all times/progress/metadata cleared)
 ```
 
 ### Retry
 
-`POST /api/v1/generative-process/{id}/retry` only accepts `ERROR`
+`POST /api/v1/generative-process/{id}/retry` accepts `ERROR` and `CANCELLED`
 (409 otherwise). It keeps the id, the input and the conversation position,
 deletes every non-input `ProcessData` (the error detail), clears
 `delivery_time`, `start_time`, `end_time`, `progress` and
@@ -399,12 +400,12 @@ turn still sees the turns that preceded it and not the ones that came after.
 
 ### Cancellation and kill
 
-`RAGJob` has no cancellation hook. The queue cancels by killing the worker
-subprocess and then calling `on_cancel()` (default no-op). Because setup and
-save are separate committed stages, a job killed during generation leaves the
-process in `STARTED` with its last `progress` payload until something else
-writes it; the queue's own watchdog marks the task `killed`, but the process
-row is not updated by `RAGJob` *(derived)*.
+`RAGJob` does not override `on_cancel()` (default no-op). When the user cancels,
+the queue calls the job's `set_status_as_cancelled()`, which writes `CANCELLED`
+on the process and clears its `progress`. When the job fails or is killed without
+a user cancel, the queue calls `set_status_as_error()`, which writes `ERROR`.
+Because setup and save are separate committed stages, these status hooks are the
+writers that move a turn out of `STARTED` on a cancel path.
 
 ## `RAGIndexJob`
 
@@ -966,9 +967,10 @@ same package twice does not duplicate documents.
   `"Workflow '{name}' is not registered."`.
 - **`RAGJob.set_status_as_delivered` does not clear `progress`**, while
   `set_status_as_error` does. A retry resets `progress` explicitly.
-- **A killed generation leaves `STARTED`.** Nothing writes the process on
-  cancel; the queue marks its task `killed`, and `index-status` reads that,
-  but the process row keeps its last stage payload *(derived)*.
+- **A turn can stay `STARTED` if no status hook runs.** Cancel and error paths
+  reach `RAGJob`'s status hooks through the queue; a worker that dies before the
+  queue calls them would leave the process `STARTED` with its last `progress`
+  payload. This path was not verified against a live kill.
 - **`prior.input[0]` assumes a non-empty input list** in `_load_history`; a
   process with zero input rows raises `IndexError`.
 - **`ProcessData.is_input` defaults to `True`.** Any insert that forgets

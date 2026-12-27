@@ -13,7 +13,7 @@ session.
 
 | File | Role |
 | --- | --- |
-| `DashAI/front/src/components/generative/RAG/RAGConfigPanel.jsx` | Renders the accordion headers, the help button, and wires the dialog to the active section. |
+| `DashAI/front/src/components/generative/RAG/RAGConfigPanel.tsx` | Renders the accordion headers, the help button, and wires the dialog to the active section. |
 | `DashAI/front/src/components/generative/RAG/RAGSectionHelpDialog.jsx` | Builds the modal body from the resolved section and the localized help bundle. |
 | `DashAI/front/src/utils/i18n/locales/{en,es,pt,de,zh}/generative.json` | `rag.help` translations: labels, stage explanations, recommendations, and parameter explanations. |
 
@@ -24,8 +24,8 @@ of the RAG UI.
 
 ## Interaction
 
-- The help button is a **sibling of `AccordionSummary`**, not a child. Clicking
-  it cannot toggle the accordion.
+- The help button is a **sibling of the section toggle** (a `ButtonBase` with
+  `aria-expanded`), not a child. Clicking it cannot toggle the section.
 - The button's accessible name is intentionally generic (`About this section`);
   its `aria-describedby` points at the section title, and the tooltip names the
   section ("About Chunking").
@@ -51,7 +51,7 @@ Every section renders the same blocks in the same order:
 4. **Component**: the selected component's display name and description, when
    available. A disabled query-transformation stage has no component, so this
    block is omitted.
-5. **Main parameters**: the parameters the selected component actually exposes.
+5. **Main parameters** (titled "Main hyperparameters" in the UI): the parameters the selected component actually exposes.
 
 The order is implemented in `RAGSectionHelpDialog.jsx`; the translations only
 provide the strings.
@@ -107,10 +107,11 @@ mirror the RAG parameter keys:
 - `prompt`
 
 Each section provides `what`, `recommendations` (an array), and, for query
-transformation, `disabled`. Shared strings (`title`, `component`,
+transformation, `disabled`. Shared strings (`title`, `button`, `component`,
 `howItWorks`, `recommendations`, `parameters`, `noParameters`,
-`noDescription`, `dismiss`, `unsaved`) and the `parameterHelp` /
-`parameterLabels` maps live beside them.
+`noDescription`, `dismiss`, `unsaved`) and the `parameterHelp` map live beside
+them. Parameter labels are not translated here: they come from the backend
+schema (`label`).
 
 ## Verification
 
@@ -130,7 +131,7 @@ sessions, edit a section and reopen its help (the unsaved notice must appear).
   name ("About Chunking", etc.) would be better, but every header would need a
   distinct label and there is no automated suite to catch the regression.
 - `KEY_PARAMETERS` duplicates part of the pipeline-key vocabulary already in
-  `RAGConfigPanel.jsx`; consolidating both into one shared module would prevent
+  `RAGConfigPanel.tsx` (its `SECTIONS` list); consolidating both into one shared module would prevent
   drift.
 - `parameterHelp` is keyed by bare parameter name. No collision exists today,
   but namespacing by section would make same-named parameters in different

@@ -58,7 +58,7 @@ parses one file into a `DashAIDocument`:
 | `PythonDocxDocumentDataLoader`  | docx                           | `python-docx`  |
 | `UnstructuredDocumentDataLoader`| docx, pptx, xlsx, html, htm, md, eml, msg | `unstructured` (+ pinned `en_core_web_sm` wheel) |
 
-Several loaders can declare the same extension (four claim `pdf`, three claim
+Several loaders can declare the same extension (three claim `pdf`, two claim
 `docx`, two claim `md`); the upload dialog lets the user pick one parser per
 extension, and the loader chosen is stored on the document. `Unstructured`
 additionally needs its pinned spaCy model, which is a component download
@@ -102,11 +102,14 @@ items (ordered unless the numbering level draws bullets). Tables keep their rows
 and a repeated header row marks the table as headed. Embedded images are stored
 right after the paragraph that contains them when `extract_images` is on.
 
-`UnstructuredDocumentDataLoader` gives every element `unstructured` returns a
-kind (`Title`/`ListItem`/`Table`/`Header`/`Footer`/`FigureCaption`/
-`CodeSnippet`, everything else a paragraph), skips `PageBreak` and `Image`
-elements, and uses the slide or sheet number as the page. Heading levels and
-list depths are counted from the shallowest element in the file.
+`UnstructuredDocumentDataLoader` maps every element `unstructured` returns to a
+kind: `Title` becomes a `heading` (level from the category depth, capped at
+1 to 6), `ListItem` a `list_item`, a `Table` with HTML a `table` item carrying
+its rows and header row, `Header` and `Footer` become `page_header` and
+`page_footer`, `FigureCaption` a `caption`, `CodeSnippet` a `code` item, and
+everything else a paragraph. It skips `PageBreak` and `Image` elements, and
+uses the slide or sheet number as the page. Heading levels and list depths are
+counted from the shallowest element in the file.
 
 ## Storage Model
 
@@ -227,6 +230,11 @@ marks the row `ERROR` and removes the partial folder. OCR needs a loader that
 actually extracts images (for example a PDF loader with image extraction on):
 scanning a text-only parse finds no `Image` items and the step is skipped.
 
+`OCRConverter` is the other OCR step: it reads each Image item with GOT-OCR 2.0
+(`stepfun-ai/GOT-OCR-2.0-hf`, about 1.1 GB, a component download). Both
+converters keep the image by default (`keep_image`) and insert the recognised
+text right after it.
+
 `SuryaOCRConverter` is an alternative to `OCRConverter`. It runs Surya's
 `datalab-to/surya-ocr-2.5` checkpoint in-process with Transformers and PyTorch,
 using only the packages DashAI already installs through `pip` or `uv sync`. No
@@ -237,8 +245,8 @@ loads: the weights, the configs, the tokenizer, the processor and the chat
 template.
 
 Each page is read with Surya's whole-page OCR prompt. The page image is scaled
-to at most 6,291,456 pixels, the full-page reference size. `Maximum generated
-tokens per page` (default 12,288) caps the output. A page whose output reaches
+to at most 6,291,456 pixels, the full-page reference size. `Maximum tokens per
+page` (`max_tokens`, default 12,288, allowed range 128 to 16,384) caps the output. A page whose output reaches
 that cap is cut off, so the step fails with an error instead of saving partial
 text; raise the limit for dense pages. A page that degenerates into a repetition
 loop also fails the step. A failing page fails the whole document conversion;
@@ -264,19 +272,19 @@ it; it is never attached to a session.
 ## The RAG Loading Stage
 
 `DocumentService.load(document_ids)` (`services/RAG/document_service.py`) turns
-finished rows into the text the chunkers read:
+finished rows into the parsed content the chunkers read:
 
 1. Looks each `DataDocument` up; a missing row or one whose status is not
    `FINISHED` raises `ValueError`.
-2. Calls `load_document(<file_path>/document)` and builds a `RAGDocument` from
-   the stored parse.
-3. `RAGDocument.from_dashai_document` keeps only the `Text` items, one
-   `TextSegment` each, in reading order. `RAGDocument` joins the segments with
-   `"\n\n"` for the chunkers, while `page_at(offset)` maps any character offset
-   back to the page of the segment it falls in, so a chunk can carry the pages it
-   came from.
+2. Calls `load_document(<file_path>/document)` (the stored `DashAIDocument`) and
+   wraps it in a `SourceDocument(id, file_name, content)`
+   (`models/RAG/documents/source_document.py`), keyed by document id.
 
-The pipeline loads these once per run (`SetupService` calls
+Nothing is extracted again here. `BaseChunkingModel.chunk()` keeps only the
+`Text` items of `content` (images are ignored), joins them with `"\n\n"` and
+records each chunk's pages and source items (see
+[13-chunking-and-embeddings.md](./13-chunking-and-embeddings.md) §1.2). The
+pipeline loads these once per run (`SetupService` calls
 `DocumentService.load(config.documents)`). Documents never change after parsing,
 so every session using a document sees the same text.
 
@@ -348,23 +356,27 @@ module. There is no global RAG document list.
 
 ## Frontend
 
-Documents are managed from inside the session, in its left panel (`DocumentsBar`,
-mounted by `RAGSessionPage`). There is no standalone RAG documents page:
-`/app/generative/rag/documents` redirects to the RAG home.
+Documents are managed from inside the session, in its left panel
+(`DocumentsSection.tsx`, mounted by `RAGSessionPage.tsx`). There is no standalone
+RAG documents page: `/app/generative/rag/documents` redirects to the RAG home.
 
-Under `components/generative/RAG/`:
+Under `components/generative/RAG/` (`RAGSessionPage` lives in
+`pages/generative/RAGSession/`):
 
-- `DocumentsBar`: the session's document panel: the list grouped by Data folder,
-  the "add from Data" picker, the upload button, and per-row preview and detach.
-- `AddFromDataDialog`: the "Data documents" picker: a folder-and-document tree
-  (`DocumentFolderPicker`) that selects whole folders and loose documents
+- `DocumentsSection.tsx`: the session's document panel: the list with loose
+  documents first and one collapsible section per Data folder (grouping and
+  rows are internal to this file, in `groupDocuments` and `DocumentRow`), the
+  "add from Data" picker, the upload button, and per-row preview and detach.
+- `AddFromDataDialog.jsx`: the "Data documents" picker: a folder-and-document tree
+  (`DocumentFolderPicker.jsx`) that selects whole folders and loose documents
   together, disables documents already attached or still parsing, shows the
   focused document's details on the right, and attaches the resulting id set.
-- `useDocumentFolderSelection`: the selection model: a single set of document
+  It uses `DocumentPickerDialog.jsx` and `DocumentStatusTag.tsx`.
+- `useDocumentFolderSelection.js`: the selection model: a single set of document
   ids, with each folder's checked/indeterminate state derived from its
   selectable documents, so a folder selection is the snapshot of its current
   contents.
-- `RAGDocumentUpload`: uploads one folder or several loose files into the Data
+- `RAGDocumentUpload.jsx`: uploads one folder or several loose files into the Data
   module in a single pass. It reads file and directory drops
   (`webkitRelativePath`/`webkitGetAsEntry`), groups the selection by extension,
   lets the user pick one parser per extension, creates the folder and the
@@ -373,20 +385,17 @@ Under `components/generative/RAG/`:
   compatible parser, hidden/system files, empty files and files over 4 GiB are
   reported as skipped. The run can be aborted: pending job polling is stopped
   and the documents that already finished are attached before the dialog closes.
+  Its helpers live in `upload/` (`DocumentSourcePicker.jsx`, `useDocumentUpload.js`).
   The same dialog carries the optional **processing pipeline** editor
-  (`DocumentPipelineEditor` / `PipelineStepCard`): an ordered list of document
-  converters (OCR, text splitting, filters) configured once and applied to every
-  uploaded file. Each step shows the content types its converter declares, its
-  download control and its parameter form; the upload stays disabled while a
-  step's form is invalid or one of its required downloads is missing.
-- `DocumentGroupList`: orders the session's documents as loose rows first and
-  one collapsible section per Data folder.
-- `DocumentList` / `DocumentListItem`: presentational list and row; the row
-  badges its indexing state (not indexed / indexing / chunk count) and reveals
-  its actions on hover.
-- `DocumentPreviewModal`: the "show me the document" view on row click; it
-  fetches the Data document, renders it with the Data module's `DocumentView`,
-  and links to `/app/data/documents/{id}`.
+  (`upload/DocumentPipelineEditor.jsx` / `upload/PipelineStepCard.jsx`): an ordered
+  list of document converters (OCR, text splitting, filters) configured once and
+  applied to every uploaded file. Each step shows the content types its converter
+  declares, its download control and its parameter form; the upload stays disabled
+  while a step's form is invalid or one of its required downloads is missing.
+- `DocumentPreviewModal.jsx`: the "show me the document" view on row click; it
+  fetches the Data document, renders it with the shared `DocumentRenderer`
+  (`components/documents/`), and links to `/app/data/documents/{id}`.
+  `DocumentSourcePreviewDialog.jsx` previews the original file.
 
 The API clients are `api/rag.ts` (`listSessionDocuments`,
 `attachSessionDocuments`, `detachSessionDocument`) and `api/documents.ts`

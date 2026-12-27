@@ -23,7 +23,8 @@ job/model plumbing in [16-jobs-and-model-lifecycle.md](16-jobs-and-model-lifecyc
 
 Unless stated otherwise, paths are relative to the repo root and component
 files live in `DashAI/front/src/components/generative/RAG/` (written `RAG/`
-below). The upload dialog's files live in `RAG/upload/`.
+below). The upload dialog's files live in `RAG/upload/`. Several files were
+migrated to `.tsx`; the names used here are the current ones.
 
 ---
 
@@ -45,13 +46,13 @@ them. That single decision explains the whole UI:
 ```mermaid
 flowchart LR
     subgraph Session page
-        DB[DocumentsBar]
+        DB[DocumentsSection]
         PK[AddFromDataDialog<br/>pick existing]
         UP[RAGDocumentUpload<br/>upload local]
     end
     DB -- opens --> PK
     DB -- opens --> UP
-    PK -- onConfirm(ids) --> HA[DocumentsBar.handleAttach]
+    PK -- onConfirm(ids) --> HA[DocumentsSection.handleAttach]
     UP -- onReady(ids) --> HA
     HA -- POST /rag/sessions/id/documents --> API[(Backend)]
     HA -- onDocumentChange --> SI[RAGSessionPage.startIndexing]
@@ -63,35 +64,35 @@ flowchart LR
 
 | Piece | File | Role |
 | --- | --- | --- |
-| Session document panel | `RAG/DocumentsBar.jsx` | Left panel: attached documents grouped by Data folder, the two entry buttons, detach, preview, per-document index chip. Owns `handleAttach`, the single attach path used by both pickers. |
-| Grouping and rows | `RAG/DocumentGroupList.jsx`, `RAG/DocumentList.jsx`, `RAG/DocumentListItem.jsx` | Purely presentational. `groupDocuments()` builds the loose documents plus one group per folder, everything sorted by natural, case-insensitive name. |
+| Session document panel | `RAG/DocumentsSection.tsx` | Left panel: attached documents grouped by Data folder, the two entry buttons, detach, preview, per-document index chip. Owns `handleAttach`, the single attach path used by both pickers. |
+| Grouping and rows | `RAG/DocumentsSection.tsx` (`groupDocuments()`, internal `DocumentRow`) | Loose documents first, then one collapsible section per folder, everything sorted by natural, case-insensitive name. |
 | Add-from-Data picker | `RAG/AddFromDataDialog.jsx`, `RAG/DocumentPickerDialog.jsx` (dialog shell), `RAG/DocumentFolderPicker.jsx` (tree), `RAG/useDocumentFolderSelection.js` (selection model), `RAG/documentStatusChip.js` | Pick Data documents/folders and attach them. |
 | Upload dialog | `RAG/RAGDocumentUpload.jsx` and `RAG/upload/*` | Upload local files/folders into Data, then attach the parsed ones. |
 | Source picker (local files) | `RAG/upload/DocumentSourcePicker.jsx`, `RAG/upload/fileSelection.js` | Drop zone, file/folder inputs, filtering rules. |
 | Parser configuration | `RAG/upload/ExtensionParserConfig.jsx` | Extension to loader mapping and one parameter form per loader. |
 | Converter pipeline | `RAG/upload/DocumentPipelineEditor.jsx`, `RAG/upload/PipelineStepCard.jsx` | Optional batch-wide converter steps. |
 | Upload state machine | `RAG/upload/useDocumentUpload.js` | Phases, per-file statuses, abort, attach/retry. |
-| Progress | `RAG/upload/UploadProgressPanel.jsx`, `RAG/upload/CloseUploadConfirmDialog.jsx`, `RAG/upload/LargeSelectionDialog.jsx`, `RAG/upload/uploadConstants.js` | Progress UI, confirmations, shared enums/limits. |
+| Progress | `RAG/upload/UploadProgressPanel.jsx`, `RAG/upload/CloseUploadConfirmDialog.tsx`, `RAG/upload/LargeSelectionDialog.tsx`, `RAG/upload/uploadConstants.js` | Progress UI, confirmations, shared enums/limits. |
 | Previews | `RAG/DocumentPreviewModal.jsx`, `RAG/DocumentSourcePreviewDialog.jsx`, the local preview inside `DocumentSourcePicker.jsx` | Three different previewers, see 1.8. |
 
 Document status integers (`hooks/datasets/useDocuments.js`, `DOCUMENT_STATUS`):
-`NOT_STARTED 0, DELIVERED 1, STARTED 2, FINISHED 3, ERROR 4`. The RAG UI always
+`NOT_STARTED 0, DELIVERED 1, STARTED 2, FINISHED 3, ERROR 4, CANCELLED 5`. The RAG UI always
 compares against this frozen enum, never against raw numbers.
 
-### 1.3 `DocumentsBar`: what it owns and what it calls
+### 1.3 `DocumentsSection`: what it owns and what it calls
 
-`pages/generative/RAGSession/RAGSessionPage.jsx` mounts
-`<DocumentsBar sessionId indexStatus onDocumentChange={startIndexing} />` in the
-top 55 % of the left column (see
+`pages/generative/RAGSession/RAGSessionPage.tsx` mounts
+`<DocumentsSection sessionId indexStatus onDocumentChange={startIndexing} searchQuery onCountChange />`
+in the top 55 % of the left column (see
 [03-frontend-architecture.md](03-frontend-architecture.md)).
 
 **State and data sources**
 
 | Source | What |
 | --- | --- |
-| Own state | `documents` (rows from `GET /api/v1/rag/sessions/{id}/documents`), `status` (`LOAD_STATUS` loading/ready/error), `pickerOpen`, `uploadOpen`, `previewDoc`, `pendingDetach`. |
+| Own state | `documents` (rows from `GET /api/v1/rag/sessions/{id}/documents`), `status` (loading/ready/error), `pickerOpen`, `uploadOpen`, `previewDoc`, `pendingDetach`, `collapsedFolders`. |
 | `indexStatus` prop | From `GET .../index-status`, polled by the page every 1500 ms while `status === "indexing"`. Converted into `indexStateByDocument` = `{document_id: {...entry, indexing}}`. `indexing` is a *session-wide* boolean (`indexStatus.status === "indexing"`), copied onto each entry. |
-| Data context | `useDatasetsAndNotebooks()`. `DocumentsBar` uses only `fetchFolders`. `AddFromDataDialog` reads the global Data `documents` and `folders` from the same context and throws if the provider is missing. |
+| Data context | `useDatasetsAndNotebooks()`. `DocumentsSection` uses only `fetchFolders`. `AddFromDataDialog` reads the global Data `documents` and `folders` from the same context and throws if the provider is missing. |
 
 **Row shape.** `toRow` maps the backend row `{id, name, file_name, file_type,
 status, total_pages, content_counts, folder_id, folder_name, created}`
@@ -102,9 +103,9 @@ type: `types/sessionDocument.ts` (`ISessionDocument`).
 **Loading.** `fetchDocuments` uses a monotonically increasing `requestIdRef` so
 only the latest response wins (a slow response for a previous session cannot
 overwrite the current one). Changing `sessionId` empties the list first. A load
-error shows an `Alert` with a Retry button.
+error shows a `Callout` with a Retry button.
 
-**Header.** Title, a count badge (capped at "99+"), and two icon buttons:
+**Header.** Title, the document count, and two icon buttons:
 *Add from Data* and *Upload to Data*. The same two actions repeat as buttons in
 the empty state.
 
@@ -112,19 +113,18 @@ the empty state.
 
 - Rows are keyboard operable (`role="button"`, Enter/Space) and clicking opens
   the preview (`DocumentPreviewModal`).
-- The **detach button (red trash `IconButton`) is always visible**, not
-  hover-only. It sits in a wrapper that stops propagation so pressing it does
-  not also open the preview. Only the row *background/border* react to hover.
-  (The JSDoc in `DocumentList`/`DocumentListItem` that says the controls are
-  "revealed on hover" is stale; commit `cc6b864a2` restored always-visible
-  buttons.)
-- Folder sections (`DocumentGroupList.jsx`): loose documents first as a flat
-  list, then one collapsible section per Data folder (`aria-expanded`,
-  `Collapse unmountOnExit`, timeout 0 under `prefers-reduced-motion`). Collapsed
-  ids are pruned when a folder disappears. A folder with an empty name renders
-  the `documentsBar.untitledFolder` label.
+- The **detach button** (a `RemoveCircleOutline` icon button) is always shown:
+  at 55 % opacity from the medium breakpoint up, fully opaque on small screens,
+  and raised to full opacity when the row is hovered or focused. Its click stops
+  propagation, so pressing it does not also open the preview.
+- Folder sections (in `DocumentsSection.tsx`): loose documents first as a flat
+  list, then one collapsible section per Data folder (a `ButtonBase` with
+  `aria-expanded`, body in `Collapse unmountOnExit`). Folders start open;
+  collapsed ids are kept in `collapsedFolders`. A folder with an empty name
+  renders the `documentsBar.untitledFolder` label. While a search is active every
+  folder is open and its toggle is disabled.
 
-**The index chip** (`DocumentListItem`): shown only when the document has an
+**The index chip** (`DocumentRow`): shown only when the document has an
 `indexState`. Priority:
 
 1. `indexing` (info colour, `rag.index.indexing`)
@@ -135,15 +135,13 @@ The reason indexing wins over indexed: while a re-index runs, the old chunk
 count belongs to the configuration being replaced, so showing "N chunks" would
 promise an answer the pipeline cannot give yet.
 
-**Dead code to ignore** (so you do not try to wire it): a commented-out search
-bar; `searchQuery` is `useState("")` with no setter and the `showSearch` prop is
-declared but never read, so `filteredDocuments` always equals `documents`.
-`DocumentList` passes `disabled={false}` always, so the disabled overlay styling
-in `DocumentListItem` is unreachable.
+**Search.** The search box is the left panel's shared `LeftBarSearch` in
+`RAGSessionPage.tsx`. Its text arrives as `searchQuery` and filters document
+names case-insensitively.
 
 ### 1.4 Attach and detach, and how they trigger indexing
 
-#### Attach: `DocumentsBar.handleAttach(documentIds)`
+#### Attach: `DocumentsSection.handleAttach(documentIds)`
 
 1. An empty list returns `true` immediately.
 2. `POST /api/v1/rag/sessions/{id}/documents` with `{ "document_ids": [int,...] }`
@@ -187,7 +185,7 @@ every attach resets indexing.
 ```mermaid
 sequenceDiagram
     participant U as User
-    participant DB as DocumentsBar
+    participant DB as DocumentsSection
     participant P as RAGSessionPage
     participant API as Backend
     U->>DB: confirm attach / detach
@@ -246,12 +244,12 @@ that mentions "creating a session" as a second entry point is stale: only
 | --- | --- |
 | already attached | success, `alreadyAttached` |
 | `status === ERROR` | error, `error` |
+| `status === CANCELLED` | default, `common:cancelled` |
 | `status !== FINISHED` | info, `processing` |
 | otherwise | none (selectable) |
 
 **Search.** The search box is auto-focused; matching is case-insensitive
-substring on the document name, and if the **folder name** matches, the whole
-folder is kept. While a search is active every visible group is forced open and
+substring on the document name. While a search is active every visible group is forced open and
 the collapse buttons and **folder checkboxes are disabled** (tooltip
 `documentPicker.clearSearchToSelectFolder`), because a folder checkbox would
 otherwise select documents hidden by the filter.
@@ -270,7 +268,7 @@ modified dates, plus the status chip, with the Data module's `datasets:document.
 translation keys.
 
 **Confirm flow.** `handleConfirm` copies the ids, sets `submitting`, awaits
-`onConfirm(ids)` (= `DocumentsBar.handleAttach`). If it returned `false` the
+`onConfirm(ids)` (= `DocumentsSection.handleAttach`). If it returned `false` the
 dialog stays open with the selection intact; otherwise `selection.clear()` then
 `onClose()`. Close is ignored while submitting. The confirm button reads "Select
 documents" when nothing is selected and "Add N selected" otherwise.
@@ -289,8 +287,10 @@ without a manual refresh.
 `maxWidth min(1680px, 95vw)`, left 3/5 file picker, right 2/5 configuration:
 parsers first, then the pipeline; column layout on small screens). It stays
 mounted with an `open` flag and **resets itself through an effect on every open**
-(`reset()`), unlike `AddFromDataDialog` which is conditionally mounted. All logic
-lives in the `useDocumentUpload` hook.
+(`reset()`), unlike `AddFromDataDialog` which is conditionally mounted. The batch and
+job lifecycle lives in the `useDocumentUpload` hook. The dialog itself holds the
+parser and pipeline state, the `canUpload` gate, the image guard, the
+folder-name auto-fill and the close flow.
 
 #### 1.6.1 Phases (the state machine)
 
@@ -453,7 +453,7 @@ file at a time.
 #### 1.6.5 Attach, retry, abort, close
 
 - `attachFinished(ids, isCurrent)`: no ids or no `onReady` -> `true`. Otherwise
-  `attach = {status: pending, ids}`, calls `onReady(ids)` (= `DocumentsBar.handleAttach`,
+  `attach = {status: pending, ids}`, calls `onReady(ids)` (= `DocumentsSection.handleAttach`,
   which already shows snackbars). `false` or a throw -> `attach.status = failed`
   with `FAILURE_CODE.ATTACH` and the error detail; otherwise `done`.
 - `retryAttach`: the panel's Retry button; guarded by `attachNowRef` against
@@ -487,7 +487,7 @@ be added with "Add from Data".
 
 `upload/DocumentSourcePicker.jsx` handles **local files only**. "Existing Data
 documents" is the separate `AddFromDataDialog`; they are two buttons in
-`DocumentsBar`, not two tabs of one dialog.
+`DocumentsSection`, not two tabs of one dialog.
 
 - A mode toggle (`UPLOAD_MODE.FILE | FOLDER`), a drop zone, and two buttons
   ("Select files", "Select folder") driving two hidden `<input type="file" multiple>`.
@@ -540,11 +540,12 @@ no entries API it falls back to the flat `dataTransfer.files`.
 
 `upload/ExtensionParserConfig.jsx`:
 
-- Loaders come from `getComponents({selectTypes:["DataLoader"]})` filtered with
-  `loadsDataKind(component, "document")` (`utils/dataKinds.js`: reads
-  `metadata.data_kinds`; absent means dataset, i.e. **not** document). Fetches are
-  guarded by request-id counters and `mountedRef`; `LOADERS_STATUS` is
-  loading/ready/error with a retry alert.
+- `RAGDocumentUpload` fetches the loaders with
+  `getComponents({selectTypes:["DataLoader"]})`, guarded by request-id counters
+  and `mountedRef`; `LOADERS_STATUS` is loading/ready/error with a retry alert.
+  They are filtered with `loadsDataKind(component, "document")`
+  (`utils/dataKinds.js`: reads `metadata.data_kinds`; absent means dataset, i.e.
+  **not** document). `ExtensionParserConfig` renders them.
 - For every distinct extension in the supported selection an `ExtensionRow` shows
   the extension (or `extensionNone`), the file count and a select of compatible
   loaders (those whose `supported_extensions` include it). An auto-selection
@@ -572,7 +573,8 @@ converters applied to **every** uploaded document after parsing (OCR, text
 splitting, filters). See [06-document-processing.md](06-document-processing.md)
 for what each converter does.
 
-- Source list: `getComponents({selectTypes:["Converter"], dataKind:"document"})`,
+- Source list (fetched and filtered in `RAGDocumentUpload.jsx`):
+  `getComponents({selectTypes:["Converter"], dataKind:"document"})`,
   then client-side drops `metadata.supervised === true` and converters that
   support neither Text nor Image (`supportsDocumentContent`; this duplicates
   `documentConverterTypes` in `uploadConstants.js`). After a reload, steps whose
@@ -583,15 +585,15 @@ for what each converter does.
   logic); the card only shows "Runs on: Image" or "runs on all".
 - The editor: an "Add step" select (adds immediately and resets), cards with
   position number, label, runs-on caption, up/down/remove buttons, description,
-  download control, and a `FormSchema` (240 px scroll) with
+  download control, and a `FormSchema` (240 px scroll, in `PipelineStepCard.jsx`) with
   `excludeFields={["drop_source_columns"]}` because a document pipeline rewrites
   items, not columns. Hints: skip hint, image hint, download hint.
 - Step identity is `{key: "${converterName}-${counter}", name}`, so the same
   converter can appear twice and reordering keeps typed values (forms are keyed
   by `stepKey`).
-- Submit shape: `[{converter, params}]` in list order (`buildPipeline`); `null`
+- Submit shape: `[{converter, params}]` in list order (`buildPipeline` in `RAGDocumentUpload.jsx`); `null`
   when empty.
-- **Image guard** (`imageParserError()`, commit `f107aa465`): if any step's
+- **Image guard** (`imageParserError()` in `RAGDocumentUpload.jsx`, commit `f107aa465`): if any step's
   converter declares `Image` and a selected parser has `extract_images === false`
   (explicit form value, else the schema default; the pypdf loader defaults to
   false), the upload refuses with an error alert listing the extensions
@@ -630,7 +632,7 @@ individual reasons are visible only in the `selecting` phase.
 
 | Call | Used by | Notes |
 | --- | --- | --- |
-| `GET /api/v1/rag/sessions/{id}/documents` | `DocumentsBar` | `ISessionDocument[]` |
+| `GET /api/v1/rag/sessions/{id}/documents` | `DocumentsSection` | `ISessionDocument[]` |
 | `POST /api/v1/rag/sessions/{id}/documents` | `handleAttach` | `{document_ids}`; returns the full list |
 | `DELETE /api/v1/rag/sessions/{id}/documents/{docId}` | detach | 204 |
 | `POST /api/v1/rag/sessions/{id}/index`, `GET .../index-status` | `RAGSessionPage` | per-document `{document_id, indexed, chunks}` plus overall `status` |
@@ -657,7 +659,7 @@ en, es, pt, de, zh.
 | Previewer | Shows | Source |
 | --- | --- | --- |
 | Local PDF preview in `DocumentSourcePicker` | The not-yet-uploaded `File` | Blob URL in an iframe (native viewer) |
-| `DocumentSourcePreviewDialog` (upload progress list) | The **original** uploaded source file, only `file_type === "pdf"` | iframe on `/api/v1/documents/{id}/source/view` (`getDocumentSourceViewAbsoluteUrl`, API-base prefix handled for dev origin) |
+| `DocumentSourcePreviewDialog` (upload progress list) | The **original** uploaded source file; the upload progress list offers it only for ready PDFs (`file_type === "pdf"`) | `FilePreviewDialog` on `/api/v1/documents/{id}/source/view` (`getDocumentSourceViewAbsoluteUrl`, API-base prefix handled for dev origin) |
 | `DocumentPreviewModal` (session row click) | The **parsed** document | `getDocument(id)`, then paged content |
 
 `DocumentPreviewModal` (portal to `document.body`) fetches
@@ -665,15 +667,16 @@ en, es, pt, de, zh.
 spinner; fetch error `rag.documentPreview.loadFailed`; `ERROR` status
 `datasets:document.errorMessage`; not `FINISHED` a spinner plus `processingTitle`;
 `FINISHED` a `DocumentPreviewBody` (keyed by id). The body uses
-`usePagedContent(fetchPage, "all", true)` from `components/documents/DocumentReader.jsx`
+`usePagedContent(fetchPage, "all", true)` from `components/documents/DocumentReader.tsx`
 (100 items per page, `GET /api/v1/documents/{id}/content?content_type=all&offset&limit`)
 and renders it with `DocumentRenderer mode="read"` in a centred 860 px card with a
 `LoadMoreFooter`; an empty document shows `noContent`. Footer: "Open in Data"
 (closes the modal, navigates to `/app/data/documents/{id}`) and Close.
 
 It does **not** use the Data module's `DocumentView` (no outline, no tabs, no
-notebook creation) and does not fetch the outline. (Older docs claimed it
-rendered `DocumentView`.)
+notebook creation) and does not fetch the outline. The only frontend importer of `DocumentView` is
+`components/notebooks/dataset/DatasetsCenterContent.jsx`. (Older docs claimed
+it rendered `DocumentView`.)
 
 ### 1.9 Design decisions (document side)
 
@@ -709,10 +712,10 @@ rendered `DocumentView`.)
   couples retry logic to backend prose; a rewording silently disables the retry.
 - Parse failure leaves an `ERROR` document in Data; enqueue failure deletes its
   placeholder. Two different cleanup policies on purpose.
-- **A job error that is neither a cancel nor a timeout is labelled as a parse
-  failure.** In `useDocumentUpload.js`, the `parseFailed` code is only assigned
-  on the timeout path; the generic terminal-error branch falls back to the
-  `parseFailed` reason, so an infrastructure failure reads like a bad file.
+- **A job that ends in error (neither cancelled nor timed out) is labelled as a
+  parse failure.** In `useDocumentUpload.js` (`waitForJobs`), the `parseFailed`
+  code is the fallback for every job failure that is not a cancel or a timeout,
+  so an infrastructure failure reads like a bad file.
 - **A malformed batch response can leak rows.** If `POST /documents/batch`
   answers 2xx with a `documents` value that is not an array, the error is thrown
   *after* the rows and folder were created, and the outer `catch` only calls
@@ -741,7 +744,7 @@ document manager or upload components. Verify changes with `yarn lint`,
 
 ### 2.1 Overview
 
-Under each RAG answer, `components/generative/SourcesDisplay.jsx` offers two
+Under each RAG answer, `components/generative/SourcesDisplay.tsx` offers two
 toggles, **Chunks** and **Pipeline**, which open `RAG/TraceChunksPanel.jsx`:
 
 - **Chunks view**: the chunks the model actually received, grouped by document.
@@ -972,8 +975,8 @@ chunk rows indented `CHUNK_INDENT = 28px` under their card, a vertical spine at
 
 | Kind | Rule | Look |
 | --- | --- | --- |
-| Composite | node with at least one object child | purple border, `AccountTreeIcon` |
-| Leaf | no children | amber border, `SchemaIcon` |
+| Composite | node with at least one object child | teal border, `AccountTreeIcon` |
+| Leaf | no children | brown border, `SchemaIcon` |
 
 There is no special rendering for sequential, parallel, MMR, cross-encoder,
 agentic or reranker nodes: they are all just composites with children. The
@@ -1025,13 +1028,13 @@ rows are inert.
 
 | Technique | Trace shape | What the UI draws |
 | --- | --- | --- |
-| Dense/BM25/TF-IDF leaf | no `children` | one amber leaf card with its chunks |
-| Parallel | `children` = all children | purple card, one subtree per child |
-| Sequential | `children` = `[first_node]` (the first stage) | purple card with the first-stage subtree |
-| MMR, cross-encoder | `children` = `[child_node]` | purple card with one child subtree; cross-encoder rows show scores |
-| Agentic single | `children` = child nodes across rounds, plus `rounds` | purple card with repeated child nodes; `rounds` ignored |
-| Agentic ensemble | `children` = all consulted child nodes, plus `rounds` | purple card with several child nodes; `rounds` ignored |
-| Agentic reranker | `children = [child_node]`, plus `selection` | purple card with one child; `selection` ignored |
+| Dense/BM25/TF-IDF leaf | no `children` | one brown leaf card with its chunks |
+| Parallel | `children` = all children | teal card, one subtree per child |
+| Sequential | `children` = `[first_node]` (the first stage) | teal card with the first-stage subtree |
+| MMR, cross-encoder | `children` = `[child_node]` | teal card with one child subtree; cross-encoder rows show scores |
+| Agentic single | `children` = child nodes across rounds, plus `rounds` | teal card with repeated child nodes; `rounds` ignored |
+| Agentic ensemble | `children` = all consulted child nodes, plus `rounds` | teal card with several child nodes; `rounds` ignored |
+| Agentic reranker | `children = [child_node]`, plus `selection` | teal card with one child; `selection` ignored |
 | Pool reranker (query transformation) | separate trailing entry with `pool` | in "All" only: a titled tree for the reranker node with its kept chunks, no scores, no config captions |
 
 **Not rendered at all by the UI:** `rounds`, `selection`, `calls`, per-round

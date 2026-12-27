@@ -31,10 +31,10 @@ in `DashAI/back/models/RAG/retrievers/composite/`.
 | --- | --- | --- | --- | --- | --- |
 | `SequentialRetriever` | ≥ 2, strictly decreasing `top_k` | cascade: first retrieves, the rest re-rank and trim | no | last child's | yes (delegates to the last child) |
 | `ParallelRetriever` | ≥ 2 | merge of the ranked lists (`round_robin` / `interleave`) | no | Σ children's | no |
-| `MMRRerankerRetriever` | exactly 1 | MMR diversity selection over the child's candidates | no | `top_k` | yes (delegates to the child) |
+| `MMRRerankerRetriever` | exactly 1 | MMR diversity selection over the child's candidates | no | `top_k` | yes (delegates to its `ChunkVectorScorer` child) |
 | `AgenticSingleRetriever` | exactly 1 | iteratively deepens one child under LLM sufficiency verdicts | yes | `max_chunks` | no |
 | `AgenticEnsembleRetriever` | ≥ 2 | LLM-chosen children, per-child incremental fetches | yes | `max_chunks` | no |
-| `AgenticRerankerRetriever` | exactly 1 | one LLM selection of the best `top_k` candidates | yes | `top_k` | yes (`FIRST`) |
+| `AgenticRerankerRetriever` | exactly 1 | one LLM selection of the best `top_k` candidates | yes | `top_k` | yes (delegates to its child) |
 
 Two protocols exist and must not be conflated: the first three and the two
 `Agentic*` multi-round retrievers all inherit `CompositeRetriever`, but only
@@ -347,8 +347,9 @@ ranking, use `MMRRerankerRetriever`.
 `parallel_retriever.py`: fan-out over N children and merge of their ranked
 lists. It is the component behind the default "hybrid" retriever
 (`RAG_defaults.default_hybrid_retriever()`): a `ParallelRetriever` with
-`merge_strategy="round_robin"` over a BM25 child and a dense child, with the
-budget split `ceil(top_k/2)` / `floor(top_k/2)`.
+`merge_strategy="round_robin"` over a keyword child and a semantic child, with the
+budget split `ceil(top_k/2)` for keyword and `floor(top_k/2)` for semantic retrieval,
+each clamped to at least 1 (`RAG_defaults.default_hybrid_retriever`).
 
 ### 3.1 Schema
 
@@ -387,8 +388,8 @@ own configured size.
 
 ### 3.3 Merge and dedupe
 
-Both strategies dedupe by `(document_id, document_position)`
-(`_chunk_key`). A repeated key is skipped: the first chunk seen wins.
+Both strategies dedupe by `(document_id, document_position)`. A repeated key is
+skipped: the first chunk seen wins.
 
 After merging, `ParallelRetriever` returns its chunks through
 `_finalize_retrieval` like every other retriever. That step runs
@@ -493,9 +494,9 @@ merged refs in merge order.
 ## 4. `MMRRerankerRetriever`
 
 `mmr_reranker_retriever.py`: Maximum Marginal Relevance over the candidates of one
-dense embedding child. The child decides the candidate set through its own `top_k`;
+child that is a `ChunkVectorScorer` (dense, keyword or cross-encoder). The child decides the candidate set through its own `top_k`;
 the reranker selects `top_k` of them, trading relevance for diversity. It is a
-`ChunkScorer` (§2.5).
+`ChunkScorer` (§4.5).
 
 ### 4.1 Schema
 
@@ -503,11 +504,12 @@ the reranker selects `top_k` of them, trading relevance for diversity. It is a
 class MMRRerankerRetrieverSchema(RetrievalExpansionSchema):
     mmr_lambda: float_field(ge=0.0, le=1.0)                   # placeholder 0.5
     top_k:      int_field(gt=0)                               # placeholder 5
-    children:   list_field(component_field(parent="DenseEmbeddingRetriever"),
+    children:   list_field(component_field(parent="ChunkVectorScorer"),
                            min_items=1, max_items=1)          # placeholder []
 ```
 
-- `CHILD_PARENT` is `DenseEmbeddingRetriever`. `BaseRetriever.validate_tree` rejects
+- `CHILD_PARENT` is `ChunkVectorScorer`, so the child must return vectors as well as
+  scores. `BaseRetriever.validate_tree` rejects
   any other child class with `RAGReferenceValidationError` before the factory or the
   setup service builds the composite. The `min_items=1, max_items=1` bounds enforce
   exactly one child in the same validation.
@@ -600,7 +602,7 @@ query still answers, and the cause is logged.
 `score_chunks` delegates to the child unchanged, so the reranker's scores are the
 child's distances. `retrieval_top_k` returns the configured `top_k`, not the candidate
 size, so `ChunkScorer.rerank_chunks` truncates the pool to the final size. The child is
-always a `DenseEmbeddingRetriever`, so `score_chunks` and `get_chunk_vectors` are always
+always a `ChunkVectorScorer`, so `score_chunks` and `get_chunk_vectors` are always
 available on it.
 
 ### 4.6 Trace
@@ -651,9 +653,9 @@ neither `retrieve` nor `score_chunks`.
 `AgenticRerankerRetriever` is a **sibling**, not a subclass: no `max_iters`, no
 `max_chunks`, no pool, no multi-round loop, its own `FilterEvaluator`.
 
-All three declare `CATEGORY = LLM_RETRIEVER_CATEGORY`
-(`agentic_retriever_support.py`, "LLM retrievers") so the picker groups them
-as one family.
+`LLMJudgedComposite` declares `CATEGORY = LLM_RETRIEVER_CATEGORY`
+(`agentic_retriever_support.py`, "LLM retrievers"), so all three inherit it and the
+picker groups them as one family.
 
 ### 5.2 The two protocols
 
@@ -671,8 +673,10 @@ as one family.
 
 The judging model is a parameter **of the retriever**, not of the pipeline. It is
 a `TextToTextGenerationTaskModel` reference (`llm_model`) that must report
-`supports_function_calling()`; the default recipe is `Qwen3_8B` with the shared
-RAG sampling parameters (`max_tokens=300`, `temperature=0.1`, `context_window=10000`).
+`supports_function_calling()`. The default is `default_function_calling_llm()`
+(`RAG_defaults.py`): a `Qwen3_8B` reference whose params are `temperature` 0.1
+(`DEFAULT_RAG_HELPER_LLM_TEMPERATURE`) and `enable_thinking` False. Every other
+parameter (context window, token budget) comes from the Qwen3 schema defaults.
 
 The prompt is a component reference too:
 
@@ -724,8 +728,7 @@ Both evaluators delegate the model protocol to
 
 `function_call_max_trials` defaults to `DEFAULT_FUNCTION_CALL_MAX_TRIALS = 3` and
 is capped by `MAX_FUNCTION_CALL_TRIALS = 10`; the schema uses
-`int_field(ge=1, le=10, strict=True)` and the constructor repeats the check with
-`pop_positive_int(..., maximum=10)`.
+`int_field(ge=1, le=10, strict=True)`, and the schema bound is the range check.
 
 There is no text-parsing fallback route: the route is function calling, or the
 turn fails. Queries-only transformation, by contrast, does have a text fallback;
@@ -1326,7 +1329,7 @@ Constructor order and errors:
 1. `super().__init__(**kwargs)`;
 2. `_single_child()` → `"AgenticRerankerRetriever requires exactly one child
    retriever, got N."`;
-3. `_k1`, `_top_k` via `pop_positive_int`;
+3. `_k1`, `_top_k` via `pop_required` (the schema supplies the bounds);
 4. `top_k > k1` → `"'top_k' must not exceed 'k1', got top_k=X and k1=Y."`;
 5. `function_call_max_trials` (default 3, max 10), then `prompt` and `llm_model`
    via `pop_required`;
@@ -1451,7 +1454,7 @@ duplicates cannot make the set look larger than it is.
 | --- | --- | --- |
 | child count ≠ 1 | `RAGRetrieverCompositeValidationError` | `… exactly one child retriever, got N.` |
 | `top_k > k1` | same | `'top_k' must not exceed 'k1', got top_k=X and k1=Y.` |
-| bad budget | same | `'<key>' must be an integer [>= 1 \| between 1 and 10], got <repr>.` |
+| bad budget | schema validation (`pydantic.ValidationError`) | raised by the schema bound before construction |
 | missing `prompt`/`llm_model` | `RAGRetrieverMissingParameterError` | `'<key>' is required to build an agentic reranker retriever; no default is assumed.` |
 | LLM without function calling | `RAGRetrieverCompositeValidationError` | `AgenticRerankerRetriever requires an llm_model with function calling support; …` |
 | unusable selection | `RAGRetrieverEvaluationError` | the last attempt's message |
@@ -1593,7 +1596,7 @@ Two mechanisms supply values, and the column names below keep them apart:
 
 | Name | Type | Default / seed | Range and constraints |
 | --- | --- | --- | --- |
-| `children` | `list[{component, params}]` | placeholder `[]` | `min_items=1, max_items=1`; a `DenseEmbeddingRetriever` (`CHILD_PARENT`) |
+| `children` | `list[{component, params}]` | placeholder `[]` | `min_items=1, max_items=1`; a `ChunkVectorScorer` (`CHILD_PARENT`) |
 | `mmr_lambda` | `float` | placeholder `0.5` | `ge=0.0, le=1.0`; **required** |
 | `top_k` | `int` | placeholder `5` | `> 0`; **required**; final selection size |
 | `enable_retrieve_then_expand` | `bool` | `False` | real `bool` |

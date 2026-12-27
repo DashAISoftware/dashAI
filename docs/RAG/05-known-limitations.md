@@ -109,8 +109,8 @@
   `GenerativeSession.document_links` carries `cascade="all, delete-orphan"`.
 
 - **Huey consumer runs in-process.** In dev mode it spawns as a subprocess; in
-  PyInstaller bundles it runs as a daemon thread. Both models limit
-  parallelism.
+  frozen (PyInstaller) and AppImage launches it runs embedded in the app as a
+  thread. Both models limit parallelism.
 
 - **`RAGJob` cleans up on every failure path.** Setup, generation and output
   persistence failures all release the pipeline models and clear the process
@@ -145,14 +145,16 @@
   therefore fail validation on the next save. There is no migration: the user
   must select a prompt of the transformer's family again.
 
-- **The nested transformation and retrieval LLMs share the RAG LLM defaults.**
-  The server-side override is `context_window=10000`, `max_tokens=300` and
-  `temperature=0.1` (see `rag_llm_param_overrides()`). A value equal to the
-  model schema's placeholder is treated as "not customized" and replaced; an
-  explicit non-default value wins. LLMs that name the context window
-  differently (for example DeepSeek's `n_ctx`) keep their own value.
-  Sessions created before this default changed keep their stored parameters:
-  clear the `context_window` field to pick up the new value.
+- **The nested helper LLMs use a dedicated function-calling default.** The
+  query-transformation LLM stage and the agentic retrievers default to the
+  registered `Qwen3_8B` component (`default_function_calling_llm()` in
+  `RAG_defaults.py`) and sample at `DEFAULT_RAG_HELPER_LLM_TEMPERATURE` (0.1)
+  with `enable_thinking=False`. `merge_rag_helper_llm_params()` adds that
+  temperature only when the model's schema declares a `temperature` field, and
+  a value the caller sent always wins. Every other parameter, including
+  `context_window` and `max_tokens`, comes from the model's own schema defaults.
+  Stored helper parameters are caller values, so a session saved before this
+  default changed keeps what it stored.
 
 - **Sessions created before the agentic retriever prompt changed keep their
   stored template.** The zero-based chunk-position rule is part of the default
@@ -404,8 +406,8 @@ index infrastructure. Known limitations of the current implementation:
 
 ## Maintenance
 
-- **After RAG model schema changes**, delete `sqlite.db` and the
-  `~/.DashAI/rag/` directory to rebuild the database and chunk cache from
+- **After RAG model schema changes**, delete `db.sqlite` and the
+  `~/.DashAI/RAG/` directory to rebuild the database and chunk cache from
   scratch.
 
 - **Tokenizer downloads on first use.** `TokenChunkModel` downloads the
@@ -428,14 +430,18 @@ index infrastructure. Known limitations of the current implementation:
 
 ## Deprecated Patterns
 
-- The `notebooks/`, `images/` and `explanations/` directories listed in the runtime data
-  layout are not used by the RAG module.
+- The `explanations/` directory in the runtime data layout is not used by the
+  RAG module. `images/` (`IMAGES_PATH`) holds the media of generative turns and
+  session export reads it, but RAG text turns do not write to it. `notebook/`
+  (`NOTEBOOK_PATH`) backs document notebooks, which the Data module copies into
+  RAG documents; RAG does not read it directly.
 
 - **The RAG embedding classes are gone (historical note).**
-  `models/RAG/embeddings/` and its `DenseEmbedding` subclasses (`BERTEmbedding`,
-  `DistilBERTEmbedding`, `E5Embedding`, `InstructorEmbedding`, `LaBSEmbedding`,
-  `RoBERTaEmbedding`, `SentenceTransformerEmbedding`, `FastTextEmbedding`) are not
-  registered; the text embedding converters in `converters/hugging_face/text_embedding/` take their role. Dense retrieval takes a
+  The `DenseEmbedding` subclasses (`BERTEmbedding`, `DistilBERTEmbedding`,
+  `E5Embedding`, `InstructorEmbedding`, `LaBSEmbedding`, `RoBERTaEmbedding`,
+  `SentenceTransformerEmbedding`, `FastTextEmbedding`) are not registered, and
+  `models/RAG/embeddings/` no longer holds any modules, only empty `dense/` and
+  `sparse/` directories. The text embedding converters in `converters/hugging_face/text_embedding/` take their role. Dense retrieval takes a
   `TextEmbeddingConverter` through `DenseEmbeddingRetriever.embedding_model`, and
   the sparse retrievers take a `BagOfWordsConverter` / `TFIDFConverter` through
   their `vectorizer` field. FastText/static embeddings have no replacement.

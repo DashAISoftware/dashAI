@@ -64,8 +64,8 @@ One row per session, shared with the generic generative module.
 | `created` | `DateTime`, default `now` | Creation timestamp. |
 | `last_modified` | `DateTime`, default/onupdate `now` | Bumped by parameter and metadata updates. |
 | `task_name` | `String`, NOT NULL | The generative task the workflow runs: `TextToTextGenerationTask`. |
-| `model_name` | `String`, nullable | The generation LLM component (`parameters.generation_model.component`), kept in step with the parameters by the workflow session service. |
-| `parameters` | `JSON`, nullable | The prompt-free RAG configuration (see the layout below). |
+| `model_name` | `String`, NOT NULL | The generation LLM component (`parameters.generation_model.component`), kept in step with the parameters by the workflow session service. |
+| `parameters` | `JSON`, NOT NULL | The prompt-free RAG configuration (see the layout below). |
 | `workflow_name` | `String`, NOT NULL, server default `"InferenceWorkflow"` | `"RAGWorkflow"` is what makes the session a RAG session: it selects `RAGWorkflowSessionService` and `RAGJob`. |
 | `name` | `String`, UNIQUE, NOT NULL | User-facing name; the unique index is the duplicate guard (409 on clash). |
 | `description` | `String`, nullable | Free text shown in the panel. |
@@ -97,7 +97,7 @@ One row per chat turn.
 | `id` | PK | Process id used by `/generative-process/{id}`. |
 | `created`, `last_modified` | `DateTime` | Timestamps. |
 | `session_id` | FK → `generative_session.id` (`CASCADE`), nullable=false | Owning session. |
-| `status` | `Enum(RunStatus)`, default `NOT_STARTED` | `NOT_STARTED → DELIVERED → STARTED → FINISHED`, or `ERROR`. |
+| `status` | `Enum(RunStatus)`, default `NOT_STARTED` | `NOT_STARTED → DELIVERED → STARTED → FINISHED`, or `ERROR` / `CANCELLED`. |
 | `delivery_time`, `start_time`, `end_time` | `DateTime`, nullable | Set by the status setters. |
 | `progress` | `JSON`, nullable | Live pipeline stage payload (`{"stage": ...}` plus optional `message`/`justification`); cleared on finish and on error. |
 | `generation_metadata` | `JSON`, nullable | Usage, finish reason and non-text parts of the reply. |
@@ -144,7 +144,8 @@ The last built pipeline state for a session.
 | --- | --- | --- |
 | `id` | PK | Pipeline id. |
 | `session_id` | FK → `generative_session.id` (`CASCADE`), NOT NULL | Owner. There is **no** unique constraint; lookups use `filter_by(session_id=...).first()`. |
-| `name`, `description` | `String`, nullable | Metadata; created as `""`/`None`. |
+| `name` | `String`, NOT NULL | Metadata; the placeholder row is created with `""`. |
+| `description` | `String`, nullable | Metadata; created as `None`. |
 | `parameters` | `JSON`, nullable | The parameters used by the last build. |
 | `chunking_model_id` | FK → `rag_chunking_model.id` (`CASCADE`), nullable | Chunking configuration of the last build. |
 | `prompt_id` | FK → `rag_prompt.id` (`SET NULL`), nullable | Last generation prompt used. A snapshot only, **not** the source of truth for a session's prompts. |
@@ -298,6 +299,7 @@ Same shape, plus:
 | Column | Type / default | Meaning |
 | --- | --- | --- |
 | `embedding_model_id` | FK → `rag_embedding_model.id` (`CASCADE`), NOT NULL | Embedding configuration. |
+| `vector_index_folder` | `String`, nullable | Folder of the saved vector index (FAISS). Owned by this row alone, so it is removed with it; NULL when the vector database keeps no index on disk. |
 
 Unique `(class_name, parameters, chunk_set_id, embedding_model_id)`. The dense
 detail stores **no matrix path**: the per-document matrices are
@@ -362,7 +364,7 @@ RAG reads it; it is owned by the Data module.
 | `total_pages` | `Integer`, nullable | Page count of the parsed document. |
 | `folder_id` | FK → `folder.id` (`SET NULL`), nullable | Data folder. |
 | `huey_id` | `String`, nullable | Parse job id. |
-| `status` | `Enum(DocumentStatus)`, default `NOT_STARTED` | `NOT_STARTED → DELIVERED → STARTED → FINISHED`, or `ERROR`. RAG only accepts `FINISHED`. |
+| `status` | `Enum(DocumentStatus)`, default `NOT_STARTED` | `NOT_STARTED → DELIVERED → STARTED → FINISHED`, or `ERROR` / `CANCELLED`. RAG only accepts `FINISHED`. |
 | `created`, `last_modified` | `DateTime` | Timestamps. |
 
 ## Legacy
@@ -453,6 +455,7 @@ and whatever deletes the parent must delete or repoint the child.
 | `a4b5c6d7e8f9` | Renames the LLM-evaluated retrievers to agentic. |
 | `a7f3c9e2d5b8` | Adds `workflow_name` to generative sessions. |
 | `e9f8a7b6c5d4` | Makes `rag_pipeline` FKs nullable (placeholder rows). |
+| `a7b3c9d1e5f2` | Adds `parameters_hash` to `rag_prompt` and `rag_generation_model`. |
 | `l5m6n7o8p9q0` | Adds `index_job_id`. |
 | `n7o8p9q1r2s3` | Adds `progress` to `generative_process`. |
 | `c9e2f4a7b1d3` | Adds `converter_pipeline` to `data_document`. |

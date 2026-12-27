@@ -4,7 +4,7 @@
 
 ### 1. Session Creation
 
-The user gives the session a name and picks an LLM (`RAGCreatePage`). Nothing
+The user gives the session a name and picks an LLM (`pages/generative/RAG/RAGCreatePage.tsx`). Nothing
 else is asked: chunking, retrieval and the prompt come from backend defaults,
 and documents are attached once it exists.
 
@@ -42,12 +42,9 @@ parameters to `SessionValidationService`:
 8. **Model defaults**: the picked generation model's omitted parameters are
    resolved from its schema, and the same happens for the transformation stage
    when enabled: the transformer's own placeholders plus its nested prompt's and
-   nested LLM's. The nested LLM gets the shared RAG overrides
-   (`transformation_llm_overrides()`): `context_window=10000`,
-   `max_tokens=300`, `temperature=0.1`, sitting under any explicit caller value.
-   A caller value equal to the LLM schema placeholder counts as "not
-   customized"; a stored `2048` from an older release is preserved as an
-   explicit value (clear the field to upgrade).
+   nested LLM's. The nested LLM defaults to the function-calling Qwen3 8B
+   reference at `temperature=0.1` (`merge_rag_helper_llm_params()`), and any
+   explicit caller value wins.
 9. **Recursive schema validation**: every `{component, params}` ref (including
    nested sub-components like the `vectorizer` converter inside
    `BM25Retriever`) is validated against its own `SCHEMA`. If any fails →
@@ -80,11 +77,12 @@ On success, a `GenerativeSession` record is persisted with:
 ### 2. Adding Documents
 
 Documents belong to the Data module, so the session attaches them rather than
-owning them. From the session, `RAGDocumentUpload` uploads one folder or several
-loose files: `POST /api/v1/documents/batch` creates the optional `Folder` and
-every `DataDocument` placeholder atomically, then one `POST /api/v1/job/`
-(`DocumentJob`) per file parses them. `AddFromDataDialog` picks documents that
-have already been parsed.
+owning them. From the session, `RAGDocumentUpload` (`components/generative/RAG/RAGDocumentUpload.jsx`)
+uploads one folder or several loose files: `POST /api/v1/documents/batch` creates
+the optional `Folder` and every `DataDocument` placeholder atomically, then one
+`POST /api/v1/job/` (`DocumentJob`) per file parses them. `AddFromDataDialog`
+(`components/generative/RAG/AddFromDataDialog.jsx`) picks documents that have
+already been parsed.
 
 Either path attaches the selection through
 `POST /api/v1/rag/sessions/{session_id}/documents`, which inserts the
@@ -106,7 +104,8 @@ configuration had fitted.
 
 Indexing runs **up front**, not as a side effect of the first message, so a
 user who has just attached a document is not paying for it on their first
-question. Every attach and detach calls the page's `startIndexing`, which posts
+question. Every attach and detach calls the page's `startIndexing`
+(`pages/generative/RAGSession/RAGSessionPage.tsx`), which posts
 
 ```
 POST /api/v1/rag/sessions/{id}/index      → 202 Accepted
@@ -141,7 +140,7 @@ the frontend then dispatches a job through `POST /api/v1/job/`.
 ### 5. Job Execution
 
 Huey picks up the job. `GenerativeJob` reads the session's `workflow_name`,
-asks `services/workflows.job_name_for("RAGWorkflow")` for the job class and
+asks `services/workflows/__init__.py::job_name_for("RAGWorkflow")` for the job class and
 runs `RAGJob`. The dispatch is a registry lookup, not an `if task == "RAGTask"`:
 a new workflow registers its job in the same map. `RAGJob` then:
 
@@ -214,7 +213,8 @@ a new workflow registers its job in the same map. `RAGJob` then:
 
 ### 6. Displaying the Answer
 
-The frontend polls the process while the turn runs. `RAGChatProgress` renders
+The frontend polls the process while the turn runs. `RAGChatProgress`
+(`components/generative/RAGChatProgress.jsx`) renders
 the current stage from `process.progress`: `transforming` (query rewriting),
 `retrieving` with the resolved queries (which are shown in the status line), or
 `generating`. When the payload carries an LLM-authored `message`, it replaces
@@ -223,8 +223,9 @@ line. A justification-only retriever update (which omits `queries`) renders the
 justification itself. A null or unrecognized payload with no narrative falls
 back to the generic waiting bubble. When the job is delivered, the chat renders the answer plus its
 `referenceOutput` (the chunk map) and `traceOutput` (the retrieval trace), and
-`SourcesDisplay` shows the referenced-document count with **Chunks** and
-**Pipeline** toggles. They expand an inline `TraceChunksPanel`: the Chunks view
+`SourcesDisplay` (`components/generative/SourcesDisplay.tsx`) shows the
+referenced-document count with **Chunks** and **Pipeline** toggles. They expand
+an inline `TraceChunksPanel` (`components/generative/RAG/TraceChunksPanel.jsx`): the Chunks view
 lists the user message and the final chunks grouped by document with their
 per-query provenance, and the Pipeline view shows the per-query selector, the
 retriever trace trees, the selected chunk and the candidates discarded before

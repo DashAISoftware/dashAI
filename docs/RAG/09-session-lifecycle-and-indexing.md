@@ -264,7 +264,7 @@ as they are uploaded into it").
 | `chunking_model` | `CharacterChunkModel` with `chunk_size = 500`, `chunk_overlap = 50` (the `paragraph` preset; those values are also the schema placeholders). Preset keys: `small` 250/25, `paragraph` 500/50, `page` 2000/200, `large` 4000/400. | `chunking_presets.get_default_chunking()`, `DEFAULT_PRESET_KEY = "paragraph"` |
 | `retriever_model` | `BM25Retriever` (the `keyword` preset): `vectorizer` = `BagOfWordsConverter` (`max_features=None`, `lowercase=True`, `analyzer="word"`, `ngrams 1..1`, `min_df=0.0`, `max_df=1.0`, …), `k1=1.5`, `b=0.75`, `delta=0.0`, `similarity_function` = `CosineSimilarity`, `top_k=10`, plus the retrieve-then-expand schema defaults `enable_retrieve_then_expand=False`, `expand_window=3`. | `retriever_presets.get_default_retriever()`, `DEFAULT_PRESET_KEY = KEYWORD_PRESET_KEY`, `DEFAULT_TOP_K = 10` |
 | `prompt` | `DefaultRAGGenerationPrompt` with its schema placeholders plus `language`: `en`, `es` or `pt`, first match from `Accept-Language`, else `en`. | `session_defaults_service.build_default_parameters()` |
-| `generation_model` | **No default.** When the caller picks one, its schema placeholders are resolved and two RAG overrides are applied underneath the caller's values: `context_window = 10000`, `max_tokens = 1000`. | `_apply_generation_model_defaults()` + `generation_model_overrides()` |
+| `generation_model` | **No default.** When the caller picks one, its schema placeholders are resolved for that model and the caller's values win. There are no RAG-specific overrides for `context_window` or `max_tokens`. | `_apply_generation_model_defaults()` (`session_validation_service.py`) |
 | `documents` | `[]`, always. | `prepare_RAG_params()` |
 | `query_transformation` | Absent → stage disabled. | n/a |
 
@@ -276,31 +276,28 @@ creation fail with a 'must be downloaded first' conflict"
 `ParallelRetriever` with a keyword child at `max(1, ceil(top_k/2))` and a
 semantic child at `max(1, floor(top_k/2))`.
 
-The generation overrides exist because every text-generation model ships the
-same conservative `context_window` placeholder (512), "far too small once
-retrieved chunks and a prompt template are in play: no usable RAG
-configuration fits". The help-stage LLMs (query transformation, agentic
-retrievers) get a different set from `rag_llm_param_overrides()`: 10000 context,
-300 max tokens, temperature 0.1.
+The help-stage LLMs (query transformation, agentic retrievers) default to the
+registered Qwen3 8B function-calling model (`default_function_calling_llm()` in
+`RAG_defaults.py`), with `temperature = 0.1` and `enable_thinking = False`. Every
+other parameter of that model resolves to its own schema placeholder.
+`merge_rag_helper_llm_params()` applies the temperature only when the model's
+schema declares one, and a value the caller sends always wins.
 
 ### 3.3 Precedence
 
 The merge order is fixed and always the same:
 
 ```
-schema placeholders  <  RAG overrides  <  caller value
+schema placeholders  <  caller value
 ```
 
 - `prepare_RAG_params` merges `defaults` **under** the payload:
   `{**defaults, **normalized}`: anything sent explicitly wins, including an
   explicit `None`, which is then rejected by structure validation.
-- `_apply_generation_model_defaults` merges
-  `{**schema_defaults, **generation_model_overrides(), **params}`: a caller who
-  sets `context_window` keeps it.
-- The transformation stage merges through `merge_rag_llm_params()`, which also
-  treats a caller value *equal to the schema placeholder* as "not customized"
-  (the shared frontend writes placeholders when the model changes) and only
-  applies overrides the selected schema actually declares.
+- `_apply_generation_model_defaults` fills only the keys the caller omitted,
+  from the generation model's schema placeholders.
+- The help-stage LLMs merge through `merge_rag_helper_llm_params()`:
+  `{**schema_defaults, temperature, **caller_params}`.
 
 ### 3.4 `prompt_id`
 
@@ -457,11 +454,13 @@ chunk_count    = _retrieval_chunk_count(retriever, transformation)
 used_by_chunks = _chunk_tokens(chunking) * chunk_count
 used_by_prompt = len(prompt_template) // 4
 available      = context_window - used_by_chunks - used_by_prompt - max_tokens
-is_valid       = available > 0
+is_valid       = available > 0 or context_window is not an integer
 ```
 
-with `context_window`/`max_tokens` read from `generation_model.params` (falling
-back to `RAG_CONTEXT_WINDOW` = 10000 and `RAG_MAX_TOKENS` = 1000), and
+with `context_window`/`max_tokens` read from `generation_model.params` (a value
+that is not an integer counts as 0; a `context_window` that is not an integer
+cannot be measured, so the session stays valid, while a non-integer `max_tokens`
+only reduces the budget to 0 for that term), and
 `"available": max(0, available)` in the payload.
 
 `_retrieval_chunk_count()` prices the transformation stage honestly: retrieval

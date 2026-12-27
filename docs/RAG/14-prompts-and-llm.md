@@ -28,7 +28,7 @@ job/cache side of model loading.
 Every prompt component registers under the single generic type `"Prompt"`:
 
 ```python
-# DashAI/back/models/RAG/prompts/base_prompt.py:28
+# DashAI/back/models/RAG/prompts/base_prompt.py:31
 class BasePrompt(ConfigObject):
     TYPE: Final[str] = "Prompt"
 ```
@@ -59,7 +59,7 @@ name.
 
 | Class | File | Role |
 |---|---|---|
-| `BasePrompt` | `models/RAG/prompts/base_prompt.py:22` | `TYPE`, `SCHEMA`, rendering primitives |
+| `BasePrompt` | `models/RAG/prompts/base_prompt.py:31` | `TYPE`, `SCHEMA`, `check_template`/`validate_nested_template`, rendering primitives |
 | `RAGGenerationPrompt` | `generation/RAG_generation_prompt.py:6` | generation contract, `{input}`/`{chunks}`/`{queries}` |
 | `AgenticRetrieverPrompt` | `evaluation/agentic_retriever_prompt.py:30` | sufficiency contract + `format(...)` |
 | `AgenticRerankerPrompt` | `evaluation/agentic_reranker_prompt.py:27` | filter contract + `format(...)` |
@@ -152,10 +152,19 @@ Search queries used for retrieval: {queries}
 Retrieved documents:
 {chunks}
 
-Answer the user's message based on the documents above.
+Answer the user's message based on the documents above. Cite the source of each
+claim with its document number in square brackets, such as [1], right after the
+claim. Prefer inserting the marker directly over using phrases such as "as stated
+in", "according to" or "as mentioned in", unless the user asks otherwise.
+Expected usage: "Dense retrieval encodes text into vectors [1] and enables
+semantic matching [2]."
+Usage to avoid: "As mentioned in [1], dense retrieval encodes text into vectors."
+Use ONLY the numbers of the retrieved documents shown above and never invent
+numbers.
 ```
 
-the Spanish and Portuguese versions translate the instructions and the headers
+the Spanish and Portuguese versions translate the instructions, the citation
+rule and the headers
 (`Mensaje del usuario:`, `Consultas de búsqueda utilizadas para recuperar:`,
 `Documentos recuperados:` / `Mensagem do usuário:`,
 `Consultas de pesquisa utilizadas para recuperar:`, `Documentos recuperados:`)
@@ -209,7 +218,8 @@ epistemic contract, in all three languages:
 - answer **using ONLY the information found in the documents below**;
 - on failure, respond with a fixed refusal and explain what is missing
   (`"I don't know"`, `"No lo sé"`, `"Não sei"`);
-- "Cite relevant passages from the documents to support your answer.";
+- cite the source of each claim with its `[n]` marker, as the general default
+  does (§2.2);
 - end with an answer cue (`Answer:`, `Respuesta:`, `Resposta:`) and call the
   input a *question* rather than a *message*.
 
@@ -244,12 +254,12 @@ difference, it is seeded exactly like the general default.
   custom classes are never seeded.
 - `__init__`: `self.template = kwargs.pop("template")` (KeyError if absent, no
   validation); `format` validates then renders exactly like the default.
-- No `language` field and no `DESCRIPTION`/`DISPLAY_NAME` override, so the UI
-  falls back to `BasePrompt`'s "Base RAG Prompt".
+- No `language` field and no `DESCRIPTION`; its `DISPLAY_NAME` is
+  "Custom RAG Generation Prompt" (`custom_RAG_generation_prompt.py:16-22`).
 
 ### 2.5 What the pipeline actually passes
 
-`RAGPipeline._build_prompt()` (`models/RAG/RAG_pipeline.py:821-867`):
+`RAGPipeline._build_prompt()` (`models/RAG/RAG_pipeline.py:872-918`):
 
 | Argument | Value |
 |---|---|
@@ -257,32 +267,45 @@ difference, it is seeded exactly like the general default.
 | `chunks` | one block per retrieved chunk, joined with `"\n\n"` |
 | `queries` | `"; ".join(transformed_queries)` when transformation ran, else `None` |
 
-The chunk block is built by `_build_chunk_references()` (`:647-686`):
+The chunk block is built by `_build_chunk_references()` (`RAG_pipeline.py:695`).
+Each distinct chunk gets a citation number, counted from `FIRST_CITATION_NUMBER`
+(`1`) in retrieval order, and is rendered with a `[n]` marker
+(`CITATION_MARKER_TEMPLATE`, `citations.py`):
 
 ```python
-location = f", page {page}" if page is not None else ""
+citation_number = FIRST_CITATION_NUMBER + len(chunk_dict)
+marker = CITATION_MARKER_TEMPLATE.format(number=citation_number)
 chunks_texts.append(
-    f"Document {document.file_name}{location}, "
+    f"{marker} Document {document.file_name}{location}, "
     f"{_chunk_label(retrieved_chunk)}, text:\n {chunk_text}"
 )
 ```
 
-`_chunk_label()` (`:176-205`) emits `chunk nº <position>` for a stored chunk and
+A chunk returned twice keeps its first number, so each number in the prompt has
+one reference. The blocks are joined with `"\n\n"`.
+
+`_chunk_label()` (`RAG_pipeline.py:195`) emits `chunk nº <position>` for a stored chunk and
 `chunks nº <first>–<last>` (or a comma list) for a retrieve-then-expand window.
 `chunk_ref(chunk)` is `f"{chunk.document_id}_{chunk.document_position}"`
-(`retrievers/trace_utils.py:173-190`) and is both the key of the returned
+(`retrievers/trace_utils.py:24`) and is both the key of the returned
 reference map and the identifier used by trace nodes.
 
 **No truncation** happens on this path: the whole chunk text is inserted. That is
 the main structural difference from the evaluation prompts (§4).
 
-**Citations are requested, never parsed.** Only the QA template asks the model to
-cite. Nothing in the backend parses, validates or resolves a citation; provenance
-travels separately as `RAGGenerationOutput.chunks`, a `Dict[str,
-ChunkReference]` of `document_id`, `document_name`, `document_position`, `text`,
-`page`, `source_positions` (`RAG_pipeline.py:672-680`, `:1062-1068`). A model that
-ignores the citation instruction therefore changes the prose, not the
-attribution the UI shows.
+**Citations are requested and checked, never resolved into the text.** The
+general default and the QA default both ask the model to cite each claim with
+its `[n]` marker (§2.2, §2.3). After generation, `RAGPipeline.generate()`
+extracts the markers from the answer (`extract_citation_numbers`) and compares
+them with the citation numbers of the retrieved chunks (`find_invalid_citations`).
+A marker that matches no chunk is **not fatal**: it is logged as a warning
+(`describe_invalid_citations`) and the answer keeps it as plain text, because an
+answer may quote a document's own bracketed footnotes. The backend does not
+rewrite the markers. Provenance travels separately as `RAGGenerationOutput.chunks`,
+a `Dict[str, ChunkReference]` whose entries carry `document_id`, `document_name`,
+`document_position`, `text`, `page`, `source_positions` and `citation_number`. A
+model that ignores the citation instruction therefore produces unchecked prose,
+and the UI attribution still comes from `chunks`.
 
 ---
 
@@ -387,12 +410,12 @@ the library.
 
 | Transformer | Call | Function / argument key | Bare-list tolerance |
 |---|---|---|---|
-| `LLMQueryRewriter` | `prompt.format(input=message, history=history_block)` (`transformation/rewriting.py:99-101`) | `rewrite_query` / `query` | no |
-| `LLMQueryExpander` | `format(input=..., history=..., n=self.n_queries)` (`expansion.py:166-172`) | `expand_query` / `queries` | yes |
-| `LLMQueryDecomposer` | `format(input=..., history=..., n_max=self.max_subqueries)` (`decomposition.py:179-185`) | `decompose_query` / `queries` | yes |
+| `LLMQueryRewriter` | `prompt.format(input=message, history=history_block)` (`transformation/rewriting.py:114-116`) | `rewrite_query` / `query` | no |
+| `LLMQueryExpander` | `format(input=..., history=..., n=self.n_queries)` (`expansion.py:159-165`) | `expand_query` / `queries` | yes |
+| `LLMQueryDecomposer` | `format(input=..., history=..., n_max=self.max_subqueries)` (`decomposition.py:172-178`) | `decompose_query` / `queries` | yes |
 
-The history block is produced by `format_history(history, window)` in
-`LLMQueryTransformation` (`:63-118`) and is a `"role: content"` line list. The
+The history block is produced by the module-level `format_history(history, window)`
+in `transformation/llm_query_transformation.py` (`:65-120`) and is a `"role: content"` line list. The
 prompt is rendered **once** and sent verbatim on both routes (function call when
 `supports_function_calling()` is true, tolerant text parser otherwise).
 
@@ -616,7 +639,7 @@ Exact messages:
 | wrong family for a slot | `"Component {component} cannot be used for this prompt slot."` | `RAGPromptValidationError` |
 | both template keys | `"Prompt parameters must not include both 'template' and 'templates'."` | `RAGPromptValidationError` |
 | non-string template | `"'template' must be a string, got {type}."` | `RAGPromptValidationError` |
-| blank template where text is required | `"'template' must be a non-empty string."` | `RAGPromptValidationError` |
+| blank template where text is required | `"'{where}' must not be blank; provide a template containing the required placeholders."` (`BasePrompt.check_template`) | `RAGPromptValidationError` |
 | neither key where text is required | `"Prompt parameters must include 'template' or 'templates'."` | `RAGPromptValidationError` |
 | bad `templates` container | `"'templates' must be a non-empty object mapping languages to templates."` | `RAGPromptValidationError` |
 | bad language key | `"'templates' keys must be non-empty language codes."` | `RAGPromptValidationError` |
@@ -954,13 +977,15 @@ deliberate:
   otherwise receive unvalidated generation parameters.
 
 `split_params()` divides the parameters by the class's `GENERATION_PARAMS`
-(`frozenset({"max_tokens", "temperature", "frequency_penalty"})` on the GGUF base
-and Phi-4-mini). Practical consequences:
+(`LLAMA_GENERATION_PARAMS` in `gguf_text_generation_base.py:196`: `max_tokens`,
+`temperature`, `top_p`, `top_k`, `min_p`, `repeat_penalty`, `presence_penalty`,
+`frequency_penalty`, `seed`; Phi-4-mini uses the same set). Practical consequences:
 
 - consecutive chat turns reuse the **same loaded backend** as long as the load
   parameters (device, context window, checkpoint…) are unchanged;
-- changing `temperature`, `max_tokens` or `frequency_penalty` does **not**
-  trigger a reload; the new values are applied to the shared object;
+- changing any generation parameter (`temperature`, `max_tokens`,
+  `frequency_penalty`, ...) does **not** trigger a reload; the new values are
+  applied to the shared object;
 - changing `context_window` or `device` changes the key and unloads the previous
   entry (`params_changed`);
 - if the slot is busy (an entry already in use), the cache builds a **private,
@@ -975,38 +1000,39 @@ For the job-side lifecycle (who closes the proxy, and when), see
 `models/RAG/RAG_defaults.py`:
 
 ```python
-DEFAULT_RAG_CONTEXT_WINDOW = 10_000
-DEFAULT_FUNCTION_CALLING_LLM_CONTEXT_WINDOW = DEFAULT_RAG_CONTEXT_WINDOW
-DEFAULT_RAG_LLM_TEMPERATURE = 0.1
-DEFAULT_RAG_LLM_MAX_TOKENS = 300
+DEFAULT_RAG_HELPER_LLM_TEMPERATURE = 0.1   # sampling temperature of helper LLMs
+DEFAULT_FUNCTION_CALL_MAX_TRIALS = 3       # see 12-query-transformation.md
 ```
 
-`rag_llm_param_overrides()` returns exactly
-`{"temperature": 0.1, "context_window": 10000, "max_tokens": 300}`. Both helper
-stages (query transformation and the agentic retrievers) call a model to emit a
-function call, which does not fit the shared text-generation placeholders
-(512/100/0.7).
+There are no RAG-wide context or token overrides any more. The helper LLMs
+(the query transformation model and the agentic retrievers' judges) emit a
+function call, and their sampling is set by `merge_rag_helper_llm_params()`
+(`RAG_defaults.py:312`):
 
-`merge_rag_llm_params(schema_defaults, caller_params, overrides=None)` rules:
+```python
+return {**schema_defaults, **helper_params, **(caller_params or {})}
+# helper_params = {"temperature": 0.1} only when the schema declares "temperature"
+```
+
+Rules, in order:
 
 1. start from the selected model's resolved schema placeholders;
-2. apply only the overrides the schema actually declares, so a model that names
-   its context window differently (DeepSeek's `n_ctx`) is never handed an unknown
-   `context_window`;
-3. drop a caller value that equals the schema placeholder (`_same_llm_value`
-   tolerates numeric strings, treats booleans strictly); the frontend writes
-   placeholders when a different model is chosen, and honouring them verbatim
-   would clamp every RAG stage back to the text defaults;
-4. any caller value that differs is an explicit customisation and wins;
-5. caller keys the overrides do not track (`device`, `frequency_penalty`, …) are
-   preserved.
+2. overlay `temperature = 0.1` when, and only when, the model's schema declares a
+   `temperature` field, so a model without one is never handed it;
+3. any value the caller sent wins over both.
 
-The generation stage uses a *different* pair: `generation_model_overrides()`
-returns `{"context_window": 10000, "max_tokens": 1000}`
-(`services/RAG/session_defaults_service.py:90-104`, `RAG_MAX_TOKENS = 1000`),
-merged as `{**defaults, **generation_model_overrides(), **params}` in
-`_apply_generation_model_defaults()`. The transformation stage reuses
-`transformation_llm_overrides()`, which is literally `rag_llm_param_overrides()`.
+The default recipe for the helper function-calling model is
+`default_function_calling_llm()` (`RAG_defaults.py:291`): `Qwen3_8B` with the
+parameters `_FUNCTION_CALLING_LLM_PARAMS` (`RAG_defaults.py:116-119`):
+`temperature = 0.1` and `enable_thinking = False`. All other parameters of that
+model (context window, token budget, device, ...) resolve to its own schema
+placeholders.
+
+The generation stage does not use a separate override set: its parameters are
+the generation model's schema placeholders, with the caller's values on top,
+filled by `_apply_generation_model_defaults()`
+(`services/RAG/session_validation_service.py:374`), which only completes an
+omitted `component` reference's params.
 
 ### 8.6 Function-calling capability and the GGUF backend
 
@@ -1014,16 +1040,17 @@ merged as `{**defaults, **generation_model_overrides(), **params}` in
 `SUPPORTS_FUNCTION_CALLING: ClassVar[bool] = False` and a
 `supports_function_calling()` classmethod; `generate_function_call()` raises
 `NotImplementedError` unless a backend overrides it
-(`models/text_to_text_generation_model.py:43-91`).
+(`models/text_to_text_generation_model.py:41-90`).
 
-`GGUFTextGenerationBase` (the local llama.cpp family) sets
-`SUPPORTS_FUNCTION_CALLING = True`, `CACHEABLE = True` and the
-`GENERATION_PARAMS` set, and forces `functions[0]` rather than selecting among
-specs (`models/hugging_face/gguf_text_generation_base.py:586`, `:673-674`; see
-the base docstring for the forced-call note). The default RAG function-calling
-recipe is `Qwen3_8B` with `max_tokens=300`, `temperature=0.1`,
-`frequency_penalty=0.1`, `context_window=10000`, `device="CPU"`,
-`enable_thinking=False` (`RAG_defaults.py:93`, `:150-158`, `:294-315`).
+`GGUFTextGenerationModel` (in `models/hugging_face/gguf_text_generation_base.py`,
+the local llama.cpp family) sets `SUPPORTS_FUNCTION_CALLING = True`
+(`:1114`), `CACHEABLE = True` (`:1201`) and `GENERATION_PARAMS` (`:1202`). Its
+`generate_function_call()` (`:1437`) passes `functions[0]` to llama.cpp's chat
+completion as a forced `tool_choice`, so the output is constrained to that
+function (llama.cpp derives the GBNF grammar from its JSON `parameters` schema);
+it does not choose among specs (`:1473-1481`). The default RAG function-calling recipe is `Qwen3_8B` with
+`temperature=0.1` and `enable_thinking=False`; its other parameters come from its
+schema placeholders (`RAG_defaults.py:116-119`, `:291`).
 
 ---
 
@@ -1056,7 +1083,8 @@ if prompt_id is None:
     prompt_id = prompt_response.id
 ```
 
-(`:313-337`). The comment states the reason for the branch: a session bound to a
+(`:314-338`, inside `_pipeline_from_index`; the transformer's reranker, when the
+index built one, is attached just after, at `:347-348`). The comment states the reason for the branch: a session bound to a
 prompt keeps that exact row as the pipeline's history, while `get_or_create`
 would insert a duplicate draft for the same content; legacy sessions without a
 binding keep the old behaviour. `_update_db_record()` then patches
@@ -1095,16 +1123,15 @@ response.`, `RAG_pipeline.py:897`).
 
 ### 9.4 Agentic retrievers
 
-`RetrievalEvaluator.evaluate()` renders the sufficiency prompt with the query,
-structured chunks, pool size, top-k, retriever catalog, document payload, round
-number, max rounds and remaining slots
-(`retrievers/composite/retrieval_evaluator.py:200-210`).
-`FilterEvaluator.evaluate()` renders the reranker prompt with the query,
-structured chunks, top-k and document payload
-(`filter_evaluator.py:132-137`). Both then run the function-call route through
+`RetrievalEvaluator.evaluate()` (`retrievers/composite/retrieval_evaluator.py:114`)
+renders the sufficiency prompt with the query, structured chunks, pool size,
+top-k, retriever catalog, document payload, round number, max rounds and
+remaining slots (`remaining=max(top_k - pool_size, 0)` at `:181`).
+`FilterEvaluator.evaluate()` (`filter_evaluator.py:73`) renders the reranker
+prompt with the query, structured chunks, top-k and document payload. Both then run the function-call route through
 `LLMRouteRunner`, whose LLM is the `LazyLLM` created by
 `RetrievalLLMService.get_or_create_lazy()` in
-`RetrieverSetupService._resolve_retrieval_llm()` (`:303-334`).
+`RetrieverSetupService._resolve_retrieval_llm()` (`services/RAG/retriever_setup_service.py:427`).
 
 Two sharing details from that method: identical configurations (same
 `db_record_id`) inside one setup share a single lazy proxy, so sibling retrievers
@@ -1128,13 +1155,13 @@ nesting the same helper LLM load its backend once; sharing is safe because
    `reranker` as a nullable component field with a Pydantic default precisely so
    configurations persisted before the parameter existed keep validating and run
    without reranking
-   (`transformation/llm_query_transformation.py:226-230`). The placeholder is
+   (`transformation/llm_query_transformation.py:273-303`). The placeholder is
    what new stages store; `null` disables.
 
 3. **A missing `max_subqueries` means "uncapped".** `LLMQueryDecomposer` reads
-   `kwargs.pop(MAX_SUBQUERIES_KEY, None)` and declares
-   `STORED_ABSENT_VALUES = {MAX_SUBQUERIES_KEY: None}`
-   (`transformation/decomposition.py:144`, `:176`): a stored config that omits
+   `kwargs.pop(MAX_SUBQUERIES_KEY, None)` (`transformation/decomposition.py:169`)
+   and declares `STORED_ABSENT_VALUES = {MAX_SUBQUERIES_KEY: None}`
+   (`transformation/decomposition.py:136`): a stored config that omits
    the key runs unrestricted, which is *different* from a new session, whose
    schema default is 3.
 
@@ -1187,8 +1214,8 @@ Notes:
 - `CustomAgenticRetrieverPrompt` lists the same eight optional tokens but its
   `placeholder_descriptions` map documents only five of them (no `{round}`,
   `{max_rounds}`, `{remaining}`), so the editor shows no help for those three.
-  It also inherits `BasePrompt`'s display name, like
-  `CustomRAGGenerationPrompt`.
+  It declares its own multilingual `DISPLAY_NAME` (it does not inherit
+  `BasePrompt`'s "Base RAG Prompt").
 - `DefaultQARAGGenerationPrompt` declares no own placeholder lists; the metadata
   references `RAGGenerationPrompt.required_placeholders` explicitly.
 - `PromptResponse.prompt_type` and `prompt_subtype` come from `metadata["type"]`
@@ -1223,21 +1250,21 @@ the retriever bridge rows, not on the pipeline.
 
 | Decision | Why (source) |
 |---|---|
-| One registry type, unregistered anchors | every prompt is a `"Prompt"`; families are `component_field(parent=...)` filters and `issubclass` guards (`base_prompt.py:28`; module docstrings of the three bases) |
+| One registry type, unregistered anchors | every prompt is a `"Prompt"`; families are `component_field(parent=...)` filters and `issubclass` guards (`base_prompt.py:37`; module docstrings of the three bases) |
 | `.replace`/regex instead of `str.format` | "the strict JSON output contract embedded in the templates contains braces that `str.format` would try to interpret" (`agentic_retriever_prompt.py:33-35`, `transformation_prompt.py:20-22`) |
 | Optional placeholders drop whole lines | "so … a pool-size sentence disappears entirely instead of leaving a dangling fragment" (`agentic_retriever_prompt.py:36-40`, `transformation_prompt.py:24-28`) |
 | Optionals before requireds, requireds single-pass | user/chunk text containing a token survives verbatim (`base_prompt.py:75-101`, `chunk_prompt_rendering.py:131-139`) |
 | Validation is substring presence only | strictness belongs to the parsers at run time, not to save time (`base_prompt.py:62-71`) |
 | Generation chunks are untruncated, evaluation chunks capped at 400 | a verdict must fit the pool plus the prompt in one context window (`chunk_prompt_rendering.py:27-28`, `RAG_defaults.py:294-304`) |
 | QA is a separate default, not a flag | extractive posture and refusal are template semantics (`default_QA_RAG_generation_prompt.py:104-124`) |
-| No citation parsing | provenance is data: `RAGGenerationOutput.chunks` (`RAG_pipeline.py:647-686`) |
+| Citations are checked, not rewritten | markers are extracted and validated against the chunk numbers (`citations.py`); invalid ones only log a warning; provenance is data in `RAGGenerationOutput.chunks` |
 | Content-addressed prompt rows | dedupe across sessions, cheap lookup, stable hash for history (`prompt_service.py:365-388`, `utils.py:44-61`) |
 | Hash covers `class_name` | two families may share text without colliding (`utils.py:47-51`) |
 | Drafts are invisible | they are session-private content-addressed rows (`prompt_service.py:546-549`) |
 | Defaults are code-owned and seeded lazily | the library must show built-ins even with user rows present (`prompt_service.py:439-458`) |
 | All stage LLMs are `LazyLLM` | "peak memory is the largest top-level model, not the sum of all three" (`02-backend-architecture.md`; `lazy_llm.py:1-8`) |
 | Lazy path still validates the schema | an invalid config must fail at assembly, not on first use (`llm_service.py:373-386`) |
-| RAG overrides sit between placeholders and caller values | the frontend writes placeholders on model change (`RAG_defaults.py:368-402`) |
+| The helper temperature sits between placeholders and caller values | the frontend writes placeholders on model change, so a helper LLM's schema defaults are overridden only for `temperature` and only when the model declares it (`RAG_defaults.py:312`) |
 | Agentic LLMs require function calling | no text fallback for verdicts (`llm_route_runner.py:114-119`) |
 
 ### 12.2 Sharp edges
@@ -1287,8 +1314,8 @@ the retriever bridge rows, not on the pipeline.
 | Change chunk truncation for evaluation | `CHUNK_TEXT_LIMIT` in `chunk_prompt_rendering.py` |
 | Change generation chunk rendering | `RAGPipeline._build_chunk_references` and `_chunk_label` |
 | Add a placeholder | class `required_placeholders`/`optional_placeholders`, `metadata["placeholder_descriptions"]`, the `format` mapping, and the rendering helper if it is structured |
-| Change RAG LLM sampling | `rag_llm_param_overrides()` and the `DEFAULT_RAG_LLM_*` constants |
-| Change generation context/answer budget | `RAG_CONTEXT_WINDOW` / `RAG_MAX_TOKENS` in `session_defaults_service.py` |
+| Change helper-LLM sampling | `DEFAULT_RAG_HELPER_LLM_TEMPERATURE` and `merge_rag_helper_llm_params()` in `RAG_defaults.py`; the default recipe's own params in `_FUNCTION_CALLING_LLM_PARAMS` |
+| Change generation context/answer budget | the generation model's own schema placeholders (its `SCHEMA`); no RAG-wide override remains |
 | Change the default prompt or its language policy | `DEFAULT_PROMPT`, `_PROMPT_LANGUAGES`, `_resolve_prompt_language()` |
 | Change prompt scopes or deletion rules | `PromptService.delete`, `_detach_bindings_for_delete`, the endpoints in `api/api_v1/endpoints/prompts.py` |
 | Change how prompts are stored per session | `rag_session_prompt` model plus `sync_session_bindings` / `inject_prompt_slots` |

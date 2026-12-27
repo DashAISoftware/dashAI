@@ -46,13 +46,14 @@ of `/rag/new` or of the removed documents page would render a blank page.
 
 ## The session view
 
-`pages/generative/RAGSession/RAGSessionPage.jsx` is a three-panel layout:
+`pages/generative/RAGSession/RAGSessionPage.tsx` is a three-panel layout:
 
 ```
 LeftPanel
-  GenerativeHubHeader        ← 64px, above the split
-  DocumentsBar               ← flex 1 1 55%
-  SessionBar showHeader={false}  ← flex 1 1 45%
+  SideBar
+    LeftBarSearch              ← search, "Show" (documents / sessions) and model filters
+    DocumentsSection           ← flex 1 1 55% when sessions are also shown
+    SessionBar embedded        ← flex 1 1 45% when documents are also shown
 CenterPanel
   GenerativeChat
 RightPanel
@@ -61,10 +62,10 @@ RightPanel
 
 Two things about this shape are deliberate:
 
-- **The header sits above the split.** `GenerativeHubHeader` is its own component,
-  `SessionBar` takes `showHeader={false}` here, and both halves may shrink (`1 1 X%`,
-  not `0 0 X%`) rather than forcing an outer scroll. The way back to the hub stays at
-  the top of the column.
+- **The search bar sits above the split.** `LeftBarSearch` filters both lists with
+  one query, and its "Show" filter can hide either list. Both halves may shrink
+  (`1 1 X%`, not `0 0 X%`) rather than forcing an outer scroll. The session list
+  receives `homeRoute`, which is the way back to the RAG entry screen.
 
 - **The chat is the only centre content.** Opening a session lands straight in
   the conversation, and adjusting retrieval or the model never takes it off
@@ -73,7 +74,7 @@ Two things about this shape are deliberate:
 While a turn is in flight, `GenerativeChat` chooses between two status rows:
 `RAGChatProgress` when `process.progress` resolves to a known stage or carries
 an LLM narrative, and the generic waiting bubble otherwise. `RAGChatProgress`
-maps `transforming`, `retrieving` (queries joined by `"; "`) and `generating`
+maps `loading_model`, `transforming`, `retrieving` (queries joined by `"; "`) and `generating`
 through `resolveRAGProgressText`. LLM-backed stages may add `message` and
 `justification`; a message replaces the localized stage fallback, and the
 justification renders as a smaller secondary line. A justification-only
@@ -83,15 +84,14 @@ unrecognized stage can never leave the row blank. The backend resets `progress`
 to null when the answer arrives, and the finished branch replaces the status
 row.
 
-`RAGBreadcrumbs` is **not** part of the session view: it belongs to the RAG
-entry screen (`RAGCreatePage`) and the prompt library (`RAGPromptsPage`), which
-render it as page chrome. The session page relies on `GenerativeHubHeader` (top
-left) and the shared chat header instead, so the three-panel layout has exactly
-one piece of chrome per column.
+`RAGBackCrumb` (`components/generative/RAG/RAGBackCrumb.tsx`) is page chrome for
+the RAG entry screen (`RAGCreatePage`) and the prompt library (`RAGPromptsPage`).
+The session page renders it only for the not-found state; during a session the
+way back is the session list's `homeRoute` link.
 
 ## The configuration panel
 
-`components/generative/RAG/RAGConfigPanel.jsx`, fed by
+`components/generative/RAG/RAGConfigPanel.tsx`, fed by
 `GET /v1/rag/sessions/{id}/configuration` (typed `IRAGConfiguration`).
 
 ```
@@ -179,11 +179,11 @@ The `query_transformation` section is optional: it holds a `{component, params}`
 reference, or `null` when the stage is off. `QueryTransformationPicker` owns its
 own option loading, so the panel only wires the section.
 
-- The enable switch is disabled while no transformer is registered (no children
-  of `BaseQueryTransformation`). Turning it on selects the first technique;
+- The enable switch is disabled while it is off and the technique list is loading,
+  has failed to load, or is empty. Turning it on applies the first technique;
   turning it off writes `null`.
-- The technique cards are a `PresetCardList` over the registered transformers.
-  A card is matched on `component` alone, because the server fills each
+- The techniques are a `PresetList` over the registered transformers.
+  A technique is matched on `component` alone, because the server fills each
   transformer's `params` with defaults that differ from the empty `{}` a card
   seeds.
 - Enabling builds the `{component, params}` reference the PUT expects: the
@@ -201,13 +201,13 @@ own option loading, so the panel only wires the section.
 - The section summary shows the backend's `display_name` when the draft is
   enabled and the "off" label when it is `null`.
 
-`PresetCardList` renders the chunking and retrieval presets, and the query
-transformation techniques, as cards in `ComponentSelector`'s idiom, with a primary
-border and a tick when active. It is a `ButtonBase`, so a preset is reachable
-and operable from the keyboard rather than a click-only `Paper`. It does not
-reuse `ComponentSelector`: the search field, category chips, download controls
-and viewport-breakpoint grid it also brings do not apply to a preset recipe,
-and two columns are unreadable at this width.
+`PresetList` (`components/generative/RAG/PresetList.tsx`) renders the chunking and
+retrieval presets, and the query transformation techniques, as a list of rows.
+Each row is a `role="button"` with `aria-pressed`, operable from the keyboard
+(Enter/Space). The active row has a primary accent bar and a check icon, and an
+info button opens `PresetInfoDialog`. It does not reuse `ComponentSelector`: the
+search field, category chips and download controls it also brings do not apply
+to a preset recipe.
 
 ## The prompt
 
@@ -218,15 +218,16 @@ templates (`getDefaultPrompts`) seed the editor, and the "Saved prompts" select
 seeds it from a template stored in the prompt library.
 
 The prompt library is `/app/generative/rag/prompts` (`RAGPromptsPage`). It lists
-the user-created rows (`is_library=True`) and the built-in defaults
-(`is_library=False`, marked "Built-in" and read-only) from every prompt family:
+the user-created library rows and the built-in defaults (`is_default` rows,
+tagged "Built-in" and not editable) from every prompt family:
 generation, query transformation and retrieval evaluation. Type
 and subtype selects filter the list (for example "Query transformation" +
 "Rewriting", or "Retrieval" + "Agentic reranker"). It shows the sessions using
-each one and supports create, edit, fork ("Use as base") and delete. Deleting
-asks for confirmation; when sessions use the prompt, the warning names them
-because the delete cascades through
-`DELETE /api/v1/prompt/{id}?cascade_sessions=true`. Internal draft rows never
+each one and supports create, edit and delete; built-in rows are duplicated instead of
+edited. Deleting asks for confirmation. When sessions use the prompt, the dialog
+names them and offers two choices: delete them too
+(`DELETE /api/v1/prompt/{id}?cascade_sessions=true`) or keep them and detach the
+prompt (`detach=true`). Internal draft rows never
 appear and cannot be edited or deleted from this page. Editing a library row
 updates every session bound to it; editing a prompt from a session creates a
 copy-on-write draft instead (see
@@ -287,7 +288,7 @@ both kept mounted so chunk expansion and query selection survive a view switch:
   the panel body.
 
 `RetrieverTraceTree` mirrors `CompositeRetrieverBuilder`'s geometry: composite
-nodes in purple, leaves in amber, each node's own chunks indented beneath it
+nodes in teal, leaves in brown, each node's own chunks indented beneath it
 with cross-encoder scores inline and children rendered recursively.
 
 `traceUtils.js` holds the pure derivations (`isQueryTransformed`,
@@ -305,7 +306,7 @@ outside a shrunken trace falls back to the All view.
 
 ## Creating a session
 
-`pages/generative/RAG/RAGCreatePage.jsx` is what `/app/generative/rag` renders,
+`pages/generative/RAG/RAGCreatePage.tsx` is what `/app/generative/rag` renders,
 and it asks for a name and a model. Documents are attached from the Data module
 once it exists. Only the generation model is sent at creation; the remaining
 stages load from the backend's resolved configuration in the session view, with
@@ -324,8 +325,7 @@ In `pages/generative/RAGSession/advanced/`:
 - `QueryTransformationAdvancedModal`: the nested LLM parameters, rendered from
   the transformer schema, and the transformer's own parameters (prompt
   included)
-- `CompositeRetrieverBuilder` / `RetrieverNodeConfig`: the composite retriever
-  tree, with a vertical spine and clickable operation nodes.
+- `CompositeRetrieverBuilder`: the composite retriever tree editor.
 
 The editors share `RAGAdvancedDialog`: one title row with a close control, one
 scrolling divided body and one action row, so moving between chunking,
@@ -379,9 +379,8 @@ the richer prompt editor without per-schema prompt code.
 | `/api/v1/rag/chunking-presets`                                    | Chunking preset recipes                            |
 | `/api/v1/rag/retriever-presets`                                   | Retriever preset recipes (optionally `?top_k=`)    |
 | `/api/v1/rag/query-transformation-presets`                        | Query transformation technique recipes             |
-| `/api/v1/rag/session-defaults`                                    | Backend defaults for a new session                 |
-| `/api/v1/component/{name}/children/?recursive=true`               | Child components (retrievers, chunkers, prompts)   |
-| `/api/v1/component/?related_component=TextToTextGenerationTask`   | Generator components                               |
+| `/api/v1/component/{name}/children?recursive=true`                | Child components (retrievers, chunkers, prompts)   |
+| `/api/v1/component/?related_component=TextToTextGenerationTask&select_types=GenerativeModel` | Generator components |
 
 ## Verification and tests
 

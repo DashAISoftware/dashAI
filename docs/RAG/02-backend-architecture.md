@@ -24,13 +24,15 @@ Services (services/RAG/)
   │
   ├── RAGWorkflowSessionService : the workflow specialised session service behind
   │                               the generative-session endpoints (create, read,
-  │                               update, history, export/import, prompt slots)
+  │                               update, history, export/import, prompt slots;
+  │                               module: services/workflows/RAG_workflow_session_service.py)
   ├── SetupService              : indexing (build_index) + pipeline assembly
   ├── IndexStatusService        : read-only view of a session's index state
   ├── index_job_service.py      : functions to resolve / cancel a live indexing job
   ├── DocumentService           : loads parsed Data documents and deletes them with their session cascade
   ├── SessionDocumentService    : session ↔ Data document links (attach/detach) and session deletion
-  ├── SessionDefaultsService    : server-side defaults for a new session
+  ├── SessionDefaultsService    : server-side defaults for a new session (module of
+│                               functions, e.g. build_default_parameters())
   ├── SessionConfigurationService : resolved configuration for the panel
   ├── ChunkingService           : chunk set identity (SHA-256), chunking lifecycle
   ├── PromptService             : prompt CRUD, get_or_create via parameters_hash
@@ -61,7 +63,7 @@ Core (core/)
 | `RAG_constants.py`                          | Canonical parameter key constants, shared across all layers   |
 | `services/RAG/utils.py`                     | normalize_params(), build_parameters_hash() (SHA-256)         |
 | `models/RAG/utils.py`                       | Utility functions (`hash_function` for SHA-256 hashing, `identity_token` for the short hash that names fitted folders) |
-| `exceptions/`                               | Unified exception hierarchy (RAGWorkflowError + 10 sub-trees) |
+| `models/RAG/exceptions/`                    | Unified exception hierarchy (RAGWorkflowError + 10 sub-trees) |
 | `retrievers/enums.py`                       | `MergeStrategy` enum for parallel retriever merge behavior    |
 | `retrievers/persistence.py`                 | `SparsePersistence` / `DensePersistence` / `CompositePersistence` dataclasses |
 | `retrievers/similarity/`                   | `BaseSimilarityMetric` components (cosine, euclidean, manhattan distances) |
@@ -123,13 +125,11 @@ callable, so it never reaches into prompt internals.
   transformation prompts may omit or blank theirs.
 - `apply_defaults(normalized)` — resolves the transformer's own schema
   defaults plus the nested prompt's and LLM's placeholders, sitting under
-  whatever the caller sent. The nested LLM receives the shared RAG overrides
-  via `transformation_llm_overrides()`: 10000 context window, 300 max tokens
-  and 0.1 temperature, replacing the model schema's conservative 512/100/0.7
-  placeholders. A caller value equal to the schema placeholder is treated as
-  "not customized"; an explicit non-default value wins. A session that stores
-  the old stage-scoped 2048 from a previous release keeps it as an explicit
-  value; clear the field to pick up the new default.
+  whatever the caller sent. The nested LLM defaults to the function-calling
+  Qwen3 8B reference (`default_function_calling_llm()`), sampling at
+  temperature 0.1 with thinking disabled; its other parameters are the schema
+  placeholders, and a caller value always wins (`merge_rag_helper_llm_params()`
+  in `RAG_defaults.py`).
 
 `SessionValidationService` calls `validate()` after model-key structure
 validation and `apply_defaults()` alongside the generation-model defaults, on
@@ -155,7 +155,7 @@ paths.
 `SessionDocumentService.delete_session()` centralises the explicit cascade
 SQLite cannot enforce. It stops the live indexing job, deletes `process_data`
 and `generative_process` rows, invalidates the session's chunk sets, deletes
-its parameter history and document links, runs
+its parameter history, document links and prompt bindings, runs
 `CleanupService.cleanup_orphaned_resources(..., commit=False)` while the
 pipeline still exists, then deletes the `rag_pipeline` row and the session.
 
@@ -229,8 +229,9 @@ No validation logic: that lives in `SessionValidationService`.
 Reads the parsed content of the Data-module documents a pipeline indexes:
 `load(document_ids)` resolves each `DataDocument` (a missing row or one whose
 status is not `FINISHED` raises `ValueError`), loads its stored parse with
-`load_document`, and builds a `RAGDocument` that keeps only the `Text` items
-and maps character offsets back to pages. Documents are parsed once by the Data
+`load_document`, and returns a `SourceDocument` (`id`, `file_name`, and the
+parsed `DashAIDocument` content) per requested id. `delete(document_id,
+cascade_sessions=...)` owns the document-side delete. Documents are parsed once by the Data
 module and never change afterwards, so RAG never extracts text itself. See
 [`06-document-processing.md`](./06-document-processing.md) for the loader
 system, storage layout, and the attach/detach rules.
@@ -444,7 +445,7 @@ identity.
 ### Unregistered component names
 
 One rule covers every helper that looks up a referenced component by name
-(`ref_utils`). The lookup helpers (`resolve_component_class`, and the
+(`component_references.py`). The lookup helpers (`resolve_component_class`, and the
 `component_is_subclass_of` predicate built on it) raise
 `RAGComponentNotFoundError`. The validation helper (`resolve_subclass`) reports
 an unknown name, or a class outside the required base, as
@@ -521,7 +522,7 @@ class RAGPipeline(BaseGenerativeModel):
         config: RAGPipelineConfig,
         pipeline_id: int,
         chunking_model_id: int,
-        documents: Dict[int, RAGDocument],
+        documents: Dict[int, SourceDocument],
         chunks: Dict[int, Dict[int, Chunk]],
         prompt_model: BasePrompt,
         chunking_model: BaseChunkingModel,
@@ -659,7 +660,9 @@ held open during LLM inference, which may take minutes:
 The progress reporter (`_make_progress_reporter`) opens a short-lived session
 per progress event (pipeline stage or LLM narrative update), stores the payload
 on `GenerativeProcess.progress` and commits, so a polling frontend sees the
-current stage. Reporting is best-effort: any failure
+current stage. A write is ignored unless the process is still `STARTED`, so a
+late event cannot revive progress on a finished, errored or cancelled process.
+Reporting is best-effort: any failure
 is logged as a warning and swallowed, because a transient DB error must never
 fail the chat turn (the pipeline itself does not catch reporter exceptions).
 The process's `progress` is cleared on finish and on error. Cleanup runs on
@@ -720,6 +723,7 @@ raises rather than being silently ignored.
 BaseRetriever (ABC, DashAI Component)
   ├── ChunkScorer (ABC, scoring subtype: scores a pool of chunks)
   │     └── ChunkVectorScorer (ABC, also returns chunk vectors; MMR's child)
+  │         (ChunkScorer and ChunkVectorScorer are defined in retrievers/capabilities.py)
   ├── UnitRetriever (ABC, leaf node)
   │     ├── SparseRetriever (ABC)
   │     │     ├── TFIDFRetriever           (ChunkVectorScorer)
@@ -729,7 +733,7 @@ BaseRetriever (ABC, DashAI Component)
         ├── SequentialRetriever            (ChunkScorer)
         ├── ParallelRetriever
         ├── MMRRerankerRetriever           (ChunkScorer; child is a ChunkVectorScorer)
-        ├── CrossEncoderRetriever (ABC)    (ChunkVectorScorer, child's vectors) ← re-ranker over a child
+        ├── CrossEncoderRetriever (ABC)    (ChunkVectorScorer; any child) ← re-ranker over a child
         │     └── SentenceTransformerCrossEncoderRetriever (17 checkpoints)
         └── LLMJudgedComposite (ABC)       ← a language model judges the chunks
               ├── AgenticRerankerRetriever (ChunkScorer)   ← LLM picks the chunks
@@ -756,6 +760,15 @@ config-level check (`RetrieverFactory.validate_composite`, through
 guards the built instances. `BaseRetriever.validate_tree` walks a whole
 reference tree with the same rule. A concrete composite without `CHILD_PARENT`
 fails at class definition.
+
+The child rules per composite, as declared in each class body:
+
+- `SequentialRetriever`: the first child may be any `BaseRetriever`; every later
+  child must be a `ChunkScorer` (`child_parent(index)` picks the rule by position).
+- `MMRRerankerRetriever`: every child must be a `ChunkVectorScorer`.
+- `AgenticRerankerRetriever`: every child must be a `ChunkScorer`.
+- `ParallelRetriever`, `CrossEncoderRetriever` and its subclasses,
+  `AgenticSingleRetriever` and `AgenticEnsembleRetriever`: any `BaseRetriever`.
 
 Each concrete retriever declares `HONORS_TOP_K` in its own class body (the full table is
 in [10-retrievers.md](10-retrievers.md) §2.4): `True`
@@ -890,11 +903,14 @@ The dense retriever separates concerns into two layers:
    `ParaphraseMultilingualMpnetBaseV2Embedding`, `LaBSEEmbedding`,
    `MultilingualE5SmallEmbedding`, `MultilingualE5BaseEmbedding`,
    `MultilingualE5LargeEmbedding`, `Qwen3Embedding06B`,
-   `HarrierOSS270MEmbedding`, `HarrierOSS06BEmbedding` and
-   `InstructorLargeEmbedding`. `TextEmbeddingConverter` is the shared base
-   class; `SentenceTransformerTextEmbedding`, `E5TextEmbedding` and
-   `InstructorTextEmbedding` sit between it and the checkpoint subclasses and
-   supply the query/passage prompts.
+   `HarrierOSS270MEmbedding`, `HarrierOSS06BEmbedding`,
+   `InstructorLargeEmbedding`, `DistilBERTEmbedding`, `RoBERTaEmbedding` and
+   `E5MistralGGUFEmbedding`. `TextEmbeddingConverter` is the shared base
+   class; `SentenceTransformerTextEmbedding`, `TransformerTextEmbedding`,
+   `E5TextEmbedding` and `InstructorTextEmbedding` sit between it and most
+   checkpoint subclasses (`E5MistralGGUFEmbedding` extends it directly), and
+   the first three supply the query/passage prompts where a checkpoint needs
+   them.
 2. **Retriever layer** (`DenseEmbeddingRetriever`, a `UnitRetriever` in
    `dense/dense_embedding_retriever.py`): Accepts any
    `TextEmbeddingConverter` through the `embedding_model` schema parameter
@@ -1018,7 +1034,7 @@ A chat turn is dispatched by **workflow**, not by task:
 
 - **`GenerativeJob`** (`job/generative_job.py`) is the generic entry point. It
   opens a short-lived session, reads `session.workflow_name`, asks
-  `services/workflows.job_name_for()` for the job class registered for that
+  `services/workflows/__init__.py::job_name_for()` for the job class registered for that
   workflow and instantiates it with the same kwargs. A workflow without a job
   raises a configuration error before any model is loaded. The session is
   closed before the turn is handed over, because the workflow job opens its own
