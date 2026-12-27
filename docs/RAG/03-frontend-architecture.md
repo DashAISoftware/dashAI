@@ -122,8 +122,11 @@ Fixed footer:  context budget bar · "unsaved changes in …" · Discard · Save
 - Because collapsed sections hide pending edits, each edited header gets a dot,
   a line above Save names the dirty sections, and Discard restores the last
   saved draft.
-- The footer's context-budget bar is computed by the backend from the draft's
-  saved values (`contextSpace.availableChars`): it turns red and shows an
+- The footer's context-budget bar is computed by the backend from the session's
+  saved configuration (`SessionConfigurationService._context_budget`; chunks
+  counted with their expansion window, the prompt priced by characters, and
+  `context_window` and `max_tokens` taken from the generator's schema when not
+  stored) and shown through `contextSpace.availableChars`: it turns red and shows an
   explanation when the configuration cannot fit the model's window.
 - The panel refuses to load a session whose `chunking_model` or
   `retriever_model` is not a valid `{component, params}` reference, and names
@@ -187,8 +190,9 @@ own option loading, so the panel only wires the section.
   transformer's `params` with defaults that differ from the empty `{}` a card
   seeds.
 - Enabling builds the `{component, params}` reference the PUT expects: the
-  generator declared by the transformer schema's `llm_model` placeholder (else
-  the first downloaded generator) and the technique's `default` prompt with
+  generator declared by the transformer schema's `llm_model` placeholder when it
+  is downloaded, otherwise the first downloaded generator (`resolveEnableGenerator`;
+  when none is downloaded the stage refuses to enable), and the technique's `default` prompt with
   `language: "en"`. Both are seeded because the backend validates them when the
   stage is enabled; everything else is left to the server.
 - If the saved component is not registered, an info alert names it and

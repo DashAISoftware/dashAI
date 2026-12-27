@@ -924,8 +924,11 @@ shown in this view.**
 
 1. `SelectedChunkPanel` (closable, with copy and provenance) or a hint
    (`selectedChunkHint`, only if references are usable).
-2. `StoryStrip` (only when references exist): "The query was rewritten into N
-   queries" / "Searched directly", plus "Kept X of Y candidates" / "All N kept".
+2. `StoryStrip` (only when references exist): an intro ("Your message was
+   rewritten into N search queries." or "The retriever searched with your message
+   directly."), then a count ("X of Y retrieved chunks reached the answer." or
+   "All N retrieved chunks reached the answer.", the `storyKept` / `storyKeptAll`
+   keys in `generative.json`).
 3. `PipelineViewContent`: if transformed, `QuerySummaryList` (one row per query:
    "Query N" chip, quoted text, candidate count) and `QuerySelectorChips` (an
    "All" chip only if more than one entry, one chip per query with the query

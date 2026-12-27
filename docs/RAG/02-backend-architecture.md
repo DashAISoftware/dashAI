@@ -63,7 +63,7 @@ Core (core/)
 | `RAG_constants.py`                          | Canonical parameter key constants, shared across all layers   |
 | `services/RAG/utils.py`                     | normalize_params(), build_parameters_hash() (SHA-256)         |
 | `models/RAG/utils.py`                       | Utility functions (`hash_function` for SHA-256 hashing, `identity_token` for the short hash that names fitted folders) |
-| `models/RAG/exceptions/`                    | Unified exception hierarchy (RAGWorkflowError + 10 sub-trees) |
+| `models/RAG/exceptions/`                    | Unified exception hierarchy: `RAGWorkflowError` with one family base per area (chunking, document, embedding, factory, generation, pipeline, prompt, retriever, vector database), and transformation errors under the pipeline runtime error |
 | `retrievers/enums.py`                       | `MergeStrategy` enum for parallel retriever merge behavior    |
 | `retrievers/persistence.py`                 | `SparsePersistence` / `DensePersistence` / `CompositePersistence` dataclasses |
 | `retrievers/similarity/`                   | `BaseSimilarityMetric` components (cosine, euclidean, manhattan distances) |

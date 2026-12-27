@@ -1637,7 +1637,7 @@ Two mechanisms supply values, and the column names below keep them apart:
 | `top_k` | `int` | placeholder `5` | `> 0`; must be `<= k1`; final selection size |
 | `function_call_max_trials` | `int` | field default `3` | 1..10 |
 | `prompt` | `{component, params}` | `DefaultAgenticRerankerPrompt` | must be an `AgenticRerankerPrompt`; required |
-| `llm_model` | `{component, params}` | `Qwen3_8B` (RAG params) | function calling required |
+| `llm_model` | `{component, params}` | `default_function_calling_llm()`: `Qwen3_8B` with `temperature` 0.1 and `enable_thinking` False; other params from its schema | function calling required |
 | `enable_retrieve_then_expand` | `bool` | `False` | real `bool` |
 | `expand_window` | `int` | `3` | 1..32 |
 

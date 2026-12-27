@@ -97,7 +97,7 @@ One row per chat turn.
 | `id` | PK | Process id used by `/generative-process/{id}`. |
 | `created`, `last_modified` | `DateTime` | Timestamps. |
 | `session_id` | FK → `generative_session.id` (`CASCADE`), nullable=false | Owning session. |
-| `status` | `Enum(RunStatus)`, default `NOT_STARTED` | `NOT_STARTED → DELIVERED → STARTED → FINISHED`, or `ERROR` / `CANCELLED`. |
+| `status` | `Enum(RunStatus)`, default `NOT_STARTED` | Normal path `NOT_STARTED → DELIVERED → STARTED → FINISHED`. `ERROR` and `CANCELLED` can be set from any earlier state. A retry sets it back to `NOT_STARTED` (`generative_process` endpoint). |
 | `delivery_time`, `start_time`, `end_time` | `DateTime`, nullable | Set by the status setters. |
 | `progress` | `JSON`, nullable | Live pipeline stage payload (`{"stage": ...}` plus optional `message`/`justification`); cleared on finish and on error. |
 | `generation_metadata` | `JSON`, nullable | Usage, finish reason and non-text parts of the reply. |

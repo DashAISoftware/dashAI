@@ -144,10 +144,17 @@ asks `services/workflows/__init__.py::job_name_for("RAGWorkflow")` for the job c
 runs `RAGJob`. The dispatch is a registry lookup, not an `if task == "RAGTask"`:
 a new workflow registers its job in the same map. `RAGJob` then:
 
-1. Builds a `RAGPipelineConfig` from `session.parameters` alone: the filter
-   `_RAG_PARAM_KEYS` decides what reaches the pipeline (the required model keys
-   plus the optional `query_transformation`), which is why
-   `parameters["documents"]` has to be kept in step with the foreign key.
+1. Setup session (`_prepare_turn`): loads the process and session rows, then
+   builds the pipeline (`_build_turn_pipeline`). The session's parameters are
+   materialized with their prompts from the prompt table
+   (`PromptService.materialize_session_parameters`), then the whitelist
+   `_RAG_PARAM_KEYS` (the required model keys plus the optional
+   `query_transformation`) decides what reaches `RAGPipelineConfig`; other keys
+   are dropped with a debug log. This is why `parameters["documents"]` has to be
+   kept in step with the foreign key. A rebuild that created index rows runs the
+   stale-index cleanup afterwards. The turn's history is loaded and the input is
+   prepared for the task; the process is then marked started and its `progress`
+   cleared, and the setup session commits.
 2. Calls `SetupService.build_pipeline()`: documents → chunk set → chunking →
    retriever → LLM → prompt, then the optional transformer only when
    `query_transformation` is configured
@@ -205,19 +212,23 @@ a new workflow registers its job in the same map. `RAGJob` then:
    [known limitations](./05-known-limitations.md). The proxies survive the turn,
    so the next turn reloads whichever models it needs.
 
-   `process_output()` serializes five typed rows in pipeline-chronological order:
+   The generation call runs with no database session open. The save session
+   (`_save_turn_output`) then calls `RAGWorkflow.process_output()`, which
+   serializes five typed rows in pipeline-chronological order:
    the `Queries` list, the chunk map (`Dict`), the retrieval `Trace` (per-query
    retriever node trees whose chunk refs join the `Dict` keys), the `Timings`
    object (per-stage wall-clock milliseconds), and the answer (`str`). The
-   `progress` column is cleared when the turn finishes or errors.
+   save session clears the `progress` column and marks the process finished.
+   The `progress` column is also cleared when the turn errors or is cancelled
+   (`fail_process` and `RAGJob._set_end_status` clear it).
 
 ### 6. Displaying the Answer
 
 The frontend polls the process while the turn runs. `RAGChatProgress`
 (`components/generative/RAGChatProgress.jsx`) renders
-the current stage from `process.progress`: `transforming` (query rewriting),
-`retrieving` with the resolved queries (which are shown in the status line), or
-`generating`. When the payload carries an LLM-authored `message`, it replaces
+the current stage from `process.progress`: `loading_model` (a model is being loaded
+into the cache), `transforming` (query rewriting), `retrieving` with the resolved
+queries (which are shown in the status line), or `generating`. When the payload carries an LLM-authored `message`, it replaces
 the localized stage line, and `justification` renders as a smaller secondary
 line. A justification-only retriever update (which omits `queries`) renders the
 justification itself. A null or unrecognized payload with no narrative falls

@@ -78,6 +78,11 @@ classDiagram
     ChunkVectorScorer <|-- DenseEmbeddingRetriever
     ChunkVectorScorer <|-- CrossEncoderRetriever
     ChunkScorer <|-- MMRRerankerRetriever
+    class SequentialRetriever
+    CompositeRetriever <|-- SequentialRetriever
+    ChunkScorer <|-- SequentialRetriever
+    class AgenticRerankerRetriever
+    ChunkScorer <|-- AgenticRerankerRetriever
 ```
 
 `UnitRetriever` is the leaf: "A unit retriever cannot contain children; it is
@@ -90,7 +95,10 @@ Both are `BaseRetriever` subtypes, so the class hierarchy is what marks a scorer
 
 Component metadata: `TYPE = "Retriever"`, `COLOR = "#9C27B0"`,
 `ICON = "Search"`, and multilingual `DISPLAY_NAME`, `DESCRIPTION`,
-`CATEGORY` ("Other retrievers"; `CompositeRetriever` sets "Composite retrievers"). `get_metadata()` is a classmethod the registry
+`CATEGORY` is set by the family base classes: `BaseRetriever` ("Other retrievers"),
+`SparseRetriever` ("Keyword retrievers"), `DenseEmbeddingRetriever` ("Dense
+retrievers"), `CompositeRetriever` ("Composite retrievers") and `LLMJudgedComposite`
+("LLM retrievers", inherited by the agentic classes). `get_metadata()` is a classmethod the registry
 calls at registration time; it returns `{"icon", "category"}` plus
 `"representation"` when `REPRESENTATION` is not `None` and
 `"schema_summary_parameters"` when `_get_main_parameters()` is non-empty.
