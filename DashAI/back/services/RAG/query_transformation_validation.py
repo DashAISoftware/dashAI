@@ -16,6 +16,10 @@ from typing import Any, Dict, List
 
 from DashAI.back.core.schema_fields.defaults import complete_component_params
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
+from DashAI.back.models.RAG.component_references import (
+    resolve_component_class,
+    resolve_subclass,
+)
 from DashAI.back.models.RAG.RAG_constants import (
     COMPONENT_KEY,
     MAX_SUBQUERIES_KEY,
@@ -24,10 +28,6 @@ from DashAI.back.models.RAG.RAG_constants import (
     RERANKER_KEY,
 )
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
-from DashAI.back.models.RAG.retrievers.ref_utils import (
-    resolve_component_class,
-    resolve_subclass,
-)
 from DashAI.back.models.RAG.transformation import BaseQueryTransformation
 from DashAI.back.services.RAG.nested_component_validation import (
     NestedComponentValidator,

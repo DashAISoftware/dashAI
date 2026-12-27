@@ -22,6 +22,7 @@ import OuterFoldMetricsTable from "./OuterFoldMetricsTable";
 import { getReports } from "../../api/report";
 import { useStrategyKind } from "../../hooks/useStrategyKind";
 import { STRATEGY_KINDS } from "../../utils/splitsPayload";
+import { safeLocalStorage } from "../../utils/storage";
 
 /**
  * Shows a run's results as two tab groups (metrics: live/hyperparameters,
@@ -68,15 +69,22 @@ export default function RunResults({
     handlePredictionDeleted,
   } = useRunResultsData({ run, session, onRefresh, explainerRefreshTrigger });
 
-  // A session whose strategy carves nothing (clustering) trains on the whole
-  // dataset and has no held-out rows to predict on or to report on, so it
-  // offers neither tab.
-  const supportsPredictions =
+  // Whether the run can predict is the backend's to decide, per run
+  // (run.prediction): a clustering model that only labels its fit cannot, and
+  // neither can a run trained before its session stored its scaling. The tab
+  // stays visible, disabled with the reason. A run object without the field
+  // is treated as able: the backend refuses the request if it is not.
+  const predictionUnavailableReason =
+    run.prediction?.available === false ? run.prediction.detail : null;
+  const canPredict = predictionUnavailableReason === null;
+  // Reports score held-out rows, which a session whose strategy carves
+  // nothing (clustering) does not have.
+  const supportsReports =
     useStrategyKind(session?.evaluation_strategy) !== STRATEGY_KINDS.FULL;
 
   const [internalVisible, setInternalVisible] = useState(() => {
     if (run.status === 0) return false;
-    const saved = localStorage.getItem(`run-${run.id}-results-visible`);
+    const saved = safeLocalStorage.getItem(`run-${run.id}-results-visible`);
     return saved ? JSON.parse(saved) : false;
   });
   const resultsVisible = isControlled ? controlledVisible : internalVisible;
@@ -116,7 +124,7 @@ export default function RunResults({
 
   useEffect(() => {
     const handleOpenDialog = (event) => {
-      if (event.detail.runId === run.id) {
+      if (event.detail.runId === run.id && canPredict) {
         setResultsVisible(true);
         setActiveTab(2);
         setShowDatasetPanel(true);
@@ -125,7 +133,7 @@ export default function RunResults({
     window.addEventListener("openPredictionDialog", handleOpenDialog);
     return () =>
       window.removeEventListener("openPredictionDialog", handleOpenDialog);
-  }, [run.id]);
+  }, [run.id, canPredict]);
 
   useEffect(() => {
     if (isRunning && autoExpand) {
@@ -136,7 +144,7 @@ export default function RunResults({
 
   useEffect(() => {
     if (isControlled) return;
-    localStorage.setItem(
+    safeLocalStorage.setItem(
       `run-${run.id}-results-visible`,
       JSON.stringify(resultsVisible),
     );
@@ -148,9 +156,12 @@ export default function RunResults({
   const setRunDetailTab = modelsContext?.setRunDetailTab;
   const isDetailView = String(params.runId ?? "") === String(run.id);
   useEffect(() => {
-    if ((activeTab === 2 || activeTab === REPORTS_TAB) && !supportsPredictions)
+    if (
+      (activeTab === 2 && !canPredict) ||
+      (activeTab === REPORTS_TAB && !supportsReports)
+    )
       setActiveTab(0);
-  }, [activeTab, supportsPredictions]);
+  }, [activeTab, canPredict, supportsReports]);
 
   useEffect(() => {
     if (!isDetailView || !setRunDetailTab) return;
@@ -166,7 +177,8 @@ export default function RunResults({
       optimizables={optimizables}
       explainerCount={globalExplainers.length + localExplainers.length}
       predictionCount={predictions.length}
-      supportsPredictions={supportsPredictions}
+      predictionUnavailableReason={predictionUnavailableReason}
+      supportsReports={supportsReports}
       reportCount={reportCount}
       run={run}
     />
@@ -199,7 +211,7 @@ export default function RunResults({
         />
       )}
 
-      {activeTab === 2 && isFinished && supportsPredictions && (
+      {activeTab === 2 && isFinished && canPredict && (
         <PredictionResultsTab
           run={run}
           session={session}
@@ -239,7 +251,7 @@ export default function RunResults({
         </Box>
       )}
 
-      {activeTab === REPORTS_TAB && isFinished && supportsPredictions && (
+      {activeTab === REPORTS_TAB && isFinished && supportsReports && (
         <ReportResultsTab
           run={run}
           session={session}

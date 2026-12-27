@@ -6,6 +6,7 @@ from DashAI.back.core.schema_fields import (
     float_field,
     int_field,
     none_type,
+    schema_field,
     search_space,
     union_type,
 )
@@ -27,7 +28,7 @@ class DecisionTreeClassifierSchema(BaseSchema):
 
     criterion: search_space(
         enum_field(enum=["entropy", "gini", "log_loss"]),
-        fixed="entropy",
+        fixed="gini",
         description=MultilingualString(
             en=(
                 "The function to measure the quality of a split. Supported criteria "
@@ -59,34 +60,37 @@ class DecisionTreeClassifierSchema(BaseSchema):
         ),
     )  # type: ignore
     max_depth: search_space(
-        int_field(ge=1),
-        fixed=1,
+        none_type(int_field(ge=1)),
+        fixed=None,
         low=1,
         high=10,
         description=MultilingualString(
             en=(
-                "The maximum depth of the tree. If None, then nodes are expanded "
-                "until all leaves are pure or until all leaves contain less than "
-                "min_samples_split samples."
+                "The maximum depth of the tree. Nodes are expanded until they "
+                "reach this depth, until all leaves are pure or until all leaves "
+                "contain fewer than 'Min samples split' samples."
             ),
             es=(
-                "La profundidad máxima del árbol. Si es None, los nodos se expanden "
-                "hasta que todas las hojas sean puras o hasta que todas las hojas "
-                "contengan menos de min_samples_split muestras."
+                "La profundidad máxima del árbol. Los nodos se expanden hasta "
+                "alcanzar esta profundidad, hasta que todas las hojas sean puras o "
+                "hasta que todas las hojas contengan menos muestras que "
+                "'Mínimas muestras de división'."
             ),
             pt=(
-                "A profundidade máxima da árvore. Se None, os nós são expandidos "
-                "até que todas as folhas sejam puras ou até que todas as folhas "
-                "contenham menos de min_samples_split amostras."
+                "A profundidade máxima da árvore. Os nós são expandidos até "
+                "atingir essa profundidade, até que todas as folhas sejam puras ou "
+                "até que todas as folhas contenham menos amostras que "
+                "'Mín. amostras de divisão'."
             ),
             de=(
-                "Die maximale Tiefe des Baums. Bei None werden Knoten erweitert, bis "
-                "alle Blätter rein sind oder weniger als min_samples_split Stichproben "
+                "Die maximale Tiefe des Baums. Knoten werden erweitert, bis sie "
+                "diese Tiefe erreichen, bis alle Blätter rein sind oder bis alle "
+                "Blätter weniger Stichproben als 'Minimale Aufteilungsstichproben' "
                 "enthalten."
             ),
             zh=(
-                "树的最大深度。若为 None，则扩展节点直至所有叶节点纯净，"
-                "或叶节点包含的样本数少于 min_samples_split。"
+                "树的最大深度。节点持续扩展，直至达到此深度、所有叶节点纯净，"
+                "或叶节点包含的样本数少于“最小分裂样本数”。"
             ),
         ),
         alias=MultilingualString(
@@ -98,9 +102,9 @@ class DecisionTreeClassifierSchema(BaseSchema):
         ),
     )  # type: ignore
     min_samples_split: search_space(
-        int_field(ge=1),
-        fixed=1,
-        low=1,
+        int_field(ge=2),
+        fixed=2,
+        low=2,
         high=5,
         description=MultilingualString(
             en="The minimum number of samples required to split an internal node.",
@@ -145,27 +149,22 @@ class DecisionTreeClassifierSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "The number of features to consider when looking for the best split. "
-                "If float, then max_features is a percentage of the total number of "
-                "features."
+                "If it is a float, it is a fraction of the total number of features."
             ),
             es=(
                 "El número de características a considerar al buscar la mejor "
-                "división. Si es float, entonces max_features es un porcentaje del "
-                "total de características."
+                "división. Si es float, es una fracción del total de características."
             ),
             pt=(
                 "O número de características a considerar ao buscar a melhor divisão. "
-                "Se float, max_features é uma porcentagem do total de características."
+                "Se float, é uma fração do total de características."
             ),
             de=(
                 "Die Anzahl der Merkmale, die bei der Suche nach der besten Aufteilung "
-                "berücksichtigt werden. Als Float ist max_features ein Prozentsatz "
-                "der Gesamtzahl der Merkmale."
+                "berücksichtigt werden. Als Float ist es ein Anteil an der Gesamtzahl "
+                "der Merkmale."
             ),
-            zh=(
-                "寻找最佳分裂时考虑的特征数量。若为浮点数，"
-                "则 max_features 表示特征总数的百分比。"
-            ),
+            zh=("寻找最佳分裂时考虑的特征数量。若为浮点数，则表示占特征总数的比例。"),
         ),
         alias=MultilingualString(
             en="Max features",
@@ -213,6 +212,40 @@ class DecisionTreeClassifierSchema(BaseSchema):
             pt="Peso da classe",
             de="Klassengewicht",
             zh="类别权重",
+        ),
+    )  # type: ignore
+    random_state: schema_field(
+        none_type(int_field(ge=0)),
+        placeholder=None,
+        description=MultilingualString(
+            en=(
+                "The seed of the pseudorandom number generator. Pass an int for "
+                "reproducible output, or None to not set a specific seed."
+            ),
+            es=(
+                "La semilla del generador de números pseudoaleatorios. Pase un int "
+                "para salida reproducible, o None para no fijar una semilla."
+            ),
+            pt=(
+                "A semente do gerador de números pseudoaleatórios. Passe um int para "
+                "saída reproduzível, ou None para não definir uma semente específica."
+            ),
+            de=(
+                "Der Startwert des Pseudozufallszahlengenerators. Übergeben Sie eine "
+                "ganze Zahl für reproduzierbare Ausgaben oder None für keinen "
+                "bestimmten Startwert."
+            ),
+            zh=(
+                "伪随机数生成器的种子。传入整数可获得可复现的输出，"
+                "传入 None 则不设置特定种子。"
+            ),
+        ),
+        alias=MultilingualString(
+            en="Random state",
+            es="Estado aleatorio",
+            pt="Estado aleatório",
+            de="Zufallszustand",
+            zh="随机状态",
         ),
     )  # type: ignore
 

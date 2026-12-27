@@ -1782,7 +1782,7 @@ def modify_table(
         if name not in dataset.column_names:
             if types is None or name not in types:
                 raise ValueError(
-                    f"Missing DashAI type for new column '{name}', "
+                    f"Missing dashAI type for new column '{name}', "
                     f"check if converter provides it."
                 )
             updated_columns[name] = columns[name]

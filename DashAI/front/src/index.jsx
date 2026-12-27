@@ -6,6 +6,7 @@ import CssBaseline from "@mui/material/CssBaseline";
 import App from "./App";
 import { SnackbarProvider } from "notistack";
 import { CustomThemeProvider } from "./contexts/ThemeContext";
+import { SNACKBAR_COMPONENTS } from "./components/notifications/AppSnackbar";
 import { i18nReady } from "./utils/i18n";
 import { startLaunchSession } from "./api/api";
 
@@ -21,6 +22,11 @@ const renderApp = () =>
             horizontal: "right",
           }}
           variant="error"
+          autoHideDuration={null}
+          maxSnack={4}
+          preventDuplicate
+          Components={SNACKBAR_COMPONENTS}
+          classes={{ containerAnchorOriginTopRight: "app-snackbar-stack" }}
         >
           <CssBaseline />
           <App />
@@ -29,8 +35,4 @@ const renderApp = () =>
     </React.StrictMode>,
   );
 
-// Render once the active language's translations are loaded and this launch's
-// API secret cookie is set, so nothing (including <img> tags pointing at the
-// API) calls the backend without it. Either may fail (e.g. the backend is not
-// reachable yet): render anyway, the app already reports backend errors.
 Promise.allSettled([i18nReady, startLaunchSession()]).then(renderApp);

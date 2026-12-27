@@ -225,6 +225,7 @@ def test_a_session_package_keeps_the_reason_through_a_round_trip(
         container["component_registry"],
         container["config"],
         container["job_queue"],
+        trusted=True,
     )
 
     def rows(db, of_run):

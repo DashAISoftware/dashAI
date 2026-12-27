@@ -41,6 +41,13 @@ class KNNImputerSchema(BaseSchema):
             de="Die Anzahl der nächsten Nachbarn für die Imputation.",
             zh="用于插补的最近邻数量。",
         ),
+        alias=MultilingualString(
+            en="Number of neighbors",
+            es="Número de vecinos",
+            pt="Número de vizinhos",
+            de="Anzahl der Nachbarn",
+            zh="邻居数量",
+        ),
     )  # type: ignore
     weights: schema_field(
         enum_field(["uniform", "distance"]),
@@ -52,6 +59,13 @@ class KNNImputerSchema(BaseSchema):
             de="Die Gewichtungsfunktion für die Imputation.",
             zh="用于插补的权重函数。",
         ),
+        alias=MultilingualString(
+            en="Weights",
+            es="Pesos",
+            pt="Pesos",
+            de="Gewichte",
+            zh="权重",
+        ),
     )  # type: ignore
     metric: schema_field(
         enum_field(["nan_euclidean"]),
@@ -62,6 +76,13 @@ class KNNImputerSchema(BaseSchema):
             pt="A métrica a usar para imputação.",
             de="Die Metrik für die Imputation.",
             zh="用于插补的距离度量。",
+        ),
+        alias=MultilingualString(
+            en="Metric",
+            es="Métrica",
+            pt="Métrica",
+            de="Metrik",
+            zh="距离度量",
         ),
     )  # type: ignore
     add_indicator: schema_field(
@@ -77,6 +98,13 @@ class KNNImputerSchema(BaseSchema):
             ),
             zh="如果为 True，则将 MissingIndicator 变换叠加到输出上。",
         ),
+        alias=MultilingualString(
+            en="Add missing indicator",
+            es="Agregar indicador de faltantes",
+            pt="Adicionar indicador de valores ausentes",
+            de="Indikator für fehlende Werte hinzufügen",
+            zh="添加缺失值指示器",
+        ),
     )  # type: ignore
     keep_empty_features: schema_field(
         bool_field(),
@@ -87,6 +115,13 @@ class KNNImputerSchema(BaseSchema):
             pt="Se True, características vazias serão mantidas.",
             de="Wenn True, werden leere Merkmale beibehalten.",
             zh="如果为 True，则保留空特征。",
+        ),
+        alias=MultilingualString(
+            en="Keep empty features",
+            es="Conservar características vacías",
+            pt="Manter características vazias",
+            de="Leere Merkmale behalten",
+            zh="保留空特征",
         ),
     )  # type: ignore
 

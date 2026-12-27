@@ -44,6 +44,13 @@ class VarianceThresholdSchema(BaseSchema):
             ),
             zh="方差低于此阈值的特征将被删除。",
         ),
+        alias=MultilingualString(
+            en="Threshold",
+            es="Umbral",
+            pt="Limiar",
+            de="Schwellenwert",
+            zh="阈值",
+        ),
     )  # type: ignore
 
 

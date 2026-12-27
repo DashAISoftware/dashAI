@@ -1,15 +1,16 @@
 import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 
-import {
-  Grid,
-  Box,
-  Alert,
-  AlertTitle,
-  FormControlLabel,
-  Switch,
-  Typography,
-} from "@mui/material";
+import { Box, Switch, Typography } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
+import TuneOutlinedIcon from "@mui/icons-material/TuneOutlined";
+import Callout from "../../shared/Callout";
+import LoadingText from "../../shared/LoadingText";
+import SessionConfigBar, {
+  ConfigEmpty,
+} from "../sessionConfig/SessionConfigBar";
+import FormSchemaFieldCard from "../../shared/FormSchemaFieldCard";
 import SplitDatasetRows from "./SplitDatasetRows";
 import PreprocessingPurpose from "./PreprocessingPurpose";
 import { useTranslation } from "react-i18next";
@@ -45,6 +46,7 @@ function PrepareDatasetStep({
 }) {
   const { setSessionRightContent } = useModels();
   const { t } = useTranslation(["experiments", "models", "common"]);
+  const theme = useTheme();
 
   const [applyPreprocessing, setApplyPreprocessing] = useState(
     Boolean(newExp.applyPreprocessing),
@@ -54,6 +56,14 @@ function PrepareDatasetStep({
   // form currently reports a validation error.
   const [splitterParams, setSplitterParams] = useState(null);
   const [paramsError, setParamsError] = useState(false);
+  // The same for the options the evaluation strategy declares, if any. Null
+  // until its form reports values: the session then takes the defaults.
+  // Seeded from the session being built, so coming back to this step keeps
+  // what was chosen.
+  const [strategyParams, setStrategyParams] = useState(
+    newExp.strategy_params ?? null,
+  );
+  const [strategyParamsError, setStrategyParamsError] = useState(false);
 
   // The splitter of the selected strategy, among those it takes. Resolved
   // from what the strategy and the task declare, so a time series cannot be
@@ -111,6 +121,7 @@ function PrepareDatasetStep({
     const updatedExpData = {
       ...newExp,
       evaluation_strategy: evaluationStrategy,
+      strategy_params: strategyParams,
       applyPreprocessing: applyPreprocessing,
       splitPartitions,
     };
@@ -165,6 +176,7 @@ function PrepareDatasetStep({
     strategyKind,
     groupColumn,
     evaluationStrategy,
+    strategyParams,
     applyPreprocessing,
     rowsPartitionsIndex,
     datasetPartitionsIndex,
@@ -173,11 +185,25 @@ function PrepareDatasetStep({
   // Push SplitDatasetRows (or loading spinner) into the right bar
   useEffect(() => {
     if (infoLoading) {
-      setSessionRightContent(null);
+      setSessionRightContent(
+        <SessionConfigBar
+          title={t("models:label.configureSession")}
+          Icon={TuneOutlinedIcon}
+        >
+          <ConfigEmpty>
+            <LoadingText>
+              {t("models:sessionConfig.loadingDataset")}
+            </LoadingText>
+          </ConfigEmpty>
+        </SessionConfigBar>,
+      );
       return () => setSessionRightContent(null);
     }
     setSessionRightContent(
-      <Box sx={{ p: 4 }}>
+      <SessionConfigBar
+        title={t("models:label.configureSession")}
+        Icon={TuneOutlinedIcon}
+      >
         <SplitDatasetRows
           datasetId={dataset?.id}
           datasetInfo={datasetInfo}
@@ -194,6 +220,10 @@ function PrepareDatasetStep({
           setParamsError={setParamsError}
           evaluationStrategy={evaluationStrategy}
           setEvaluationStrategy={setEvaluationStrategy}
+          strategyParams={strategyParams}
+          setStrategyParams={setStrategyParams}
+          strategyParamsError={strategyParamsError}
+          setStrategyParamsError={setStrategyParamsError}
           splitter={splitter}
           setSplitter={setSplitter}
           strategyKind={strategyKind}
@@ -203,7 +233,7 @@ function PrepareDatasetStep({
           inputColumnNames={datasetInfo.column_names || []}
           taskName={newExp.task_name}
         />
-      </Box>,
+      </SessionConfigBar>,
     );
     return () => setSessionRightContent(null);
   }, [
@@ -214,68 +244,112 @@ function PrepareDatasetStep({
     splitterParams,
     paramsError,
     evaluationStrategy,
+    strategyParamsError,
     splitter,
     strategyKind,
     groupColumn,
     dataset?.id,
   ]);
 
+  const missingEntries = Object.entries(datasetInfo?.nan ?? {}).filter(
+    ([, count]) => count > 0,
+  );
+
   return (
     <React.Fragment>
-      {!infoLoading && datasetInfo.nan ? (
-        Object.values(datasetInfo.nan).some((v) => v > 0) ? (
-          <Alert
-            severity="warning"
+      {!infoLoading && missingEntries.length > 0 && (
+        <Callout
+          tone={theme.palette.warning.main}
+          Icon={WarningAmberOutlinedIcon}
+          title={t("experiments:label.missingValuesDetected")}
+        >
+          <Box
+            component="ul"
             sx={{
-              mb: 2,
-              "& .MuiAlert-icon": { fontSize: 24 },
-              bgcolor: (theme) => `${theme.palette.warning.main}40`,
-              border: (theme) => `1px solid ${theme.palette.warning.main}`,
+              listStyle: "none",
+              m: 0,
+              mt: 2,
+              p: 0,
+              display: "grid",
+              columnGap: 6,
+              rowGap: 1,
+              gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
             }}
           >
-            <AlertTitle>
-              {t("experiments:label.missingValuesDetected")}
-            </AlertTitle>
-            <Grid container spacing={4}>
-              {Object.entries(datasetInfo.nan)
-                .filter(([_, count]) => count > 0)
-                .map(([col, count]) => (
-                  <Grid size={{ xs: 12 }} key={col}>
-                    - {col}: {count} {t("experiments:label.missingValues")}
-                  </Grid>
-                ))}
-            </Grid>
-            <p>{t("experiments:label.recommendPreprocessMissingValues")}</p>
-          </Alert>
-        ) : null
-      ) : null}
+            {missingEntries.map(([column, count]) => (
+              <Box
+                component="li"
+                key={column}
+                sx={{
+                  display: "flex",
+                  alignItems: "baseline",
+                  gap: 2,
+                  fontSize: "subtitle2.fontSize",
+                  minWidth: 0,
+                }}
+              >
+                <Box
+                  component="span"
+                  sx={{
+                    flex: 1,
+                    minWidth: 0,
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {column}
+                </Box>
+                <Box
+                  component="span"
+                  sx={{ color: "text.secondary", whiteSpace: "nowrap" }}
+                >
+                  <Box
+                    component="span"
+                    sx={{
+                      fontFamily: "fontFamilyMono",
+                      color: "warning.main",
+                      mr: 1,
+                    }}
+                  >
+                    {count}
+                  </Box>
+                  {t("experiments:label.missingValues")}
+                </Box>
+              </Box>
+            ))}
+          </Box>
+          <Typography
+            variant="subtitle2"
+            sx={{ color: "text.secondary", mt: 2 }}
+          >
+            {t("experiments:label.recommendPreprocessMissingValues")}
+          </Typography>
+        </Callout>
+      )}
 
       {offersPreprocessing && (
-        <Box
-          sx={{
-            mt: 2,
-            p: 6,
-            border: 1,
-            borderColor: "divider",
-            borderRadius: 2,
-          }}
+        <FormSchemaFieldCard
+          label={t("models:label.applyPreprocessing")}
+          headerRight={
+            <Switch
+              size="small"
+              checked={applyPreprocessing}
+              onChange={(event) => setApplyPreprocessing(event.target.checked)}
+              slotProps={{
+                input: { "aria-label": t("models:label.applyPreprocessing") },
+              }}
+            />
+          }
         >
-          <FormControlLabel
-            control={
-              <Switch
-                checked={applyPreprocessing}
-                onChange={(event) =>
-                  setApplyPreprocessing(event.target.checked)
-                }
-              />
-            }
-            label={t("models:label.applyPreprocessing")}
-          />
-          <Typography variant="caption" component="p" sx={{ color: "grey" }}>
+          <Typography
+            variant="body2"
+            sx={{ lineHeight: 1.45, color: "text.secondary" }}
+          >
             {t("models:label.applyPreprocessingDescription")}
           </Typography>
           <PreprocessingPurpose strategyKind={strategyKind} />
-        </Box>
+        </FormSchemaFieldCard>
       )}
     </React.Fragment>
   );

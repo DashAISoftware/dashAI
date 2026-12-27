@@ -1,11 +1,14 @@
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { Box, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
-import ColumnSelector from "../../notebooks/ColumnSelector";
 import FormSchemaButtonGroup from "../../shared/FormSchemaButtonGroup";
+import RouteFallback from "../../shell/RouteFallback";
 import { keyToRef, refToKey, stateToOptions } from "./sessionColumnRefs";
+import { tableSourcePropType } from "../../../utils/tableSource";
+
+const ColumnSelector = lazy(() => import("../../notebooks/ColumnSelector"));
 
 /**
  * Scope step for a converter being added to a session's preprocessing
@@ -27,7 +30,7 @@ export default function ScopeStepSessionConverter({
   tool,
   finalState,
   stepDisplayNames,
-  filePath,
+  tableSource,
   scope,
   setScope,
   nextStep,
@@ -75,21 +78,32 @@ export default function ScopeStepSessionConverter({
         >
           {t("datasets:label.selectScopeDescriptionColumns")}
         </Typography>
-        <ColumnSelector
-          file_path={filePath}
-          tool={tool}
-          allowedTypes={allowedTypes}
-          allowedDtypes={allowedDtypes}
-          nonAllowedDtypes={nonAllowedDtypes}
-          inputCardinality={inputCardinality}
-          columnTypes={columnTypesForSelector}
-          optionLabels={optionLabels}
-          initialSelection={initialSelection}
-          onSelectionChange={handleSelectionChange}
-          onValidationChange={setIsColumnSelectionValid}
-        />
+        <Suspense fallback={<RouteFallback />}>
+          <ColumnSelector
+            tableSource={tableSource}
+            tool={tool}
+            allowedTypes={allowedTypes}
+            allowedDtypes={allowedDtypes}
+            nonAllowedDtypes={nonAllowedDtypes}
+            inputCardinality={inputCardinality}
+            columnTypes={columnTypesForSelector}
+            optionLabels={optionLabels}
+            initialSelection={initialSelection}
+            onSelectionChange={handleSelectionChange}
+            onValidationChange={setIsColumnSelectionValid}
+          />
+        </Suspense>
       </Box>
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          gap: 1,
+          pt: 3,
+          borderTop: 1,
+          borderColor: "divider",
+        }}
+      >
         <Box sx={{ flexGrow: 1 }}>
           <FormSchemaButtonGroup
             onFormSubmit={nextStep}
@@ -109,7 +123,7 @@ ScopeStepSessionConverter.propTypes = {
   tool: PropTypes.object.isRequired,
   finalState: PropTypes.array.isRequired,
   stepDisplayNames: PropTypes.arrayOf(PropTypes.string).isRequired,
-  filePath: PropTypes.string,
+  tableSource: tableSourcePropType,
   scope: PropTypes.array.isRequired,
   setScope: PropTypes.func.isRequired,
   nextStep: PropTypes.func.isRequired,

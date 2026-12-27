@@ -6,7 +6,7 @@ import React, {
   useCallback,
 } from "react";
 import PropTypes from "prop-types";
-import Plot from "../shared/LazyPlot";
+import Plot, { usePlotReady } from "../shared/LazyPlot";
 import {
   Box,
   CircularProgress,
@@ -26,10 +26,16 @@ import ResultsGraphsParameters from "../../pages/results/components/ResultsGraph
 import PillToggleButtonGroup from "../shared/PillToggleButtonGroup";
 import PlotActions from "../shared/PlotActions";
 import { getTraceColors } from "../../utils/chartColors";
+import { getApiDetail } from "../../utils/apiError";
+import redactPaths from "../../utils/redactPaths";
 import { useStrategyMetadata } from "../../hooks/useStrategyKind";
 import { useModels } from "./ModelsContext";
+import useMetricLabel from "./useMetricLabel";
+import EmptyStateMark from "../shared/logo/EmptyStateMark";
+import { logoPatternSx } from "../shared/logo/logoPatternSx";
 
 const FOLD_SPLITS = ["TRAIN", "VALIDATION"];
+const NO_FOLD_METRICS_DETAIL = "No fold metrics found for this run";
 
 // ─── Pure helpers (defined outside component — stable references) ─────────────
 
@@ -54,7 +60,6 @@ const computeAveraged = (allRepetitionsData) => {
   const reps = Object.keys(allRepetitionsData).filter((k) =>
     k.startsWith("rep_"),
   );
-  if (reps.length === 0) return null;
   const metricNames = Object.keys(allRepetitionsData[reps[0]]);
   return Object.fromEntries(
     metricNames.map((metric) => {
@@ -72,11 +77,16 @@ const computeAveraged = (allRepetitionsData) => {
   );
 };
 
+const getRepetitionMetrics = (allRepetitionsData, repetition) => {
+  if (!allRepetitionsData || !repetition) return null;
+  if (repetition === "averaged") return computeAveraged(allRepetitionsData);
+  return allRepetitionsData[repetition] ?? null;
+};
+
 const computeConcatenated = (allRepetitionsData) => {
   const reps = Object.keys(allRepetitionsData).filter((k) =>
     k.startsWith("rep_"),
   );
-  if (reps.length === 0) return null;
   const metricNames = Object.keys(allRepetitionsData[reps[0]]);
   return Object.fromEntries(
     metricNames.map((metric) => [
@@ -91,18 +101,18 @@ const computeConcatenated = (allRepetitionsData) => {
 // the small-multiples approach used by LiveMetricsChart — one metric per
 // card instead of every metric overlaid on a single shared axis.
 
-const buildBoxplotTrace = (metricName, values, color) => [
+const buildBoxplotTrace = (metricName, values, color, t) => [
   {
     y: values,
     name: "",
     type: "box",
     boxpoints: "outliers",
     marker: { color },
-    hovertemplate: "Value: %{y:.4f}<extra></extra>",
+    hovertemplate: `${t("models:label.hoverValue", { value: "%{y:.4f}" })}<extra></extra>`,
   },
 ];
 
-const buildLineTrace = (metricName, values, color) => [
+const buildLineTrace = (metricName, values, color, t) => [
   {
     x: Array.from({ length: values.length }, (_, i) => i + 1),
     y: values,
@@ -111,24 +121,24 @@ const buildLineTrace = (metricName, values, color) => [
     mode: "lines+markers",
     line: { color, width: 2 },
     marker: { size: 6, color },
-    hovertemplate: "Fold: %{x}<br>Value: %{y:.4f}<extra></extra>",
+    hovertemplate: `${t("models:label.hoverFold", { value: "%{x}" })}<br>${t("models:label.hoverValue", { value: "%{y:.4f}" })}<extra></extra>`,
   },
 ];
 
-const buildHistogramTrace = (metricName, values, color) => [
+const buildHistogramTrace = (metricName, values, color, t) => [
   {
     x: values,
     name: metricName,
     type: "histogram",
     nbinsx: Math.max(5, Math.ceil(Math.sqrt(values.length))),
     marker: { color, opacity: 0.7 },
-    hovertemplate: "Count: %{y}<extra></extra>",
+    hovertemplate: `${t("models:label.hoverCount", { value: "%{y}" })}<extra></extra>`,
   },
 ];
 
 // Returns null when there isn't enough data for a meaningful Q-Q plot (needs
 // the metric skipped rather than rendering an empty/misleading panel).
-const buildQQTrace = (metricName, values, color) => {
+const buildQQTrace = (metricName, values, color, t) => {
   if (values.length < 3) return null;
 
   const mean = values.reduce((a, b) => a + b, 0) / values.length;
@@ -151,12 +161,12 @@ const buildQQTrace = (metricName, values, color) => {
       type: "scatter",
       mode: "markers",
       marker: { size: 8, color },
-      hovertemplate: "Theoretical: %{x:.3f}<br>Sample: %{y:.3f}<extra></extra>",
+      hovertemplate: `${t("models:label.hoverTheoretical", { value: "%{x:.3f}" })}<br>${t("models:label.hoverSample", { value: "%{y:.3f}" })}<extra></extra>`,
     },
     {
       x: [tMin - pad, tMax + pad],
       y: [tMin - pad, tMax + pad],
-      name: "Reference (Normal)",
+      name: t("models:label.qqReference"),
       type: "scatter",
       mode: "lines",
       line: { color: "#ff7f0e", dash: "solid", width: 2 },
@@ -172,23 +182,41 @@ export default function FoldMetricsChart({ run }) {
   const theme = useTheme();
   const { t } = useTranslation("models");
   const colors = useMemo(() => getTraceColors(theme), [theme]);
+  const plotReady = usePlotReady();
 
   const [allRepetitionsData, setAllRepetitionsData] = useState(null);
   const [selectedRepetition, setSelectedRepetition] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [chartType, setChartType] = useState("boxplot");
   const [foldScope, setFoldScope] = useState("default");
   const [split, setSplit] = useState(null);
   const [selectedMetrics, setSelectedMetrics] = useState([]);
+  const fetchKey = `${run.id}:${split}:${foldScope}`;
+  const [prevFetchKey, setPrevFetchKey] = useState(fetchKey);
+
+  if (fetchKey !== prevFetchKey) {
+    setPrevFetchKey(fetchKey);
+    setLoading(true);
+  }
 
   const selectedMetricsRef = useRef([]);
+
+  const reconcileSelectedMetrics = (foldMetrics) => {
+    const metrics = foldMetrics ? Object.keys(foldMetrics).sort() : [];
+    if (metrics.length === 0) return;
+    const valid = selectedMetricsRef.current.filter((m) => metrics.includes(m));
+    const next = valid.length > 0 ? valid : metrics;
+    selectedMetricsRef.current = next;
+    setSelectedMetrics(next);
+  };
 
   const metricSplit = split?.toLowerCase() ?? null;
   const isNestedCV = !!run.nested;
 
   const strategyName =
     useModels()?.selectedSession?.evaluation_strategy ?? null;
+  const metricLabel = useMetricLabel();
   const strategyMetadata = useStrategyMetadata(strategyName);
   const awaitingStrategy = !!strategyName && strategyMetadata === null;
 
@@ -209,7 +237,7 @@ export default function FoldMetricsChart({ run }) {
 
   // ── Fetch ──────────────────────────────────────────────────────────────────
   useEffect(() => {
-    if (!run || !split || awaitingStrategy) return;
+    if (!split || awaitingStrategy) return;
 
     setLoading(true);
     setError(null);
@@ -224,6 +252,12 @@ export default function FoldMetricsChart({ run }) {
           scope,
           signal: controller.signal,
         });
+
+        if (!data || Object.keys(data).length === 0) {
+          setAllRepetitionsData(null);
+          setSelectedRepetition(null);
+          return;
+        }
 
         let nextData;
         let nextRepetition;
@@ -248,12 +282,23 @@ export default function FoldMetricsChart({ run }) {
 
         setAllRepetitionsData(nextData);
         setSelectedRepetition(nextRepetition);
+        reconcileSelectedMetrics(
+          getRepetitionMetrics(nextData, nextRepetition),
+        );
       } catch (err) {
         if (err.name === "CanceledError" || err.name === "AbortError") return;
-        setError(err.response?.data?.detail || "Failed to load fold metrics");
+        if (
+          err.response?.status === 404 &&
+          getApiDetail(err) === NO_FOLD_METRICS_DETAIL
+        ) {
+          setAllRepetitionsData(null);
+          setSelectedRepetition(null);
+          return;
+        }
+        setError({ detail: redactPaths(getApiDetail(err)) });
         console.error("Error fetching fold metrics:", err);
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
 
@@ -267,12 +312,10 @@ export default function FoldMetricsChart({ run }) {
   // ── Derived data ───────────────────────────────────────────────────────────
 
   // Single source of truth for current fold data (covers all chart types)
-  const currentFoldMetrics = useMemo(() => {
-    if (!allRepetitionsData || !selectedRepetition) return null;
-    if (selectedRepetition === "averaged")
-      return computeAveraged(allRepetitionsData);
-    return allRepetitionsData[selectedRepetition] ?? null;
-  }, [allRepetitionsData, selectedRepetition]);
+  const currentFoldMetrics = useMemo(
+    () => getRepetitionMetrics(allRepetitionsData, selectedRepetition),
+    [allRepetitionsData, selectedRepetition],
+  );
 
   // For QQ: concatenate all reps when "averaged", otherwise same as current
   const qqFoldMetrics = useMemo(() => {
@@ -298,19 +341,6 @@ export default function FoldMetricsChart({ run }) {
         : [],
     [allRepetitionsData],
   );
-
-  // ── Selection reconciliation ───────────────────────────────────────────────
-  // Fires when availableMetrics changes (new fetch or rep change).
-  // Keeps user selection if any of the chosen metrics still exist; otherwise selects all.
-  useEffect(() => {
-    if (availableMetrics.length === 0) return;
-    const valid = selectedMetricsRef.current.filter((m) =>
-      availableMetrics.includes(m),
-    );
-    const next = valid.length > 0 ? valid : availableMetrics;
-    selectedMetricsRef.current = next;
-    setSelectedMetrics(next);
-  }, [availableMetrics]);
 
   // ── Metric handlers ────────────────────────────────────────────────────────
   const handleToggleMetric = useCallback(
@@ -355,11 +385,19 @@ export default function FoldMetricsChart({ run }) {
       .filter((name) => selectedMetrics.includes(name))
       .map((metricName, index) => {
         const color = colors[index % colors.length];
-        const data = builder(metricName, fm[metricName], color);
+        const data = builder(metricLabel(metricName), fm[metricName], color, t);
         return data && { metric: metricName, data };
       })
       .filter(Boolean);
-  }, [chartType, currentFoldMetrics, qqFoldMetrics, selectedMetrics, colors]);
+  }, [
+    chartType,
+    currentFoldMetrics,
+    qqFoldMetrics,
+    selectedMetrics,
+    colors,
+    metricLabel,
+    t,
+  ]);
 
   // ── Panel layout — shared by every panel of the current chart type ─────────
   const panelLayout = useMemo(() => {
@@ -410,16 +448,9 @@ export default function FoldMetricsChart({ run }) {
   }, [theme, chartType, t]);
 
   // ── Early returns ──────────────────────────────────────────────────────────
-  if (!run) {
-    return (
-      <Alert severity="info">
-        <AlertTitle>No Run Selected</AlertTitle>
-        Select a run to view fold-level metrics.
-      </Alert>
-    );
-  }
-
-  if (loading || awaitingStrategy || !split) {
+  const awaitingPlot =
+    !plotReady && !error && Boolean(allRepetitionsData) && panels.length > 0;
+  if (loading || awaitingStrategy || !split || awaitingPlot) {
     return (
       <Box sx={{ display: "flex", justifyContent: "center", p: 4 }}>
         <CircularProgress />
@@ -427,20 +458,19 @@ export default function FoldMetricsChart({ run }) {
     );
   }
 
+  let message = null;
   if (error) {
-    return (
+    message = (
       <Alert severity="warning">
-        <AlertTitle>No Fold Data Available</AlertTitle>
-        {error}
+        <AlertTitle>{t("models:label.noFoldData")}</AlertTitle>
+        {error.detail || t("models:error.loadingFoldMetrics")}
       </Alert>
     );
-  }
-
-  if (!allRepetitionsData || !selectedRepetition) {
-    return (
+  } else if (!allRepetitionsData) {
+    message = (
       <Alert severity="info">
-        <AlertTitle>No Fold Metrics</AlertTitle>
-        No fold-level metrics available for this run.
+        <AlertTitle>{t("models:label.noFoldMetrics")}</AlertTitle>
+        {t("models:label.noFoldMetricsForRun")}
       </Alert>
     );
   }
@@ -459,20 +489,25 @@ export default function FoldMetricsChart({ run }) {
       <Box
         sx={{
           display: "flex",
-          justifyContent: "space-between",
+          justifyContent: message ? "flex-end" : "space-between",
           alignItems: "center",
           gap: 1.5,
           px: 1.5,
           py: 1,
         }}
       >
-        <ResultsGraphsParameters
-          currentMetrics={availableMetrics}
-          selectedMetrics={selectedMetrics}
-          handleToggleMetric={handleToggleMetric}
-          handleSelectAll={handleSelectAll}
-          handleClearAll={handleClearAll}
-        />
+        {!message && (
+          <ResultsGraphsParameters
+            currentMetrics={availableMetrics}
+            selectedMetrics={selectedMetrics}
+            handleToggleMetric={handleToggleMetric}
+            handleSelectAll={handleSelectAll}
+            handleClearAll={handleClearAll}
+            labels={Object.fromEntries(
+              availableMetrics.map((name) => [name, metricLabel(name)]),
+            )}
+          />
+        )}
 
         <PillToggleButtonGroup
           value={split}
@@ -498,8 +533,8 @@ export default function FoldMetricsChart({ run }) {
       {/* Header row 2 — chart type (left) / fold scope: default vs outer (right) */}
       <Box
         sx={{
-          display: "flex",
-          justifyContent: "space-between",
+          display: message && !isNestedCV ? "none" : "flex",
+          justifyContent: message ? "flex-end" : "space-between",
           alignItems: "center",
           flexWrap: "wrap",
           gap: 1.5,
@@ -507,7 +542,13 @@ export default function FoldMetricsChart({ run }) {
           py: 1,
         }}
       >
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+        <Box
+          sx={{
+            display: message ? "none" : "flex",
+            alignItems: "center",
+            gap: 1.5,
+          }}
+        >
           <PillToggleButtonGroup
             value={chartType}
             onChange={(_, v) => {
@@ -517,7 +558,7 @@ export default function FoldMetricsChart({ run }) {
             {[
               {
                 value: "boxplot",
-                label: "Boxplot",
+                label: t("datasets:label.boxplot"),
               },
               {
                 value: "line",
@@ -531,13 +572,8 @@ export default function FoldMetricsChart({ run }) {
                 value: "histogram",
                 label: t("models:label.histogramPlot"),
               },
-            ].map(({ value, label, title }) => (
-              <ToggleButton
-                key={value}
-                value={value}
-                title={title}
-                sx={{ px: 1.5 }}
-              >
+            ].map(({ value, label }) => (
+              <ToggleButton key={value} value={value} sx={{ px: 1.5 }}>
                 {label}
               </ToggleButton>
             ))}
@@ -545,14 +581,19 @@ export default function FoldMetricsChart({ run }) {
 
           {availableReps.length > 1 && (
             <FormControl sx={{ minWidth: 140 }} size="small">
-              <InputLabel sx={{ fontSize: "0.85rem" }}>
+              <InputLabel sx={{ fontSize: "subtitle1.fontSize" }}>
                 {t("models:label.repetition")}
               </InputLabel>
               <Select
                 value={selectedRepetition ?? ""}
                 label={t("models:label.repetition")}
-                onChange={(e) => setSelectedRepetition(e.target.value)}
-                sx={{ fontSize: "0.85rem" }}
+                onChange={(e) => {
+                  setSelectedRepetition(e.target.value);
+                  reconcileSelectedMetrics(
+                    getRepetitionMetrics(allRepetitionsData, e.target.value),
+                  );
+                }}
+                sx={{ fontSize: "subtitle1.fontSize" }}
               >
                 <MenuItem value="averaged">
                   {chartType === "qq"
@@ -605,15 +646,21 @@ export default function FoldMetricsChart({ run }) {
           p: 0.5,
         }}
       >
-        {panels.length === 0 ? (
+        {message ? (
+          message
+        ) : panels.length === 0 ? (
           <Box
             height={350}
             display="flex"
+            flexDirection="column"
             alignItems="center"
             justifyContent="center"
+            gap={2}
             border="1px dashed grey"
+            sx={logoPatternSx(theme)}
           >
-            <Typography color="textSecondary">
+            <EmptyStateMark />
+            <Typography variant="body1" color="textSecondary">
               {t("models:label.noMetricsAvailableForThisView")}
             </Typography>
           </Box>
@@ -659,8 +706,8 @@ export default function FoldMetricsChart({ run }) {
                       px: 1,
                     }}
                   >
-                    <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-                      {panel.metric}
+                    <Typography variant="body1" sx={{ fontWeight: 600 }}>
+                      {metricLabel(panel.metric)}
                     </Typography>
                     <PlotActions
                       getContainer={() => containerEl}

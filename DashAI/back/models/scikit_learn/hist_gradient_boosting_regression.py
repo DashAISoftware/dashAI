@@ -7,6 +7,7 @@ from DashAI.back.core.schema_fields import (
     float_field,
     int_field,
     none_type,
+    schema_field,
     search_space,
 )
 from DashAI.back.core.utils import MultilingualString
@@ -24,7 +25,7 @@ class HistGradientBoostingRegressionSchema(BaseSchema):
     """
 
     learning_rate: search_space(
-        float_field(ge=0.0),
+        float_field(gt=0.0),
         fixed=0.1,
         low=0.01,
         high=1.0,
@@ -187,6 +188,40 @@ class HistGradientBoostingRegressionSchema(BaseSchema):
             pt="Regularização L2",
             de="L2-Regularisierung",
             zh="L2正则化",
+        ),
+    )  # type: ignore
+    random_state: schema_field(
+        none_type(int_field(ge=0)),
+        placeholder=None,
+        description=MultilingualString(
+            en=(
+                "The seed of the pseudorandom number generator. Pass an int for "
+                "reproducible output, or None to not set a specific seed."
+            ),
+            es=(
+                "La semilla del generador de números pseudoaleatorios. Pase un int "
+                "para salida reproducible, o None para no fijar una semilla."
+            ),
+            pt=(
+                "A semente do gerador de números pseudoaleatórios. Passe um int para "
+                "saída reproduzível, ou None para não definir uma semente específica."
+            ),
+            de=(
+                "Der Startwert des Pseudozufallszahlengenerators. Übergeben Sie eine "
+                "ganze Zahl für reproduzierbare Ausgaben oder None für keinen "
+                "bestimmten Startwert."
+            ),
+            zh=(
+                "伪随机数生成器的种子。传入整数可获得可复现的输出，"
+                "传入 None 则不设置特定种子。"
+            ),
+        ),
+        alias=MultilingualString(
+            en="Random state",
+            es="Estado aleatorio",
+            pt="Estado aleatório",
+            de="Zufallszustand",
+            zh="随机状态",
         ),
     )  # type: ignore
 

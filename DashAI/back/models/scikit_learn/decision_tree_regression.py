@@ -29,26 +29,26 @@ class DecisionTreeRegressionSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "The maximum depth of the tree. If None, nodes are expanded until "
-                "all leaves are pure or fewer than min_samples_split samples remain."
+                "all leaves are pure or fewer than 'Min samples split' samples remain."
             ),
             es=(
                 "La profundidad máxima del árbol. Si es None, los nodos se expanden "
-                "hasta que todas las hojas sean puras o queden menos de "
-                "min_samples_split muestras."
+                "hasta que todas las hojas sean puras o queden menos muestras que "
+                "'Mínimas muestras de división'."
             ),
             pt=(
                 "A profundidade máxima da árvore. Se None, os nós são expandidos até "
-                "que todas as folhas sejam puras ou restem menos de "
-                "min_samples_split amostras."
+                "que todas as folhas sejam puras ou restem menos amostras que "
+                "'Mínimo de amostras para divisão'."
             ),
             de=(
                 "Die maximale Tiefe des Baums. Wenn None, werden Knoten erweitert, bis "
-                "alle Blätter rein sind oder weniger als min_samples_split Proben übrig"
-                "sind."
+                "alle Blätter rein sind oder weniger Proben als "
+                "'Mindestproben Aufteilung' übrig sind."
             ),
             zh=(
                 "树的最大深度。若为 None，则节点持续展开，直到所有叶节点纯净或"
-                "剩余样本数少于 min_samples_split。"
+                "剩余样本数少于“最小分裂样本数”。"
             ),
         ),
         alias=MultilingualString(
@@ -115,25 +115,28 @@ class DecisionTreeRegressionSchema(BaseSchema):
         high=255,
         description=MultilingualString(
             en=(
-                "Grow a tree with at most max_leaf_nodes in best-first fashion. "
-                "If None, unlimited leaf nodes."
+                "Maximum number of leaf nodes in the tree. The tree grows by "
+                "expanding the best nodes first until it reaches this limit. If None, "
+                "the number of leaf nodes is unlimited."
             ),
             es=(
-                "Crecer un árbol con a lo sumo max_leaf_nodes de manera best-first. "
-                "Si es None, nodos hoja ilimitados."
+                "Número máximo de nodos hoja del árbol. El árbol crece expandiendo "
+                "primero los mejores nodos hasta llegar a este límite. Si es None, el "
+                "número de nodos hoja no tiene límite."
             ),
             pt=(
-                "Crescer uma árvore com no máximo max_leaf_nodes de forma best-first. "
-                "Se None, nós folha ilimitados."
+                "Número máximo de nós folha da árvore. A árvore cresce expandindo "
+                "primeiro os melhores nós até atingir esse limite. Se None, o número "
+                "de nós folha é ilimitado."
             ),
             de=(
-                "Einen Baum mit höchstens max_leaf_nodes Blättern nach "
-                "Best-First-Strategie wachsen. "
-                "Wenn None, unbegrenzte Blattknoten."
+                "Maximale Anzahl der Blattknoten des Baums. Der Baum wächst, indem "
+                "zuerst die besten Knoten erweitert werden, bis diese Grenze erreicht "
+                "ist. Wenn None, ist die Anzahl der Blattknoten unbegrenzt."
             ),
             zh=(
-                "以最优优先方式生长最多 max_leaf_nodes 个叶节点的树。"
-                "若为 None，则叶节点数不受限制。"
+                "树的最大叶节点数。树按最优优先的方式生长，先扩展最好的节点，"
+                "直到达到此上限。若为 None，则叶节点数不受限制。"
             ),
         ),
         alias=MultilingualString(

@@ -1,6 +1,7 @@
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
-import { Alert, Box, Button, Divider, Stack, Typography } from "@mui/material";
+import DashButton from "../../shared/DashButton";
+import { Alert, Box, Divider, Stack, Typography } from "@mui/material";
 import RAGAdvancedDialog from "../../shared/RAGAdvancedDialog";
 
 /**
@@ -143,9 +144,9 @@ export default function RAGSectionHelpDialog({
         maxWidth: 1100,
       }}
       actions={
-        <Button variant="contained" size="small" onClick={onClose}>
+        <DashButton tone="primary" onClick={onClose}>
           {t(`${HELP_BASE}.dismiss`)}
-        </Button>
+        </DashButton>
       }
     >
       <Stack spacing={3}>
@@ -157,7 +158,7 @@ export default function RAGSectionHelpDialog({
               <>
                 <Typography
                   component="h3"
-                  variant="subtitle2"
+                  variant="body1"
                   sx={{ fontWeight: 600, mb: 1 }}
                 >
                   {t(`${HELP_BASE}.howItWorks`)}
@@ -181,7 +182,7 @@ export default function RAGSectionHelpDialog({
           <Box>
             <Typography
               component="h3"
-              variant="subtitle2"
+              variant="body1"
               sx={{ fontWeight: 600, mb: 1 }}
             >
               {t(`${HELP_BASE}.recommendations`)}
@@ -198,14 +199,10 @@ export default function RAGSectionHelpDialog({
 
         {section.display_name && (
           <Box>
-            <Typography variant="overline" color="text.secondary">
+            <Typography variant="sectionLabel" color="text.secondary">
               {t(`${HELP_BASE}.component`)}
             </Typography>
-            <Typography
-              component="h3"
-              variant="subtitle1"
-              sx={{ fontWeight: 600 }}
-            >
+            <Typography component="h3" variant="body1" sx={{ fontWeight: 600 }}>
               {section.display_name}
             </Typography>
             {section.description && (
@@ -223,7 +220,7 @@ export default function RAGSectionHelpDialog({
         <Box>
           <Typography
             component="h3"
-            variant="subtitle2"
+            variant="body1"
             sx={{ fontWeight: 600, mb: 1 }}
           >
             {t(`${HELP_BASE}.parameters`)}

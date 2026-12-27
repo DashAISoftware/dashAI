@@ -1,3 +1,21 @@
+import { dialogElevation, floatingPanelSx } from "./surfaces";
+
+const MONO = '"Geist Mono", monospace';
+
+const TEXT_VARIANTS = [
+  "h1",
+  "h2",
+  "h5",
+  "h6",
+  "subtitle1",
+  "subtitle2",
+  "body1",
+  "body2",
+  "caption",
+  "code",
+  "sectionLabel",
+];
+
 const getTheme = (mode) => ({
   spacing: 4,
 
@@ -13,9 +31,23 @@ const getTheme = (mode) => ({
       max: 16, // 64px — hero / full-page sections
     },
     dimensions: {
-      appBarHeight: "53px",
-      appBarHeightLg: "74px",
-      sidebarWidth: "220px",
+      railWidth: 76,
+    },
+    radius: {
+      control: 8,
+      surface: 10,
+      sheet: 14,
+      dialog: 16,
+      pill: 999,
+    },
+    motion: {
+      fast: "120ms",
+      base: "180ms",
+      slow: "260ms",
+      easing: "cubic-bezier(0.2, 0, 0, 1)",
+    },
+    dash: {
+      slope: "-6deg",
     },
   },
 
@@ -55,12 +87,12 @@ const getTheme = (mode) => ({
       mode === "dark"
         ? {
             primary: "#fefeff",
-            secondary: "rgba(254,254,255,0.70)",
+            secondary: "rgba(254,254,255,0.76)",
             disabled: "rgba(254,254,255,0.40)",
           }
         : {
             primary: "#191817",
-            secondary: "rgba(25,24,23,0.60)",
+            secondary: "rgba(25,24,23,0.72)",
             disabled: "rgba(25,24,23,0.35)",
           },
 
@@ -84,6 +116,13 @@ const getTheme = (mode) => ({
     },
     warning: {
       main: mode === "dark" ? "#fbc02d" : "#f9a825",
+    },
+    cancelled: {
+      main: "#FFA578",
+      light: "#FFA578",
+      dark: "#79310C",
+      contrastText: "#79310C",
+      text: mode === "dark" ? "#FFA578" : "#79310C",
     },
     success: {
       main: "#43A047",
@@ -111,48 +150,48 @@ const getTheme = (mode) => ({
     // Module accent colors — dark uses lighter variants, light uses darker variants
     accent: {
       // Datasets → orange-brown
-      amber: mode === "dark" ? "#FFA578" : "#79310C",
-      amberDim:
+      brown: mode === "dark" ? "#FFA578" : "#79310C",
+      brownDim:
         mode === "dark" ? "rgba(255,165,120,0.12)" : "rgba(121,49,12,0.12)",
-      amberBorder:
+      brownBorder:
         mode === "dark" ? "rgba(255,165,120,0.22)" : "rgba(121,49,12,0.22)",
-      amberGlow:
+      brownGlow:
         mode === "dark" ? "rgba(255,165,120,0.04)" : "rgba(121,49,12,0.04)",
       // Models → blue
-      teal: mode === "dark" ? "#A7C7FF" : "#2C7AFF",
-      tealDim:
+      blue: mode === "dark" ? "#A7C7FF" : "#2C7AFF",
+      blueDim:
         mode === "dark" ? "rgba(167,199,255,0.12)" : "rgba(44,122,255,0.12)",
-      tealBorder:
+      blueBorder:
         mode === "dark" ? "rgba(167,199,255,0.22)" : "rgba(44,122,255,0.22)",
-      tealGlow:
+      blueGlow:
         mode === "dark" ? "rgba(167,199,255,0.04)" : "rgba(44,122,255,0.04)",
       // Generative → teal/mint
-      purple: mode === "dark" ? "#90F1C4" : "#005967",
-      purpleDim:
+      teal: mode === "dark" ? "#90F1C4" : "#005967",
+      tealDim:
         mode === "dark" ? "rgba(144,241,196,0.12)" : "rgba(0,89,103,0.12)",
-      purpleBorder:
+      tealBorder:
         mode === "dark" ? "rgba(144,241,196,0.22)" : "rgba(0,89,103,0.22)",
-      purpleGlow:
+      tealGlow:
         mode === "dark" ? "rgba(144,241,196,0.04)" : "rgba(0,89,103,0.04)",
       // Plugins → purple
-      coral: mode === "dark" ? "#FEE8FF" : "#A54DA9",
-      coralDim:
+      purple: mode === "dark" ? "#FEE8FF" : "#A54DA9",
+      purpleDim:
         mode === "dark" ? "rgba(254,232,255,0.12)" : "rgba(165,77,169,0.12)",
-      coralBorder:
+      purpleBorder:
         mode === "dark" ? "rgba(254,232,255,0.22)" : "rgba(165,77,169,0.22)",
-      coralGlow:
+      purpleGlow:
         mode === "dark" ? "rgba(254,232,255,0.04)" : "rgba(165,77,169,0.04)",
     },
 
     accentInverse: {
-      amber: mode === "dark" ? "#79310C" : "#FFA578",
-      amberDim: mode === "dark" ? "#79310C1F" : "#FFA5781F",
-      teal: mode === "dark" ? "#2C7AFF" : "#A7C7FF",
-      tealDim: mode === "dark" ? "#2C7AFF1F" : "#A7C7FF1F",
-      purple: mode === "dark" ? "#005967" : "#90F1C4",
-      purpleDim: mode === "dark" ? "#0059671F" : "#90F1C41F",
-      coral: mode === "dark" ? "#A54DA9" : "#FEE8FF",
-      coralDim: mode === "dark" ? "#A54DA91F" : "#FEE8FF1F",
+      brown: mode === "dark" ? "#79310C" : "#FFA578",
+      brownDim: mode === "dark" ? "#79310C1F" : "#FFA5781F",
+      blue: mode === "dark" ? "#2C7AFF" : "#A7C7FF",
+      blueDim: mode === "dark" ? "#2C7AFF1F" : "#A7C7FF1F",
+      teal: mode === "dark" ? "#005967" : "#90F1C4",
+      tealDim: mode === "dark" ? "#0059671F" : "#90F1C41F",
+      purple: mode === "dark" ? "#A54DA9" : "#FEE8FF",
+      purpleDim: mode === "dark" ? "#A54DA91F" : "#FEE8FF1F",
     },
 
     status: {
@@ -161,6 +200,7 @@ const getTheme = (mode) => ({
       finished: "#43A047",
       delivered: "#2C7AFF",
       error: mode === "dark" ? "#A70909" : "#c62828",
+      cancelled: "#FFA578",
     },
 
     dataType: {
@@ -228,53 +268,75 @@ const getTheme = (mode) => ({
 
   typography: {
     fontFamily: '"Geist", sans-serif',
+    fontFamilyMono: MONO,
 
-    h1: { fontSize: "28px", fontWeight: 700, letterSpacing: "-0.01em" },
-    h2: { fontSize: "22px", fontWeight: 600, letterSpacing: "-0.01em" },
-    h3: { fontSize: "20px", fontWeight: 600, letterSpacing: "-0.01em" },
-    h4: { fontSize: "20px", fontWeight: 600, letterSpacing: "-0.01em" },
-    h5: { fontSize: "16px", fontWeight: 600 },
+    h1: {
+      fontSize: "24px",
+      fontWeight: 700,
+      letterSpacing: "-0.01em",
+      lineHeight: 1.3,
+    },
+    h2: {
+      fontSize: "20px",
+      fontWeight: 700,
+      letterSpacing: "-0.01em",
+      lineHeight: 1.3,
+    },
+    h5: { fontSize: "16px", fontWeight: 700, lineHeight: 1.4 },
     h6: { fontSize: "16px", fontWeight: 600 },
 
-    subtitle1: { fontSize: "17px", fontWeight: 400 },
-    subtitle2: { fontSize: "16px", fontWeight: 400 },
+    subtitle1: { fontSize: "14px", fontWeight: 400, lineHeight: 1.6 },
+    subtitle2: { fontSize: "13px", fontWeight: 400, lineHeight: 1.6 },
     body1: { fontSize: "16px", fontWeight: 400, lineHeight: 1.6 },
     body2: { fontSize: "12px", fontWeight: 400, lineHeight: 1.5 },
     caption: { fontSize: "12px", fontWeight: 400 },
     code: {
-      fontFamily: '"Geist Mono", monospace',
+      fontFamily: MONO,
       fontSize: "12px",
       fontWeight: 400,
     },
 
-    navItem: { fontSize: "12px", fontWeight: 400 },
-    tabLabel: {
-      fontFamily: '"Geist Mono", monospace',
-      fontSize: "10px",
-      letterSpacing: "0.12em",
-      textTransform: "uppercase",
-    },
     sectionLabel: {
-      fontFamily: '"Geist Mono", monospace',
+      fontFamily: MONO,
       fontSize: "9px",
+      fontWeight: 500,
       letterSpacing: "0.2em",
-      textTransform: "uppercase",
-    },
-    statusBadge: {
-      fontFamily: '"Geist Mono", monospace',
-      fontSize: "8.5px",
-      letterSpacing: "0.12em",
       textTransform: "uppercase",
     },
     button: {
       fontSize: "16px",
       fontWeight: 500,
       letterSpacing: "-0.01em",
-      textTransform: "uppercase",
+      textTransform: "none",
     },
   },
 
   components: {
+    MuiTypography: {
+      defaultProps: {
+        variantMapping: { subtitle1: "p", subtitle2: "p" },
+      },
+    },
+    MuiButtonBase: {
+      styleOverrides: {
+        root: {
+          fontFamily: "inherit",
+        },
+      },
+    },
+    MuiDialog: {
+      styleOverrides: {
+        paper: ({ theme }) => ({
+          backgroundImage: "none",
+          boxShadow: dialogElevation(theme),
+        }),
+      },
+    },
+    MuiMenu: {
+      styleOverrides: {
+        paper: ({ theme }) => floatingPanelSx(theme),
+      },
+    },
     MuiIconButton: {
       styleOverrides: {
         colorPrimary: ({ theme }) => ({
@@ -293,6 +355,13 @@ const getTheme = (mode) => ({
         }),
       },
     },
+    MuiTableCell: {
+      styleOverrides: {
+        head: {
+          textAlign: "center",
+        },
+      },
+    },
     MuiAlert: {
       styleOverrides: {
         standardWarning: ({ theme }) =>
@@ -305,25 +374,57 @@ const getTheme = (mode) => ({
       },
     },
     MuiCssBaseline: {
-      styleOverrides: `
-        ::-webkit-scrollbar { width: 12px; }
-        ::-webkit-scrollbar-track {
-          -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3);
-          -webkit-border-radius: 10px;
-          border-radius: 10px;
+      styleOverrides: (theme) => `
+        :root {
+          --dash-font-mono: ${theme.typography.fontFamilyMono};
+          ${TEXT_VARIANTS.map(
+            (variant) =>
+              `--dash-text-${variant}: ${theme.typography[variant].fontSize};`,
+          ).join("\n")}
         }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-corner { background: transparent; }
+        ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
         ::-webkit-scrollbar-thumb {
-          -webkit-border-radius: 10px;
-          border-radius: 10px;
-          background: ${
-            mode === "dark" ? "rgba(254,254,255,0.20)" : "rgba(0,28,52,0.25)"
+          border-radius: 999px;
+          border: 2.5px solid transparent;
+          background-clip: padding-box;
+          background-color: ${
+            mode === "dark" ? "rgba(254,254,255,0.22)" : "rgba(0,28,52,0.22)"
           };
-          -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.2);
+          min-height: 32px;
+          min-width: 32px;
         }
-        ::-webkit-scrollbar-thumb:window-inactive {
-          background: ${
-            mode === "dark" ? "rgba(44,122,255,0.12)" : "rgba(0,28,52,0.15)"
+        ::-webkit-scrollbar-thumb:hover {
+          border-width: 1.5px;
+          background-color: ${
+            mode === "dark" ? "rgba(167,199,255,0.62)" : "rgba(44,122,255,0.62)"
           };
+        }
+        ::-webkit-scrollbar-thumb:active {
+          border-width: 1.5px;
+          background-color: ${mode === "dark" ? "#A7C7FF" : "#2C7AFF"};
+        }
+        @supports not selector(::-webkit-scrollbar) {
+          * {
+            scrollbar-width: thin;
+            scrollbar-color: ${
+              mode === "dark"
+                ? "rgba(254,254,255,0.28) transparent"
+                : "rgba(0,28,52,0.28) transparent"
+            };
+          }
+        }
+        @keyframes dashRise {
+          from { opacity: 0; transform: translateY(8px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          *, *::before, *::after {
+            animation-duration: 1ms !important;
+            transition-duration: 1ms !important;
+          }
         }
       `,
     },

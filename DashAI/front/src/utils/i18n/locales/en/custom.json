@@ -1,9 +1,7 @@
 {
-  "componentDetails": "Component Details",
-  "componentsAvailable_one": "{{count}} component available",
-  "componentsAvailable_other": "{{count}} components available",
+  "componentDetails": "Component details",
   "description": "Description",
-  "inferenceMethods": "Inference Methods",
+  "inferenceMethods": "Inference methods",
   "modelSize": "Size: {{size}}",
   "noDescriptionAvailable": "No description available.",
   "noItemsFound": "No components found",

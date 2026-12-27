@@ -15,6 +15,7 @@ from DashAI.back.models.RAG.chunking_models.base_chunking_model import (
 from DashAI.back.models.RAG.chunking_models.chunking_model_factory import (
     ChunkingFactoryResult,
 )
+from DashAI.back.models.RAG.component_references import resolve_component_class
 from DashAI.back.models.RAG.documents import Chunk, SourceDocument
 from DashAI.back.models.RAG.exceptions import RAGTransformationConfigError
 from DashAI.back.models.RAG.prompts.base_prompt import BasePrompt
@@ -27,7 +28,6 @@ from DashAI.back.models.RAG.RAG_models_factory import RAGModelsFactory
 from DashAI.back.models.RAG.RAG_pipeline import RAGPipeline, RAGPipelineConfig
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
-from DashAI.back.models.RAG.retrievers.ref_utils import resolve_component_class
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
 )

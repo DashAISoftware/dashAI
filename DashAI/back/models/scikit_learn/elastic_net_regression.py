@@ -59,22 +59,22 @@ class ElasticNetRegressionSchema(BaseSchema):
         high=1.0,
         description=MultilingualString(
             en=(
-                "The mixing parameter. l1_ratio=0 is pure Ridge; "
-                "l1_ratio=1 is pure Lasso."
+                "The mixing parameter. An L1 ratio of 0 is pure Ridge and an L1 "
+                "ratio of 1 is pure Lasso."
             ),
             es=(
-                "El parámetro de mezcla. l1_ratio=0 es Ridge puro; "
-                "l1_ratio=1 es Lasso puro."
+                "El parámetro de mezcla. Un ratio L1 de 0 es Ridge puro y un ratio "
+                "L1 de 1 es Lasso puro."
             ),
             pt=(
-                "O parâmetro de mistura. l1_ratio=0 é Ridge puro; "
-                "l1_ratio=1 é Lasso puro."
+                "O parâmetro de mistura. Uma razão L1 de 0 é Ridge puro e uma razão "
+                "L1 de 1 é Lasso puro."
             ),
             de=(
-                "Der Mischungsparameter. l1_ratio=0 ist reines Ridge; "
-                "l1_ratio=1 ist reines Lasso."
+                "Der Mischungsparameter. Ein L1-Verhältnis von 0 ist reines Ridge und "
+                "ein L1-Verhältnis von 1 ist reines Lasso."
             ),
-            zh="混合参数。l1_ratio=0 为纯 Ridge；l1_ratio=1 为纯 Lasso。",
+            zh="混合参数。L1 比率为 0 时为纯 Ridge，为 1 时为纯 Lasso。",
         ),
         alias=MultilingualString(
             en="L1 ratio",

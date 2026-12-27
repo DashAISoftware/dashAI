@@ -2,28 +2,11 @@ import { useStrategyKind } from "../../hooks/useStrategyKind";
 import { STRATEGY_KINDS } from "../../utils/splitsPayload";
 import React, { useState, useEffect, useMemo } from "react";
 import PropTypes from "prop-types";
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  Stepper,
-  Step,
-  StepLabel,
-  TextField,
-  Box,
-  IconButton,
-  Tooltip,
-  Typography,
-} from "@mui/material";
-import { Close as CloseIcon } from "@mui/icons-material";
+import { TextField, Box } from "@mui/material";
 import { useSnackbar } from "notistack";
 import FormSchemaWithSelectedModel from "../shared/FormSchemaWithSelectedModel";
 import FormSchemaContainer from "../shared/FormSchemaContainer";
 import ExogenousUseNotice from "./ExogenousUseNotice";
-import OptimizationTableSelectOptimizer from "./modelSession/OptimizationTableSelectOptimizer";
-import ModelsTableSelectMetric from "./modelSession/ModelsTableSelectMetric";
 import NestedCVSelector from "./modelSession/NestedCVSelector";
 import useSchema from "../../hooks/useSchema";
 import { generateSequentialName } from "../../utils/nameGenerator";
@@ -39,6 +22,10 @@ import { useTourContext } from "../tour/TourProvider";
 import { checkIfHaveOptimazers } from "../../utils/schema";
 import { useModels } from "./ModelsContext";
 import { getApiErrorMessage } from "../../utils/apiError";
+import FormSchemaFieldCard from "../shared/FormSchemaFieldCard";
+import ModelFormDialog from "./session/ModelFormDialog";
+import OptimizerStep from "./session/OptimizerStep";
+import { InfoHeading } from "./session/InfoSheet";
 
 const DEFAULT_INNER_CONFIG = {
   splitterType: null, // null means: derive from outer splitter on mount
@@ -115,8 +102,6 @@ function AddModelDialog({
     return session?.splits ? JSON.parse(session.splits) : null;
   }, [session?.splits]);
 
-  // Translated name (e.g. "Arbol_de_Decision_1"); the class name is only the
-  // fallback. Numbering still counts runs of this model only.
   const modelDisplayName = preselectedModelObject?.display_name;
 
   useEffect(() => {
@@ -126,6 +111,7 @@ function AddModelDialog({
         items: existingRuns,
         getName: (run) => run.name,
         filter: (run) => run.model_name === selectedModel,
+        spaced: true,
       });
       if (!hasUserTouchedName) {
         setName(generated.defaultName);
@@ -298,10 +284,6 @@ function AddModelDialog({
         nestedConfig,
       );
 
-      enqueueSnackbar(t("models:message.runCreatedSuccess", { name }), {
-        variant: "success",
-      });
-
       let shouldDelayClose = false;
       if (onRunCreated) {
         onRunCreated(newRun);
@@ -380,48 +362,67 @@ function AddModelDialog({
           innerConfig.nSplits <= maxInnerFolds)),
     );
 
+  const primaryTooltip =
+    activeStep === 0 && credentialsLocked
+      ? t("credentials:requiredTooltip", {
+          platform: requiredPlatforms,
+        })
+      : activeStep === 0 &&
+          preselectedModelObject?.metadata?.requires_download &&
+          !modelDownloaded
+        ? t("common:componentDownload.mustDownload")
+        : activeStep === 0 && missingNested.length > 0
+          ? t("common:componentDownload.mustDownloadNested", {
+              names: missingNested
+                .map((m) => m.display_name || m.name)
+                .join(", "),
+            })
+          : "";
+
+  const isLastStep = activeStep === steps.length - 1;
+
   return (
-    <Dialog
+    <ModelFormDialog
       open={open}
       onClose={handleClose}
-      maxWidth="md"
-      fullWidth
-      PaperProps={{
-        sx: { minHeight: "500px" },
-      }}
+      busy={loading}
+      title={
+        modelDisplayName || selectedModel || t("models:label.addModelToSession")
+      }
+      subtitle={t("models:label.addModelToSession")}
+      context={session?.name}
+      model={preselectedModelObject}
+      steps={steps}
+      activeStep={activeStep}
+      onBack={activeStep > 0 ? handleBack : undefined}
+      primaryLabel={isLastStep ? t("common:addModel") : t("common:next")}
+      showNextArrow={!isLastStep}
+      onPrimary={handleNext}
+      primaryTooltip={primaryTooltip}
+      primaryDataTour="add-model-button"
+      primaryDisabled={
+        (activeStep === 0 && !isStep1Valid) ||
+        (activeStep === 0 && modelParametersError) ||
+        (activeStep === 1 && !isStep2Valid) ||
+        (activeStep === 1 && optimizerParametersError) ||
+        (activeStep === 0 && credentialsLocked) ||
+        (activeStep === 0 &&
+          Boolean(preselectedModelObject?.metadata?.requires_download) &&
+          !modelDownloaded) ||
+        (activeStep === 0 && missingNested.length > 0)
+      }
     >
-      <DialogTitle sx={{ bgcolor: "background.paper" }}>
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          {t("models:label.addModelToSession")}
-          <IconButton
-            onClick={handleClose}
-            size="small"
-            sx={{ color: "text.secondary" }}
+      {activeStep === 0 && (
+        <>
+          <FormSchemaFieldCard
+            label={`${t("common:modelName")} *`}
+            description={
+              selectedModel
+                ? `${t("common:model")}: ${modelDisplayName || selectedModel}`
+                : undefined
+            }
           >
-            <CloseIcon />
-          </IconButton>
-        </Box>
-      </DialogTitle>
-
-      <DialogContent dividers sx={{ bgcolor: "background.paper" }}>
-        <Stepper activeStep={activeStep} sx={{ mb: 6 }}>
-          {steps.map((label) => (
-            <Step key={label} completed={false}>
-              <StepLabel>{label}</StepLabel>
-            </Step>
-          ))}
-        </Stepper>
-
-        {activeStep === 0 && (
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 6 }}>
             <TextField
-              label={t("common:modelName")}
               value={name}
               onChange={(e) => {
                 setName(e.target.value);
@@ -429,72 +430,47 @@ function AddModelDialog({
               }}
               fullWidth
               required
+              size="small"
               placeholder={t("common:modelName")}
-              helperText={
-                selectedModel
-                  ? `${t("common:model")}: ${modelDisplayName || selectedModel}`
-                  : ""
-              }
+              slotProps={{ htmlInput: { "aria-label": t("common:modelName") } }}
             />
+          </FormSchemaFieldCard>
 
-            {selectedModel && (
-              <Box data-tour="model-config">
-                <Typography variant="subtitle2" sx={{ mb: 4 }}>
-                  {t("common:modelParameters")}
-                </Typography>
-                <FormSchemaContainer key={selectedModel}>
-                  <FormSchemaWithSelectedModel
-                    modelToConfigure={selectedModel}
-                    initialValues={formInitialParameters}
-                    onFormSubmit={() => {}}
-                    onValuesChange={setModelParameters}
-                    onErrorChange={setModelParametersError}
-                    onCancel={() => {}}
-                    hideButtons
-                  />
-                </FormSchemaContainer>
-                <ExogenousUseNotice
-                  sessionId={session?.id}
-                  model={selectedModel}
-                  parameters={modelParameters}
+          {selectedModel && (
+            <Box data-tour="model-config" component="section" sx={{ mt: 2 }}>
+              <InfoHeading>{t("common:modelParameters")}</InfoHeading>
+              <FormSchemaContainer key={selectedModel}>
+                <FormSchemaWithSelectedModel
+                  modelToConfigure={selectedModel}
+                  initialValues={formInitialParameters}
+                  onFormSubmit={() => {}}
+                  onValuesChange={setModelParameters}
+                  onErrorChange={setModelParametersError}
+                  onCancel={() => {}}
+                  hideButtons
+                  columns={2}
                 />
-              </Box>
-            )}
-          </Box>
-        )}
-
-        {activeStep === 1 && (
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            <Typography variant="subtitle2">
-              {t("models:label.optimizerConfiguration")}
-            </Typography>
-
-            <Box>
-              <Typography variant="body2" sx={{ mb: 2 }}>
-                {t("models:label.goalMetric")} *
-              </Typography>
-              <ModelsTableSelectMetric
-                taskName={session?.task_name}
-                metricName={goalMetric}
-                handleSelectedMetric={setGoalMetric}
-                required
-                autoSelectDefault
+              </FormSchemaContainer>
+              <ExogenousUseNotice
+                sessionId={session?.id}
+                model={selectedModel}
+                parameters={modelParameters}
               />
             </Box>
+          )}
+        </>
+      )}
 
-            <Box>
-              <Typography variant="body2" sx={{ mb: 1 }}>
-                {t("models:label.optimizer")} *
-              </Typography>
-              <OptimizationTableSelectOptimizer
-                taskName={session?.task_name}
-                optimizerName={selectedOptimizer}
-                handleSelectedOptimizer={handleOptimizerSelected}
-                required
-              />
-            </Box>
-
-            {isCrossValidation && (
+      {activeStep === 1 && (
+        <OptimizerStep
+          taskName={session?.task_name}
+          goalMetric={goalMetric}
+          onGoalMetricChange={setGoalMetric}
+          optimizer={selectedOptimizer}
+          onOptimizerChange={handleOptimizerSelected}
+          optimizerRequired
+          nested={
+            isCrossValidation ? (
               <NestedCVSelector
                 useNestedCV={useNestedCV}
                 onChange={setUseNestedCV}
@@ -503,86 +479,27 @@ function AddModelDialog({
                 outerSplit={outerSplit}
                 maxInnerFolds={maxInnerFolds}
               />
-            )}
-
-            {selectedOptimizer && !optimizerSchemaLoading && (
-              <Box sx={{ mt: 4 }}>
-                <Typography variant="subtitle2" sx={{ mb: 4 }}>
-                  {t("models:label.optimizerParameters")}
-                </Typography>
-                <FormSchemaContainer key={selectedOptimizer}>
-                  <FormSchemaWithSelectedModel
-                    modelToConfigure={selectedOptimizer}
-                    initialValues={defaultOptimizerParams}
-                    onFormSubmit={() => {}}
-                    onValuesChange={setOptimizerParameters}
-                    onErrorChange={setOptimizerParametersError}
-                    onCancel={() => {}}
-                    hideButtons
-                  />
-                </FormSchemaContainer>
-              </Box>
-            )}
-          </Box>
-        )}
-      </DialogContent>
-
-      <DialogActions sx={{ p: 4, bgcolor: "background.paper" }}>
-        <Button variant="outlined" onClick={handleClose} disabled={loading}>
-          {t("common:cancel")}
-        </Button>
-        {activeStep > 0 && (
-          <Button variant="outlined" onClick={handleBack} disabled={loading}>
-            {t("common:back")}
-          </Button>
-        )}
-        <Tooltip
-          title={
-            activeStep === 0 && credentialsLocked
-              ? t("credentials:requiredTooltip", {
-                  platform: requiredPlatforms,
-                })
-              : activeStep === 0 &&
-                  preselectedModelObject?.metadata?.requires_download &&
-                  !modelDownloaded
-                ? t("common:componentDownload.mustDownload")
-                : activeStep === 0 && missingNested.length > 0
-                  ? t("common:componentDownload.mustDownloadNested", {
-                      names: missingNested
-                        .map((m) => m.display_name || m.name)
-                        .join(", "),
-                    })
-                  : ""
+            ) : null
           }
-        >
-          <span>
-            <Button
-              data-tour="add-model-button"
-              onClick={handleNext}
-              variant="contained"
-              disabled={
-                loading ||
-                (activeStep === 0 && !isStep1Valid) ||
-                (activeStep === 0 && modelParametersError) ||
-                (activeStep === 1 && !isStep2Valid) ||
-                (activeStep === 1 && optimizerParametersError) ||
-                (activeStep === 0 && credentialsLocked) ||
-                (activeStep === 0 &&
-                  Boolean(
-                    preselectedModelObject?.metadata?.requires_download,
-                  ) &&
-                  !modelDownloaded) ||
-                (activeStep === 0 && missingNested.length > 0)
-              }
-            >
-              {activeStep === steps.length - 1
-                ? t("common:addModel")
-                : t("common:next")}
-            </Button>
-          </span>
-        </Tooltip>
-      </DialogActions>
-    </Dialog>
+          paramsForm={
+            selectedOptimizer && !optimizerSchemaLoading ? (
+              <FormSchemaContainer key={selectedOptimizer}>
+                <FormSchemaWithSelectedModel
+                  modelToConfigure={selectedOptimizer}
+                  initialValues={defaultOptimizerParams}
+                  onFormSubmit={() => {}}
+                  onValuesChange={setOptimizerParameters}
+                  onErrorChange={setOptimizerParametersError}
+                  onCancel={() => {}}
+                  hideButtons
+                  columns={2}
+                />
+              </FormSchemaContainer>
+            ) : null
+          }
+        />
+      )}
+    </ModelFormDialog>
   );
 }
 

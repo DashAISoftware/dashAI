@@ -33,6 +33,13 @@ class NormalizerSchema(BaseSchema):
             ),
             zh="用于归一化每个非零样本的范数。",
         ),
+        alias=MultilingualString(
+            en="Norm",
+            es="Norma",
+            pt="Norma",
+            de="Norm",
+            zh="范数",
+        ),
     )  # type: ignore
 
 

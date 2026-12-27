@@ -19,10 +19,8 @@ from DashAI.back.models.RAG.RAG_constants import (
     RAG_LLM_MODEL_KEY,
     RAG_PARAM_PROMPT,
 )
-from DashAI.back.models.RAG.RAG_defaults import MAX_FUNCTION_CALL_TRIALS
 from DashAI.back.models.RAG.retrievers.composite.agentic_retriever_support import (
     LLM_RETRIEVER_CATEGORY,
-    pop_positive_int,
     pop_required,
 )
 from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
@@ -97,15 +95,12 @@ class LLMJudgedComposite(CompositeRetriever, ABC):
         RAGRetrieverMissingParameterError
             If ``function_call_max_trials``, ``prompt`` or ``llm_model`` is absent.
         RAGRetrieverCompositeValidationError
-            If ``function_call_max_trials`` is not a positive integer within
-            :data:`MAX_FUNCTION_CALL_TRIALS`, or if ``llm_model`` does not support
-            function calling.
+            If ``llm_model`` does not support function calling.
         """
-        self.function_call_max_trials = pop_positive_int(
+        self.function_call_max_trials = pop_required(
             self.params,
             _PARAM_FUNCTION_CALL_MAX_TRIALS,
             component_label=component_label,
-            maximum=MAX_FUNCTION_CALL_TRIALS,
         )
         self.prompt = pop_required(
             self.params,

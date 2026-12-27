@@ -190,6 +190,33 @@ class ExplorerJob(BaseJob):
                 db.commit()
                 raise
 
+            # LEGACY_EXPLORER_COLUMN_PARAMS: an exploration saved while its
+            # explorer took a column as a free text parameter moves it to its
+            # column field before it runs. Remove with
+            # exploration/legacy_column_params.py.
+            if notebook_info.data_kind != DOCUMENT:
+                try:
+                    from kink import di
+
+                    from DashAI.back.exploration.legacy_column_params import (
+                        upgrade_legacy_column_params,
+                    )
+
+                    registry = di["component_registry"]
+                    if explorer_info.exploration_type in registry and (
+                        upgrade_legacy_column_params(
+                            explorer_info,
+                            ctx.require("dataset").column_names,
+                            registry[explorer_info.exploration_type]["class"].SCHEMA,
+                        )
+                    ):
+                        db.commit()
+                except Exception as e:
+                    log.exception(e)
+                    explorer_info.set_status_as_error()
+                    db.commit()
+                    raise
+
             # How the exploration configuration is stored on the row — the
             # component name and its parameters live in separate columns —
             # rather than part of the exploration itself.

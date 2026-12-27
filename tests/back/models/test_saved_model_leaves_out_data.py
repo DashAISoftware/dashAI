@@ -87,10 +87,9 @@ def test_saving_leaves_the_live_model_pointed_at_its_data(model_class, tmp_path)
 @pytest.mark.parametrize("model_class", MODELS)
 def test_the_restored_model_still_predicts_the_same(model_class, tmp_path):
     model = _fitted(model_class)
-    x = _data()
-    expected = list(np.asarray(model.get_cluster_labels(x)))
+    expected = list(np.asarray(model.get_cluster_labels()))
 
     model.save(str(tmp_path / "model.joblib"))
     restored = model_class.load(str(tmp_path / "model.joblib"))
 
-    assert list(np.asarray(restored.get_cluster_labels(x))) == expected
+    assert list(np.asarray(restored.get_cluster_labels())) == expected

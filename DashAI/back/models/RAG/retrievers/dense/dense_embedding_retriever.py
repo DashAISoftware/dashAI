@@ -16,6 +16,11 @@ from DashAI.back.core.schema_fields import (
 )
 from DashAI.back.core.schema_fields.component_field import is_component_ref
 from DashAI.back.core.utils import MultilingualString
+from DashAI.back.models.RAG.component_references import (
+    COMPONENT_KEY,
+    PARAMS_KEY,
+    resolve_component_class,
+)
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import (
     RAGEmbeddingLoadError,
@@ -23,14 +28,9 @@ from DashAI.back.models.RAG.exceptions import (
     RAGRetrieverMissingParameterError,
 )
 from DashAI.back.models.RAG.retrievers.base_retriever import Closeable
-from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
+from DashAI.back.models.RAG.retrievers.capabilities import ChunkVectorScorer
 from DashAI.back.models.RAG.retrievers.persistence import DensePersistence
 from DashAI.back.models.RAG.retrievers.persistence_signature import reference_signature
-from DashAI.back.models.RAG.retrievers.ref_utils import (
-    COMPONENT_KEY,
-    PARAMS_KEY,
-    resolve_component_class,
-)
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     TOP_K_FIELD,
     RetrievalExpansionSchema,
@@ -126,6 +126,13 @@ class DenseEmbeddingRetrieverSchema(RetrievalExpansionSchema):
             de="Embedding-Modell zum Kodieren von Chunks.",
             zh="用于对块进行编码的嵌入模型。",
         ),
+        alias=MultilingualString(
+            en="Embedding model",
+            es="Modelo de embedding",
+            pt="Modelo de embedding",
+            de="Einbettungsmodell",
+            zh="嵌入模型",
+        ),
     )  # type: ignore
 
     vector_database: schema_field(
@@ -150,6 +157,13 @@ class DenseEmbeddingRetrieverSchema(RetrievalExpansionSchema):
             "mit der Distanzmetrik, nach der sie sortiert.",
             zh="存储并搜索文本块向量的向量数据库，以及其排序所用的距离度量。",
         ),
+        alias=MultilingualString(
+            en="Vector database",
+            es="Base de datos vectorial",
+            pt="Banco de dados vetorial",
+            de="Vektordatenbank",
+            zh="向量数据库",
+        ),
     )  # type: ignore
 
     top_k: schema_field(
@@ -162,10 +176,17 @@ class DenseEmbeddingRetrieverSchema(RetrievalExpansionSchema):
             de="Anzahl der auszuwählenden Chunks.",
             zh="要选择的块数量。",
         ),
+        alias=MultilingualString(
+            en="Selected chunks (top-k)",
+            es="Segmentos seleccionados (top-k)",
+            pt="Trechos selecionados (top-k)",
+            de="Ausgewählte Fragmente (Top-k)",
+            zh="已选片段（top-k）",
+        ),
     )  # type: ignore
 
 
-class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
+class DenseEmbeddingRetriever(UnitRetriever, ChunkVectorScorer):
     """Dense retriever that accepts any text embedding converter.
 
     The embedding component is specified in the schema and instantiated by

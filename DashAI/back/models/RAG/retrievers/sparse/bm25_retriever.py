@@ -14,7 +14,7 @@ from DashAI.back.core.schema_fields import (
     schema_field,
 )
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
+from DashAI.back.models.RAG.retrievers.capabilities import ChunkVectorScorer
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     TOP_K_FIELD,
     RetrievalExpansionSchema,
@@ -58,6 +58,13 @@ class BM25RetrieverSchema(RetrievalExpansionSchema):
             de="Wortzähler, dessen Zählungen BM25 gewichtet.",
             zh="由 BM25 加权其计数的词频统计器。",
         ),
+        alias=MultilingualString(
+            en="Vectorizer",
+            es="Vectorizador",
+            pt="Vetorizador",
+            de="Vektorisierer",
+            zh="向量化器",
+        ),
     )  # type: ignore
 
     k1: schema_field(
@@ -69,6 +76,13 @@ class BM25RetrieverSchema(RetrievalExpansionSchema):
             pt="Parâmetro k1 do BM25: saturação de frequência de termo.",
             de="BM25-k1-Parameter: Sättigung der Termhäufigkeit.",
             zh="BM25 k1 参数：词频饱和度。",
+        ),
+        alias=MultilingualString(
+            en="Term saturation (k1)",
+            es="Saturación de términos (k1)",
+            pt="Saturação de termos (k1)",
+            de="Termsättigung (k1)",
+            zh="词频饱和度（k1）",
         ),
     )  # type: ignore
 
@@ -82,6 +96,13 @@ class BM25RetrieverSchema(RetrievalExpansionSchema):
             de="BM25-b-Parameter: Längennormalisierung.",
             zh="BM25 b 参数：长度归一化。",
         ),
+        alias=MultilingualString(
+            en="Length normalization (b)",
+            es="Normalización por longitud (b)",
+            pt="Normalização por comprimento (b)",
+            de="Längennormalisierung (b)",
+            zh="长度归一化（b）",
+        ),
     )  # type: ignore
 
     delta: schema_field(
@@ -93,6 +114,13 @@ class BM25RetrieverSchema(RetrievalExpansionSchema):
             pt="Parâmetro delta do BM25 para suavização de IDF.",
             de="BM25-delta-Parameter zur IDF-Glättung.",
             zh="用于 IDF 平滑的 BM25 delta 参数。",
+        ),
+        alias=MultilingualString(
+            en="IDF smoothing (delta)",
+            es="Suavizado de IDF (delta)",
+            pt="Suavização do IDF (delta)",
+            de="Glättung der IDF (Delta)",
+            zh="IDF 平滑（delta）",
         ),
     )  # type: ignore
 
@@ -106,6 +134,13 @@ class BM25RetrieverSchema(RetrievalExpansionSchema):
             de="Distanzmetrik zum Vergleichen BM25-gewichteter Vektoren.",
             zh="用于比较 BM25 加权向量的距离度量。",
         ),
+        alias=MultilingualString(
+            en="Similarity function",
+            es="Función de similitud",
+            pt="Função de similaridade",
+            de="Ähnlichkeitsfunktion",
+            zh="相似度函数",
+        ),
     )  # type: ignore
 
     top_k: schema_field(
@@ -118,10 +153,17 @@ class BM25RetrieverSchema(RetrievalExpansionSchema):
             de="Anzahl der auszuwählenden Chunks.",
             zh="要选择的块数量。",
         ),
+        alias=MultilingualString(
+            en="Selected chunks (top-k)",
+            es="Segmentos seleccionados (top-k)",
+            pt="Trechos selecionados (top-k)",
+            de="Ausgewählte Fragmente (Top-k)",
+            zh="已选片段（top-k）",
+        ),
     )  # type: ignore
 
 
-class BM25Retriever(SparseRetriever, ChunkScorer):
+class BM25Retriever(SparseRetriever, ChunkVectorScorer):
     """Sparse retriever using BM25 (Okapi) ranking for document retrieval.
 
     Computes BM25-weighted term-frequency vectors and retrieves via
@@ -375,3 +417,36 @@ class BM25Retriever(SparseRetriever, ChunkScorer):
         scored = list(zip(valid_ids, distances.tolist(), strict=True))
         scored.sort(key=lambda x: x[1])
         return scored
+
+    def get_chunk_vectors(self, chunk_ids: List[int]) -> np.ndarray:
+        """Return the BM25 vectors for the given chunk IDs.
+
+        Lets this retriever be the child of an :class:`MMRRerankerRetriever`,
+        which compares candidates through these vectors.
+
+        Args:
+            chunk_ids: List of chunk IDs whose vectors are needed.
+
+        Returns:
+            A 2D numpy array of BM25 vectors, one row per chunk found.
+
+        Raises:
+            RAGRetrieverError: If the infrastructure has not been injected.
+            ValueError: If none of the provided chunk IDs are found in
+                the matrix.
+        """
+        self._check_infra()
+        chunk_id_to_row = {
+            chunk_id: row for row, chunk_id in self.matrix_row_to_chunk_id.items()
+        }
+        rows = []
+        for cid in chunk_ids:
+            row = chunk_id_to_row.get(cid)
+            if row is not None:
+                rows.append(row)
+        if not rows:
+            raise ValueError(
+                f"None of the provided chunk_ids {chunk_ids} were found "
+                "in the BM25 matrix."
+            )
+        return self._bm25_matrix[rows].toarray()

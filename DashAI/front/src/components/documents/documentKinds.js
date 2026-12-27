@@ -26,13 +26,13 @@ export function kindColor(theme, kind) {
   const accents = theme.palette.accent;
   switch (KIND_FAMILIES[kind]) {
     case "heading":
-      return accents.amber;
+      return accents.brown;
     case "table":
-      return accents.teal;
+      return accents.blue;
     case "code":
-      return accents.purple;
+      return accents.teal;
     case "image":
-      return accents.coral;
+      return accents.purple;
     default:
       return HIDDEN_KINDS.has(kind)
         ? theme.palette.ui.borderMed

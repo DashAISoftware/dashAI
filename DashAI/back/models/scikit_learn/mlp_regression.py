@@ -663,7 +663,10 @@ class MLPRegression(CategoricalEncoderMixin, RegressionModel):
 
         # weights_only=False is required because the checkpoint stores the
         # fitted categorical encoders (e.g. a scikit-learn OneHotEncoder), which
-        # are not part of torch's safe-globals allowlist.
+        # are not part of torch's safe-globals allowlist. Like every
+        # scikit-learn model saved with joblib, loading it unpickles code, so
+        # only checkpoints from a trusted source should be loaded; importing a
+        # package that carries one asks the user to confirm that trust.
         data = torch.load(filename, weights_only=False)
         instance = MLPRegression(**data["params"])
 

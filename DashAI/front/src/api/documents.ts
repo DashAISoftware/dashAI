@@ -235,6 +235,28 @@ export const getDocumentSourceViewAbsoluteUrl = (
 export const getDocumentSourceDownloadUrl = (id: number): string =>
   `${documentsUrlBase}/${id}/source`;
 
+const toAbsolute = (path: string): string => {
+  const base = (api.defaults.baseURL ?? "").replace(/\/$/, "");
+  if (!base) return path;
+  const suffix = base.endsWith("/api") ? path.replace(/^\/api/, "") : path;
+  return `${base}${suffix}`;
+};
+
+export const getDocumentSourceDownloadAbsoluteUrl = (id: number): string =>
+  toAbsolute(getDocumentSourceDownloadUrl(id));
+
+export const hasDocumentSource = async (id: number): Promise<boolean> => {
+  try {
+    await api.get(`${documentsEndpoint}/${id}/source/view`, {
+      headers: { Range: "bytes=0-0" },
+      responseType: "blob",
+    });
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 export const enqueueDocumentJob = async (
   documentId: number,
   name: string,

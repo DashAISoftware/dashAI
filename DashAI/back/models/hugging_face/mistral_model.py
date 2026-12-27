@@ -118,31 +118,31 @@ class MistralNemoInstruct2407(GGUFTextGenerationModel):
             "Mistral Nemo Instruct 2407 is a 12B-parameter instruction-tuned language "
             "model built by Mistral AI and NVIDIA, loaded as a Q4_K_M GGUF. It offers "
             "high generation quality and a large context window, and is the heaviest "
-            "text-generation model in DashAI; a GPU is recommended. Model available at "
+            "text-generation model in dashAI; a GPU is recommended. Model available at "
             "https://huggingface.co/bartowski/Mistral-Nemo-Instruct-2407-GGUF."
         ),
         es=(
             "Mistral Nemo Instruct 2407 es un modelo de lenguaje de 12B parametros "
             "ajustado para instrucciones, creado por Mistral AI y NVIDIA, cargado como "
             "GGUF Q4_K_M. Ofrece alta calidad de generacion y una gran ventana de "
-            "contexto; es el modelo mas pesado de DashAI y se recomienda una GPU."
+            "contexto; es el modelo mas pesado de dashAI y se recomienda una GPU."
         ),
         pt=(
             "Mistral Nemo Instruct 2407 e um modelo de linguagem de 12B parametros "
             "ajustado para instrucoes, criado pela Mistral AI e NVIDIA, carregado como "
             "GGUF Q4_K_M. Oferece alta qualidade de geracao e uma grande janela de "
-            "contexto; e o modelo mais pesado do DashAI e uma GPU e recomendada."
+            "contexto; e o modelo mais pesado do dashAI e uma GPU e recomendada."
         ),
         de=(
             "Mistral Nemo Instruct 2407 ist ein 12B-Parameter-Instruktionsmodell von "
             "Mistral AI und NVIDIA, als Q4_K_M-GGUF geladen. Es bietet hohe "
             "Generierungsqualitaet und ein grosses Kontextfenster und ist das "
-            "schwerste Textgenerierungsmodell in DashAI; eine GPU wird empfohlen."
+            "schwerste Textgenerierungsmodell in dashAI; eine GPU wird empfohlen."
         ),
         zh=(
             "Mistral Nemo Instruct 2407 是 Mistral AI 与 NVIDIA 共同打造的 "
             "120 亿参数指令微调语言模型，以 Q4_K_M GGUF 格式加载。"
-            "它具有高生成质量和大上下文窗口，是 DashAI 中最重的文本生成模型，"
+            "它具有高生成质量和大上下文窗口，是 dashAI 中最重的文本生成模型，"
             "建议使用 GPU。"
         ),
     )

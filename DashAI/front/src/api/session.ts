@@ -19,7 +19,7 @@ export const getSessions = async (filters?: {
   const params: Record<string, string> = {};
   if (filters?.taskName) params.task_name = filters.taskName;
   if (filters?.workflowName) params.workflow_name = filters.workflowName;
-  const response = await api.get<ISession[]>("/v1/generative-session", {
+  const response = await api.get<ISession[]>("/v1/generative-session/", {
     params,
   });
   return response.data;

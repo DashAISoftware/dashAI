@@ -12,7 +12,7 @@ from DashAI.back.core.schema_fields import (
     schema_field,
 )
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
+from DashAI.back.models.RAG.retrievers.capabilities import ChunkVectorScorer
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     TOP_K_FIELD,
     RetrievalExpansionSchema,
@@ -50,6 +50,13 @@ class TFIDFRetrieverSchema(RetrievalExpansionSchema):
             de="TF-IDF-Vektorisierer, der auf die Chunks angepasst wird.",
             zh="在文本块上拟合的 TF-IDF 向量化器。",
         ),
+        alias=MultilingualString(
+            en="Vectorizer",
+            es="Vectorizador",
+            pt="Vetorizador",
+            de="Vektorisierer",
+            zh="向量化器",
+        ),
     )  # type: ignore
 
     similarity_function: schema_field(
@@ -61,6 +68,13 @@ class TFIDFRetrieverSchema(RetrievalExpansionSchema):
             pt="Métrica de distância para comparar vetores TF-IDF.",
             de="Distanzmetrik zum Vergleichen von TF-IDF-Vektoren.",
             zh="用于比较 TF-IDF 向量的距离度量。",
+        ),
+        alias=MultilingualString(
+            en="Similarity function",
+            es="Función de similitud",
+            pt="Função de similaridade",
+            de="Ähnlichkeitsfunktion",
+            zh="相似度函数",
         ),
     )  # type: ignore
 
@@ -74,10 +88,17 @@ class TFIDFRetrieverSchema(RetrievalExpansionSchema):
             de="Anzahl der auszuwählenden Chunks.",
             zh="要选择的块数量。",
         ),
+        alias=MultilingualString(
+            en="Selected chunks (top-k)",
+            es="Segmentos seleccionados (top-k)",
+            pt="Trechos selecionados (top-k)",
+            de="Ausgewählte Fragmente (Top-k)",
+            zh="已选片段（top-k）",
+        ),
     )  # type: ignore
 
 
-class TFIDFRetriever(SparseRetriever, ChunkScorer):
+class TFIDFRetriever(SparseRetriever, ChunkVectorScorer):
     """Sparse retriever using TF-IDF vectorization for document retrieval.
 
     Fits a :class:`sklearn.feature_extraction.text.TfidfVectorizer` on
@@ -300,3 +321,36 @@ class TFIDFRetriever(SparseRetriever, ChunkScorer):
         scored = list(zip(valid_ids, distances.tolist(), strict=True))
         scored.sort(key=lambda x: x[1])
         return scored
+
+    def get_chunk_vectors(self, chunk_ids: List[int]) -> np.ndarray:
+        """Return the TF-IDF vectors for the given chunk IDs.
+
+        Lets this retriever be the child of an :class:`MMRRerankerRetriever`,
+        which compares candidates through these vectors.
+
+        Args:
+            chunk_ids: List of chunk IDs whose vectors are needed.
+
+        Returns:
+            A 2D numpy array of TF-IDF vectors, one row per chunk found.
+
+        Raises:
+            RAGRetrieverError: If the infrastructure has not been injected.
+            ValueError: If none of the provided chunk IDs are found in
+                the matrix.
+        """
+        self._check_infra()
+        chunk_id_to_row = {
+            chunk_id: row for row, chunk_id in self.matrix_row_to_chunk_id.items()
+        }
+        rows = []
+        for cid in chunk_ids:
+            row = chunk_id_to_row.get(cid)
+            if row is not None:
+                rows.append(row)
+        if not rows:
+            raise ValueError(
+                f"None of the provided chunk_ids {chunk_ids} were found "
+                "in the TF-IDF matrix."
+            )
+        return self._tf_idf_matrix[rows].toarray()

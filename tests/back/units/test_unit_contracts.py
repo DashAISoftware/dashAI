@@ -363,6 +363,9 @@ NEEDS_A_WIDGET = {
     ("prepare_and_fold_unit.py", "preprocessing_artifacts_path"): (
         "fitted preprocessing selector"
     ),
+    ("prepare_without_target_unit.py", "preprocessing_artifacts_path"): (
+        "fitted preprocessing selector"
+    ),
 }
 
 

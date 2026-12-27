@@ -1215,7 +1215,7 @@ def test_changing_the_distance_metric_does_not_delete_a_unit_retriever(
 # ── Embedding batch size ─────────────────────────────────────────────────────
 
 _EMBEDDING_PARAMS: Dict[str, Any] = {
-    "device": "cpu",
+    "device": "CPU",
     "batch_size": 32,
     "normalize": True,
     "overflow_strategy": "truncate",

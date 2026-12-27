@@ -10,16 +10,22 @@ class hierarchy and never by a list of names.
 
 Schema fields that need a scorer declare it as their parent and are checked
 against the same MRO when the configuration is validated.
+
+:class:`ChunkVectorScorer` narrows a scorer to one that also returns a vector
+per chunk, which the MMR reranker needs to compare candidates with each other.
 """
 
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import List, Tuple
+from typing import TYPE_CHECKING, List, Tuple
 
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import RAGRetrieverRerankError
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
+
+if TYPE_CHECKING:
+    import numpy as np
 
 
 class ChunkScorer(BaseRetriever, ABC):
@@ -103,6 +109,32 @@ class ChunkScorer(BaseRetriever, ABC):
         scored.sort(key=_distance_then_order)
         ranked = [entry[2] for entry in scored]
         return ranked[: self.retrieval_top_k]
+
+
+class ChunkVectorScorer(ChunkScorer, ABC):
+    """Scorer that also returns a vector for each chunk it holds.
+
+    The MMR reranker measures how alike two candidates are through these
+    vectors, so its child must be one. Dense and keyword retrievers return the
+    vectors of their own index. A cross-encoder returns its child's vectors and
+    raises when its child has none, so MMR keeps the child's order instead.
+    """
+
+    @abstractmethod
+    def get_chunk_vectors(self, chunk_ids: List[int]) -> np.ndarray:
+        """Return the vectors of the given chunks, one row per chunk.
+
+        Args:
+            chunk_ids: Chunk IDs whose vectors are needed.
+
+        Returns:
+            A 2D array with one row per chunk the retriever holds.
+
+        Raises:
+            ValueError: If none of the chunk IDs are held by the retriever.
+            RAGRetrieverError: If the vectors cannot be read.
+        """
+        raise NotImplementedError
 
 
 def _distance_then_order(entry: Tuple[float, int, Chunk]) -> Tuple[float, int]:

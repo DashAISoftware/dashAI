@@ -44,6 +44,13 @@ class SMOTEENNSchema(BaseSchema):
             ),
             zh="应用SMOTE并清理数据集的采样策略。",
         ),
+        alias=MultilingualString(
+            en="Sampling strategy",
+            es="Estrategia de muestreo",
+            pt="Estratégia de amostragem",
+            de="Abtaststrategie",
+            zh="采样策略",
+        ),
     )  # type: ignore
     random_state: schema_field(
         none_type(int_field()),
@@ -55,6 +62,13 @@ class SMOTEENNSchema(BaseSchema):
             de="Startwert für die Reproduzierbarkeit.",
             zh="用于可重复性的随机种子。",
         ),
+        alias=MultilingualString(
+            en="Random state",
+            es="Estado aleatorio",
+            pt="Estado aleatório",
+            de="Zufallszustand",
+            zh="随机状态",
+        ),
     )  # type: ignore
     k_neighbors: schema_field(
         int_field(ge=1),
@@ -65,6 +79,13 @@ class SMOTEENNSchema(BaseSchema):
             pt="Número de vizinhos utilizados pelo SMOTE.",
             de="Anzahl der von SMOTE verwendeten Nachbarn.",
             zh="SMOTE使用的邻居数量。",
+        ),
+        alias=MultilingualString(
+            en="Number of neighbors",
+            es="Número de vecinos",
+            pt="Número de vizinhos",
+            de="Anzahl der Nachbarn",
+            zh="邻居数量",
         ),
     )  # type: ignore
 

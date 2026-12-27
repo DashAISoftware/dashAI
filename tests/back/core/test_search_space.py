@@ -429,6 +429,14 @@ def test_fill_objects_resolves_the_envelope_to_the_value():
     }
 
 
+def test_a_search_over_one_value_is_accepted():
+    """The run form allows equal bounds and Optuna searches them."""
+    space = SearchSpace[float].model_validate(
+        {"optimize": True, "lower_bound": 0.5, "upper_bound": 0.5, "fixed_value": 0.5}
+    )
+    assert (space.lower_bound, space.upper_bound) == (0.5, 0.5)
+
+
 def test_resolve_is_the_fixed_value():
     space = SearchSpace[float].model_validate(
         {"optimize": True, "lower_bound": 0.1, "upper_bound": 0.9, "fixed_value": 0.5}

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import { Alert, Button, MenuItem, Stack, TextField } from "@mui/material";
+import { Alert, MenuItem, Stack, TextField } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import DashButton from "../../shared/DashButton";
 import HighlightedTextarea from "./HighlightedTextarea";
 import PlaceholdersList from "./PlaceholdersList";
 import RAGAdvancedDialog from "../../shared/RAGAdvancedDialog";
@@ -137,17 +138,10 @@ export default function PromptTemplateDialog({
       dialogProps={{ BackdropProps: { sx: { zIndex: 1399 } } }}
       actions={
         <>
-          <Button onClick={onClose} variant="outlined">
-            {t("common:cancel")}
-          </Button>
-          <Button
-            onClick={handleSave}
-            variant="contained"
-            color="primary"
-            disabled={!canSave}
-          >
+          <DashButton onClick={onClose}>{t("common:cancel")}</DashButton>
+          <DashButton tone="primary" onClick={handleSave} disabled={!canSave}>
             {t("common:save")}
-          </Button>
+          </DashButton>
         </>
       }
     >
@@ -184,15 +178,13 @@ export default function PromptTemplateDialog({
             </TextField>
           )}
 
-          <Button
-            variant="outlined"
-            size="small"
+          <DashButton
             onClick={handleLoadBuiltin}
             disabled={availableLanguages.length === 0}
             sx={{ mt: 0.5 }}
           >
             {t("generative:rag.prompt.field.loadBuiltin")}
-          </Button>
+          </DashButton>
         </Stack>
 
         <HighlightedTextarea

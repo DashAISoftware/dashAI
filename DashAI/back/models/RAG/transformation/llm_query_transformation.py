@@ -151,6 +151,13 @@ def transformation_prompt_field(
             de="Der Prompt, der das Transformationsmodell anweist.",
             zh="用于指示转换模型的提示词。",
         ),
+        alias=MultilingualString(
+            en="Prompt",
+            es="Prompt",
+            pt="Prompt",
+            de="Prompt",
+            zh="提示词",
+        ),
     )
 
 
@@ -177,6 +184,13 @@ class LLMQueryTransformationSchema(BaseSchema):
             pt="O modelo de linguagem que transforma a mensagem do usuário.",
             de="Das Sprachmodell, das die Benutzernachricht umwandelt.",
             zh="用于转换用户消息的语言模型。",
+        ),
+        alias=MultilingualString(
+            en="Language model",
+            es="Modelo de lenguaje",
+            pt="Modelo de linguagem",
+            de="Sprachmodell",
+            zh="语言模型",
         ),
     )
     history_window: schema_field(
@@ -357,8 +371,7 @@ class LLMQueryTransformation(BaseQueryTransformation):
         Raises
         ------
         RAGTransformationConfigError
-            If ``prompt`` or ``llm_model`` is missing, or
-            ``function_call_max_trials`` is not a positive integer.
+            If ``prompt`` or ``llm_model`` is missing.
         """
         self.prompt = self._pop_required(kwargs, "prompt", "a prompt instance")
         self.llm_model = self._pop_required(
@@ -369,15 +382,6 @@ class LLMQueryTransformation(BaseQueryTransformation):
             "function_call_max_trials", DEFAULT_FUNCTION_CALL_MAX_TRIALS
         )
         self.reranker = kwargs.pop(RERANKER_KEY, None)
-        if (
-            isinstance(self.function_call_max_trials, bool)
-            or not isinstance(self.function_call_max_trials, int)
-            or not 1 <= self.function_call_max_trials <= MAX_FUNCTION_CALL_TRIALS
-        ):
-            raise RAGTransformationConfigError(
-                "'function_call_max_trials' must be an integer between 1 and "
-                f"{MAX_FUNCTION_CALL_TRIALS}, got {self.function_call_max_trials!r}."
-            )
 
     @staticmethod
     def _pop_required(kwargs: Dict[str, Any], key: str, description: str) -> Any:

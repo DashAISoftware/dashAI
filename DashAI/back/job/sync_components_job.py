@@ -14,7 +14,7 @@ log = logging.getLogger(__name__)
 
 
 class SyncComponentsJob(BaseJob):
-    DESCRIPTION = "Sync consumer ComponentRegistry with installed DashAI plugins"
+    DESCRIPTION = "Sync consumer ComponentRegistry with installed dashAI plugins"
     ISOLATED = False  # mutates in-process ComponentRegistry singleton
     RESETS_WORKER = True  # worker's DI container must be rebuilt after this runs
 

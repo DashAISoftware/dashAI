@@ -6,7 +6,7 @@ import UploadDataSteps from "../dataCreation/UploadDataSteps";
 import UploadNotebookSteps from "../notebookCreation/UploadNotebookSteps";
 import DatasetVisualization from "../../DatasetVisualization";
 import DocumentView from "../../documents/DocumentView";
-import SelectOptionMenu from "../../threeSectionLayout/SelectOptionMenu";
+import DataModuleRoot from "./DataModuleRoot";
 import DataBreadcrumbs from "../DataBreadcrumbs";
 import { useDatasetsAndNotebooks } from "../../custom/contexts/DatasetsAndNotebooksContext";
 import { useTourContext } from "../../tour/TourProvider";
@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import {
   CloudUpload as UploadDataIcon,
   AutoStories as NotebookIcon,
+  Hub as HubIcon,
 } from "@mui/icons-material";
 
 export default function DatasetsCenterContent() {
@@ -101,6 +102,7 @@ export default function DatasetsCenterContent() {
       <NotebookVisualization
         key={selectedNotebookId}
         notebook={selectedNotebook}
+        notebookId={selectedNotebookId}
         existingDatasets={datasets}
       />
     );
@@ -122,6 +124,7 @@ export default function DatasetsCenterContent() {
       <DocumentView
         key={selectedDocumentId}
         dataDocument={selectedDocument}
+        documentId={selectedDocumentId}
         onNewNotebook={handleNewNotebookFromDocument}
       />
     );
@@ -136,8 +139,8 @@ export default function DatasetsCenterContent() {
           width: "100%",
           height: "100%",
           overflow: "auto",
-          px: 4,
-          pt: 4,
+          px: 5,
+          pt: 3,
         }}
       >
         <DataBreadcrumbs />
@@ -160,8 +163,8 @@ export default function DatasetsCenterContent() {
           width: "100%",
           height: "100%",
           overflow: "auto",
-          px: 4,
-          pt: 4,
+          px: 5,
+          pt: 3,
         }}
       >
         <DataBreadcrumbs />
@@ -181,27 +184,32 @@ export default function DatasetsCenterContent() {
   }
   if (step === 0) {
     return (
-      <SelectOptionMenu
+      <DataModuleRoot
         title={t("datasets:label.datasetModule")}
         subtitle={t("datasets:label.datasetModuleSubtitle")}
         options={[
           {
             name: "data",
-            display_name: t("datasets:label.uploadData"),
+            displayName: t("datasets:label.uploadData"),
             description: t("datasets:label.uploadDataDescription"),
             Icon: UploadDataIcon,
-            "data-tour": "dataset-option",
+            dataTour: "dataset-option",
           },
           {
             name: "notebook",
-            display_name: t("datasets:label.createNewNotebook"),
+            displayName: t("datasets:label.createNewNotebook"),
             description: t("datasets:label.createNewNotebookDescription"),
             Icon: NotebookIcon,
-            "data-tour": "notebook-option",
+            dataTour: "notebook-option",
+          },
+          {
+            name: "hub",
+            displayName: t("datasets:label.importFromHub"),
+            description: t("datasets:label.importFromHubDescription"),
+            Icon: HubIcon,
           },
         ]}
-        searchBar={false}
-        goToNextStep={goToNextStep}
+        onSelect={goToNextStep}
       />
     );
   }

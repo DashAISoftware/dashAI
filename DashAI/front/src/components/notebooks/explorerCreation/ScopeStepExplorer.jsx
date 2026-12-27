@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { Box, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import FormSchemaButtonGroup from "../../shared/FormSchemaButtonGroup";
@@ -6,6 +6,7 @@ import ColumnSelector from "../ColumnSelector";
 import DocumentItemScope from "../documentNotebook/DocumentItemScope";
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
 import { isDocumentNotebook } from "../notebookColumns";
+import { notebookTable } from "../../../utils/tableSource";
 import { useTranslation } from "react-i18next";
 
 export default function ScopeStepExplorer({
@@ -24,31 +25,12 @@ export default function ScopeStepExplorer({
   const inputCardinality = tool?.metadata?.input_cardinality || {};
   const nonAllowedDtypes = tool?.metadata?.non_allowed_dtypes || [];
   const { t } = useTranslation(["datasets", "common"]);
-  const { columnTypes, itemSelection, explorersAndConverters } =
-    useExplorersAndConverters();
+  const { columnTypes, itemSelection } = useExplorersAndConverters();
   const isDocument = isDocumentNotebook(notebook);
   const allowedTypes =
     (isDocument && tool?.metadata?.document_allowed_types) ||
     tool?.metadata?.allowed_types ||
     [];
-
-  const allowedColumnNames = useMemo(() => {
-    if (!tool?.metadata?.restricts_to_converter_columns) return null;
-    const requiresClass = tool?.metadata?.requires_converter_class;
-    if (!requiresClass) return null;
-    const latest = [...explorersAndConverters]
-      .filter(
-        (item) =>
-          item.type === "converter" &&
-          item.status === 3 &&
-          item.converter === requiresClass,
-      )
-      .sort((a, b) => (b.id || 0) - (a.id || 0))[0];
-    if (!latest) return null;
-    return new Set(
-      (latest?.parameters?.scope?.columns || []).map((c) => c.columnName),
-    );
-  }, [explorersAndConverters, tool?.metadata]);
 
   const handleSubmit = () => {
     nextStep();
@@ -93,15 +75,19 @@ export default function ScopeStepExplorer({
           />
         ) : (
           <ColumnSelector
-            file_path={notebook.file_path}
+            tableSource={notebookTable(notebook)}
             inputCardinality={inputCardinality}
             allowedTypes={allowedTypes}
             allowedDtypes={allowedDtypes}
             nonAllowedDtypes={nonAllowedDtypes}
-            allowedColumnNames={allowedColumnNames}
+            // Read once, when the selector mounts: the scope chosen before
+            // going back.
             initialSelection={scopeColumns.map((col) => col.id)}
-            onSelectionChange={(selected) => setScopeColumns(selected)}
-            onValidationChange={(isValid) => setIsSelectionValid(isValid)}
+            // Stable callbacks: ColumnSelector reports the selection from an
+            // effect that depends on them, so a new function on every render
+            // would report it again and render in a loop.
+            onSelectionChange={setScopeColumns}
+            onValidationChange={setIsSelectionValid}
           />
         )}
       </Box>

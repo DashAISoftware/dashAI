@@ -28,7 +28,7 @@ class AddColumnsConverterSchema(BaseSchema):
         description=MultilingualString(
             en="Remove the columns this converter reads once it has created its "
             "new ones.",
-            es="Elimina las columnas que lee este converter una vez que crea las "
+            es="Elimina las columnas que lee este convertidor una vez que crea las "
             "nuevas.",
             pt="Remove as colunas que este conversor lê depois de criar as novas.",
             de="Entfernt die Spalten, die dieser Konverter liest, sobald er die "

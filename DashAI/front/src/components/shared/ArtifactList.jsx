@@ -1,9 +1,15 @@
-import React, { useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { Box } from "@mui/material";
+import { useTranslation } from "react-i18next";
 
 import ArtifactViewer from "./ArtifactViewer";
 import ArtifactGroupSelector from "./ArtifactGroupSelector";
+import ArtifactRenderer from "./ArtifactRenderer";
+import ChartExpandDialog from "./ChartExpandDialog";
+import { artifactTitleNode, parseFeatureClassTitle } from "./FeatureClassLabel";
+
+const noop = () => {};
 
 /**
  * Build the edit props shared by every leaf.
@@ -13,8 +19,12 @@ import ArtifactGroupSelector from "./ArtifactGroupSelector";
  * undo button appears exactly on the plots that have something to undo,
  * without the caller tracking indexes of its own.
  */
-function leafProps(artifact, { onSaveOverride, onResetOverride } = {}) {
+function leafProps(
+  artifact,
+  { onSaveOverride, onResetOverride, externalExpand } = {},
+) {
   return {
+    ...(externalExpand && { expanded: false, onExpandedChange: noop }),
     canReset: Boolean(artifact.overridden),
     onSaveEdit: onSaveOverride
       ? (figure) => onSaveOverride(artifact.index, figure)
@@ -110,23 +120,40 @@ function GroupedArtifactsView({
   selected: selectedProp = null,
   onSelect = null,
 }) {
+  const { t } = useTranslation("common");
   const [localSelected, setLocalSelected] = useState(0);
   const selected = selectedProp ?? localSelected;
   const setSelected = onSelect ?? setLocalSelected;
   const groups = grouped.groups ?? [];
+  const fallbackTitleRef = useRef(fallbackGroupTitle);
+  fallbackTitleRef.current = fallbackGroupTitle;
+  const allArtifacts = useMemo(
+    () =>
+      (grouped.groups ?? []).flatMap((g, i) => {
+        const fallback = fallbackTitleRef.current;
+        const groupTitle = g.title ?? (fallback ? fallback(i) : null);
+        return g.artifacts.map((artifact) =>
+          artifact.title || !groupTitle
+            ? artifact
+            : { ...artifact, title: groupTitle },
+        );
+      }),
+    [grouped],
+  );
   if (groups.length === 0) return null;
 
   const group = groups[selected] ?? groups[0];
   const titles = groups.map(
     (g, i) =>
       g.title ??
-      (fallbackGroupTitle ? fallbackGroupTitle(i) : `Group ${i + 1}`),
+      (fallbackGroupTitle
+        ? fallbackGroupTitle(i)
+        : t("common:groupNumber", { number: i + 1 })),
   );
 
   // Fullscreen navigation spans every group's artifacts (flattened), so the
   // viewer can page across groups even when each group has a single artifact.
   // The selected group's artifacts occupy the slice starting at `offset`.
-  const allArtifacts = groups.flatMap((g) => g.artifacts);
   const offset = groups
     .slice(0, selected)
     .reduce((n, g) => n + g.artifacts.length, 0);
@@ -134,6 +161,8 @@ function GroupedArtifactsView({
   // Rendered directly (no height cap): the selector's root is height:100%, so
   // it fills the stretched batch cell and matches the height of the first
   // artifact beside it, scrolling internally when long.
+  const featureClassList =
+    !wideSelector && titles.every((title) => parseFeatureClassTitle(title));
   const selectorProps = {
     titles,
     selectedIndex: selected,
@@ -152,8 +181,10 @@ function GroupedArtifactsView({
       siblingOffset={offset}
       ctx={ctx}
       leading={selector}
-      leadingFlex={wideSelector ? "0 0 46%" : "0 0 25%"}
-      leadingMinWidth={wideSelector ? 320 : 220}
+      leadingFlex={
+        wideSelector ? "0 0 46%" : featureClassList ? "0 0 36%" : "0 0 25%"
+      }
+      leadingMinWidth={wideSelector ? 320 : featureClassList ? 300 : 220}
     />
   );
 
@@ -189,6 +220,32 @@ GroupedArtifactsView.propTypes = {
  * `selection` lets the caller own the per item selected group (used to keep it
  * across remounts); omitting it leaves each selector holding its own state.
  */
+function flattenArtifacts(items, fallbackGroupTitle) {
+  return items.flatMap((item) =>
+    item.type === "grouped"
+      ? (item.groups ?? []).flatMap((group, i) => {
+          const groupTitle =
+            group.title ?? (fallbackGroupTitle ? fallbackGroupTitle(i) : null);
+          return group.artifacts.map((artifact) =>
+            artifact.title || !groupTitle
+              ? artifact
+              : { ...artifact, title: groupTitle },
+          );
+        })
+      : [item],
+  );
+}
+
+function startIndexFor(items, selection) {
+  const first = items[0];
+  if (!first || first.type !== "grouped") return 0;
+  const groups = first.groups ?? [];
+  const selected = selection ? selection.selectedFor(0) : 0;
+  return groups
+    .slice(0, Math.min(selected, groups.length))
+    .reduce((n, g) => n + g.artifacts.length, 0);
+}
+
 export default function ArtifactList({
   items,
   ctx = {},
@@ -197,7 +254,33 @@ export default function ArtifactList({
   fallbackGroupTitle = null,
   renderStory = null,
   selection = null,
+  expanded = null,
+  onExpandedChange = null,
+  expandTitle = null,
 }) {
+  const externalExpand = onExpandedChange != null;
+  const fullCtx = externalExpand ? { ...ctx, externalExpand } : ctx;
+  const fallbackTitleRef = useRef(fallbackGroupTitle);
+  fallbackTitleRef.current = fallbackGroupTitle;
+  const flat = useMemo(
+    () =>
+      externalExpand ? flattenArtifacts(items, fallbackTitleRef.current) : [],
+    [externalExpand, items],
+  );
+  const [index, setIndex] = useState(0);
+  const isOpen = Boolean(expanded) && flat.length > 0;
+  const [wasOpen, setWasOpen] = useState(false);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) {
+      setIndex(Math.min(startIndexFor(items, selection), flat.length - 1));
+    }
+  }
+  const current = flat[index] ?? null;
+  const expandedArtifact = useMemo(
+    () => (current ? { ...current, title: null } : null),
+    [current],
+  );
   return (
     <Box
       sx={{ display: "flex", flexDirection: "column", gap: 3, width: "100%" }}
@@ -207,7 +290,7 @@ export default function ArtifactList({
           {item.type === "grouped" ? (
             <GroupedArtifactsView
               grouped={item}
-              ctx={ctx}
+              ctx={fullCtx}
               renderGroupSelector={renderGroupSelector}
               wideSelector={wideSelector}
               fallbackGroupTitle={fallbackGroupTitle}
@@ -219,14 +302,38 @@ export default function ArtifactList({
             />
           ) : renderStory ? (
             <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-              <ArtifactViewer artifact={item} {...leafProps(item, ctx)} />
+              <ArtifactViewer artifact={item} {...leafProps(item, fullCtx)} />
               {renderStory(item)}
             </Box>
           ) : (
-            <ArtifactViewer artifact={item} {...leafProps(item, ctx)} />
+            <ArtifactViewer artifact={item} {...leafProps(item, fullCtx)} />
           )}
         </Box>
       ))}
+      {externalExpand && (
+        <ChartExpandDialog
+          open={isOpen}
+          onClose={() => onExpandedChange(false)}
+          title={artifactTitleNode(current?.title) || expandTitle}
+          interactive={current?.type === "plotly"}
+          position={
+            flat.length > 1
+              ? {
+                  index,
+                  total: flat.length,
+                  onStep: (delta) =>
+                    setIndex((index + delta + flat.length) % flat.length),
+                }
+              : null
+          }
+        >
+          {(height) =>
+            expandedArtifact ? (
+              <ArtifactRenderer artifact={expandedArtifact} height={height} />
+            ) : null
+          }
+        </ChartExpandDialog>
+      )}
     </Box>
   );
 }
@@ -242,4 +349,7 @@ ArtifactList.propTypes = {
     selectedFor: PropTypes.func.isRequired,
     onSelect: PropTypes.func.isRequired,
   }),
+  expanded: PropTypes.bool,
+  onExpandedChange: PropTypes.func,
+  expandTitle: PropTypes.node,
 };

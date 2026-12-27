@@ -157,7 +157,7 @@ export default function DebouncedColorPicker({
       <Box
         sx={{
           display: "flex",
-          alignItems: "flex-start",
+          alignItems: "flex-end",
           gap: 1,
           width: "100%",
         }}
@@ -202,7 +202,7 @@ export default function DebouncedColorPicker({
         sx={{
           m: 0,
           mt: 1.5,
-          "& .MuiFormControlLabel-label": { fontSize: "0.75rem" },
+          "& .MuiFormControlLabel-label": { fontSize: "body2.fontSize" },
         }}
       />
     </Box>

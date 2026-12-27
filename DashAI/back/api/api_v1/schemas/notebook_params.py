@@ -1,7 +1,8 @@
-from datetime import datetime
 from typing import List, Literal, Optional, Union
 
 from pydantic import BaseModel, model_validator
+
+from DashAI.back.api.api_v1.schemas.server_time import ServerDatetime
 
 
 class NotebookBase(BaseModel):
@@ -42,8 +43,8 @@ class Notebook(NotebookBase):
     dataset_id: Optional[int] = None
     document_id: Optional[int] = None
     data_kind: Literal["dataset", "document"]
-    created: datetime
-    last_modified: datetime
+    created: ServerDatetime
+    last_modified: ServerDatetime
     file_path: str
 
 

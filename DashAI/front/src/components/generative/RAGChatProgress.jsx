@@ -1,5 +1,6 @@
 import { Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import LoadingText from "../shared/LoadingText";
 import PlatformMessage from "./PlatformMessage";
 import { resolveRAGProgressText } from "./utils";
 
@@ -30,7 +31,7 @@ export default function RAGChatProgress({ progress }) {
     resolved.text ?? (resolved.key ? t(resolved.key, resolved.values) : "");
 
   return (
-    <PlatformMessage showSpinner={true}>
+    <PlatformMessage>
       <Typography
         variant="body1"
         title={primaryText}
@@ -42,15 +43,16 @@ export default function RAGChatProgress({ progress }) {
           overflow: "hidden",
         }}
       >
-        {primaryText}
+        <LoadingText>{primaryText}</LoadingText>
       </Typography>
       {resolved.detail ? (
         <Typography
-          variant="caption"
+          variant="body2"
+          color="text.secondary"
           title={resolved.detail}
           sx={{
+            mt: 0.5,
             overflowWrap: "anywhere",
-            fontStyle: "italic",
             display: "-webkit-box",
             WebkitBoxOrient: "vertical",
             WebkitLineClamp: 2,

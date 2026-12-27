@@ -1,16 +1,16 @@
 import { useCallback, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
-import {
-  Alert,
-  Box,
-  Button,
-  MenuItem,
-  TextField,
-  Typography,
-} from "@mui/material";
+import { Box, MenuItem, TextField, Typography } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
+import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
 import PipelineStepCard from "./PipelineStepCard";
 import { CONVERTERS_STATUS } from "./uploadConstants";
+import LoadingText from "../../../shared/LoadingText";
+import Callout from "../../../shared/Callout";
+import DashButton from "../../../shared/DashButton";
+import SubtitleMark from "../../../shared/logo/SubtitleMark";
 
 /**
  * Optional batch-wide converter pipeline of the upload dialog.
@@ -50,6 +50,7 @@ export default function DocumentPipelineEditor({
   disabled,
 }) {
   const { t } = useTranslation(["generative"]);
+  const theme = useTheme();
   const [selectedName, setSelectedName] = useState("");
 
   const convertersByName = useMemo(() => {
@@ -93,11 +94,8 @@ export default function DocumentPipelineEditor({
         pt: 2,
       }}
     >
-      <Typography
-        variant="overline"
-        color="text.secondary"
-        sx={{ display: "block", lineHeight: 2 }}
-      >
+      <Typography variant="sectionLabel" color="text.secondary">
+        <SubtitleMark inline />
         {t("generative:documentUpload.pipelineTitle")}
       </Typography>
 
@@ -106,16 +104,16 @@ export default function DocumentPipelineEditor({
       </Typography>
 
       {failed && (
-        <Alert
-          severity="warning"
+        <Callout
+          tone={theme.palette.warning.main}
+          Icon={WarningAmberRoundedIcon}
+          title={t("generative:documentUpload.pipelineLoadersFailed")}
           action={
-            <Button color="inherit" size="small" onClick={onRetry}>
+            <DashButton startIcon={<ReplayRoundedIcon />} onClick={onRetry}>
               {t("generative:documentUpload.pipelineRetry")}
-            </Button>
+            </DashButton>
           }
-        >
-          {t("generative:documentUpload.pipelineLoadersFailed")}
-        </Alert>
+        />
       )}
 
       {ready && converters.length === 0 && (
@@ -138,9 +136,11 @@ export default function DocumentPipelineEditor({
         sx={{ alignSelf: "flex-start", minWidth: 260, maxWidth: "100%" }}
       >
         <MenuItem value="" disabled>
-          {loading
-            ? t("generative:rag.common.loading")
-            : t("generative:documentUpload.pipelineAdd")}
+          {loading ? (
+            <LoadingText>{t("generative:rag.common.loading")}</LoadingText>
+          ) : (
+            t("generative:documentUpload.pipelineAdd")
+          )}
         </MenuItem>
         {converters.map((converter) => (
           <MenuItem key={converter.name} value={converter.name}>

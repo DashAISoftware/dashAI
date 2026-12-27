@@ -20,7 +20,7 @@ export default function DimensionsForm({ data, handleTraceChange }) {
             bgcolor: theme.palette.background.default,
           }}
         >
-          <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 4 }}>
+          <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
             {t("datasets:label.dimensionIdx", {
               idx: idx + 1,
               label: dim.label || `Dimension ${idx + 1}`,

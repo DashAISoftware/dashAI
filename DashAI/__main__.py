@@ -107,12 +107,14 @@ def _start_backend_server(
         _start_huey_thread()
         logger.info("Started embedded Huey consumer (thread).")
 
-    logger.info("Starting Uvicorn server on http://127.0.0.1:8000")
+    host = os.environ.get("DASHAI_HOST", "127.0.0.1")
+    port = 8000
+    logger.info(f"Starting Uvicorn server on http://{host}:{port}")
 
     uvicorn.run(
         app=app,
-        host=os.environ.get("DASHAI_HOST", "127.0.0.1"),
-        port=8000,
+        host=host,
+        port=port,
     )
 
 
@@ -317,6 +319,17 @@ def main(
         logger.info("Running inside a bundled launcher (PyInstaller/AppImage).")
     else:
         logger.info("Running in development mode.")
+
+        # The consumer closes the jobs a previous run left started as soon as it
+        # starts, which fails on a database from an older version. create_app
+        # migrates too, but only after the consumer process is running.
+        from DashAI.back.config import DefaultSettings
+        from DashAI.back.dependencies.database.migrate import migrate_on_startup
+
+        resolved_local.mkdir(parents=True, exist_ok=True)
+        migrate_on_startup(
+            sqlite_file_path=resolved_local / DefaultSettings().SQLITE_DB_PATH
+        )
 
         huey_cmd = [
             sys.executable,

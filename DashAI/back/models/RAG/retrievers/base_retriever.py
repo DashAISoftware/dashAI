@@ -23,6 +23,11 @@ from typing import (
 from DashAI.back.config_object import ConfigObject
 from DashAI.back.core.schema_fields.component_field import is_component_ref
 from DashAI.back.core.utils import MultilingualString
+from DashAI.back.models.RAG.component_references import (
+    ParamsRecurse,
+    map_params,
+    resolve_subclass,
+)
 from DashAI.back.models.RAG.documents import Chunk, SourceDocument
 from DashAI.back.models.RAG.exceptions import (
     RAGReferenceValidationError,
@@ -30,11 +35,6 @@ from DashAI.back.models.RAG.exceptions import (
     RAGWorkflowError,
 )
 from DashAI.back.models.RAG.RAG_constants import COMPONENT_KEY, PARAMS_KEY
-from DashAI.back.models.RAG.retrievers.ref_utils import (
-    ParamsRecurse,
-    map_params,
-    resolve_subclass,
-)
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     DEFAULT_ENABLE_RETRIEVE_THEN_EXPAND,
     DEFAULT_EXPAND_WINDOW,

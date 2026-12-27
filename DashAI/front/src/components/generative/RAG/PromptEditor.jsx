@@ -3,7 +3,6 @@ import PropTypes from "prop-types";
 import {
   Alert,
   Box,
-  Button,
   IconButton,
   ListSubheader,
   MenuItem,
@@ -14,6 +13,7 @@ import {
 } from "@mui/material";
 import OpenInFullIcon from "@mui/icons-material/OpenInFull";
 import { useTranslation } from "react-i18next";
+import DashButton from "../../shared/DashButton";
 import { useSnackbar } from "notistack";
 import HighlightedTextarea from "./HighlightedTextarea";
 import PlaceholdersList from "./PlaceholdersList";
@@ -187,7 +187,7 @@ export default function PromptEditor({
           ...previous,
           ...startingPoints
             .filter((o) => !isPlainObject(o.metadata?.templates))
-            .map((o) => o.name),
+            .map((o) => o.display_name || o.name),
         ]);
         setSeedsLoaded(true);
         const base = options.find((o) => o.name === CUSTOM_PROMPT_COMPONENT);
@@ -443,11 +443,11 @@ export default function PromptEditor({
   return (
     <Stack spacing={2}>
       {showSeeding && (
-        <Stack direction="row" spacing={1}>
+        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
           <TextField
             select
             size="small"
-            fullWidth
+            sx={{ flex: "1 1 180px", minWidth: 0 }}
             label={t("generative:rag.prompt.editor.selectPrompt")}
             value={selection}
             onChange={(event) => handleSelectPrompt(event.target.value)}
@@ -459,7 +459,7 @@ export default function PromptEditor({
             )}
             {seeds.map((seed) => (
               <MenuItem key={seed.name} value={`default:${seed.name}`}>
-                {seed.name}
+                {seed.display_name || seed.name}
               </MenuItem>
             ))}
             {savedPrompts.length > 0 && (
@@ -469,10 +469,7 @@ export default function PromptEditor({
             )}
             {savedPrompts.map((prompt) => (
               <MenuItem key={prompt.id} value={`saved:${prompt.id}`}>
-                {prompt.name ||
-                  t("generative:rag.prompt.editor.unnamedPrompt", {
-                    id: prompt.id,
-                  })}
+                {prompt.name || t("generative:rag.prompt.library.untitled")}
               </MenuItem>
             ))}
           </TextField>
@@ -483,12 +480,14 @@ export default function PromptEditor({
               label={t("generative:rag.prompt.editor.seedLanguage")}
               value={seedLanguage}
               onChange={(event) => handleLanguageChange(event.target.value)}
-              sx={{ minWidth: 96 }}
+              sx={{ flex: "1 1 120px", minWidth: 0 }}
             >
               {defaultLanguages(selection.slice("default:".length)).map(
                 (code) => (
                   <MenuItem key={code} value={code}>
-                    {code}
+                    {t(`generative:rag.prompt.languages.${code}`, {
+                      defaultValue: code,
+                    })}
                   </MenuItem>
                 ),
               )}
@@ -511,7 +510,7 @@ export default function PromptEditor({
           alignItems="center"
           justifyContent="space-between"
         >
-          <Typography variant="subtitle2">
+          <Typography variant="body1">
             {t("generative:rag.prompt.editor.template")}
           </Typography>
           <Tooltip title={t("generative:rag.prompt.editor.expand")}>
@@ -545,29 +544,26 @@ export default function PromptEditor({
                 value={saveName}
                 onChange={(event) => setSaveName(event.target.value)}
               />
-              <Button
-                variant="contained"
-                size="small"
+              <DashButton
+                tone="primary"
                 onClick={handleSaveToLibrary}
                 disabled={!saveName.trim() || saving}
               >
                 {t("generative:rag.prompt.editor.saveToLibrary")}
-              </Button>
-              <Button size="small" onClick={() => setSaveOpen(false)}>
+              </DashButton>
+              <DashButton tone="text" onClick={() => setSaveOpen(false)}>
                 {t("common:cancel")}
-              </Button>
+              </DashButton>
             </Stack>
           ) : (
-            <Button
-              variant="outlined"
-              size="small"
+            <DashButton
               onClick={() => {
                 setSaveName("");
                 setSaveOpen(true);
               }}
             >
               {t("generative:rag.prompt.editor.saveToLibrary")}
-            </Button>
+            </DashButton>
           )}
         </Box>
       )}
@@ -598,17 +594,16 @@ export default function PromptEditor({
         contentSx={{ minHeight: 400 }}
         actions={
           <>
-            <Button onClick={() => setExpanded(false)} variant="outlined">
+            <DashButton onClick={() => setExpanded(false)}>
               {t("generative:rag.advanced.close")}
-            </Button>
-            <Button
+            </DashButton>
+            <DashButton
+              tone="primary"
               onClick={() => setExpanded(false)}
-              variant="contained"
-              color="primary"
               disabled={missing.length > 0}
             >
               {t("generative:rag.advanced.done")}
-            </Button>
+            </DashButton>
           </>
         }
       >

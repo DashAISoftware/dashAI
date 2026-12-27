@@ -48,10 +48,24 @@ from DashAI.back.models.RAG.retrievers.unit_retriever import UnitRetriever
 
 RAG_PATH = "C:/tmp/rag"
 
+#: Complete converter params: a nested component is validated against its schema.
+BOW_PARAMS: dict[str, Any] = {
+    "max_features": None,
+    "lowercase": True,
+    "strip_accents": None,
+    "analyzer": "word",
+    "stop_words": None,
+    "custom_stop_words": None,
+    "lower_bound_ngrams": 1,
+    "upper_bound_ngrams": 1,
+    "min_df": 0.0,
+    "max_df": 1.0,
+}
+
 BM25_PARAMS: dict[str, Any] = {
     "vectorizer": {
         "component": "BagOfWordsConverter",
-        "params": {"max_features": None},
+        "params": dict(BOW_PARAMS),
     },
     "k1": 1.5,
     "b": 0.75,
@@ -399,14 +413,18 @@ def test_composite_child_with_wrong_persistence_is_rejected():
 def test_composite_without_its_own_schema_is_rejected():
     factory = RetrieverFactory(_registry(), RAG_PATH, {})
 
-    with pytest.raises(RAGRetrieverError, match="does not declare its own SCHEMA"):
+    with pytest.raises(
+        RAGReferenceValidationError, match="does not declare its own SCHEMA"
+    ):
         factory.validate_composite(_SchemalessComposite, {"children": []})
 
 
 def test_unit_without_its_own_schema_is_rejected():
     factory = RetrieverFactory(_registry(), RAG_PATH, {})
 
-    with pytest.raises(RAGRetrieverError, match="does not declare its own SCHEMA"):
+    with pytest.raises(
+        RAGReferenceValidationError, match="does not declare its own SCHEMA"
+    ):
         factory.create_unit(_UnitWithoutSchema, {}, SparsePersistence(model_dir=None))
 
 

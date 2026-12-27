@@ -1,10 +1,11 @@
 """Schemas for statistical tests endpoints."""
 
 import math
-from datetime import datetime
 from typing import Annotated, Dict, List, Optional, Union
 
 from pydantic import BaseModel, ConfigDict, Field, PlainSerializer
+
+from DashAI.back.api.api_v1.schemas.server_time import ServerDatetime
 
 
 def _serialize_statistic(value: Optional[float]) -> Optional[Union[float, str]]:
@@ -100,6 +101,6 @@ class StatisticalTestRead(StatisticalTestParams):
     """A stored result returned by the API"""
 
     id: int
-    created: datetime
+    created: ServerDatetime
 
     model_config = ConfigDict(from_attributes=True)

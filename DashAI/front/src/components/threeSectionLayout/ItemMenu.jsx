@@ -15,6 +15,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import InfoIcon from "@mui/icons-material/Info";
 import EditIcon from "@mui/icons-material/Edit";
 import FileUploadIcon from "@mui/icons-material/FileUpload";
+import DriveFileMoveOutlinedIcon from "@mui/icons-material/DriveFileMoveOutlined";
 import DeleteConfirmationModal from "./DeleteConfirmationModal";
 import { useTranslation } from "react-i18next";
 
@@ -30,6 +31,7 @@ export default function ItemMenu({
   onInfo,
   onDelete,
   onEdit,
+  onMove,
   onExport,
   deleteConfirmationContent,
   deleteConfirmationWarning,
@@ -68,7 +70,7 @@ export default function ItemMenu({
   return (
     <>
       <IconButton
-        aria-label="more options"
+        aria-label={t("common:moreOptions")}
         aria-controls={open ? "dataset-menu" : undefined}
         aria-haspopup="true"
         aria-expanded={open ? "true" : undefined}
@@ -131,6 +133,19 @@ export default function ItemMenu({
                 <EditIcon fontSize="small" />
               </ListItemIcon>
               <ListItemText>{t("common:edit")}</ListItemText>
+            </MenuItem>
+          )}
+          {onMove && (
+            <MenuItem
+              onClick={(e) => {
+                e.stopPropagation();
+                handleAction(onMove, itemId);
+              }}
+            >
+              <ListItemIcon>
+                <DriveFileMoveOutlinedIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText>{t("common:moveToFolder")}</ListItemText>
             </MenuItem>
           )}
           {onExport && (

@@ -33,6 +33,7 @@ from sklearn.preprocessing import StandardScaler
 
 from DashAI.back.core.enums.metrics import LevelEnum, SplitEnum
 from DashAI.back.core.enums.status import PredictionStatus, RunStatus
+from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
 from DashAI.back.dependencies.database.models import (
     Dataset,
     Metric,
@@ -286,8 +287,30 @@ def test_the_session_is_stored_as_the_front_sent_it(client, session_id):
     assert session.test_metrics == []
     assert session.evaluation_strategy == "FullDatasetEvaluationStrategy"
     assert json.loads(session.splits) == {}
+    # Edited on purpose (CLUSTERING_CHANGES §4, slice 4). The session stores
+    # its scaling, the strategy's default since the payload leaves it out, and
+    # the one step it stands for, fitted by a PreprocessingJob of its own.
+    # Before, nothing was stored and no job was enqueued.
+    scaling = {
+        "component": "StandardScaler",
+        "params": {"with_mean": True, "with_std": True},
+    }
+    assert session.strategy_params == {"scaling": scaling}
+    assert session.preprocessing == {
+        "steps": [
+            {
+                "converter": "StandardScaler",
+                "params": scaling["params"],
+                "scope": [
+                    {"kind": "raw", "name": "hours"},
+                    {"kind": "raw", "name": "score"},
+                ],
+            }
+        ]
+    }
     assert session.preprocessing_status == "ready"
-    assert session.preprocessing_job_id is None
+    assert session.preprocessing_job_id is not None
+    assert os.listdir(session.preprocessing_artifacts_path) == ["final.pkl"]
 
 
 # --------------------------------------------------------------------------- #
@@ -319,7 +342,11 @@ def test_a_run_finishes_and_recovers_the_three_blobs(
     assert run.split_indexes is None
     with client.app.container["session_factory"]() as db:
         assert db.query(RunPlot).filter_by(run_id=run_id).count() == 0
-    assert run.parameters == params
+    # Stored with the schema defaults of what the run left out.
+    defaults = resolve_component_defaults(
+        model, client.app.container["component_registry"]
+    )
+    assert run.parameters == {**defaults, **params}
     assert run.optimizer_name == ""
     assert run.goal_metric == ""
 
@@ -371,7 +398,9 @@ def test_the_metrics_are_scored_on_the_standardised_features(client, session_id)
 
     The reference is computed here from scratch: centre and scale every column
     with variance, then score the labels the saved model holds. A run that
-    scored the raw columns would give different numbers.
+    scored the raw columns would give different numbers. Since slice 5 of
+    CLUSTERING_CHANGES the scaling is the session's default StandardScaler,
+    applied from its final.pkl rather than inside the unit: same values.
     """
     run_id = _train(
         client, session_id, "KMeansClustering", {"n_clusters": 3, "random_state": 0}
@@ -583,7 +612,10 @@ def test_a_dataset_the_task_cannot_take_is_reported(client, csv_dir, statuses):
 # --------------------------------------------------------------------------- #
 
 
-NO_OUTPUT_COLUMNS = "ClusteringTask does not predict: it declares no output columns."
+CANNOT_ASSIGN = (
+    "DBSCANClustering only labels the rows it was fitted on, so it cannot "
+    "predict new ones."
+)
 
 
 def _predictions_on_disk(client: TestClient) -> set:
@@ -591,37 +623,86 @@ def _predictions_on_disk(client: TestClient) -> set:
     return set(os.listdir(path)) if path.exists() else set()
 
 
-def test_predicting_with_a_clustering_run_creates_no_prediction(
+def _prediction_rows(client: TestClient, run_id: int) -> int:
+    with client.app.container["session_factory"]() as db:
+        return db.query(Prediction).filter(Prediction.run_id == run_id).count()
+
+
+def test_a_kmeans_run_predicts_the_cluster_of_each_row(
     client, session_id, blobs_dataset_id
 ):
-    """What survives fixing the job's exception type: no result, ERROR, the text.
+    """Edited on purpose (CLUSTERING_CHANGES §8, slice 3, B1 and B4).
 
-    The exception class and its status code are deliberately not asserted;
-    the job raises ``JobError`` since the PR that made the text say clustering
-    does not predict.
+    Before, the API created the prediction and its job failed with
+    "ClusteringTask does not predict: it declares no output columns.", leaving
+    the row in ERROR and nothing on disk. Now a K-Means run predicts: the
+    saved rows keep their features and gain an integer ``cluster`` column.
     """
+    from DashAI.back.dataloaders.classes.dashai_dataset import load_dataset
+
     run_id = _train(client, session_id, "KMeansClustering", {"n_clusters": 3})
     response = client.post(
         "/api/v1/predict/", json={"run_id": run_id, "dataset_id": blobs_dataset_id}
     )
     assert response.status_code == 200, response.text
     prediction_id = response.json()["id"]
-    before = _predictions_on_disk(client)
 
-    with pytest.raises(Exception, match=NO_OUTPUT_COLUMNS) as raised:
-        PredictJob(prediction_id=prediction_id).run()
-
-    error = raised.value
-    assert (getattr(error, "detail", None) or str(error)) == NO_OUTPUT_COLUMNS
+    PredictJob(prediction_id=prediction_id).run()
 
     prediction = _get(client, Prediction, prediction_id)
-    assert prediction.status == PredictionStatus.ERROR
-    assert prediction.results_path is None
+    assert prediction.status == PredictionStatus.FINISHED
+    saved = load_dataset(str(Path(prediction.results_path) / "dataset"))
+    assert saved.column_names == ["hours", "score", "cluster"]
+    assert saved.types["cluster"].to_string() == {"type": "Integer", "dtype": "int64"}
+    assert _partition(saved["cluster"]) == BLOBS
+
+
+def test_a_model_that_cannot_assign_new_rows_is_refused_before_its_row_exists(
+    client, session_id, blobs_dataset_id
+):
+    """Edited on purpose (CLUSTERING_CHANGES §8, slice 3, B2).
+
+    Before, the API created the row and the job left it in ERROR. Now the API
+    answers 422 with the reason, and creates nothing.
+    """
+    run_id = _train(client, session_id, "DBSCANClustering", {"eps": 0.5})
+    before = _predictions_on_disk(client)
+
+    response = client.post(
+        "/api/v1/predict/", json={"run_id": run_id, "dataset_id": blobs_dataset_id}
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == CANNOT_ASSIGN
+    assert _prediction_rows(client, run_id) == 0
     assert _predictions_on_disk(client) == before
 
 
-def test_the_prediction_preview_refuses_a_clustering_run(client, session_id):
-    run_id = _train(client, session_id, "KMeansClustering", {"n_clusters": 3})
+def test_the_prediction_preview_assigns_typed_rows_to_clusters(client, session_id):
+    """Edited on purpose (slice 3): the preview refused every clustering run."""
+    run_id = _train(
+        client, session_id, "KMeansClustering", {"n_clusters": 3, "random_state": 0}
+    )
+    centres = [{"hours": 2.0, "score": 10.0}, {"hours": 10.0, "score": 90.0}]
+
+    response = client.post(
+        "/api/v1/predict/preview",
+        data={"run_id": str(run_id), "manual_input_data": json.dumps(centres)},
+    )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["columns"] == ["hours", "score", "cluster"]
+    first, second = (row[2] for row in body["rows"])
+    assert isinstance(first, int)
+    assert first != second
+
+
+def test_the_prediction_preview_refuses_a_model_that_cannot_assign_new_rows(
+    client, session_id
+):
+    """Edited on purpose (slice 3): the reason is now the model's."""
+    run_id = _train(client, session_id, "DBSCANClustering", {"eps": 0.5})
 
     response = client.post(
         "/api/v1/predict/preview",
@@ -632,7 +713,7 @@ def test_the_prediction_preview_refuses_a_clustering_run(client, session_id):
     )
 
     assert response.status_code == 422
-    assert response.json()["detail"] == NO_OUTPUT_COLUMNS
+    assert response.json()["detail"] == CANNOT_ASSIGN
 
 
 @pytest.mark.parametrize("explainer_type", ["GlobalExplainer", "LocalExplainer"])

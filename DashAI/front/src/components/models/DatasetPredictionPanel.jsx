@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import { Box, Button, CircularProgress } from "@mui/material";
-import { ArrowForward } from "@mui/icons-material";
+import { Box } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import { useNavigate } from "react-router-dom";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
@@ -16,6 +17,12 @@ import { getDatasets } from "../../api/datasets";
 import { getModelSessionById } from "../../api/modelSession";
 import { startJobPolling } from "../../utils/jobPoller";
 import { getApiDetail } from "../../utils/apiError";
+import { dashButtonSx } from "../../styles/dashButton";
+import OperationState from "./runResults/OperationState";
+import LoadingText from "../shared/LoadingText";
+import DashButton from "../shared/DashButton";
+import ExpandableDetail from "../shared/ExpandableDetail";
+import redactPaths from "../../utils/redactPaths";
 
 /**
  * DatasetPredictionPanel
@@ -34,10 +41,13 @@ export default function DatasetPredictionPanel({
   const [selectedSplit, setSelectedSplit] = useState("all");
   const [modelSession, setModelSession] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { enqueueSnackbar } = useSnackbar();
+  const { enqueueSnackbar, closeSnackbar } = useSnackbar();
   const { t } = useTranslation(["prediction", "common", "models"]);
+  const theme = useTheme();
   const navigate = useNavigate();
 
   const handleUploadNewDataset = () => {
@@ -62,6 +72,7 @@ export default function DatasetPredictionPanel({
     const fetchData = async () => {
       if (!run?.id) return;
       setLoading(true);
+      setLoadError(null);
       try {
         // Only datasets compatible with the run's model (matching input
         // columns) can be used. A single endpoint validates them all
@@ -79,17 +90,14 @@ export default function DatasetPredictionPanel({
         setModelSession(sessionData);
       } catch (error) {
         console.error("Error loading dataset prediction data:", error);
-        enqueueSnackbar(
-          getApiDetail(error, t("prediction:error.loadingPredictionData")),
-          { variant: "error" },
-        );
+        setLoadError({ detail: getApiDetail(error) });
       } finally {
         setLoading(false);
       }
     };
 
     fetchData();
-  }, [run, session, enqueueSnackbar, t]);
+  }, [run, session, t, reloadKey]);
 
   const handleRunDatasetPrediction = async () => {
     if (!selectedDataset) return;
@@ -110,9 +118,12 @@ export default function DatasetPredictionPanel({
         throw new Error("Failed to enqueue prediction job");
       }
 
-      enqueueSnackbar(t("prediction:message.predictionJobSubmitted"), {
-        variant: "success",
-      });
+      const submittedKey = enqueueSnackbar(
+        t("prediction:message.predictionJobSubmitted"),
+        {
+          variant: "success",
+        },
+      );
 
       let optimisticPrediction = prediction;
       try {
@@ -144,6 +155,7 @@ export default function DatasetPredictionPanel({
           const updatedPrediction = updatedPredictions.find(
             (p) => p.id === prediction.id,
           );
+          closeSnackbar(submittedKey);
           enqueueSnackbar(t("prediction:message.predictionCompleted"), {
             variant: "success",
           });
@@ -152,11 +164,13 @@ export default function DatasetPredictionPanel({
         async (result) => {
           console.error("Prediction job failed:", result);
           const wasCancelled = result?.status === "cancelled";
+          closeSnackbar(submittedKey);
           enqueueSnackbar(
             wasCancelled
               ? t("common:jobQueue.jobCancelled")
               : t("prediction:error.predictionFailed", {
-                  error: result.error || t("common:unknownError"),
+                  error:
+                    redactPaths(result.error || "") || t("common:unknownError"),
                 }),
             { variant: wasCancelled ? "info" : "error" },
           );
@@ -189,9 +203,39 @@ export default function DatasetPredictionPanel({
 
   if (loading) {
     return (
-      <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-        <CircularProgress size={28} />
-      </Box>
+      <OperationState kind="loading" minHeight={220}>
+        <LoadingText>{t("common:loading")}</LoadingText>
+      </OperationState>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <OperationState
+        kind="failed"
+        minHeight={220}
+        detail={
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 2,
+              width: "100%",
+            }}
+          >
+            <ExpandableDetail text={loadError.detail} align="center" />
+            <DashButton
+              tone="secondary"
+              onClick={() => setReloadKey((key) => key + 1)}
+            >
+              {t("common:retry")}
+            </DashButton>
+          </Box>
+        }
+      >
+        {t("prediction:error.loadingPredictionData")}
+      </OperationState>
     );
   }
 
@@ -209,14 +253,15 @@ export default function DatasetPredictionPanel({
         runId={run.id}
         onSplitChange={setSelectedSplit}
         actionSlot={
-          <Button
-            variant="outlined"
-            endIcon={<ArrowForward />}
+          <Box
+            component="button"
+            type="button"
             onClick={handleUploadNewDataset}
-            sx={{ textTransform: "none", fontWeight: 500, flexShrink: 0 }}
+            sx={[dashButtonSx(theme, "secondary"), { flexShrink: 0 }]}
           >
             {t("models:button.uploadNewDataset")}
-          </Button>
+            <ArrowForwardRoundedIcon sx={{ fontSize: 17 }} />
+          </Box>
         }
       />
     </Box>

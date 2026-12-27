@@ -116,7 +116,10 @@ class ScoreClustersUnit(BaseUnit):
         metrics = self._resolve_metrics()
 
         try:
-            labels = model.get_cluster_labels(features)
+            # The labels of the fit, which are the rows scored here. Not the
+            # features handed back to the model: a model that cannot label
+            # new rows would answer that only by comparing lengths.
+            labels = model.get_cluster_labels()
         except Exception as e:
             log.exception(e)
             raise JobError(join_error_messages("Model training failed", e)) from e

@@ -55,8 +55,8 @@ export default function ComponentTreeNodeView({
   const container = isContainer(node);
   const cardX = depth * INDENT;
   const caption = renderCaption(node) || null;
-  let cardBorderColor = "accent.amberBorder";
-  if (container) cardBorderColor = "accent.purpleBorder";
+  let cardBorderColor = "accent.brownBorder";
+  if (container) cardBorderColor = "accent.tealBorder";
   if (node.unknown) cardBorderColor = "error.main";
 
   return (
@@ -119,9 +119,9 @@ export default function ComponentTreeNodeView({
           }}
         >
           {container ? (
-            <AccountTreeIcon sx={{ fontSize: 18, color: "accent.purple" }} />
+            <AccountTreeIcon sx={{ fontSize: 18, color: "accent.teal" }} />
           ) : (
-            <SchemaIcon sx={{ fontSize: 18, color: "accent.amber" }} />
+            <SchemaIcon sx={{ fontSize: 18, color: "accent.brown" }} />
           )}
           <Box
             sx={{

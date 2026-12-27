@@ -144,7 +144,7 @@ export default function ChunkingConfigurationStep({
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
       <Typography
-        variant="subtitle2"
+        variant="body1"
         component="h3"
         sx={{ mb: 0, fontWeight: 600 }}
       >
@@ -183,7 +183,10 @@ export default function ChunkingConfigurationStep({
             setError={(err) => {
               if (err) {
                 console.error("FormSchema error:", err);
-                setError(err?.message || "Validation error");
+                setError(
+                  err?.message ||
+                    t("generative:rag.chunkingConfig.validationError"),
+                );
                 setNextEnabled(false);
               }
             }}

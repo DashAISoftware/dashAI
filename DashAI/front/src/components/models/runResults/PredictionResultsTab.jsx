@@ -1,31 +1,21 @@
 import React, { useState, useRef, useMemo } from "react";
 import PropTypes from "prop-types";
-import {
-  Box,
-  Typography,
-  Button,
-  IconButton,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  ToggleButton,
-} from "@mui/material";
-import { LoadingButton } from "@mui/lab";
-import {
-  Close as CloseIcon,
-  AddCircleOutline,
-  PlayArrow as PlayArrowIcon,
-} from "@mui/icons-material";
-import { alpha } from "@mui/material/styles";
+import { Box, CircularProgress } from "@mui/material";
+import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
+import InsightsRoundedIcon from "@mui/icons-material/InsightsRounded";
+import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 
-import PillToggleButtonGroup from "../../shared/PillToggleButtonGroup";
+import SegmentedControl from "../../shared/SegmentedControl";
+import { dashButtonSx } from "../../../styles/dashButton";
 import PredictionCard from "../PredictionCard";
+import OperationState from "./OperationState";
 import ManualPredictionsTable from "../ManualPredictionsTable";
 import DatasetPredictionPanel from "../DatasetPredictionPanel";
 import HorizonPredictionPanel from "../HorizonPredictionPanel";
 import { useTaskMetadata } from "../../../hooks/useTaskMetadata";
+import ModelFormDialog from "../session/ModelFormDialog";
 
 /**
  * The Predictions tab, as the session's task says it predicts
@@ -47,9 +37,9 @@ export default function PredictionResultsTab({
   setShowDatasetPanel,
   onSaved,
   onDelete,
-  onUpdate,
 }) {
   const { t } = useTranslation(["models", "common", "prediction"]);
+  const theme = useTheme();
   const [predictionFilter, setPredictionFilter] = useState("dataset");
   const datasetRunRef = useRef(null);
   const [datasetRunState, setDatasetRunState] = useState({
@@ -88,7 +78,6 @@ export default function PredictionResultsTab({
               key={prediction.id}
               prediction={prediction}
               onDelete={onDelete}
-              onUpdate={onUpdate}
               targetColumn={outputColumn}
               datasetSample={trainingDatasetSample}
               displayNumber={predictionDisplayNumbers.get(prediction.id)}
@@ -100,170 +89,109 @@ export default function PredictionResultsTab({
   }
 
   return (
-    <Box
-      sx={{
-        pb: 4,
-        width: "100%",
-        display: "grid",
-        gridTemplateColumns: "1fr auto",
-        columnGap: 2,
-        rowGap: 4,
-      }}
-    >
-      {predictionFilter === "dataset" ? (
-        <Box
-          sx={{
-            gridColumn: "1",
-            gridRow: "1",
-            display: "flex",
-            alignItems: "flex-end",
-            gap: 2,
-          }}
-        >
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<AddCircleOutline />}
-            onClick={() => {
-              setDatasetRunState({ canRun: false, isSubmitting: false });
-              setShowDatasetPanel(true);
-            }}
-            sx={{ textTransform: "none", fontWeight: 500 }}
-          >
-            {t("models:button.addNewPrediction")}
-          </Button>
-        </Box>
-      ) : (
-        <Box
-          sx={{
-            gridColumn: "1",
-            gridRow: "1",
-            display: "flex",
-            alignItems: "flex-end",
-            gap: 2,
-          }}
-        >
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<AddCircleOutline />}
-            onClick={() => manualActionsRef.current?.addRow()}
-            disabled={!manualRunState.canAddRow}
-            sx={{ textTransform: "none", fontWeight: 500 }}
-          >
-            {t("common:addRow")}
-          </Button>
-          <LoadingButton
-            variant="contained"
-            size="small"
-            color="primary"
-            startIcon={<PlayArrowIcon />}
-            onClick={() => manualActionsRef.current?.runPrediction()}
-            disabled={!manualRunState.canRun}
-            loading={manualRunState.isRunning}
-            sx={{ textTransform: "none", fontWeight: 500 }}
-          >
-            {t("prediction:button.runPrediction")}
-          </LoadingButton>
-        </Box>
-      )}
-
-      {/* Spans every row below it so its containing block covers the whole
-          scrollable list, not just this header row - otherwise it would stop
-          sticking as soon as the header row itself scrolls out of view.
-          zIndex above the Manual table's own sticky header (max z-index 2, see
-          leanDatasetTable.css) so it always paints on top instead of being
-          covered once both reach top:0. */}
+    <Box sx={{ pb: 4, width: "100%" }}>
       <Box
         sx={{
-          gridColumn: "2",
-          gridRow: "1 / -1",
-          justifySelf: "end",
-          alignSelf: "start",
           position: "sticky",
           top: 0,
           zIndex: 10,
+          display: "flex",
+          alignItems: "flex-end",
+          justifyContent: "space-between",
+          gap: 2,
+          pt: 1,
+          pb: 3,
+          mb: 1,
+          bgcolor: "background.paper",
         }}
       >
-        <PillToggleButtonGroup
-          value={predictionFilter}
-          onChange={(e, newValue) => {
-            if (newValue !== null) setPredictionFilter(newValue);
-          }}
-          sx={{
-            bgcolor: (theme) => alpha(theme.palette.ui.box, 0.8),
-            backdropFilter: "blur(8px)",
-          }}
-        >
-          <ToggleButton value="dataset" sx={{ px: 1.5 }}>
-            {t("models:label.datasetPredictions")}
-          </ToggleButton>
-          <ToggleButton value="manual" sx={{ px: 1.5 }}>
-            {t("models:label.manualPredictions")}
-          </ToggleButton>
-        </PillToggleButtonGroup>
+        <Box sx={{ display: "flex", alignItems: "flex-end", gap: 2 }}>
+          {predictionFilter === "dataset" ? (
+            <Box
+              component="button"
+              type="button"
+              onClick={() => {
+                setDatasetRunState({ canRun: false, isSubmitting: false });
+                setShowDatasetPanel(true);
+              }}
+              sx={dashButtonSx(theme, "primary")}
+            >
+              <AddRoundedIcon />
+              {t("models:button.addNewPrediction")}
+            </Box>
+          ) : (
+            <>
+              <Box
+                component="button"
+                type="button"
+                onClick={() => manualActionsRef.current?.addRow()}
+                disabled={!manualRunState.canAddRow}
+                sx={dashButtonSx(theme, "secondary")}
+              >
+                <AddRoundedIcon />
+                {t("common:addRow")}
+              </Box>
+              <Box
+                component="button"
+                type="button"
+                onClick={() => manualActionsRef.current?.runPrediction()}
+                disabled={!manualRunState.canRun || manualRunState.isRunning}
+                aria-busy={manualRunState.isRunning}
+                sx={dashButtonSx(theme, "primary")}
+              >
+                {manualRunState.isRunning ? (
+                  <CircularProgress size={14} color="inherit" />
+                ) : (
+                  <PlayArrowRoundedIcon />
+                )}
+                {t("prediction:button.runPrediction")}
+              </Box>
+            </>
+          )}
+        </Box>
+        <Box sx={{ width: 320, flexShrink: 0 }}>
+          <SegmentedControl
+            ariaLabel={t("models:label.predictions")}
+            value={predictionFilter}
+            onChange={setPredictionFilter}
+            options={[
+              { value: "dataset", label: t("models:label.datasetPredictions") },
+              { value: "manual", label: t("models:label.manualPredictions") },
+            ]}
+          />
+        </Box>
       </Box>
 
-      <Box sx={{ gridColumn: "1 / -1", gridRow: "2", minWidth: 0 }}>
-        <Dialog
+      <Box sx={{ minWidth: 0 }}>
+        <ModelFormDialog
           open={showDatasetPanel}
           onClose={() => setShowDatasetPanel(false)}
-          maxWidth="md"
-          fullWidth
-          PaperProps={{ sx: { minHeight: "500px" } }}
-        >
-          <DialogTitle sx={{ bgcolor: "background.paper" }}>
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-              }}
-            >
-              <Typography variant="h6" component="span">
-                {t("models:button.newDatasetPrediction")}
-              </Typography>
-              <IconButton
-                size="small"
-                onClick={() => setShowDatasetPanel(false)}
-                sx={{ color: "text.secondary" }}
-              >
-                <CloseIcon />
-              </IconButton>
-            </Box>
-          </DialogTitle>
-          <DialogContent dividers sx={{ bgcolor: "background.paper" }}>
-            <DatasetPredictionPanel
-              run={run}
-              session={session}
-              onSaved={(prediction) => {
-                onSaved(prediction);
-                setShowDatasetPanel(false);
-              }}
-              onClose={() => setShowDatasetPanel(false)}
-              runRef={datasetRunRef}
-              onStateChange={setDatasetRunState}
-            />
-          </DialogContent>
-          <DialogActions sx={{ p: 2, bgcolor: "background.paper" }}>
-            <Button
-              variant="outlined"
-              onClick={() => setShowDatasetPanel(false)}
-              disabled={datasetRunState.isSubmitting}
-            >
-              {t("common:cancel")}
-            </Button>
-            <LoadingButton
-              variant="contained"
-              color="primary"
-              disabled={!datasetRunState.canRun}
-              loading={datasetRunState.isSubmitting}
-              onClick={() => datasetRunRef.current?.()}
-            >
+          busy={datasetRunState.isSubmitting}
+          title={t("models:button.newDatasetPrediction")}
+          subtitle={run.name}
+          icon={<InsightsRoundedIcon />}
+          tone={theme.palette.primary.main}
+          primaryLabel={
+            <>
+              <PlayArrowRoundedIcon sx={{ fontSize: 18 }} />
               {t("prediction:button.runPrediction")}
-            </LoadingButton>
-          </DialogActions>
-        </Dialog>
+            </>
+          }
+          onPrimary={() => datasetRunRef.current?.()}
+          primaryDisabled={!datasetRunState.canRun}
+        >
+          <DatasetPredictionPanel
+            run={run}
+            session={session}
+            onSaved={(prediction) => {
+              onSaved(prediction);
+              setShowDatasetPanel(false);
+            }}
+            onClose={() => setShowDatasetPanel(false)}
+            runRef={datasetRunRef}
+            onStateChange={setDatasetRunState}
+          />
+        </ModelFormDialog>
 
         {predictionFilter === "manual" ? (
           <ManualPredictionsTable
@@ -278,14 +206,9 @@ export default function PredictionResultsTab({
             onStateChange={setManualRunState}
           />
         ) : visiblePredictions.length === 0 ? (
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            align="center"
-            sx={{ py: 3 }}
-          >
+          <OperationState kind="empty" minHeight={200} emptyMark>
             {t("models:label.noDatasetPredictionsYet")}
-          </Typography>
+          </OperationState>
         ) : (
           <Box
             sx={{
@@ -299,7 +222,6 @@ export default function PredictionResultsTab({
                 key={prediction.id}
                 prediction={prediction}
                 onDelete={onDelete}
-                onUpdate={onUpdate}
                 targetColumn={outputColumn}
                 datasetSample={trainingDatasetSample}
                 displayNumber={predictionDisplayNumbers.get(prediction.id)}
@@ -323,5 +245,4 @@ PredictionResultsTab.propTypes = {
   setShowDatasetPanel: PropTypes.func.isRequired,
   onSaved: PropTypes.func.isRequired,
   onDelete: PropTypes.func.isRequired,
-  onUpdate: PropTypes.func.isRequired,
 };

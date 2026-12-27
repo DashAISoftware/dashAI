@@ -84,8 +84,9 @@ def build_package(
     RunNotFoundError
         If the run does not exist.
     RunNotExportableError
-        If the run is not finished, has no saved model, or its session has
-        preprocessing steps without a fitted preprocessor.
+        If the run is not finished, has no saved model, cannot predict
+        (``prediction_availability``), or its session has preprocessing steps
+        without a fitted preprocessor.
     """
     from DashAI.back.core.enums.metrics import LevelEnum, SplitEnum
     from DashAI.back.dependencies.database.models import (
@@ -97,6 +98,7 @@ def build_package(
     )
     from DashAI.back.job.base_job import JobError
     from DashAI.back.job.predict_job import _preprocessing_artifacts_path
+    from DashAI.back.job.prediction_availability import prediction_availability
     from DashAI.back.tasks.session_roles import session_io
     from DashAI.back.units.apply_session_preprocessing_unit import (
         FINAL_PREPROCESSOR_FILENAME,
@@ -111,6 +113,12 @@ def build_package(
                 "Only a finished run with a saved model can be exported."
             )
         session = db.get(ModelSession, run.model_session_id)
+        # A package exists to predict outside the app, so a run that cannot
+        # predict in it is not exported: its package would fail on its first
+        # row. The same answer the prediction endpoints refuse with.
+        availability = prediction_availability(run, session, component_registry)
+        if not availability.available:
+            raise RunNotExportableError(availability.detail)
         dataset = db.get(Dataset, session.dataset_id)
         try:
             artifacts_path = _preprocessing_artifacts_path(session)

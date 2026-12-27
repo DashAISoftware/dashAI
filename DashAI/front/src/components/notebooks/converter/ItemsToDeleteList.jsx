@@ -2,10 +2,16 @@ import React from "react";
 import { Box, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
+import useComponentDisplayNames from "../../../hooks/useComponentDisplayNames";
 
 const ItemsToDeleteList = React.memo(function ItemsToDeleteList({ items }) {
   const { t } = useTranslation(["common", "datasets"]);
   const theme = useTheme();
+  const displayName = useComponentDisplayNames(
+    (items || []).map((item) =>
+      item.type === "converter" ? item.converter : item.exploration_type,
+    ),
+  );
 
   if (!items || items.length === 0) return null;
 
@@ -19,13 +25,14 @@ const ItemsToDeleteList = React.memo(function ItemsToDeleteList({ items }) {
         border: `1px solid ${theme.palette.ui.border}`,
       }}
     >
-      <Typography variant="subtitle2" sx={{ color: "error.main", mb: 2 }}>
+      <Typography variant="body1" sx={{ color: "error.main", mb: 2 }}>
         {t("common:itemsToBeDeleted")}
       </Typography>
       <Box sx={{ maxHeight: 200, overflow: "auto" }}>
         {items.map((item, index) => {
-          const itemName =
-            item.type === "converter" ? item.converter : item.exploration_type;
+          const itemName = displayName(
+            item.type === "converter" ? item.converter : item.exploration_type,
+          );
           const itemType =
             item.type === "converter"
               ? t("datasets:label.converter")

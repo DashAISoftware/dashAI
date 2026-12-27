@@ -15,6 +15,13 @@ from typing import Any, Callable, Dict, List
 
 from DashAI.back.core.schema_fields.defaults import complete_component_params
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
+from DashAI.back.models.RAG.component_references import (
+    ParamsRecurse,
+    component_is_subclass_of,
+    map_params,
+    resolve_component_class,
+    resolve_subclass,
+)
 from DashAI.back.models.RAG.RAG_constants import (
     COMPONENT_KEY,
     PARAMS_KEY,
@@ -24,13 +31,6 @@ from DashAI.back.models.RAG.RAG_constants import (
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite.llm_judged_composite import (
     LLMJudgedComposite,
-)
-from DashAI.back.models.RAG.retrievers.ref_utils import (
-    ParamsRecurse,
-    component_is_subclass_of,
-    map_params,
-    resolve_component_class,
-    resolve_subclass,
 )
 from DashAI.back.services.RAG.nested_component_validation import (
     NestedComponentValidator,

@@ -41,6 +41,13 @@ class PolynomialFeaturesSchema(BaseSchema):
             de="Der Grad der polynomialen Merkmale.",
             zh="多项式特征的次数。",
         ),
+        alias=MultilingualString(
+            en="Degree",
+            es="Grado",
+            pt="Grau",
+            de="Grad",
+            zh="次数",
+        ),
     )  # type: ignore
     interaction_only: schema_field(
         bool_field(),
@@ -64,6 +71,13 @@ class PolynomialFeaturesSchema(BaseSchema):
             ),
             zh="如果为 True，则只生成交叉特征：至多为 degree 个不同输入特征的乘积。",
         ),
+        alias=MultilingualString(
+            en="Interaction only",
+            es="Solo interacciones",
+            pt="Somente interações",
+            de="Nur Interaktionen",
+            zh="仅交互项",
+        ),
     )  # type: ignore
     include_bias: schema_field(
         bool_field(),
@@ -86,6 +100,13 @@ class PolynomialFeaturesSchema(BaseSchema):
                 "(eine Spalte aus Einsen, die als Achsenabschnitt wirkt)."
             ),
             zh="如果为 True（默认），则包含偏置列（全 1 列，用作截距项）。",
+        ),
+        alias=MultilingualString(
+            en="Include bias",
+            es="Incluir sesgo",
+            pt="Incluir viés",
+            de="Bias einbeziehen",
+            zh="包含偏置项",
         ),
     )  # type: ignore
     order: schema_field(
@@ -111,6 +132,13 @@ class PolynomialFeaturesSchema(BaseSchema):
                 "verlangsamen."
             ),
             zh="稠密情况下输出数组的存储顺序。'F' 顺序计算更快，但可能减慢后续估计器。",
+        ),
+        alias=MultilingualString(
+            en="Memory order",
+            es="Orden en memoria",
+            pt="Ordem na memória",
+            de="Speicherreihenfolge",
+            zh="内存顺序",
         ),
     )  # type: ignore
 

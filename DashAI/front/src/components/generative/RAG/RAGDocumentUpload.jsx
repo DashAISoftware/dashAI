@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
-import { Alert, Box, Button, Typography, useMediaQuery } from "@mui/material";
+import DashButton from "../../shared/DashButton";
+import { Alert, Box, Typography, useMediaQuery } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
+import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
+import Callout from "../../shared/Callout";
 import RAGAdvancedDialog from "../../shared/RAGAdvancedDialog";
 import { getComponents } from "../../../api/component";
 import { loadsDataKind } from "../../../utils/dataKinds";
@@ -29,6 +34,7 @@ import {
   UPLOAD_PHASE,
   UPLOAD_WARNING_THRESHOLD,
 } from "./upload/uploadConstants";
+import LoadingText from "../../shared/LoadingText";
 
 /**
  * @param {object} loader - A DataLoader component.
@@ -69,6 +75,7 @@ function supportsDocumentContent(converter) {
  */
 export default function RAGDocumentUpload({ open, onClose, onReady }) {
   const { t } = useTranslation(["generative", "common"]);
+  const theme = useTheme();
   const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
 
   const [mode, setMode] = useState(UPLOAD_MODE.FILE);
@@ -547,18 +554,18 @@ export default function RAGDocumentUpload({ open, onClose, onReady }) {
         contentSx={{ p: 0, display: "flex", minHeight: 0, overflow: "hidden" }}
         actions={
           <>
-            <Button onClick={handleClose}>
+            <DashButton onClick={handleClose}>
               {isDone ? t("common:close") : t("common:cancel")}
-            </Button>
+            </DashButton>
             {!isDone && (
-              <Button
-                variant="contained"
+              <DashButton
+                tone="primary"
                 loading={upload.busy && !reduceMotion}
                 disabled={!canUpload}
                 onClick={handleUpload}
               >
                 {t("generative:documentsBar.upload")}
-              </Button>
+              </DashButton>
             )}
           </>
         }
@@ -607,9 +614,14 @@ export default function RAGDocumentUpload({ open, onClose, onReady }) {
                 gap: 2,
                 overflowY: "auto",
                 overscrollBehavior: "contain",
-                borderLeft: { xs: 0, md: 1 },
-                borderTop: { xs: 1, md: 0 },
-                borderColor: "divider",
+                borderLeft: {
+                  xs: 0,
+                  md: `1px solid ${theme.palette.divider}`,
+                },
+                borderTop: {
+                  xs: `1px solid ${theme.palette.divider}`,
+                  md: 0,
+                },
                 p: 2,
               }}
             >
@@ -617,16 +629,19 @@ export default function RAGDocumentUpload({ open, onClose, onReady }) {
                 <Alert severity="error">{pipelineGuardError}</Alert>
               )}
               {loadersStatus === LOADERS_STATUS.ERROR ? (
-                <Alert
-                  severity="error"
+                <Callout
+                  tone={theme.palette.error.main}
+                  Icon={ErrorOutlineRoundedIcon}
+                  title={t("generative:documentUpload.loadersFailed")}
                   action={
-                    <Button color="inherit" size="small" onClick={loadLoaders}>
+                    <DashButton
+                      startIcon={<ReplayRoundedIcon />}
+                      onClick={loadLoaders}
+                    >
                       {t("generative:documentUpload.retryLoaders")}
-                    </Button>
+                    </DashButton>
                   }
-                >
-                  {t("generative:documentUpload.loadersFailed")}
-                </Alert>
+                />
               ) : loadersStatus === LOADERS_STATUS.LOADING ? (
                 <Box
                   sx={{
@@ -638,7 +653,9 @@ export default function RAGDocumentUpload({ open, onClose, onReady }) {
                   }}
                 >
                   <Typography variant="body2">
-                    {t("generative:rag.common.loading")}
+                    <LoadingText>
+                      {t("generative:rag.common.loading")}
+                    </LoadingText>
                   </Typography>
                 </Box>
               ) : supportedEntries.length === 0 ? (

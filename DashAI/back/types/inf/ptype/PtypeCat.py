@@ -245,6 +245,10 @@ class PtypeCat(Ptype):
         else:
             col.set_p_t_cat(t_hat, p_cat)
             if reason["rule"] == "passes_categorical_filters":
-                reason["rule"] = "ml_classifier_not_categorical"
+                reason["rule"] = (
+                    "ml_classifier_categorical"
+                    if col.type == "categorical"
+                    else "ml_classifier_not_categorical"
+                )
 
         return col

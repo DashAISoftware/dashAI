@@ -4,7 +4,7 @@ from DashAI.back.converters.base_converter import BaseConverter
 from DashAI.back.converters.category.basic_preprocessing import (
     BasicPreprocessingConverter,
 )
-from DashAI.back.core.schema_fields import enum_field, schema_field
+from DashAI.back.core.schema_fields import enum_field, int_field, schema_field
 from DashAI.back.core.schema_fields.base_schema import BaseSchema
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.types.dashai_data_type import DashAIDataType
@@ -14,12 +14,35 @@ if TYPE_CHECKING:
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
 
 FREQUENCIES: Dict[str, str] = {
+    "minute": "min",
+    "hour": "h",
     "day": "D",
     "week": "W",
     "month": "MS",
     "quarter": "QS",
     "year": "YS",
 }
+
+FREQUENCY_LABELS: Dict[str, MultilingualString] = {
+    "minute": MultilingualString(
+        en="Minute", es="Minuto", pt="Minuto", de="Minute", zh="分钟"
+    ),
+    "hour": MultilingualString(en="Hour", es="Hora", pt="Hora", de="Stunde", zh="小时"),
+    "day": MultilingualString(en="Day", es="Día", pt="Dia", de="Tag", zh="天"),
+    "week": MultilingualString(
+        en="Week", es="Semana", pt="Semana", de="Woche", zh="周"
+    ),
+    "month": MultilingualString(en="Month", es="Mes", pt="Mês", de="Monat", zh="月"),
+    "quarter": MultilingualString(
+        en="Quarter", es="Trimestre", pt="Trimestre", de="Quartal", zh="季度"
+    ),
+    "year": MultilingualString(en="Year", es="Año", pt="Ano", de="Jahr", zh="年"),
+}
+
+#: The layout the dates are written in when the column's own format would
+#: write two periods of the grid as the same text, such as a date-only column
+#: put on an hourly grid.
+FULL_DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
 
 AGGREGATIONS: List[str] = ["mean", "sum", "median", "min", "max", "first", "last"]
 
@@ -31,27 +54,71 @@ EXACT_AGGREGATIONS: List[str] = ["sum", "min", "max", "first", "last"]
 class TimeResamplerSchema(BaseSchema):
     """Schema for TimeResamplerConverter hyperparameters."""
 
+    every: schema_field(
+        int_field(ge=1),
+        1,
+        description=MultilingualString(
+            en=(
+                "How many units of the frequency one period spans: 5 with "
+                "minute gives one row every 5 minutes, 2 with week one row "
+                "every two weeks."
+            ),
+            es=(
+                "Cuántas unidades de la frecuencia abarca un período: 5 con "
+                "minuto da una fila cada 5 minutos, 2 con semana una fila "
+                "cada dos semanas."
+            ),
+            pt=(
+                "Quantas unidades da frequência um período abrange: 5 com "
+                "minuto dá uma linha a cada 5 minutos, 2 com semana uma linha "
+                "a cada duas semanas."
+            ),
+            de=(
+                "Wie viele Einheiten der Frequenz ein Zeitraum umfasst: 5 mit "
+                "Minute ergibt eine Zeile alle 5 Minuten, 2 mit Woche eine "
+                "Zeile alle zwei Wochen."
+            ),
+            zh=(
+                "一个时间段包含多少个频率单位：5 配合分钟表示每 5 分钟一行，"
+                "2 配合周表示每两周一行。"
+            ),
+        ),
+        alias=MultilingualString(
+            en="Every",
+            es="Cada",
+            pt="A cada",
+            de="Alle",
+            zh="间隔",
+        ),
+    )  # type: ignore
     frequency: schema_field(
-        enum_field(list(FREQUENCIES)),
+        enum_field(list(FREQUENCIES), labels=FREQUENCY_LABELS),
         "day",
         description=MultilingualString(
             en=(
-                "The calendar grid to put the rows on: one row per day, week, "
-                "month, quarter or year."
+                "The unit of the calendar grid to put the rows on: minute, "
+                "hour, day, week, month, quarter or year. Together with "
+                "'Every' it sets the length of one period."
             ),
             es=(
-                "La grilla de calendario sobre la que quedan las filas: una "
-                "fila por día, semana, mes, trimestre o año."
+                "La unidad de la grilla de calendario sobre la que quedan las "
+                "filas: minuto, hora, día, semana, mes, trimestre o año. Junto "
+                "con 'Cada' fija el largo de un período."
             ),
             pt=(
-                "A grade de calendário em que as linhas ficam: uma linha por "
-                "dia, semana, mês, trimestre ou ano."
+                "A unidade da grade de calendário em que as linhas ficam: "
+                "minuto, hora, dia, semana, mês, trimestre ou ano. Junto com "
+                "'A cada' define a duração de um período."
             ),
             de=(
-                "Das Kalenderraster für die Zeilen: eine Zeile pro Tag, "
-                "Woche, Monat, Quartal oder Jahr."
+                "Die Einheit des Kalenderrasters für die Zeilen: Minute, "
+                "Stunde, Tag, Woche, Monat, Quartal oder Jahr. Zusammen mit "
+                "'Alle' legt sie die Länge eines Zeitraums fest."
             ),
-            zh="行所落在的日历网格：每天、每周、每月、每季度或每年一行。",
+            zh=(
+                "行所落在的日历网格的单位：分钟、小时、天、周、月、季度或年。"
+                "与“间隔”一起决定一个时间段的长度。"
+            ),
         ),
         alias=MultilingualString(
             en="Frequency",
@@ -140,7 +207,10 @@ class TimeResamplerConverter(BasicPreprocessingConverter, BaseConverter):
     smoothing read such a table by position, so a missing week silently
     shortens the calendar and every seasonal claim after it is wrong.
 
-    This converter rebuilds the table on the grid the user names. Rows
+    This converter rebuilds the table on the grid the user names: a unit
+    (minute, hour, day, week, month, quarter, year) and how many of them one
+    period spans, so a sensor read every 5 minutes can be put on its own
+    5-minute grid. Rows
     falling in the same period are reduced by the chosen aggregation, periods
     the data never covered appear as their own rows, and the fill setting
     decides what those rows hold. Leaving them empty is honest and refused by
@@ -150,6 +220,9 @@ class TimeResamplerConverter(BasicPreprocessingConverter, BaseConverter):
 
     The date column keeps its name and its format, so the result is still a
     dated table that a forecasting task and the exploration side can read.
+    The one exception is a format too coarse for the grid, such as a
+    date-only column put on an hourly grid: it would write several periods
+    as the same text, so the dates are written with the time of day instead.
     Columns that are neither the date nor numeric are dropped, since there is
     no meaningful way to average a piece of text over a week.
     """
@@ -160,36 +233,40 @@ class TimeResamplerConverter(BasicPreprocessingConverter, BaseConverter):
     LEARNS_FROM_DATA = False
     DESCRIPTION = MultilingualString(
         en=(
-            "Puts a dated table on a regular calendar grid: one row per day, "
-            "week, month, quarter or year. Readings in the same period are "
+            "Puts a dated table on a regular calendar grid: one row every N "
+            "minutes, hours, days, weeks, months, quarters or years. Readings "
+            "in the same period are "
             "aggregated, uncovered periods become rows of their own, and the "
             "chosen fill decides what those rows hold. Non numeric columns "
             "are dropped."
         ),
         es=(
             "Coloca una tabla con fechas sobre una grilla de calendario "
-            "regular: una fila por día, semana, mes, trimestre o año. Las "
+            "regular: una fila cada N minutos, horas, días, semanas, meses, "
+            "trimestres o años. Las "
             "mediciones del mismo período se agregan, los períodos no "
             "cubiertos pasan a ser filas propias y el relleno elegido decide "
             "qué contienen. Las columnas no numéricas se descartan."
         ),
         pt=(
             "Coloca uma tabela com datas em uma grade de calendário regular: "
-            "uma linha por dia, semana, mês, trimestre ou ano. As leituras do "
+            "uma linha a cada N minutos, horas, dias, semanas, meses, "
+            "trimestres ou anos. As leituras do "
             "mesmo período são agregadas, os períodos não cobertos viram "
             "linhas próprias e o preenchimento escolhido decide o que elas "
             "contêm. Colunas não numéricas são descartadas."
         ),
         de=(
             "Legt eine datierte Tabelle auf ein regelmäßiges Kalenderraster: "
-            "eine Zeile pro Tag, Woche, Monat, Quartal oder Jahr. Messwerte "
+            "eine Zeile alle N Minuten, Stunden, Tage, Wochen, Monate, "
+            "Quartale oder Jahre. Messwerte "
             "desselben Zeitraums werden aggregiert, nicht abgedeckte "
             "Zeiträume werden zu eigenen Zeilen, und die gewählte Füllung "
             "bestimmt deren Inhalt. Nicht numerische Spalten entfallen."
         ),
         zh=(
-            "将带日期的表格放到规则的日历网格上：每天、每周、每月、"
-            "每季度或每年一行。同一时间段内的读数会被聚合，"
+            "将带日期的表格放到规则的日历网格上：每 N 分钟、小时、天、周、月、"
+            "季度或年一行。同一时间段内的读数会被聚合，"
             "未被覆盖的时间段成为独立的行，并由所选填充方式决定其取值。"
             "非数值列会被丢弃。"
         ),
@@ -219,14 +296,16 @@ class TimeResamplerConverter(BasicPreprocessingConverter, BaseConverter):
         frequency: str = "day",
         aggregation: str = "mean",
         fill: str = "none",
+        every: int = 1,
     ):
         """Initialise the converter with the grid, the aggregation and the fill.
 
         Parameters
         ----------
         frequency : str, optional
-            One of ``"day"``, ``"week"``, ``"month"``, ``"quarter"``,
-            ``"year"``. Defaults to ``"day"``.
+            The unit of the grid. One of ``"minute"``, ``"hour"``, ``"day"``,
+            ``"week"``, ``"month"``, ``"quarter"``, ``"year"``. Defaults to
+            ``"day"``.
         aggregation : str, optional
             How readings of the same period are reduced. One of
             ``"mean"``, ``"sum"``, ``"median"``, ``"min"``, ``"max"``,
@@ -235,11 +314,14 @@ class TimeResamplerConverter(BasicPreprocessingConverter, BaseConverter):
             What an uncovered period holds. One of ``"none"``,
             ``"forward"``, ``"backward"``, ``"interpolate"``, ``"zero"``.
             Defaults to ``"none"``.
+        every : int, optional
+            How many units of ``frequency`` one period spans, at least 1.
+            Defaults to 1.
 
         Raises
         ------
         ValueError
-            If any of the three settings is not one of its allowed values.
+            If any setting is not one of its allowed values.
         """
         super().__init__()
         if frequency not in FREQUENCIES:
@@ -252,7 +334,12 @@ class TimeResamplerConverter(BasicPreprocessingConverter, BaseConverter):
             )
         if fill not in FILLS:
             raise ValueError(f"'fill' must be one of {FILLS}, got '{fill}'.")
+        if isinstance(every, bool) or not isinstance(every, int) or every < 1:
+            raise ValueError(
+                f"'every' must be an integer of at least 1, got {every!r}."
+            )
 
+        self.every = every
         self.frequency = frequency
         self.aggregation = aggregation
         self.fill = fill
@@ -368,7 +455,7 @@ class TimeResamplerConverter(BasicPreprocessingConverter, BaseConverter):
 
         indexed = frame[self._value_columns].copy()
         indexed.index = dates
-        resampled = indexed.sort_index().resample(FREQUENCIES[self.frequency])
+        resampled = indexed.sort_index().resample(self._rule())
         aggregated = (
             resampled.sum(min_count=1)
             if self.aggregation == "sum"
@@ -376,11 +463,19 @@ class TimeResamplerConverter(BasicPreprocessingConverter, BaseConverter):
         )
         aggregated = _fill_gaps(aggregated, self.fill)
 
-        result = {
-            self._date_column: aggregated.index.strftime(self._date_format).tolist()
-        }
+        date_format = self._date_format
+        written = aggregated.index.strftime(date_format)
+        if written.duplicated().any():
+            # The column's format cannot tell two periods of this grid apart,
+            # e.g. "%Y-%m-%d" on an hourly grid: every hour of a day would be
+            # written as the same date, and the result would hold the very
+            # repeats it exists to remove.
+            date_format = FULL_DATE_FORMAT
+            written = aggregated.index.strftime(date_format)
+
+        result = {self._date_column: written.tolist()}
         self._output_types = {
-            self._date_column: Date(arrow_type=pa.string(), format=self._date_format)
+            self._date_column: Date(arrow_type=pa.string(), format=date_format)
         }
         for name in self._value_columns:
             values = aggregated[name]
@@ -399,6 +494,11 @@ class TimeResamplerConverter(BasicPreprocessingConverter, BaseConverter):
         return to_dashai_dataset(
             pd.DataFrame(result).reset_index(drop=True), types=self._output_types
         )
+
+    def _rule(self) -> str:
+        """The pandas alias of one period, such as ``"5min"`` or ``"2W"``."""
+        alias = FREQUENCIES[self.frequency]
+        return alias if self.every == 1 else f"{self.every}{alias}"
 
     def get_output_type(self, column_name: str = None) -> DashAIDataType:
         """Return the type of one column of the resampled table.

@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, WebSocket
 from fastapi.websockets import WebSocketDisconnect
 from kink import di, inject
 
+from DashAI.back.api.datetime_encoder import encode_datetime
 from DashAI.back.core.enums.status import RunStatus
 from DashAI.back.dependencies.database.models import Metric, Run
 
@@ -72,7 +73,7 @@ async def live_metrics_websocket(
                     {
                         "step": metric.step,
                         "value": metric.value,
-                        "timestamp": metric.timestamp.isoformat(),
+                        "timestamp": encode_datetime(metric.timestamp),
                     }
                 )
 

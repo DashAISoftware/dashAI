@@ -51,6 +51,7 @@ export const DatasetsAndNotebooksProvider = ({ children }) => {
     deleteDownloadById,
     updateDownload,
     addDownload,
+    cancelDownload,
   } = useDownloads();
 
   const {
@@ -129,6 +130,7 @@ export const DatasetsAndNotebooksProvider = ({ children }) => {
     deleteDownloadById,
     updateDownload,
     addDownload,
+    cancelDownload,
     datasets,
     createDataset,
     selectedDatasetId,

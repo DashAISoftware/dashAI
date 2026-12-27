@@ -1346,7 +1346,7 @@ class GGUFTextGenerationModel(HFDownloadableMixin, TextToTextGenerationTaskModel
             return
         if model.chat_handler is not None:
             raise RuntimeError(
-                f"{label} backend already has a custom chat handler; DashAI cannot "
+                f"{label} backend already has a custom chat handler; dashAI cannot "
                 f"add template variables to it."
             )
         template = _require_gguf_chat_template(model, label)

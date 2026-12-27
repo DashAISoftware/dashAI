@@ -57,7 +57,7 @@ class HuggingFaceDatasetSource(BaseDatasetSource):
         zh=(
             "HuggingFace Hub是最大的机器学习数据集开放仓库，托管了数十万个社区贡献的"
             "NLP、计算机视觉、音频和表格任务数据集。数据集涵盖经典基准到前沿研究划分，"
-            "许多包含多种配置或语言变体。按名称搜索，直接下载到DashAI，数分钟内开始训练。"
+            "许多包含多种配置或语言变体。按名称搜索，直接下载到dashAI，数分钟内开始训练。"
             "[https://huggingface.co/datasets](https://huggingface.co/datasets)"
         ),
         de=(

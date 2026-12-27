@@ -52,6 +52,13 @@ class PCASchema(BaseSchema):
             ),
             zh="要保留的成分数量。如果为 None，则保留所有成分。",
         ),
+        alias=MultilingualString(
+            en="Number of components",
+            es="Número de componentes",
+            pt="Número de componentes",
+            de="Anzahl der Komponenten",
+            zh="成分数",
+        ),
     )  # type: ignore
     whiten: schema_field(
         bool_field(),
@@ -78,18 +85,25 @@ class PCASchema(BaseSchema):
             ),
             zh="为 True 时，缩放成分以确保输出不相关且方差为 1，可提升后续估计器性能。",
         ),
+        alias=MultilingualString(
+            en="Whiten",
+            es="Blanquear",
+            pt="Branquear",
+            de="Whitening anwenden",
+            zh="白化",
+        ),
     )  # type: ignore
     svd_solver: schema_field(
         enum_field(["auto", "full", "covariance_eigh", "arpack", "randomized"]),
         "auto",
         description=MultilingualString(
             en=(
-                "Solver to use for eigendecomposition. 'auto' elige el más "
-                "apropiado según los datos."
+                "Solver to use for eigendecomposition. 'auto' picks the most "
+                "suitable one for the data."
             ),
             es=(
-                "Método para la descomposición propia. 'auto' elige el más "
-                "apropiado según los datos."
+                "Solucionador para la descomposición en valores propios. 'auto' "
+                "elige el más apropiado según los datos."
             ),
             pt=(
                 "Solucionador para a decomposição espectral. 'auto' escolhe o "
@@ -101,16 +115,36 @@ class PCASchema(BaseSchema):
             ),
             zh="用于特征分解的求解器。'auto' 根据数据自动选择最合适的求解器。",
         ),
+        alias=MultilingualString(
+            en="SVD solver",
+            es="Solucionador SVD",
+            pt="Solucionador SVD",
+            de="Löser für die SVD",
+            zh="SVD 求解器",
+        ),
     )  # type: ignore
     tol: schema_field(
         float_field(ge=0.0),
         0.0,
         description=MultilingualString(
-            en="Tolerance for singular values when svd_solver == 'arpack'.",
-            es="Tolerancia para valores singulares cuando svd_solver == 'arpack'.",
-            pt="Tolerância para valores singulares quando svd_solver == 'arpack'.",
-            de="Toleranz für Singulärwerte wenn svd_solver == 'arpack'.",
-            zh="svd_solver == 'arpack' 时奇异值的容差。",
+            en="Tolerance for singular values when the SVD solver is 'arpack'.",
+            es=(
+                "Tolerancia para valores singulares cuando el solucionador SVD es "
+                "'arpack'."
+            ),
+            pt=(
+                "Tolerância para valores singulares quando o solucionador SVD é "
+                "'arpack'."
+            ),
+            de="Toleranz für Singulärwerte, wenn der Löser für die SVD 'arpack' ist.",
+            zh="SVD 求解器为 'arpack' 时奇异值的容差。",
+        ),
+        alias=MultilingualString(
+            en="Tolerance",
+            es="Tolerancia",
+            pt="Tolerância",
+            de="Toleranz",
+            zh="容差",
         ),
     )  # type: ignore
     iterated_power: schema_field(
@@ -118,36 +152,64 @@ class PCASchema(BaseSchema):
         "auto",
         description=MultilingualString(
             en=(
-                "Number of iterations for the power method when "
-                "svd_solver == 'randomized'."
+                "Number of iterations for the power method when the SVD solver is "
+                "'randomized'."
             ),
             es=(
-                "Número de iteraciones para el método de potencia cuando "
-                "svd_solver == 'randomized'."
+                "Número de iteraciones para el método de potencia cuando el "
+                "solucionador SVD es 'randomized'."
             ),
             pt=(
-                "Número de iterações para o método de potência quando "
-                "svd_solver == 'randomized'."
+                "Número de iterações para o método de potência quando o "
+                "solucionador SVD é 'randomized'."
             ),
             de=(
-                "Anzahl der Iterationen für die Potenzmethode wenn "
-                "svd_solver == 'randomized'."
+                "Anzahl der Iterationen für die Potenzmethode, wenn der Löser für "
+                "die SVD 'randomized' ist."
             ),
-            zh="svd_solver == 'randomized' 时幂方法的迭代次数。",
+            zh="SVD 求解器为 'randomized' 时幂方法的迭代次数。",
+        ),
+        alias=MultilingualString(
+            en="Power iterations",
+            es="Iteraciones de potencia",
+            pt="Iterações de potência",
+            de="Potenziterationen",
+            zh="幂迭代次数",
         ),
     )  # type: ignore
     n_oversamples: schema_field(
         int_field(ge=1),
         10,
         description=MultilingualString(
-            en="Number of power iterations used when svd_solver == 'randomized'.",
-            es="Número de iteraciones de potencia cuando svd_solver == 'randomized'.",
-            pt=(
-                "Número de iterações de potência usadas quando "
-                "svd_solver == 'randomized'."
+            en=(
+                "Number of extra random vectors sampled to keep the problem well "
+                "conditioned when the SVD solver is 'randomized'."
             ),
-            de="Anzahl der Potenziterationen wenn svd_solver == 'randomized'.",
-            zh="svd_solver == 'randomized' 时使用的过采样数量。",
+            es=(
+                "Número de vectores aleatorios adicionales que se muestrean para "
+                "mantener un buen condicionamiento cuando el solucionador SVD es "
+                "'randomized'."
+            ),
+            pt=(
+                "Número de vetores aleatórios adicionais amostrados para manter um "
+                "bom condicionamento quando o solucionador SVD é 'randomized'."
+            ),
+            de=(
+                "Anzahl zusätzlicher Zufallsvektoren, die für eine gute "
+                "Konditionierung gezogen werden, wenn der Löser für die SVD "
+                "'randomized' ist."
+            ),
+            zh=(
+                "SVD 求解器为 'randomized' 时，"
+                "为保持良好条件数而额外采样的随机向量数量。"
+            ),
+        ),
+        alias=MultilingualString(
+            en="Number of oversamples",
+            es="Número de sobremuestras",
+            pt="Número de sobreamostras",
+            de="Anzahl zusätzlicher Stichproben",
+            zh="过采样数量",
         ),
     )  # type: ignore
     power_iteration_normalizer: schema_field(
@@ -155,8 +217,8 @@ class PCASchema(BaseSchema):
         "auto",
         description=MultilingualString(
             en=(
-                "How the power iteration normalizer should be computed: 'auto', "
-                "QR o LU. No usado por ARPACK."
+                "How the power iteration normalizer is computed: 'auto', QR or LU. "
+                "Not used by ARPACK."
             ),
             es=(
                 "Cómo se calcula el normalizador de iteración de potencia: "
@@ -167,10 +229,17 @@ class PCASchema(BaseSchema):
                 "'auto', QR ou LU. Não usado com ARPACK."
             ),
             de=(
-                "Wie der Potenziterations-Normalisierer berechnet werden soll: 'auto', "
-                "QR oder LU. Nicht verwendet von ARPACK."
+                "Wie die Normalisierung der Potenziteration berechnet wird: 'auto', "
+                "QR oder LU. Wird von ARPACK nicht verwendet."
             ),
             zh="幂迭代归一化器的计算方式：'auto'、QR 或 LU。ARPACK 不使用此参数。",
+        ),
+        alias=MultilingualString(
+            en="Power iteration normalizer",
+            es="Normalizador de la iteración de potencia",
+            pt="Normalizador da iteração de potência",
+            de="Normalisierung der Potenziteration",
+            zh="幂迭代归一化方式",
         ),
     )  # type: ignore
     random_state: schema_field(
@@ -190,13 +259,20 @@ class PCASchema(BaseSchema):
                 "inteiro para resultados reproduzíveis."
             ),
             de=(
-                "Wird verwendet wenn 'arpack' oder 'randomized' Löser verwendet werden."
-                "Übergeben Sie eine Ganzzahl für reproduzierbare Ergebnisse."
+                "Wird verwendet, wenn die Löser 'arpack' oder 'randomized' verwendet "
+                "werden. Übergeben Sie eine Ganzzahl für reproduzierbare Ergebnisse."
             ),
             zh=(
                 "使用 'arpack' 或 'randomized' 求解器时使用。"
                 "传入整数以获得可重现的结果。"
             ),
+        ),
+        alias=MultilingualString(
+            en="Random state",
+            es="Estado aleatorio",
+            pt="Estado aleatório",
+            de="Zufallszustand",
+            zh="随机状态",
         ),
     )  # type: ignore
 

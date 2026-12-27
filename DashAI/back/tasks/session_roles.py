@@ -16,7 +16,7 @@ them into a model's inputs and outputs.
 """
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Dict, List, Mapping, Sequence
+from typing import TYPE_CHECKING, Any, Dict, List, Mapping, Optional, Sequence
 
 from pydantic import BaseModel, Field, RootModel
 
@@ -189,6 +189,27 @@ def session_raw_columns(model_session: Any, io: SessionIO) -> List[str]:
         return list(io.inputs)
     sequence = ConverterSequence.model_validate(preprocessing)
     return sequence.raw_columns_read(io.input_refs)
+
+
+def session_prediction_column(
+    model_session: Any, task_class: type, io: SessionIO
+) -> Optional[str]:
+    """The column a prediction of this session's runs is written to.
+
+    The task declares it (``BaseTask.prediction_column``): the target for a
+    task that has one, ``cluster`` for clustering. It is resolved against the
+    dataset columns the prediction reads, the same ones ``SavePredictionUnit``
+    keeps next to it, so the name every reader is told is the one the saved
+    prediction holds.
+
+    Returns
+    -------
+    str or None
+        The column name, or None when the task does not predict rows.
+    """
+    return task_class.prediction_column(
+        session_raw_columns(model_session, io), list(io.outputs)
+    )
 
 
 def session_exogenous_refs(model_session: Any, task: "BaseTask") -> List[Any]:

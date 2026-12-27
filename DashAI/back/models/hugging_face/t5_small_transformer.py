@@ -15,6 +15,11 @@ from DashAI.back.dependencies.downloads.downloadable import (
 from DashAI.back.models.hugging_face.opus_mt_en_es_transformer import (
     OpusMtEnESTransformerSchema,
 )
+from DashAI.back.models.hugging_face.seq2seq_utils import (
+    first_column,
+    seq2seq_collator,
+    tokenize_translation_pairs,
+)
 from DashAI.back.models.translation_model import TranslationModel
 from DashAI.back.models.utils import (
     GPU_OR_CPU_PLACEHOLDER,
@@ -175,42 +180,17 @@ class T5SmallTransformer(HFPretrainedDownloadMixin, TranslationModel):
     def tokenize_data(
         self, x: "DashAIDataset", y: Optional["DashAIDataset"] = None
     ) -> "DashAIDataset":
-        """Prepend the T5 task prefix and tokenize source/target texts."""
-        from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
+        """Prepend the T5 task prefix and tokenize source/target texts.
 
+        The prefix goes on every source, in training and in ``predict``
+        alike; the targets carry none.
+        """
         prefix = self._make_prefix()
-        is_y = bool(y)
-        if not y:
-            y = DashAIDataset.from_list([{"foo": 0}] * len(x))
-
-        dataset = []
-        input_column_name = x.column_names[0]
-        output_column_name = y.column_names[0] if is_y else None
-
-        for i, input_sample in enumerate(x):
-            text = prefix + input_sample[input_column_name]
-            tokenized_input = self.tokenizer(
-                text,
-                truncation=True,
-                padding="max_length",
-                max_length=512,
-            )
-            sample = {
-                "input_ids": tokenized_input["input_ids"],
-                "attention_mask": tokenized_input["attention_mask"],
-            }
-            if is_y:
-                output_sample = y[i]
-                tokenized_output = self.tokenizer(
-                    output_sample[output_column_name],
-                    truncation=True,
-                    padding="max_length",
-                    max_length=512,
-                )
-                sample["labels"] = tokenized_output["input_ids"]
-            dataset.append(sample)
-
-        return DashAIDataset.from_list(dataset)
+        return tokenize_translation_pairs(
+            self.tokenizer,
+            [prefix + text for text in first_column(x)],
+            first_column(y) if y else None,
+        )
 
     def train(
         self,
@@ -225,7 +205,6 @@ class T5SmallTransformer(HFPretrainedDownloadMixin, TranslationModel):
         from DashAI.back.models.hugging_face.metrics_callback import MetricsCallback
 
         dataset = self.tokenize_data(x_train, y_train)
-        dataset.set_format("torch", columns=["input_ids", "attention_mask", "labels"])
 
         has_validation_data = x_validation is not None and y_validation is not None
 
@@ -266,6 +245,7 @@ class T5SmallTransformer(HFPretrainedDownloadMixin, TranslationModel):
             model=self.model,
             args=training_args_obj,
             train_dataset=dataset,
+            data_collator=seq2seq_collator(self.tokenizer, self.model),
             callbacks=[metrics_callback],
         )
 

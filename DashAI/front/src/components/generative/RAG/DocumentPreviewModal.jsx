@@ -1,15 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  Alert,
-  Box,
-  Button,
-  CircularProgress,
-  Typography,
-} from "@mui/material";
+import { Box } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
+import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
 import { createPortal } from "react-dom";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
+import DashButton from "../../shared/DashButton";
 import { useNavigate } from "react-router-dom";
 import DocumentRenderer from "../../documents/DocumentRenderer";
 import {
@@ -19,6 +17,10 @@ import {
 import RAGAdvancedDialog from "../../shared/RAGAdvancedDialog";
 import { getDocument, getDocumentContent } from "../../../api/documents";
 import { DOCUMENT_STATUS } from "../../../hooks/datasets/useDocuments";
+import LoadingText from "../../shared/LoadingText";
+import Callout from "../../shared/Callout";
+import OperationState from "../../models/runResults/OperationState";
+import useDocumentJobError from "../../../hooks/datasets/useDocumentJobError";
 
 function CenteredState({ children }) {
   return (
@@ -39,8 +41,18 @@ function CenteredState({ children }) {
   );
 }
 
+function RetryButton({ onClick }) {
+  const { t } = useTranslation(["common"]);
+  return (
+    <DashButton startIcon={<ReplayRoundedIcon />} onClick={onClick}>
+      {t("common:retry")}
+    </DashButton>
+  );
+}
+
 function DocumentPreviewBody({ dataDocument }) {
-  const { t } = useTranslation(["datasets"]);
+  const { t } = useTranslation(["datasets", "common"]);
+  const theme = useTheme();
   const documentId = dataDocument.id;
   const fetchPage = useCallback(
     (contentType, offset, limit) =>
@@ -57,17 +69,22 @@ function DocumentPreviewBody({ dataDocument }) {
     if (content.failed)
       return (
         <CenteredState>
-          <Alert severity="error">{t("datasets:document.loadingFailed")}</Alert>
+          <OperationState kind="failed">
+            {t("datasets:document.loadingFailed")}
+          </OperationState>
+          <RetryButton onClick={() => void content.loadMore()} />
         </CenteredState>
       );
     return (
       <CenteredState>
         {isEmpty ? (
-          <Typography variant="body2" color="text.secondary">
+          <OperationState kind="empty">
             {t("datasets:document.noContent")}
-          </Typography>
+          </OperationState>
         ) : (
-          <CircularProgress />
+          <OperationState kind="loading">
+            <LoadingText>{t("common:loading")}</LoadingText>
+          </OperationState>
         )}
       </CenteredState>
     );
@@ -99,20 +116,33 @@ function DocumentPreviewBody({ dataDocument }) {
         />
       </Box>
       {content.failed && (
-        <Alert severity="error" sx={{ mt: 2 }}>
-          {t("datasets:document.loadingFailed")}
-        </Alert>
+        <Callout
+          tone={theme.palette.error.main}
+          Icon={ErrorOutlineRoundedIcon}
+          title={t("datasets:document.loadingFailed")}
+          action={<RetryButton onClick={() => void content.loadMore()} />}
+          sx={{ maxWidth: 860, mx: "auto", mt: 3 }}
+        />
       )}
       <LoadMoreFooter content={content} />
     </Box>
   );
 }
 
+const PROCESSING_POLL_MS = 3000;
+
 export default function DocumentPreviewModal({ open, onClose, document }) {
   const { t } = useTranslation(["generative", "datasets", "common"]);
   const navigate = useNavigate();
   const [dataDocument, setDataDocument] = useState(null);
   const [status, setStatus] = useState("loading");
+  const [attempt, setAttempt] = useState(0);
+  const jobError = useDocumentJobError(
+    dataDocument?.id,
+    dataDocument?.name,
+    dataDocument?.created,
+    dataDocument?.status === DOCUMENT_STATUS.ERROR,
+  );
 
   useEffect(() => {
     if (!open || !document) {
@@ -137,7 +167,33 @@ export default function DocumentPreviewModal({ open, onClose, document }) {
     return () => {
       cancelled = true;
     };
-  }, [open, document]);
+  }, [open, document, attempt]);
+
+  const processing =
+    status === "ready" &&
+    dataDocument != null &&
+    ![
+      DOCUMENT_STATUS.FINISHED,
+      DOCUMENT_STATUS.ERROR,
+      DOCUMENT_STATUS.CANCELLED,
+    ].includes(dataDocument.status);
+
+  useEffect(() => {
+    if (!open || !document || !processing) return undefined;
+    let cancelled = false;
+    const timer = setInterval(() => {
+      getDocument(document.id)
+        .then((loaded) => {
+          if (!cancelled && loaded?.status !== dataDocument.status)
+            setDataDocument(loaded);
+        })
+        .catch(() => undefined);
+    }, PROCESSING_POLL_MS);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [open, document, processing, dataDocument?.status]);
 
   const openInData = () => {
     onClose();
@@ -148,36 +204,42 @@ export default function DocumentPreviewModal({ open, onClose, document }) {
     if (status === "loading")
       return (
         <CenteredState>
-          <CircularProgress aria-label={t("common:loading")} />
+          <OperationState kind="loading">
+            <LoadingText>{t("common:loading")}</LoadingText>
+          </OperationState>
         </CenteredState>
       );
     if (status === "error")
       return (
         <CenteredState>
-          <Alert severity="error">
+          <OperationState kind="failed">
             {t("generative:rag.documentPreview.loadFailed")}
-          </Alert>
+          </OperationState>
+          <RetryButton onClick={() => setAttempt((value) => value + 1)} />
         </CenteredState>
       );
     if (dataDocument.status === DOCUMENT_STATUS.ERROR)
       return (
         <CenteredState>
-          <Alert severity="error">{t("datasets:document.errorMessage")}</Alert>
+          <OperationState kind="failed" detail={jobError}>
+            {t("datasets:document.errorMessage")}
+          </OperationState>
         </CenteredState>
       );
     if (dataDocument.status === DOCUMENT_STATUS.CANCELLED)
       return (
         <CenteredState>
-          <Alert severity="warning">
+          <OperationState kind="cancelled">
             {t("datasets:document.cancelledMessage")}
-          </Alert>
+          </OperationState>
         </CenteredState>
       );
     if (dataDocument.status !== DOCUMENT_STATUS.FINISHED)
       return (
         <CenteredState>
-          <CircularProgress />
-          <Typography>{t("datasets:document.processingTitle")}</Typography>
+          <OperationState kind="running">
+            <LoadingText>{t("datasets:document.processingTitle")}</LoadingText>
+          </OperationState>
         </CenteredState>
       );
     return (
@@ -206,16 +268,15 @@ export default function DocumentPreviewModal({ open, onClose, document }) {
       }}
       actions={
         <>
-          <Button
+          <DashButton
+            tone="text"
             startIcon={<OpenInNewIcon />}
             disabled={!document}
             onClick={openInData}
           >
             {t("generative:rag.documentPreview.openInData")}
-          </Button>
-          <Button variant="outlined" onClick={onClose}>
-            {t("common:close")}
-          </Button>
+          </DashButton>
+          <DashButton onClick={onClose}>{t("common:close")}</DashButton>
         </>
       }
     >
@@ -228,6 +289,10 @@ export default function DocumentPreviewModal({ open, onClose, document }) {
 
 CenteredState.propTypes = {
   children: PropTypes.node,
+};
+
+RetryButton.propTypes = {
+  onClick: PropTypes.func.isRequired,
 };
 
 DocumentPreviewBody.propTypes = {

@@ -26,6 +26,10 @@ from DashAI.back.core.schema_fields.defaults import (
     complete_component_params,
     fresh_component_defaults,
 )
+from DashAI.back.models.RAG.component_references import (
+    resolve_component_class,
+    resolve_subclass,
+)
 from DashAI.back.models.RAG.exceptions import RAGRetrieverError
 from DashAI.back.models.RAG.prompts.evaluation.agentic_reranker_prompt import (
     AgenticRerankerPrompt,
@@ -46,10 +50,6 @@ from DashAI.back.models.RAG.RAG_constants import (
 )
 from DashAI.back.models.RAG.RAG_defaults import merge_rag_helper_llm_params
 from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
-from DashAI.back.models.RAG.retrievers.ref_utils import (
-    resolve_component_class,
-    resolve_subclass,
-)
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
 )

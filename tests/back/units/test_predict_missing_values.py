@@ -7,6 +7,7 @@ from DashAI.back.dataloaders.classes.dashai_dataset import (
     to_dashai_dataset,
     transform_dataset_with_schema,
 )
+from DashAI.back.tasks.base_task import BaseTask
 from DashAI.back.units.context import ExecutionContext
 from DashAI.back.units.predict_unit import PredictUnit
 
@@ -35,7 +36,9 @@ class _Model:
         return np.zeros((x.num_rows, 2))
 
 
-class _Task:
+class _Task(BaseTask):
+    """A registered task is a ``BaseTask``: it asks the model (``model_output``)."""
+
     def process_predictions(self, train_dataset, y_pred_proba, output_column):
         return list(y_pred_proba.argmax(axis=1))
 

@@ -1,15 +1,11 @@
 import { useState, useCallback } from "react";
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
   DialogActions,
-  Button,
   Box,
   Typography,
-  IconButton,
 } from "@mui/material";
-import { Close } from "@mui/icons-material";
 import ConverterHistoryList from "../converter/ConverterHistoryList";
 import DeleteConfirmationModal from "../../threeSectionLayout/DeleteConfirmationModal";
 import ItemsToDeleteList from "../converter/ItemsToDeleteList";
@@ -20,8 +16,18 @@ import {
 } from "../../../api/notebook";
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
 import { useTranslation } from "react-i18next";
+import DialogHeader from "../../shared/DialogHeader";
+import DashButton from "../../shared/DashButton";
+import { dialogSurfaceSx } from "../../../styles/surfaces";
+import useComponentDisplayNames from "../../../hooks/useComponentDisplayNames";
 
-export function NotebookHistoryModal({ open, onClose, notebook, converters }) {
+export function NotebookHistoryModal({
+  open,
+  onClose,
+  notebook,
+  converters,
+  documentMode = false,
+}) {
   const { explorersAndConverters, setExplorersAndConverters } =
     useExplorersAndConverters();
   const [openDeleteConverterConfirmation, setOpenDeleteConverterConfirmation] =
@@ -30,6 +36,9 @@ export function NotebookHistoryModal({ open, onClose, notebook, converters }) {
   const [deleteModalContent, setDeleteModalContent] = useState("");
   const [itemsToDelete, setItemsToDelete] = useState([]);
   const { t } = useTranslation(["datasets", "common"]);
+  const displayName = useComponentDisplayNames(
+    converters.map((converter) => converter.converter),
+  );
 
   const fetchExplorersAndConverters = useCallback(async () => {
     try {
@@ -76,12 +85,12 @@ export function NotebookHistoryModal({ open, onClose, notebook, converters }) {
 
       setDeleteModalContent(
         t("datasets:label.deleteConverterConfirmation", {
-          converter: converter?.converter,
+          converter: displayName(converter?.converter),
         }),
       );
       setOpenDeleteConverterConfirmation(true);
     },
-    [getItemsToDelete],
+    [getItemsToDelete, displayName, t],
   );
 
   const handleConfirmConverterDelete = useCallback(async () => {
@@ -112,16 +121,19 @@ export function NotebookHistoryModal({ open, onClose, notebook, converters }) {
 
   return (
     <>
-      <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-        <DialogTitle>
-          {t("datasets:label.notebookHistory", { notebook: notebook.name })}
-          <IconButton
-            onClick={onClose}
-            sx={{ position: "absolute", right: 8, top: 8 }}
-          >
-            <Close />
-          </IconButton>
-        </DialogTitle>
+      <Dialog
+        open={open}
+        onClose={onClose}
+        maxWidth="sm"
+        fullWidth
+        slotProps={{ paper: { sx: dialogSurfaceSx } }}
+      >
+        <DialogHeader
+          title={t("datasets:label.notebookHistory", {
+            notebook: notebook.name,
+          })}
+          onClose={onClose}
+        />
         <DialogContent>
           <Box sx={{ mt: 2 }}>
             {converters.length === 0 ? (
@@ -138,12 +150,13 @@ export function NotebookHistoryModal({ open, onClose, notebook, converters }) {
                 converters={converters}
                 onConverterDelete={handleConverterDeleteClick}
                 showDeleteButtons={true}
+                documentMode={documentMode}
               />
             )}
           </Box>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={onClose}>{t("common:close")}</Button>
+        <DialogActions sx={{ px: 6, pb: 5 }}>
+          <DashButton onClick={onClose}>{t("common:close")}</DashButton>
         </DialogActions>
       </Dialog>
 
@@ -153,7 +166,7 @@ export function NotebookHistoryModal({ open, onClose, notebook, converters }) {
         onConfirm={handleConfirmConverterDelete}
         content={
           <Box>
-            <Typography>{deleteModalContent}</Typography>
+            <Typography variant="body1">{deleteModalContent}</Typography>
             <ItemsToDeleteList items={itemsToDelete} />
           </Box>
         }

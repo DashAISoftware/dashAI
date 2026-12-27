@@ -290,8 +290,42 @@ def run_splits(
     return splitter_class.explainable_splits(_parse_payload(split_indexes))
 
 
+def makes_no_partitions(evaluation_strategy: Optional[str], component_registry) -> bool:
+    """Whether a session's strategy fits on the whole dataset, carving nothing.
+
+    Such a strategy takes no splitter (``SPLITTER_PARTITIONING`` is None), so
+    its sessions store an empty splits payload. That payload must never be
+    read as a splitter's: the payload parser falls back to ``HoldoutSplitter``
+    for it, which would describe partitions the run never had. A run of such a
+    strategy has one set of rows to predict on, the whole dataset.
+
+    Parameters
+    ----------
+    evaluation_strategy : str or None
+        The ``ModelSession.evaluation_strategy`` of the run.
+    component_registry : ComponentRegistry
+        Registry used to resolve the strategy by name.
+
+    Returns
+    -------
+    bool
+        True for a registered strategy that takes no splitter.
+    """
+    if not evaluation_strategy:
+        return False
+    strategy_class = _registered_class(component_registry, evaluation_strategy)
+    if strategy_class is None:
+        return False
+    return getattr(strategy_class, "SPLITTER_PARTITIONING", "holdout") is None
+
+
 def run_split_indexes(
-    session_splits: Any, split_indexes: Any, component_registry, split: str
+    session_splits: Any,
+    split_indexes: Any,
+    component_registry,
+    split: str,
+    *,
+    evaluation_strategy: Optional[str] = None,
 ) -> Optional[List[int]]:
     """Resolve the rows one named partition of a run holds.
 
@@ -306,6 +340,10 @@ def run_split_indexes(
     split : str
         Name of the partition, as reported by :func:`run_splits`. ``"all"``
         stands for the whole dataset.
+    evaluation_strategy : str, optional
+        The ``ModelSession.evaluation_strategy`` of the run. A strategy that
+        makes no partitions (:func:`makes_no_partitions`) has only the whole
+        dataset, and its empty payload is never read as a splitter's.
 
     Returns
     -------
@@ -321,6 +359,12 @@ def run_split_indexes(
     """
     if not split or split == "all":
         return None
+
+    if makes_no_partitions(evaluation_strategy, component_registry):
+        raise ValueError(
+            f"{evaluation_strategy} fits on the whole dataset and makes no "
+            "partitions: predict on all of its rows."
+        )
 
     splitter_class = splitter_class_for(
         _parse_payload(session_splits), component_registry

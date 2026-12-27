@@ -3,12 +3,9 @@ from typing import TYPE_CHECKING, Any, Dict, List
 from DashAI.back.core.artifacts import Artifact, PlotlyArtifact
 from DashAI.back.core.schema_fields import (
     bool_field,
+    column_field,
     enum_field,
-    int_field,
-    none_type,
     schema_field,
-    string_field,
-    union_type,
 )
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
@@ -34,9 +31,9 @@ class MultiColumnBoxPlotSchema(BaseExplorerSchema):
     left to right, which is convenient when column names are long.  ``points``
     controls whether individual data points are overlaid on each box (``"all"``
     shows every point, ``"outliers"`` shows only outliers, and ``"False"``
-    hides all points).  ``opposite_axis`` specifies a column whose distinct
-    values are used as a shared grouping axis for all selected columns,
-    producing grouped boxes within each column trace.
+    hides all points).  ``group_column``, a column field, names a column
+    whose distinct values are used as a shared grouping axis for all selected
+    columns, producing grouped boxes within each column trace.
     """
 
     horizontal: schema_field(
@@ -95,22 +92,38 @@ class MultiColumnBoxPlotSchema(BaseExplorerSchema):
             de="Angezeigte Punkte",
         ),
     )  # type: ignore
-    opposite_axis: schema_field(
-        none_type(union_type(string_field(), int_field(ge=0))),
+    group_column: schema_field(
+        column_field(required=False, scope="any"),
         None,
         description=MultilingualString(
-            en=("Column name or index to use for the opposite axis."),
-            es=("Nombre o índice de columna para el eje opuesto."),
-            pt=("Nome ou índice de coluna para usar no eixo oposto."),
-            zh="用于对立轴的列名或索引。",
-            de="Spaltenname oder Index für die gegenüberliegende Achse.",
+            en=(
+                "Optional. Splits the box of each selected column into one box per "
+                "value of this column, with the values on the axis opposite the "
+                "measured one. It may also be one of the selected columns."
+            ),
+            es=(
+                "Opcional. Divide la caja de cada columna seleccionada en una caja por "
+                "valor de esta columna, con los valores en el eje opuesto al medido. "
+                "Puede ser también una de las columnas seleccionadas."
+            ),
+            pt=(
+                "Opcional. Divide a caixa de cada coluna selecionada numa caixa por "
+                "valor desta coluna, com os valores no eixo oposto ao medido. Também "
+                "pode ser uma das colunas selecionadas."
+            ),
+            de=(
+                "Optional. Teilt die Box jeder ausgewählten Spalte in eine Box pro "
+                "Wert dieser Spalte, mit den Werten auf der Achse gegenüber der "
+                "gemessenen. Sie kann auch eine der ausgewählten Spalten sein."
+            ),
+            zh="可选。按此列的每个值将每个所选列的箱体拆分为多个箱体，这些值位于测量轴的对侧轴上。它也可以是所选列之一。",
         ),
         alias=MultilingualString(
-            en="Opposite axis",
-            es="Eje opuesto",
-            pt="Eixo oposto",
-            zh="对立轴",
-            de="Gegenüberliegende Achse",
+            en="Group boxes by",
+            es="Agrupar cajas por",
+            pt="Agrupar caixas por",
+            de="Boxen gruppieren nach",
+            zh="箱体分组列",
         ),
     )  # type: ignore
 
@@ -126,7 +139,7 @@ class MultiColumnBoxPlotExplorer(MultidimensionalExplorer):
 
     Each box trace summarises its column through the five-number summary (Q1,
     median, Q3, lower whisker, upper whisker) and optionally overlays individual
-    data points.  When an ``opposite_axis`` column is provided, every trace is
+    data points.  When a ``group_column`` is provided, every trace is
     additionally split by the distinct categories of that column, producing
     grouped boxes that reveal how the distribution of each numeric column varies
     across groups.
@@ -185,74 +198,31 @@ class MultiColumnBoxPlotExplorer(MultidimensionalExplorer):
             points (str, optional): Which data points to overlay on each box.
             One of ``"all"``, ``"outliers"``, or ``"False"`` (no points).
             Defaults to ``"outliers"``.
-            opposite_axis (str or int, optional): Column name or zero-based
-            index to use as the shared opposite axis across all boxes.
-            Defaults to None.
+            group_column (str, optional): Name of the column whose values
+            group the boxes, on the axis opposite the measured one. Defaults
+            to None.
         """
         self.horizontal = kwargs.get("horizontal", False)
 
         if kwargs.get("points") == "False":
             kwargs["points"] = False
         self.points = kwargs.get("points", "outliers")
-        self.opposite_axis = kwargs.get("opposite_axis")
+        self.group_column = kwargs.get("group_column")
 
         super().__init__(**kwargs)
-
-    def prepare_dataset(
-        self, loaded_dataset: "DashAIDataset", columns: List[Dict[str, Any]]
-    ) -> "DashAIDataset":
-        """Extend the column list to include the opposite-axis column if specified.
-
-        If ``opposite_axis`` was given as an integer index, it is resolved to the
-        corresponding column name. The resolved column is appended to ``columns``
-        when it is not already present, so that the base class loads it along with
-        the selected columns.
-
-        Parameters
-        ----------
-        loaded_dataset : DashAIDataset
-            The full dataset being explored.
-        columns : List[Dict[str, Any]]
-            List of column descriptors already
-            selected by the user.
-
-        Returns
-        -------
-        DashAIDataset
-            Dataset slice containing all required columns, as
-            returned by the parent ``prepare_dataset`` implementation.
-        """
-        explorer_columns = [col["columnName"] for col in columns]
-        dataset_columns = loaded_dataset.column_names
-
-        if self.opposite_axis is not None and self.opposite_axis != "":
-            if isinstance(self.opposite_axis, int):
-                idx = self.opposite_axis
-                col = dataset_columns[idx]
-                if col not in explorer_columns:
-                    columns.append({"id": idx, "columnName": col})
-            else:
-                col = self.opposite_axis
-                if col not in explorer_columns:
-                    columns.append({"columnName": col})
-            self.opposite_axis = col
-        else:
-            self.opposite_axis = None
-
-        return super().prepare_dataset(loaded_dataset, columns)
 
     def launch_exploration(self, dataset: "DashAIDataset", explorer_info: Explorer):
         """Generate a Plotly figure with a box plot trace for each selected column.
 
-        All selected columns are rendered on a single shared axis. If an
-        ``opposite_axis`` column was provided it is used as the grouping axis
-        for every trace. Orientation is controlled by the ``horizontal`` parameter.
+        All selected columns are rendered on a single shared axis. If a
+        ``group_column`` was provided it is used as the grouping axis for every
+        trace. Orientation is controlled by the ``horizontal`` parameter.
 
         Parameters
         ----------
         dataset : DashAIDataset
             Dataset containing the selected columns and,
-            if configured, the opposite-axis column.
+            if configured, the group column.
         explorer_info : Explorer
             Explorer record with column names and optional
             display name.
@@ -269,7 +239,7 @@ class MultiColumnBoxPlotExplorer(MultidimensionalExplorer):
         cols = [col["columnName"] for col in explorer_info.columns]
 
         opposite_axis = (
-            _df[self.opposite_axis] if self.opposite_axis is not None else None
+            _df[self.group_column] if self.group_column is not None else None
         )
 
         fig = go.Figure()
@@ -285,8 +255,8 @@ class MultiColumnBoxPlotExplorer(MultidimensionalExplorer):
 
         fig.update_layout(
             title=f"Boxplot of {len(cols)} columns",
-            xaxis_title=None if self.horizontal else self.opposite_axis,
-            yaxis_title=self.opposite_axis if self.horizontal else None,
+            xaxis_title=None if self.horizontal else self.group_column,
+            yaxis_title=self.group_column if self.horizontal else None,
             boxmode="group",
         )
 

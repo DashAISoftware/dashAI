@@ -1,26 +1,12 @@
-import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Box,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Typography,
-} from "@mui/material";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import { Box } from "@mui/material";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { CodeBlock } from "./textMessage/CodeBlock";
-import { InlineCode } from "./textMessage/InlineCode";
 import { CitationChip } from "./textMessage/CitationChip";
 import { CitedChunkDialog } from "./textMessage/CitedChunkDialog";
+import ReasoningToggle from "./textMessage/ReasoningToggle";
+import { markdownComponents } from "./textMessage/markdownComponents";
 import {
   CITATION_NODE_NAME,
   buildCitationTargets,
@@ -167,7 +153,7 @@ const maskRanges = (source, ranges) => {
 // <think ...>...</think ...> pairs and the `answer` Markdown between them.
 // Nothing is reordered or joined, an incomplete tag stays ordinary text, and
 // non-string data is returned untouched as a single answer.
-const splitReasoning = (message) => {
+export const splitReasoning = (message) => {
   if (typeof message !== "string") {
     return [{ type: "answer", text: message }];
   }
@@ -211,104 +197,7 @@ const hasVisibleContent = (segment) =>
   typeof segment.text !== "string" ||
   segment.text.trim() !== "";
 
-// The text of a hast node and its descendants.
-const textOf = (node) =>
-  node.type === "text"
-    ? node.value
-    : (node.children || []).map(textOf).join("");
-
-// The language of a code element, from its `language-*` class, if any.
-const languageOf = (code) =>
-  (code.properties?.className || [])
-    .map(String)
-    .find((name) => name.startsWith("language-"))
-    ?.slice("language-".length);
-
-// A block without a language whose text is JSON is shown as JSON. Only text
-// that starts like JSON is parsed, so prose and code stay cheap to render.
-const guessLanguage = (text) => {
-  const trimmed = text.trim();
-  if (!trimmed.startsWith("{") && !trimmed.startsWith("[")) {
-    return null;
-  }
-  try {
-    JSON.parse(trimmed);
-    return "json";
-  } catch {
-    return null;
-  }
-};
-
 const remarkPlugins = [remarkGfm];
-
-const markdownComponents = {
-  table: ({ children }) => (
-    <TableContainer component={Paper} variant="outlined" sx={{ my: 1.5 }}>
-      <Table size="small">{children}</Table>
-    </TableContainer>
-  ),
-  thead: ({ children }) => <TableHead>{children}</TableHead>,
-  tbody: ({ children }) => <TableBody>{children}</TableBody>,
-  tr: ({ children }) => <TableRow>{children}</TableRow>,
-  th: ({ children, style }) => (
-    <TableCell sx={{ fontWeight: 600 }} align={style?.textAlign}>
-      {children}
-    </TableCell>
-  ),
-  td: ({ children, style }) => (
-    <TableCell align={style?.textAlign}>{children}</TableCell>
-  ),
-  // A fenced or indented block is a <code> inside a <pre>; inline code has no
-  // <pre>. react-markdown v9 no longer says which is which, and a block may
-  // have no language, so the block is decided here, from the <pre> (#964).
-  pre({ node, children }) {
-    const code = node?.children?.find((child) => child.tagName === "code");
-    if (!code) {
-      return <pre>{children}</pre>;
-    }
-    const text = textOf(code);
-    const language = languageOf(code) || guessLanguage(text) || "text";
-    return <CodeBlock language={language}>{text}</CodeBlock>;
-  },
-  code({ node, className, children, ...props }) {
-    return <InlineCode {...props}>{children}</InlineCode>;
-  },
-};
-
-function ReasoningAccordion({ text, label }) {
-  return (
-    <Accordion
-      disableGutters
-      elevation={0}
-      sx={{
-        mb: 1.5,
-        border: 1,
-        borderColor: "divider",
-        borderRadius: 1,
-        bgcolor: "transparent",
-        "&::before": { display: "none" },
-      }}
-    >
-      <AccordionSummary
-        expandIcon={<ExpandMoreIcon fontSize="small" />}
-        sx={{ minHeight: 0, "& .MuiAccordionSummary-content": { my: 1 } }}
-      >
-        <Typography variant="subtitle2" color="text.secondary">
-          {label}
-        </Typography>
-      </AccordionSummary>
-      <AccordionDetails sx={{ pt: 0 }}>
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
-        >
-          {text}
-        </Typography>
-      </AccordionDetails>
-    </Accordion>
-  );
-}
 
 /**
  * One chat text message rendered as markdown.
@@ -319,17 +208,11 @@ function ReasoningAccordion({ text, label }) {
  *
  * @param {object} props
  * @param {string} props.message - The markdown text.
- * @param {boolean} [props.isError] - Renders the text in the error color.
  * @param {boolean} [props.isUser] - Keeps the text as written.
  * @param {object|null} [props.references] - The RAG referenceOutput dictionary.
  * @returns {JSX.Element} The message.
  */
-export function TextMessage({
-  message,
-  isError = false,
-  isUser = false,
-  references = null,
-}) {
+export function TextMessage({ message, isUser = false, references = null }) {
   const { t } = useTranslation("generative");
   const [activeChunk, setActiveChunk] = useState(null);
   // Reasoning tags only come from the model, so a user message is kept as
@@ -338,7 +221,11 @@ export function TextMessage({
     isUser ? [{ type: "answer", text: message }] : splitReasoning(message)
   ).filter(hasVisibleContent);
 
-  const targets = useMemo(() => buildCitationTargets(references), [references]);
+  const referencesKey = JSON.stringify(references ?? null);
+  const targets = useMemo(
+    () => buildCitationTargets(JSON.parse(referencesKey)),
+    [referencesKey],
+  );
   const answerPlugins = useMemo(
     () =>
       targets.size > 0
@@ -365,29 +252,30 @@ export function TextMessage({
   );
 
   return (
-    <Box>
+    <Box
+      sx={{
+        color: "text.primary",
+        fontSize: "body1.fontSize",
+        lineHeight: 1.6,
+        overflowWrap: "anywhere",
+        "& strong": { fontWeight: 600 },
+      }}
+    >
       {segments.map((segment, index) =>
         segment.type === "reasoning" ? (
-          <ReasoningAccordion
+          <ReasoningToggle
             key={`reasoning-${index}`}
             text={segment.text}
             label={t("textMessage.reasoning")}
           />
         ) : (
-          <Typography
+          <Markdown
             key={`answer-${index}`}
-            variant="body1"
-            component="div"
-            color={isError ? "red" : "text.primary"}
-            sx={{ overflowWrap: "anywhere" }}
+            remarkPlugins={answerPlugins}
+            components={answerComponents}
           >
-            <Markdown
-              remarkPlugins={answerPlugins}
-              components={answerComponents}
-            >
-              {segment.text}
-            </Markdown>
-          </Typography>
+            {segment.text}
+          </Markdown>
         ),
       )}
       <CitedChunkDialog

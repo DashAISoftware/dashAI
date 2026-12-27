@@ -46,10 +46,10 @@ class KNeighborsClassifierSchema(BaseSchema):
             zh="分类时每个输入所考虑的邻居数量。",
         ),
         alias=MultilingualString(
-            en="N neighbors",
-            es="N vecinos",
-            pt="N vizinhos",
-            de="Anzahl Nachbarn",
+            en="Number of neighbors",
+            es="Número de vecinos",
+            pt="Número de vizinhos",
+            de="Anzahl der Nachbarn",
             zh="邻居数",
         ),
     )  # type: ignore

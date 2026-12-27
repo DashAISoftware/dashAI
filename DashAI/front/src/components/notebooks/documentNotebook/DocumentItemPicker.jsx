@@ -1,91 +1,117 @@
 import { useState } from "react";
 import PropTypes from "prop-types";
 import { Virtuoso } from "react-virtuoso";
-import {
-  Box,
-  Checkbox,
-  CircularProgress,
-  Link,
-  Typography,
-} from "@mui/material";
+import { Box, Checkbox, CircularProgress, Typography } from "@mui/material";
+import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import { getNotebookDocumentOutline } from "../../../api/notebook";
 import { normalizeUrl } from "../../../utils/urlUtils";
+import ZoomableImage from "../../shared/ZoomableImage";
 import { kindColor, kindLabel } from "../../documents/documentKinds";
 import useNotebookItems from "./useNotebookItems";
+import LoadingText from "../../shared/LoadingText";
+import DashButton from "../../shared/DashButton";
+import LoadingMark from "../../shared/logo/LoadingMark";
+import RowExpandButton from "./RowExpandButton";
 
 const ROW_HEIGHT = 44;
 const LIST_HEIGHT = 264;
 
-function PickerRow({ item, checked, onToggle }) {
+function PickerRow({ item, checked, onToggle, expanded, onToggleExpanded }) {
   const { t } = useTranslation(["datasets"]);
   const theme = useTheme();
+  const isImage = item.type === "Image";
   return (
     <Box
-      component="label"
       sx={{
         display: "grid",
-        gridTemplateColumns: "32px 40px 128px 1fr",
+        gridTemplateColumns: "32px 40px 128px 1fr 24px",
         alignItems: "center",
         columnGap: 1.5,
         minHeight: ROW_HEIGHT,
         px: 1,
+        py: expanded ? 1.5 : 0,
         borderBottom: 1,
         borderColor: "divider",
-        cursor: "pointer",
         bgcolor: checked ? theme.palette.action.selected : "transparent",
         "&:hover": { bgcolor: theme.palette.action.hover },
       }}
     >
-      <Checkbox
-        size="small"
-        checked={checked}
-        onChange={onToggle}
-        sx={{ p: 0.5 }}
-      />
-      <Typography
-        sx={{
-          fontSize: "12px",
-          color: "text.secondary",
-          fontVariantNumeric: "tabular-nums",
-          textAlign: "right",
-        }}
+      <Box
+        component="label"
+        sx={{ display: "contents", "& > *": { cursor: "pointer" } }}
       >
-        {item.position + 1}
-      </Typography>
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
-        <Box
-          sx={{
-            width: 8,
-            height: 8,
-            borderRadius: "50%",
-            bgcolor: kindColor(theme, item.kind),
-            flexShrink: 0,
-          }}
+        <Checkbox
+          size="small"
+          checked={checked}
+          onChange={onToggle}
+          sx={{ p: 0.5 }}
         />
-        <Typography sx={{ fontSize: "13px" }} noWrap>
-          {kindLabel(t, item.kind)}
+        <Typography
+          component="p"
+          variant="code"
+          sx={{
+            color: "text.secondary",
+            textAlign: "right",
+          }}
+        >
+          {item.position + 1}
         </Typography>
-      </Box>
-      {item.type === "Image" ? (
         <Box
-          component="img"
+          sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}
+        >
+          <Box
+            sx={{
+              width: 7,
+              height: 7,
+              borderRadius: "50%",
+              bgcolor: kindColor(theme, item.kind),
+              flexShrink: 0,
+            }}
+          />
+          <Typography variant="subtitle2" sx={{ fontWeight: 600 }} noWrap>
+            {kindLabel(t, item.kind)}
+          </Typography>
+        </Box>
+        {!isImage && (
+          <Typography
+            variant="subtitle2"
+            noWrap={!expanded}
+            sx={{
+              minWidth: 0,
+              ...(expanded && {
+                whiteSpace: "pre-wrap",
+                overflowWrap: "anywhere",
+              }),
+            }}
+          >
+            {item.content}
+          </Typography>
+        )}
+      </Box>
+      {isImage && (
+        <ZoomableImage
           src={normalizeUrl(item.url)}
           alt={t("datasets:document.imageAlt", { position: item.position + 1 })}
-          loading="lazy"
-          sx={{
-            display: "block",
-            maxHeight: 32,
-            maxWidth: 96,
-            borderRadius: 0.5,
+          subtitle={
+            item.page != null
+              ? t("datasets:document.pageLabel", { page: item.page })
+              : null
+          }
+          sx={{ justifySelf: "start" }}
+          imgSx={{
+            maxHeight: expanded ? 160 : 32,
+            maxWidth: expanded ? "100%" : 96,
+            borderRadius: `${theme.layout.radius.control}px`,
           }}
         />
-      ) : (
-        <Typography sx={{ fontSize: "13px", minWidth: 0 }} noWrap>
-          {item.content}
-        </Typography>
       )}
+      <RowExpandButton
+        position={item.position + 1}
+        expanded={expanded}
+        onToggle={onToggleExpanded}
+      />
     </Box>
   );
 }
@@ -95,11 +121,14 @@ PickerRow.propTypes = {
     type: PropTypes.string,
     kind: PropTypes.string,
     position: PropTypes.number,
+    page: PropTypes.number,
     content: PropTypes.string,
     url: PropTypes.string,
   }).isRequired,
   checked: PropTypes.bool.isRequired,
   onToggle: PropTypes.func.isRequired,
+  expanded: PropTypes.bool.isRequired,
+  onToggleExpanded: PropTypes.func.isRequired,
 };
 
 export default function DocumentItemPicker({
@@ -111,11 +140,21 @@ export default function DocumentItemPicker({
   onSelectAll,
   onClear,
 }) {
-  const { t } = useTranslation(["datasets"]);
+  const { t } = useTranslation(["datasets", "common"]);
+  const theme = useTheme();
   const content = useNotebookItems(notebookId, typeName, kinds, null);
   const [selecting, setSelecting] = useState(false);
+  const [expanded, setExpanded] = useState(() => new Set());
   const pickedCount = Object.keys(picked).length;
   const allPicked = content.total > 0 && pickedCount >= content.total;
+
+  const toggleExpanded = (position) =>
+    setExpanded((current) => {
+      const next = new Set(current);
+      if (next.has(position)) next.delete(position);
+      else next.add(position);
+      return next;
+    });
 
   const toggleAll = async () => {
     if (allPicked) {
@@ -143,28 +182,26 @@ export default function DocumentItemPicker({
 
   return (
     <Box sx={{ mt: 1.5 }}>
-      <Box sx={{ display: "flex", alignItems: "baseline", gap: 2, mb: 1 }}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 1 }}>
         <Typography variant="caption" color="text.secondary" sx={{ flex: 1 }}>
           {pickedCount > 0
             ? t("datasets:documentNotebook.scopePicked", { count: pickedCount })
             : t("datasets:documentNotebook.scopePickHint")}
         </Typography>
         {pickedCount > 0 && (
-          <Link
-            component="button"
-            type="button"
-            variant="caption"
+          <DashButton
+            tone="text"
             onClick={onClear}
+            sx={{ height: 28, fontSize: "body2.fontSize", mr: "-6px" }}
           >
             {t("datasets:documentNotebook.scopeClearPicked")}
-          </Link>
+          </DashButton>
         )}
       </Box>
       <Box
         sx={{
-          border: 1,
-          borderColor: "divider",
-          borderRadius: 1,
+          border: `1px solid ${theme.palette.ui.borderMed}`,
+          borderRadius: `${theme.layout.radius.surface}px`,
           bgcolor: "background.paper",
           overflow: "hidden",
         }}
@@ -174,12 +211,41 @@ export default function DocumentItemPicker({
             sx={{
               height: 88,
               display: "flex",
+              flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
+              gap: 2,
             }}
           >
             {content.loading ? (
-              <CircularProgress size={20} />
+              <>
+                <LoadingMark />
+                <LoadingText
+                  live
+                  sx={{
+                    fontSize: "subtitle2.fontSize",
+                    color: "text.secondary",
+                  }}
+                >
+                  {t("common:loading")}
+                </LoadingText>
+              </>
+            ) : content.failed ? (
+              <Box
+                role="alert"
+                sx={{ display: "flex", alignItems: "center", gap: 2 }}
+              >
+                <Typography variant="subtitle2" sx={{ color: "error.main" }}>
+                  {t("datasets:document.loadingFailed")}
+                </Typography>
+                <DashButton
+                  tone="text"
+                  startIcon={<ReplayRoundedIcon />}
+                  onClick={content.retry}
+                >
+                  {t("common:retry")}
+                </DashButton>
+              </Box>
             ) : (
               <Typography variant="body2" color="text.secondary">
                 {t("datasets:documentNotebook.noItems")}
@@ -209,7 +275,7 @@ export default function DocumentItemPicker({
                 onChange={toggleAll}
                 sx={{ p: 0.5 }}
               />
-              <Typography sx={{ fontSize: "13px", fontWeight: 600 }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
                 {t("datasets:documentNotebook.scopeSelectAllItems", {
                   total: content.total,
                 })}
@@ -218,10 +284,13 @@ export default function DocumentItemPicker({
             </Box>
             <Virtuoso
               style={{
-                height: Math.min(
-                  LIST_HEIGHT,
-                  content.items.length * ROW_HEIGHT + 2,
-                ),
+                height:
+                  expanded.size > 0
+                    ? LIST_HEIGHT
+                    : Math.min(
+                        LIST_HEIGHT,
+                        content.items.length * ROW_HEIGHT + 2,
+                      ),
               }}
               data={content.items}
               endReached={content.loadMore}
@@ -231,6 +300,8 @@ export default function DocumentItemPicker({
                   item={item}
                   checked={item.position in picked}
                   onToggle={() => onToggleItem(item)}
+                  expanded={expanded.has(item.position)}
+                  onToggleExpanded={() => toggleExpanded(item.position)}
                 />
               )}
             />

@@ -1,11 +1,11 @@
 """Schemas for the persistent documents of the Data module."""
 
-from datetime import datetime
 from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from DashAI.back.api.api_v1.schemas.folders_params import Folder
+from DashAI.back.api.api_v1.schemas.server_time import ServerDatetime
 from DashAI.back.core.enums.status import DocumentStatus
 from DashAI.back.dataloaders.classes.document_dataloader import redact_params
 
@@ -208,8 +208,8 @@ class DataDocumentSchema(BaseModel):
     total_pages: Optional[int] = None
     folder_id: Optional[int] = None
     status: DocumentStatus
-    created: datetime
-    last_modified: datetime
+    created: ServerDatetime
+    last_modified: ServerDatetime
     sessions: List[DocumentSessionRef] = Field(default_factory=list)
 
     @field_validator("dataloader_params")

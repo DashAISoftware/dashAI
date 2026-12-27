@@ -1,34 +1,63 @@
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import {
-  Alert,
   Box,
-  Button,
   ButtonBase,
-  Chip,
   LinearProgress,
   Stack,
   Typography,
   useMediaQuery,
 } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 import VisibilityIcon from "@mui/icons-material/Visibility";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
+import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
+import CheckCircleOutlineRoundedIcon from "@mui/icons-material/CheckCircleOutlineRounded";
+import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
 import {
   ATTACH_STATUS,
   FAILURE_CODE,
   FILE_STATUS,
   UPLOAD_PHASE,
 } from "./uploadConstants";
+import LoadingText from "../../../shared/LoadingText";
+import Callout from "../../../shared/Callout";
+import DashButton from "../../../shared/DashButton";
+import StatusMark from "../../../shared/logo/StatusMark";
 
 const ITEM_LIST_MAX_HEIGHT = 320;
 
-const STATUS_COLOR = Object.freeze({
-  [FILE_STATUS.PENDING]: "default",
-  [FILE_STATUS.UPLOADING]: "info",
-  [FILE_STATUS.QUEUED]: "info",
-  [FILE_STATUS.PROCESSING]: "info",
-  [FILE_STATUS.READY]: "success",
-  [FILE_STATUS.ERROR]: "error",
-});
+const SUMMARY_LINE_SX = {
+  mt: 0.5,
+  fontSize: "subtitle2.fontSize",
+  lineHeight: 1.5,
+  color: "text.secondary",
+};
+
+/**
+ * @param {object} theme - The MUI theme.
+ * @param {object} item - A progress item.
+ * @returns {string} The dot color for the item status.
+ */
+function statusTone(theme, item) {
+  if (item.status === FILE_STATUS.ERROR)
+    return item.failure?.code === FAILURE_CODE.CANCELLED
+      ? theme.palette.cancelled.main
+      : theme.palette.error.main;
+  if (item.status === FILE_STATUS.READY) return theme.palette.success.main;
+  if (item.status === FILE_STATUS.PENDING) return theme.palette.text.secondary;
+  return theme.palette.info.main;
+}
+
+function statusMarkState(item) {
+  if (item.status === FILE_STATUS.ERROR)
+    return item.failure?.code === FAILURE_CODE.CANCELLED ? "partial" : "done";
+  if (item.status === FILE_STATUS.READY) return "done";
+  if (item.status === FILE_STATUS.PENDING || item.status === FILE_STATUS.QUEUED)
+    return "waiting";
+  return "active";
+}
 
 const STATUS_LABEL_KEY = Object.freeze({
   [FILE_STATUS.PENDING]: "generative:documentUpload.status.pending",
@@ -96,6 +125,7 @@ export default function UploadProgressPanel({
   titleRef,
 }) {
   const { t } = useTranslation(["generative", "common"]);
+  const theme = useTheme();
   const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const total = progress.total;
   const completed = Math.min(progress.completed, total);
@@ -109,10 +139,11 @@ export default function UploadProgressPanel({
   const isDone = phase === UPLOAD_PHASE.DONE;
   const readyPercent = total > 0 ? Math.round((readyCount / total) * 100) : 0;
   const percent = isDone
-    ? readyPercent
+    ? 100
     : total > 0
       ? Math.round((completed / total) * 100)
       : 0;
+  const endedWithFailures = isDone && (errorCount > 0 || failures.length > 0);
   const attachFailed = attach.status === ATTACH_STATUS.FAILED;
   const attachPending =
     attach.status === ATTACH_STATUS.PENDING && attach.ids.length > 0;
@@ -137,7 +168,7 @@ export default function UploadProgressPanel({
         <Typography
           ref={titleRef}
           tabIndex={-1}
-          variant="subtitle1"
+          variant="body1"
           sx={{ fontWeight: 600 }}
         >
           {t("generative:documentUpload.progressTitle")}
@@ -155,14 +186,17 @@ export default function UploadProgressPanel({
           isProcessing && !reduceMotion ? "indeterminate" : "determinate"
         }
         value={isProcessing && reduceMotion ? readyPercent : percent}
+        color={endedWithFailures ? "warning" : "primary"}
       />
 
       {folderRenamed && (
-        <Alert severity="info">
-          {t("generative:documentUpload.folderRenamed", {
+        <Callout
+          tone={theme.palette.info.main}
+          Icon={InfoOutlinedIcon}
+          title={t("generative:documentUpload.folderRenamed", {
             name: resolvedFolderName,
           })}
-        </Alert>
+        />
       )}
 
       <Box
@@ -172,9 +206,8 @@ export default function UploadProgressPanel({
           maxHeight: ITEM_LIST_MAX_HEIGHT,
           overflowY: "auto",
           overscrollBehavior: "contain",
-          border: 1,
-          borderColor: "divider",
-          borderRadius: 1,
+          border: `1px solid ${theme.palette.ui.borderMed}`,
+          borderRadius: `${theme.layout.radius.surface}px`,
           p: 1.5,
         }}
       >
@@ -196,7 +229,7 @@ export default function UploadProgressPanel({
               }
               aria-label={
                 previewable
-                  ? `${item.name} — ${t("documentsBar.preview")}`
+                  ? `${item.name}, ${t("documentsBar.preview")}`
                   : undefined
               }
               sx={{
@@ -257,12 +290,35 @@ export default function UploadProgressPanel({
                   <Typography
                     variant="caption"
                     component="span"
-                    color="error"
-                    sx={{ display: "block" }}
+                    sx={{
+                      display: "block",
+                      color:
+                        item.failure.code === FAILURE_CODE.CANCELLED
+                          ? theme.palette.cancelled.text
+                          : "error.main",
+                    }}
                   >
                     {failureLabel(item.failure, t)}
                   </Typography>
                 )}
+                {item.status === FILE_STATUS.ERROR &&
+                  item.failure?.code === FAILURE_CODE.PARSE &&
+                  item.failure.detail && (
+                    <Typography
+                      variant="code"
+                      component="span"
+                      sx={{
+                        display: "block",
+                        mt: 0.5,
+                        lineHeight: 1.5,
+                        color: "text.secondary",
+                        whiteSpace: "pre-wrap",
+                        overflowWrap: "anywhere",
+                      }}
+                    >
+                      {item.failure.detail}
+                    </Typography>
+                  )}
               </Box>
               {previewable && (
                 <VisibilityIcon
@@ -271,20 +327,33 @@ export default function UploadProgressPanel({
                   aria-hidden="true"
                 />
               )}
-              <Chip
+              <Box
                 component="span"
-                size="small"
-                variant="outlined"
-                color={STATUS_COLOR[item.status] ?? "default"}
-                label={t(
-                  STATUS_LABEL_KEY[item.status] ??
-                    STATUS_LABEL_KEY[FILE_STATUS.PENDING],
-                )}
                 sx={{
-                  height: 20,
-                  "& .MuiChip-label": { px: 0.75, fontSize: 11 },
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 1.25,
+                  flexShrink: 0,
+                  pt: 0.25,
                 }}
-              />
+              >
+                <StatusMark
+                  color={statusTone(theme, item)}
+                  state={statusMarkState(item)}
+                />
+                <Typography
+                  variant="body2"
+                  component="span"
+                  sx={{ color: "text.secondary" }}
+                >
+                  {item.failure?.code === FAILURE_CODE.CANCELLED
+                    ? t("common:cancelled")
+                    : t(
+                        STATUS_LABEL_KEY[item.status] ??
+                          STATUS_LABEL_KEY[FILE_STATUS.PENDING],
+                      )}
+                </Typography>
+              </Box>
             </Row>
           );
         })}
@@ -297,68 +366,93 @@ export default function UploadProgressPanel({
       )}
 
       {attachPending && (
-        <Alert severity="info">
-          {t("generative:documentUpload.attachRetrying")}
-        </Alert>
+        <Callout
+          tone={theme.palette.info.main}
+          Icon={InfoOutlinedIcon}
+          title={
+            <LoadingText>
+              {t("generative:documentUpload.attachRetrying")}
+            </LoadingText>
+          }
+        />
       )}
 
       {attachFailed && (
-        <Alert
-          severity="error"
+        <Callout
+          tone={theme.palette.error.main}
+          Icon={ErrorOutlineRoundedIcon}
+          title={t("generative:documentUpload.attachFailedSummary", {
+            count: attach.ids.length,
+          })}
           action={
             onRetryAttach && (
-              <Button color="inherit" size="small" onClick={onRetryAttach}>
+              <DashButton
+                startIcon={<ReplayRoundedIcon />}
+                onClick={onRetryAttach}
+              >
                 {t("generative:documentUpload.retryAttach")}
-              </Button>
+              </DashButton>
             )
           }
         >
-          <Typography variant="body2">
-            {t("generative:documentUpload.attachFailedSummary", {
-              count: attach.ids.length,
-            })}
-          </Typography>
           {attach.failure?.detail && (
-            <Typography variant="caption">{attach.failure.detail}</Typography>
+            <Typography variant="subtitle2" sx={SUMMARY_LINE_SX}>
+              {attach.failure.detail}
+            </Typography>
           )}
-        </Alert>
+        </Callout>
       )}
 
       {isDone && !attachFailed && !attachPending && (
-        <Alert severity={errorCount > 0 ? "warning" : "success"}>
-          <Typography variant="body2" aria-live="polite">
-            {t("generative:documentUpload.doneSummary", { count: readyCount })}
-          </Typography>
+        <Callout
+          tone={
+            errorCount > 0
+              ? theme.palette.warning.main
+              : theme.palette.success.main
+          }
+          Icon={
+            errorCount > 0
+              ? WarningAmberRoundedIcon
+              : CheckCircleOutlineRoundedIcon
+          }
+          title={
+            <Box component="span" aria-live="polite">
+              {t("generative:documentUpload.doneSummary", {
+                count: readyCount,
+              })}
+            </Box>
+          }
+        >
           {failures.length > 0 && (
-            <Typography variant="body2">
+            <Typography variant="subtitle2" sx={SUMMARY_LINE_SX}>
               {t("generative:documentUpload.failedSummary", {
                 count: failures.length,
               })}
             </Typography>
           )}
           {errorCount > 0 && (
-            <Typography variant="body2">
+            <Typography variant="subtitle2" sx={SUMMARY_LINE_SX}>
               {t("generative:documentUpload.failedDocumentsInData")}
             </Typography>
           )}
           {renamedCount > 0 && (
-            <Typography variant="body2">
+            <Typography variant="subtitle2" sx={SUMMARY_LINE_SX}>
               {t("generative:documentUpload.renamedSummary", {
                 count: renamedCount,
               })}
             </Typography>
           )}
-        </Alert>
+        </Callout>
       )}
 
       {skipped.length > 0 && (
-        <Alert severity="info">
-          <Typography variant="body2">
-            {t("generative:documentUpload.skippedSummary", {
-              count: skipped.length,
-            })}
-          </Typography>
-        </Alert>
+        <Callout
+          tone={theme.palette.info.main}
+          Icon={InfoOutlinedIcon}
+          title={t("generative:documentUpload.skippedSummary", {
+            count: skipped.length,
+          })}
+        />
       )}
     </Stack>
   );

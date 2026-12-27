@@ -56,3 +56,79 @@ def test_all_statuses(store):
         "HuggingFaceCredential": True,
         "GithubCredential": True,
     }
+
+
+def _store_with_new_key(session_factory):
+    return CredentialStore(session_factory, CredentialEncryptor(Fernet.generate_key()))
+
+
+def test_a_token_from_another_key_reads_as_not_configured(store, session_factory):
+    # The data folder was copied to a computer whose keyring has another key.
+    store.save("HuggingFaceCredential", "hf_secret")
+    other = _store_with_new_key(session_factory)
+
+    assert other.load("HuggingFaceCredential") is None
+    assert other.is_verified("HuggingFaceCredential") is False
+    assert other.all_statuses() == {"HuggingFaceCredential": False}
+
+
+def test_saving_again_replaces_an_unreadable_token(store, session_factory):
+    store.save("HuggingFaceCredential", "hf_old")
+    other = _store_with_new_key(session_factory)
+
+    other.save("HuggingFaceCredential", "hf_new")
+
+    assert other.load("HuggingFaceCredential") == "hf_new"
+    assert other.is_verified("HuggingFaceCredential") is True
+
+
+def test_the_unreadable_token_is_kept_for_its_original_key(store, session_factory):
+    store.save("HuggingFaceCredential", "hf_secret")
+    _store_with_new_key(session_factory).load("HuggingFaceCredential")
+
+    assert store.load("HuggingFaceCredential") == "hf_secret"
+
+
+class _Keyring:
+    def __init__(self):
+        self.entries = {}
+
+    def get_password(self, service, entry):
+        return self.entries.get((service, entry))
+
+    def set_password(self, service, entry, value):
+        self.entries[(service, entry)] = value
+
+
+def _store_for(keys, session_factory):
+    return CredentialStore(
+        session_factory, CredentialEncryptor(keys.key, previous_keys=keys.previous)
+    )
+
+
+def test_credentials_entered_without_the_keyring_read_once_it_is_back(
+    session_factory, tmp_path
+):
+    """One launch found the keyring locked; the user entered a token then."""
+    from DashAI.back.credentials.key_storage import resolve_credential_keys
+
+    keyring = _Keyring()
+    key_path = tmp_path / ".credentials_key"
+    with_keyring = resolve_credential_keys(key_path, tmp_path, keyring=keyring)
+    _store_for(with_keyring, session_factory).save("KaggleCredential", "kg_secret")
+
+    without = resolve_credential_keys(key_path, tmp_path, keyring=None)
+    during = _store_for(without, session_factory)
+    assert during.load("KaggleCredential") is None
+    during.save("HuggingFaceCredential", "hf_secret")
+
+    back = resolve_credential_keys(key_path, tmp_path, keyring=keyring)
+    store = _store_for(back, session_factory)
+    assert store.all_statuses() == {
+        "KaggleCredential": True,
+        "HuggingFaceCredential": True,
+    }
+    assert store.load("HuggingFaceCredential") == "hf_secret"
+    # Reading it encrypted it again with the keyring's key.
+    only_keyring = CredentialStore(session_factory, CredentialEncryptor(back.key))
+    assert only_keyring.load("HuggingFaceCredential") == "hf_secret"

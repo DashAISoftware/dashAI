@@ -100,7 +100,11 @@ class LinearRegressionSchema(BaseSchema):
             zh=("用于计算的并行作业数。None 表示 1 个作业，-1 表示使用所有处理器。"),
         ),
         alias=MultilingualString(
-            en="N jobs", es="N trabajos", pt="N jobs", de="Anzahl Jobs", zh="并行作业数"
+            en="Number of parallel jobs",
+            es="Número de trabajos en paralelo",
+            pt="Número de tarefas em paralelo",
+            de="Anzahl der parallelen Jobs",
+            zh="并行作业数",
         ),
     )  # type: ignore
 

@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import ClassVar, Dict, List, Tuple
 
+import numpy as np
 from scipy.special import expit
 
 from DashAI.back.core.utils import MultilingualString
@@ -10,7 +11,7 @@ from DashAI.back.models.RAG.exceptions import (
     RAGRetrieverError,
 )
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
-from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
+from DashAI.back.models.RAG.retrievers.capabilities import ChunkVectorScorer
 from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
     CompositeRetriever,
 )
@@ -23,7 +24,7 @@ from DashAI.back.models.RAG.retrievers.retrieval_result import (
 from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref
 
 
-class CrossEncoderRetriever(CompositeRetriever, ChunkScorer, ABC):
+class CrossEncoderRetriever(CompositeRetriever, ChunkVectorScorer, ABC):
     """Abstract base for cross-encoder re-rankers.
 
     A cross-encoder processes (query, document) pairs jointly through a
@@ -271,6 +272,35 @@ class CrossEncoderRetriever(CompositeRetriever, ChunkScorer, ABC):
         scored = list(zip([cid for cid, _ in valid], distances, strict=True))
         scored.sort(key=lambda x: x[1])
         return scored
+
+    def get_chunk_vectors(self, chunk_ids: List[int]) -> np.ndarray:
+        """Return the chunk vectors of the child retriever.
+
+        A cross-encoder scores (query, chunk) pairs and has no vector of its
+        own, so it lends its child's vectors. This lets it be the child of an
+        :class:`MMRRerankerRetriever`, as it could be before.
+
+        Args:
+            chunk_ids: List of chunk IDs whose vectors are needed.
+
+        Returns:
+            A 2D numpy array of chunk vectors from the child retriever.
+
+        Raises:
+            RAGRetrieverEmptyChildrenError: If no child retriever is
+                configured.
+            RAGRetrieverError: If the child retriever returns no chunk vectors.
+        """
+        if not self._children:
+            raise RAGRetrieverEmptyChildrenError(
+                f"{type(self).__name__} requires exactly one child retriever."
+            )
+        child = self._children[0]
+        if not isinstance(child, ChunkVectorScorer):
+            raise RAGRetrieverError(
+                f"Child retriever {type(child).__name__} returns no chunk vectors."
+            )
+        return child.get_chunk_vectors(chunk_ids)
 
     def init_model(self) -> None:
         """Initialize the model by loading it.

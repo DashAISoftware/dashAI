@@ -25,6 +25,13 @@ class SelectPercentileSchema(BaseSchema):
             de="Prozentsatz der beizubehaltenden Merkmale.",
             zh="要保留的特征百分比。",
         ),
+        alias=MultilingualString(
+            en="Percentile",
+            es="Percentil",
+            pt="Percentil",
+            de="Perzentil",
+            zh="百分位数",
+        ),
     )  # type: ignore
 
 

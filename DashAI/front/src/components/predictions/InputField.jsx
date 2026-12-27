@@ -7,7 +7,7 @@ import {
   INPUT_PADDING_PX,
 } from "./inputFieldConstants";
 
-function ImagePreview({ file }) {
+function ImagePreview({ file, alt }) {
   const [url, setUrl] = React.useState(null);
 
   React.useEffect(() => {
@@ -20,7 +20,7 @@ function ImagePreview({ file }) {
   return (
     <img
       src={url}
-      alt="preview"
+      alt={alt}
       style={{
         maxHeight: 40,
         maxWidth: 40,
@@ -42,7 +42,6 @@ function computeWidth(val, placeholder) {
 // Plain <input> styled to match the previous MUI TextField appearance.
 // No Emotion per-mount cost - one static CSS class is enough.
 const baseInputStyle = {
-  fontSize: "0.875rem",
   padding: "6px 10px",
   border: "1px solid rgba(128,128,128,0.4)",
   borderRadius: 4,
@@ -67,6 +66,7 @@ function InputField({
 
   const inputStyle = {
     ...baseInputStyle,
+    fontSize: theme.typography.subtitle1.fontSize,
     background: theme.palette.background.paper,
     color: theme.palette.text.primary,
   };
@@ -132,14 +132,19 @@ function InputField({
   if (effectiveType === "Image" || dtype === "image") {
     return (
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        {value instanceof File && <ImagePreview file={value} />}
+        {value instanceof File && (
+          <ImagePreview
+            file={value}
+            alt={t("prediction:label.imagePreview", { name: value.name })}
+          />
+        )}
         <label
           style={{
             ...inputStyle,
             display: "inline-flex",
             alignItems: "center",
             cursor: "pointer",
-            fontSize: "0.8rem",
+            fontSize: theme.typography.subtitle2.fontSize,
             width: "auto",
           }}
         >

@@ -56,5 +56,9 @@ export default function useNotebookItems(
     fetchFrom(itemsRef.current.length, requestRef.current);
   }, [fetchFrom, loading, total]);
 
-  return { items, total, loading, failed, loadMore };
+  const retry = useCallback(() => {
+    fetchFrom(itemsRef.current.length, requestRef.current);
+  }, [fetchFrom]);
+
+  return { items, total, loading, failed, loadMore, retry };
 }

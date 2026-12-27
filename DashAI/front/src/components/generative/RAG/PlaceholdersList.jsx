@@ -105,7 +105,7 @@ export default function PlaceholdersList({
 
   return (
     <Box>
-      <Typography variant="subtitle2" component="h3" sx={{ mb: 1 }}>
+      <Typography variant="body1" component="h3" sx={{ mb: 1 }}>
         {t("generative:rag.placeholders.title")}
       </Typography>
       <Box
@@ -124,11 +124,7 @@ export default function PlaceholdersList({
 
       {optionalOnly.length > 0 && (
         <>
-          <Typography
-            variant="subtitle2"
-            component="h3"
-            sx={{ mt: 1.5, mb: 1 }}
-          >
+          <Typography variant="body1" component="h3" sx={{ mt: 1.5, mb: 1 }}>
             {t("generative:rag.placeholders.optionalTitle")}
           </Typography>
           <Box

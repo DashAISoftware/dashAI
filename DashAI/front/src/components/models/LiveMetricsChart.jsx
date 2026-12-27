@@ -1,25 +1,28 @@
-import {
-  Box,
-  ToggleButton,
-  Tooltip,
-  Typography,
-  Button,
-  ButtonGroup,
-} from "@mui/material";
-import { useTheme, alpha } from "@mui/material/styles";
-import Plot from "../shared/LazyPlot";
+import { Box, CircularProgress, Tooltip, Typography } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import Plot, { usePlotReady } from "../shared/LazyPlot";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import ResultsGraphsParameters from "../../pages/results/components/ResultsGraphsParameters";
-import PillToggleButtonGroup from "../shared/PillToggleButtonGroup";
+import SegmentedControl from "../shared/SegmentedControl";
 import PlotActions from "../shared/PlotActions";
 import { getTraceColors } from "../../utils/chartColors";
 import { useStrategyMetadata } from "../../hooks/useStrategyKind";
 import { STRATEGY_KINDS } from "../../utils/splitsPayload";
 import { useModels } from "./ModelsContext";
 import { metricSummary } from "../../utils/metricSummary";
+import { componentLabels } from "../../utils/componentLabel";
+import EmptyStateMark from "../shared/logo/EmptyStateMark";
+import { logoPatternSx } from "../shared/logo/logoPatternSx";
 
 const SPLITS = ["TRAIN", "VALIDATION", "TEST"];
+
+const NO_SAVED_SELECTIONS = {
+  TRAIN: null,
+  VALIDATION: null,
+  TEST: null,
+  FULL: null,
+};
 
 // Non-iterative models (e.g. plain scikit-learn ones) never call
 // calculate_metrics during training, so the only row the backend ever writes
@@ -60,29 +63,22 @@ function hasAnyRealMetrics(splitData) {
 export function LiveMetricsChart({ run, modelSessionDetail = null }) {
   const { t } = useTranslation("models");
   const theme = useTheme();
-  const [level, setLevel] = useState(null);
+  const plotReady = usePlotReady();
+  const [pickedLevel, setPickedLevel] = useState(null);
   const [split, setSplit] = useState("TRAIN");
-  const strategyName =
-    useModels()?.selectedSession?.evaluation_strategy ?? null;
+  const modelsContext = useModels();
+  const selectedSession = modelsContext?.selectedSession ?? null;
+  const strategyName = selectedSession?.evaluation_strategy ?? null;
+  const allMetrics = modelsContext?.allMetrics;
+  const metricLabels = useMemo(() => componentLabels(allMetrics), [allMetrics]);
   const strategyMetadata = useStrategyMetadata(strategyName);
   // A strategy that carves nothing (clustering) records one full-dataset score
   // per metric and nothing else, so FULL is the only split there is to show.
   const usesFullMetrics = strategyMetadata?.kind === STRATEGY_KINDS.FULL;
   const [data, setData] = useState({});
-  const [selectedMetrics, setSelectedMetrics] = useState([]);
-  const [availableMetrics, setAvailableMetrics] = useState({
-    TRAIN: [],
-    VALIDATION: [],
-    TEST: [],
-    FULL: [],
-  });
+  const [loadedRunId, setLoadedRunId] = useState(null);
+  const [savedSelections, setSavedSelections] = useState(NO_SAVED_SELECTIONS);
 
-  const selectedMetricsPerSplit = useRef({
-    TRAIN: null,
-    VALIDATION: null,
-    TEST: null,
-    FULL: null,
-  });
   const socketRef = useRef(null);
 
   // When a new training starts, clear all previous metrics. Kept separate
@@ -93,13 +89,7 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
     const isStarting = run.status === 1 || run.status === 2;
     if (isStarting) {
       setData({});
-      setSelectedMetrics([]);
-      selectedMetricsPerSplit.current = {
-        TRAIN: null,
-        VALIDATION: null,
-        TEST: null,
-        FULL: null,
-      };
+      setSavedSelections(NO_SAVED_SELECTIONS);
     }
   }, [run.status]);
 
@@ -121,12 +111,16 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
       wsUrl.protocol = "wss:";
     }
     const ws = new WebSocket(wsUrl.toString());
+    let receivedSnapshot = false;
 
     ws.onmessage = (event) => {
       const incoming = JSON.parse(event.data);
+      const isSnapshot = !receivedSnapshot;
+      receivedSnapshot = true;
 
+      setLoadedRunId(run.id);
       setData((prev) => {
-        const next = structuredClone(prev);
+        const next = isSnapshot ? {} : structuredClone(prev);
 
         for (const splitKey in incoming) {
           if (splitKey === "run_status") continue;
@@ -155,9 +149,14 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
       console.error("WebSocket error:", error);
     };
 
+    ws.onclose = () => {
+      if (!receivedSnapshot) setLoadedRunId(run.id);
+    };
+
     socketRef.current = ws;
 
     return () => {
+      ws.onclose = null;
       try {
         if (ws.readyState === WebSocket.CONNECTING) {
           ws.onerror = null;
@@ -177,19 +176,6 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
   useEffect(() => {
     if (usesFullMetrics) setSplit("FULL");
   }, [usesFullMetrics]);
-
-  useEffect(() => {
-    if (!modelSessionDetail) return;
-
-    // Merged into the previous value rather than replacing it: the FULL entry
-    // is written by its own effect below and must survive this one.
-    setAvailableMetrics((prev) => ({
-      ...prev,
-      TRAIN: modelSessionDetail.train_metrics ?? [],
-      VALIDATION: modelSessionDetail.validation_metrics ?? [],
-      TEST: modelSessionDetail.test_metrics ?? [],
-    }));
-  }, [modelSessionDetail]);
 
   // Fallback bucket per split, built from the run's final metrics rather
   // than the websocket. Only ever read when the split has zero real
@@ -213,15 +199,59 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
   const splitHasRealData = hasAnyRealMetrics(data[split]);
   const splitFallback = fallbackBySplit[split];
 
-  // Unlike TRAIN/VALIDATION/TEST, FULL has no session-level config to fetch —
-  // its metric names come straight from the computed run.full_metrics, so
-  // this updates independently without re-fetching the session.
-  useEffect(() => {
-    setAvailableMetrics((prev) => ({
-      ...prev,
+  // A split with no real curve at all (e.g. a non-iterative model with no
+  // hyperparameter optimization) only ever has a single final value - the
+  // fallback exposes it as if every level had that one point, same as the
+  // three toggle buttons below already do for a real curve.
+  const splitHasFallbackData =
+    !splitHasRealData && Object.keys(splitFallback?.TRIAL ?? {}).length > 0;
+
+  const hasTrialData = splitHasRealData
+    ? Boolean(data[split]?.TRIAL && Object.keys(data[split].TRIAL).length > 0)
+    : splitHasFallbackData;
+  const hasStepData = splitHasRealData
+    ? Boolean(data[split]?.STEP && Object.keys(data[split].STEP).length > 0)
+    : splitHasFallbackData;
+  const hasEpochData = splitHasRealData
+    ? Boolean(data[split]?.EPOCH && Object.keys(data[split].EPOCH).length > 0)
+    : splitHasFallbackData;
+  // FULL only ever carries a single final value, which the backend writes at
+  // LAST level, so this one reads its own fallback bucket.
+  const hasLastData = splitHasRealData
+    ? Boolean(data[split]?.LAST && Object.keys(data[split].LAST).length > 0)
+    : Object.keys(splitFallback?.LAST ?? {}).length > 0;
+
+  const level = useMemo(() => {
+    if (usesFullMetrics) return hasLastData ? "LAST" : null;
+    const levelsWithData = [
+      hasEpochData && "EPOCH",
+      hasStepData && "STEP",
+      hasTrialData && "TRIAL",
+    ].filter(Boolean);
+    if (levelsWithData.includes(pickedLevel)) return pickedLevel;
+    return levelsWithData[0] ?? null;
+  }, [
+    usesFullMetrics,
+    hasLastData,
+    hasEpochData,
+    hasStepData,
+    hasTrialData,
+    pickedLevel,
+  ]);
+
+  const sessionDetail =
+    modelSessionDetail ??
+    (selectedSession?.id === run.model_session_id ? selectedSession : null);
+
+  const availableMetrics = useMemo(
+    () => ({
+      TRAIN: sessionDetail?.train_metrics ?? [],
+      VALIDATION: sessionDetail?.validation_metrics ?? [],
+      TEST: sessionDetail?.test_metrics ?? [],
       FULL: run.full_metrics ? Object.keys(run.full_metrics) : [],
-    }));
-  }, [run.full_metrics]);
+    }),
+    [sessionDetail, run.full_metrics],
+  );
 
   const filteredMetrics = useMemo(() => {
     const metrics = splitHasRealData
@@ -232,6 +262,17 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
       Object.entries(metrics).filter(([name]) => allowedMetrics.includes(name)),
     );
   }, [data, split, level, availableMetrics, splitHasRealData, splitFallback]);
+
+  const metricNames = useMemo(
+    () => Object.keys(filteredMetrics).sort(),
+    [filteredMetrics],
+  );
+
+  const selectedMetrics = useMemo(() => {
+    const savedSelection = savedSelections[split];
+    if (savedSelection === null) return metricNames;
+    return savedSelection.filter((m) => metricNames.includes(m));
+  }, [savedSelections, split, metricNames]);
 
   // Compact final-value summary for whichever split is selected — same
   // numbers shown in the session's comparison table, scoped to the split
@@ -260,86 +301,14 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
     });
   }, [selectedMetrics, filteredMetrics, theme]);
 
-  // A split with no real curve at all (e.g. a non-iterative model with no
-  // hyperparameter optimization) only ever has a single final value - the
-  // fallback exposes it as if every level had that one point, same as the
-  // three toggle buttons below already do for a real curve.
-  const splitHasFallbackData =
-    !splitHasRealData && Object.keys(splitFallback?.TRIAL ?? {}).length > 0;
-
-  const hasTrialData = splitHasRealData
-    ? Boolean(data[split]?.TRIAL && Object.keys(data[split].TRIAL).length > 0)
-    : splitHasFallbackData;
-  const hasStepData = splitHasRealData
-    ? Boolean(data[split]?.STEP && Object.keys(data[split].STEP).length > 0)
-    : splitHasFallbackData;
-  const hasEpochData = splitHasRealData
-    ? Boolean(data[split]?.EPOCH && Object.keys(data[split].EPOCH).length > 0)
-    : splitHasFallbackData;
-  // FULL only ever carries a single final value, which the backend writes at
-  // LAST level, so this one reads its own fallback bucket.
-  const hasLastData = splitHasRealData
-    ? Boolean(data[split]?.LAST && Object.keys(data[split].LAST).length > 0)
-    : Object.keys(splitFallback?.LAST ?? {}).length > 0;
-
   const levelLabel = useMemo(() => {
     if (!level) return "";
     return t(`models:label.${level.toLowerCase()}`);
   }, [level, t]);
 
-  useEffect(() => {
-    if (usesFullMetrics) {
-      setLevel(hasLastData ? "LAST" : null);
-      return;
-    }
-
-    const currentLevelHasData =
-      (level === "TRIAL" && hasTrialData) ||
-      (level === "STEP" && hasStepData) ||
-      (level === "EPOCH" && hasEpochData);
-
-    if (currentLevelHasData) {
-      return;
-    }
-
-    if (hasEpochData) setLevel("EPOCH");
-    else if (hasStepData) setLevel("STEP");
-    else if (hasTrialData) setLevel("TRIAL");
-    else setLevel(null);
-  }, [
-    split,
-    usesFullMetrics,
-    hasEpochData,
-    hasStepData,
-    hasTrialData,
-    hasLastData,
-    level,
-  ]);
-
-  const filteredMetricKeys = useMemo(
-    () => Object.keys(filteredMetrics).sort().join(","),
-    [filteredMetrics],
-  );
-
-  useEffect(() => {
-    const metricNames = filteredMetricKeys ? filteredMetricKeys.split(",") : [];
-
-    if (metricNames.length === 0) {
-      setSelectedMetrics([]);
-      return;
-    }
-
-    const savedSelection = selectedMetricsPerSplit.current[split];
-
-    if (savedSelection !== null) {
-      const validSavedMetrics = savedSelection.filter((m) =>
-        metricNames.includes(m),
-      );
-      setSelectedMetrics(validSavedMetrics);
-    } else {
-      setSelectedMetrics(metricNames);
-    }
-  }, [split, level, filteredMetricKeys]);
+  const saveSelection = (selection) => {
+    setSavedSelections((prev) => ({ ...prev, [split]: selection }));
+  };
 
   const handleToggleMetric = (metric) => {
     const canonicalOrder = Object.keys(filteredMetrics);
@@ -348,32 +317,28 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
       : canonicalOrder.filter(
           (m) => m === metric || selectedMetrics.includes(m),
         );
-    setSelectedMetrics(newSelection);
-    selectedMetricsPerSplit.current[split] = newSelection;
+    saveSelection(newSelection);
   };
 
   const handleSelectAll = () => {
-    const newSelection = Object.keys(filteredMetrics);
-    setSelectedMetrics(newSelection);
-    selectedMetricsPerSplit.current[split] = newSelection;
+    saveSelection(Object.keys(filteredMetrics));
   };
 
   const handleClearAll = () => {
-    setSelectedMetrics([]);
-    selectedMetricsPerSplit.current[split] = [];
+    saveSelection([]);
   };
 
   const handleLevelChange = (newLevel) => {
-    setLevel(newLevel);
+    setPickedLevel(newLevel);
   };
 
   // Both strategies score a validation split. A session only produces test
   // metrics when it reserved rows the training never saw, and its configured
   // metric lists are what say so.
   const hasTestSplit = useMemo(() => {
-    if (!modelSessionDetail) return true;
-    return (modelSessionDetail.test_metrics ?? []).length > 0;
-  }, [modelSessionDetail]);
+    if (!sessionDetail) return true;
+    return (sessionDetail.test_metrics ?? []).length > 0;
+  }, [sessionDetail]);
 
   const availableSplits = useMemo(() => {
     const scored = strategyMetadata?.scored_splits;
@@ -414,6 +379,7 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
           handleToggleMetric={handleToggleMetric}
           handleSelectAll={handleSelectAll}
           handleClearAll={handleClearAll}
+          labels={metricLabels}
         />
       </Box>
 
@@ -433,32 +399,23 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
             zIndex: 2,
           }}
         >
-          <PillToggleButtonGroup
-            value={split}
-            onChange={(e, newValue) => {
-              if (newValue !== null) setSplit(newValue);
-            }}
+          <Box
             sx={{
-              bgcolor: (theme) => alpha(theme.palette.ui.box, 0.8),
-              backdropFilter: "blur(8px)",
+              width: availableSplits.length * 96,
+              bgcolor: "background.paper",
+              borderRadius: `${theme.layout.radius.control}px`,
             }}
           >
-            {availableSplits.includes("TRAIN") && (
-              <ToggleButton value="TRAIN" sx={{ px: 1.5 }}>
-                {t("models:label.train")}
-              </ToggleButton>
-            )}
-            {availableSplits.includes("VALIDATION") && (
-              <ToggleButton value="VALIDATION" sx={{ px: 1.5 }}>
-                {t("models:label.validation")}
-              </ToggleButton>
-            )}
-            {availableSplits.includes("TEST") && (
-              <ToggleButton value="TEST" sx={{ px: 1.5 }}>
-                {t("models:label.test")}
-              </ToggleButton>
-            )}
-          </PillToggleButtonGroup>
+            <SegmentedControl
+              ariaLabel={t("models:label.metricSplit")}
+              value={split}
+              onChange={setSplit}
+              options={availableSplits.map((name) => ({
+                value: name,
+                label: t(`models:label.${name.toLowerCase()}`),
+              }))}
+            />
+          </Box>
         </Box>
       )}
 
@@ -471,11 +428,11 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
               flexWrap: "wrap",
               gap: 4,
               mb: 4,
-              px: 3,
-              py: 2,
-              border: 1,
-              borderColor: "divider",
-              borderRadius: 1,
+              px: 4,
+              py: 2.5,
+              border: `1px solid ${theme.palette.ui.borderMed}`,
+              borderRadius: `${theme.layout.radius.surface}px`,
+              bgcolor: "background.paper",
             }}
           >
             {summaryMetrics.map(({ name, value, reason }) => (
@@ -483,21 +440,30 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
                 key={name}
                 sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}
               >
-                <Typography variant="caption" color="text.secondary">
-                  {name}
+                <Typography variant="body2" sx={{ color: "text.secondary" }}>
+                  {metricLabels[name] ?? name}
                 </Typography>
                 {value === null ? (
                   <Tooltip title={reason} arrow>
                     <Typography
                       variant="body2"
                       aria-label={reason}
-                      sx={{ fontWeight: 600, cursor: "help" }}
+                      sx={{
+                        color: "text.secondary",
+                        cursor: "help",
+                      }}
                     >
-                      -
+                      {t("models:compare.noValue")}
                     </Typography>
                   </Tooltip>
                 ) : (
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                  <Typography
+                    variant="subtitle1"
+                    sx={{
+                      fontFamily: "fontFamilyMono",
+                      fontWeight: 600,
+                    }}
+                  >
                     {value.toFixed(4)}
                   </Typography>
                 )}
@@ -506,15 +472,35 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
           </Box>
         )}
 
-        {panels.length === 0 ? (
+        {loadedRunId !== run.id || (panels.length > 0 && !plotReady) ? (
           <Box
-            height={350}
-            display="flex"
-            alignItems="center"
-            justifyContent="center"
-            border="1px dashed grey"
+            sx={{
+              height: 320,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
           >
-            <Typography color="textSecondary">
+            <CircularProgress />
+          </Box>
+        ) : panels.length === 0 ? (
+          <Box
+            sx={{
+              height: 320,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 2,
+              px: 6,
+              textAlign: "center",
+              border: `1px dashed ${theme.palette.ui.borderMed}`,
+              borderRadius: `${theme.layout.radius.surface}px`,
+              ...logoPatternSx(theme),
+            }}
+          >
+            <EmptyStateMark />
+            <Typography variant="subtitle1" sx={{ color: "text.secondary" }}>
               {t("models:label.noMetricsAvailableForThisView")}
             </Typography>
           </Box>
@@ -581,10 +567,10 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
                     containerEl = node;
                   }}
                   sx={{
-                    border: 1,
-                    borderColor: "divider",
-                    borderRadius: 1,
-                    p: 2,
+                    border: `1px solid ${theme.palette.ui.border}`,
+                    borderRadius: `${theme.layout.radius.surface}px`,
+                    bgcolor: "background.paper",
+                    p: 2.5,
                     "& .plot-actions": {
                       opacity: 0,
                       transition: "opacity 0.15s ease",
@@ -606,8 +592,8 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
                       px: 1,
                     }}
                   >
-                    <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-                      {panel.metric}
+                    <Typography variant="subtitle1" sx={{ fontWeight: 650 }}>
+                      {metricLabels[panel.metric] ?? panel.metric}
                     </Typography>
                     <PlotActions
                       getContainer={() => containerEl}
@@ -630,30 +616,31 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
         )}
 
         {!usesFullMetrics && (
-          <Box display="flex" justifyContent="flex-end" mt={2}>
-            <ButtonGroup size="small" variant="outlined">
-              <Button
-                variant={level === "TRIAL" ? "contained" : "outlined"}
-                onClick={() => handleLevelChange("TRIAL")}
-                disabled={!hasTrialData}
-              >
-                {t("models:label.trial")}
-              </Button>
-              <Button
-                variant={level === "STEP" ? "contained" : "outlined"}
-                onClick={() => handleLevelChange("STEP")}
-                disabled={!hasStepData}
-              >
-                {t("models:label.step")}
-              </Button>
-              <Button
-                variant={level === "EPOCH" ? "contained" : "outlined"}
-                onClick={() => handleLevelChange("EPOCH")}
-                disabled={!hasEpochData}
-              >
-                {t("models:label.epoch")}
-              </Button>
-            </ButtonGroup>
+          <Box display="flex" justifyContent="flex-end" mt={3}>
+            <Box sx={{ width: 240 }}>
+              <SegmentedControl
+                ariaLabel={t("models:session.metricLevel")}
+                value={level}
+                onChange={handleLevelChange}
+                options={[
+                  {
+                    value: "TRIAL",
+                    label: t("models:label.trial"),
+                    disabled: !hasTrialData,
+                  },
+                  {
+                    value: "STEP",
+                    label: t("models:label.step"),
+                    disabled: !hasStepData,
+                  },
+                  {
+                    value: "EPOCH",
+                    label: t("models:label.epoch"),
+                    disabled: !hasEpochData,
+                  },
+                ]}
+              />
+            </Box>
           </Box>
         )}
       </Box>

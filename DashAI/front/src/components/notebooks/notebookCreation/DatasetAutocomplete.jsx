@@ -1,6 +1,7 @@
 import React from "react";
 import { Box, Typography, Autocomplete, TextField, Chip } from "@mui/material";
 import { formatDate } from "../../../pages/results/constants/formatDate";
+import DatasetSheet from "../../shared/DatasetSheet";
 import { useTranslation } from "react-i18next";
 
 const TASK_KEY_MAP = {
@@ -18,8 +19,9 @@ export default function DatasetAutocomplete({
   selectedDataset,
   setSelectedDataset,
   showDetails = true,
+  compact = false,
 }) {
-  const { t } = useTranslation(["datasets", "common"]);
+  const { t, i18n } = useTranslation(["datasets", "common"]);
 
   const TASK_TRANSLATIONS = {
     tabularClassification: () => t("datasets:task.tabularClassification"),
@@ -49,16 +51,58 @@ export default function DatasetAutocomplete({
           onChange={(event, newValue) => {
             setSelectedDataset(newValue);
           }}
+          size={compact ? "small" : "medium"}
           renderInput={(params) => (
             <TextField
               {...params}
-              label={t("datasets:label.selectDataset")}
+              label={compact ? undefined : t("datasets:label.selectDataset")}
               variant="outlined"
               placeholder={t("datasets:label.typeToSearchDatasets")}
+              slotProps={
+                compact
+                  ? {
+                      htmlInput: {
+                        ...params.inputProps,
+                        "aria-label": t("datasets:label.selectDataset"),
+                      },
+                    }
+                  : undefined
+              }
             />
           )}
           renderOption={(props, option) => {
             const { key, ...rootProps } = props;
+            if (compact) {
+              const sizeLine =
+                option.total_rows != null && option.total_columns != null
+                  ? t("datasets:label.rowsColumns", {
+                      rows: option.total_rows.toLocaleString(i18n.language),
+                      columns: option.total_columns.toLocaleString(
+                        i18n.language,
+                      ),
+                    })
+                  : null;
+              const meta = [getTaskLabel(option), sizeLine]
+                .filter(Boolean)
+                .join(", ");
+              return (
+                <Box component="li" key={key} {...rootProps}>
+                  <Box sx={{ minWidth: 0, py: 0.25 }}>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                      {option.name}
+                    </Typography>
+                    {meta && (
+                      <Typography
+                        variant="body2"
+                        sx={{ color: "text.secondary" }}
+                      >
+                        {meta}
+                      </Typography>
+                    )}
+                  </Box>
+                </Box>
+              );
+            }
             return (
               <Box component="li" key={key} {...rootProps}>
                 <Box
@@ -79,18 +123,21 @@ export default function DatasetAutocomplete({
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
                     {t("datasets:label.rowsColumnsInfo", {
-                      totalRows: option.total_rows ?? "...",
-                      totalColumns: option.total_columns ?? "...",
+                      totalRows: option.total_rows ?? "?",
+                      totalColumns: option.total_columns ?? "?",
                     })}
                   </Typography>
                 </Box>
               </Box>
             );
           }}
-          sx={{ mb: 6 }}
+          sx={{ mb: compact ? 0 : 6 }}
         />
 
-        {showDetails && selectedDataset && (
+        {showDetails && selectedDataset && compact && (
+          <DatasetSheet dataset={selectedDataset} />
+        )}
+        {showDetails && selectedDataset && !compact && (
           <Box
             sx={{
               mt: 6,
@@ -119,11 +166,10 @@ export default function DatasetAutocomplete({
                     formatDate(selectedDataset.created)}
                 </Typography>
               </Box>
-              {/* Single line for Rows | Columns */}
               <Typography variant="body2" fontWeight="medium">
                 {t("datasets:label.rowsColumnsInfo", {
-                  totalRows: selectedDataset.total_rows ?? "...",
-                  totalColumns: selectedDataset.total_columns ?? "...",
+                  totalRows: selectedDataset.total_rows ?? "?",
+                  totalColumns: selectedDataset.total_columns ?? "?",
                 })}
               </Typography>
             </Box>

@@ -14,6 +14,7 @@ from DashAI.back.dependencies.database.models import (
     RAGSessionPrompt,
 )
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
+from DashAI.back.models.RAG.component_references import resolve_component_class
 from DashAI.back.models.RAG.prompts.base_prompt import BasePrompt
 from DashAI.back.models.RAG.prompts.evaluation.agentic_reranker_prompt import (
     AgenticRerankerPrompt,
@@ -32,7 +33,6 @@ from DashAI.back.models.RAG.RAG_constants import (
     PARAMS_KEY,
     RAG_WORKFLOW_NAME,
 )
-from DashAI.back.models.RAG.retrievers.ref_utils import resolve_component_class
 from DashAI.back.services.RAG.exceptions import (
     RAGDatabaseError,
     RAGPromptValidationError,

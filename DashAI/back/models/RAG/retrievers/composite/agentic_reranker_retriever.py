@@ -48,7 +48,7 @@ from DashAI.back.models.RAG.retrievers.agentic_evaluation_contract import (
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.composite.agentic_retriever_support import (
-    pop_positive_int,
+    pop_required,
 )
 from DashAI.back.models.RAG.retrievers.composite.filter_evaluator import (
     FilterEvaluator,
@@ -116,10 +116,17 @@ class AgenticRerankerRetrieverSchema(RetrievalExpansionSchema):
             " ist änderbar.",
             zh="提供候选片段的唯一子检索器。默认为默认语义检索器，可随时修改。",
         ),
+        alias=MultilingualString(
+            en="Child retriever",
+            es="Recuperador hijo",
+            pt="Recuperador filho",
+            de="Untergeordneter Retriever",
+            zh="子检索器",
+        ),
     )  # type: ignore
 
     k1: schema_field(
-        int_field(gt=0),
+        int_field(gt=0, strict=True),
         placeholder=DEFAULT_RERANKER_K1,
         description=MultilingualString(
             en="Number of candidate chunks fetched from the child retriever.",
@@ -138,7 +145,7 @@ class AgenticRerankerRetrieverSchema(RetrievalExpansionSchema):
     )  # type: ignore
 
     top_k: schema_field(
-        int_field(gt=0),
+        int_field(gt=0, strict=True),
         placeholder=DEFAULT_RERANKER_TOP_K,
         description=MultilingualString(
             en="Number of best chunks the model selects. Cannot exceed k1.",
@@ -201,6 +208,13 @@ class AgenticRerankerRetrieverSchema(RetrievalExpansionSchema):
             de="Der Prompt zur Auswahl der besten Kandidatenfragmente.",
             zh="用于选择最佳候选片段的提示词。",
         ),
+        alias=MultilingualString(
+            en="Prompt",
+            es="Prompt",
+            pt="Prompt",
+            de="Prompt",
+            zh="提示词",
+        ),
     )  # type: ignore
 
     llm_model: schema_field(
@@ -219,6 +233,13 @@ class AgenticRerankerRetrieverSchema(RetrievalExpansionSchema):
             " Standardmäßig wird das RAG-Standard-LLM für Funktionsaufrufe"
             " verwendet; es ist änderbar.",
             zh="选择最佳片段的语言模型。默认为默认 RAG 函数调用 LLM，可随时修改。",
+        ),
+        alias=MultilingualString(
+            en="Language model",
+            es="Modelo de lenguaje",
+            pt="Modelo de linguagem",
+            de="Sprachmodell",
+            zh="语言模型",
         ),
     )  # type: ignore
 
@@ -335,20 +356,20 @@ class AgenticRerankerRetriever(LLMJudgedComposite, ChunkScorer):
         Raises
         ------
         CompositeValidationError
-            If there is not exactly one child, a budget is not a positive
-            integer, ``top_k`` exceeds ``k1``, or ``llm_model`` does not support
+            If there is not exactly one child, ``top_k`` exceeds ``k1``, or
+            ``llm_model`` does not support
             function calling.
         RAGRetrieverMissingParameterError
             If ``prompt`` or ``llm_model`` is absent.
         """
         super().__init__(**kwargs)
         self._single_child()
-        self._k1 = pop_positive_int(
+        self._k1 = pop_required(
             self.params,
             _PARAM_K1,
             component_label="agentic reranker retriever",
         )
-        self._top_k = pop_positive_int(
+        self._top_k = pop_required(
             self.params,
             _PARAM_TOP_K,
             component_label="agentic reranker retriever",

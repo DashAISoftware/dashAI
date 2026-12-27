@@ -1,7 +1,7 @@
 import logging
-from typing import TYPE_CHECKING, Any, Dict, List
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Header, Response, status
 from fastapi.exceptions import HTTPException
 from kink import di, inject
 from sqlalchemy import exc
@@ -14,6 +14,14 @@ from DashAI.back.api.api_v1.schemas.explorers_params import (
 )
 from DashAI.back.core.artifacts import PlotOverrideBody, apply_plot_overrides
 from DashAI.back.core.enums.status import ExplorerStatus
+from DashAI.back.core.schema_fields import (
+    column_fields,
+    column_problems,
+    column_value,
+    violations_payload,
+    with_column_values,
+)
+from DashAI.back.core.utils import localize
 from DashAI.back.dependencies.database.models import Dataset, Explorer, Notebook
 
 if TYPE_CHECKING:
@@ -33,8 +41,12 @@ def validate_explorer_params(
     component_registry: "ComponentRegistry",
     explorer: Explorer,
     validate_columns: bool = True,
+    accept_language: Optional[str] = None,
 ):
     """Validate an explorer against the registry and its notebook.
+
+    The explorer's column fields are left as they validate: an empty column
+    is stored as None.
 
     Parameters
     ----------
@@ -46,6 +58,9 @@ def validate_explorer_params(
         The explorer record to validate.
     validate_columns : bool, optional
         Whether to check the selected columns, by default True.
+    accept_language : Optional[str], optional
+        The request's ``Accept-Language`` header, the language of the message
+        of a broken parameter rule. English by default.
 
     Returns
     -------
@@ -57,9 +72,12 @@ def validate_explorer_params(
     HTTPException
         404 for an unknown notebook, explorer or dataset, 422 when the
         explorer does not run on the notebook's data kind, and 400 for
-        invalid parameters or columns. On a document notebook the columns
-        name content types, may narrow them to element kinds, and exactly
-        one content type must be selected.
+        invalid parameters or columns. A parameter rule of the schema that
+        does not hold answers with the rule's own message. On a document
+        notebook the columns name content types, may narrow them to element
+        kinds, and exactly one content type must be selected. The columns the
+        parameters name are checked on every call, also when the selected
+        columns are not.
     """
     from DashAI.back.core.data_kinds import (
         DOCUMENT,
@@ -103,6 +121,17 @@ def validate_explorer_params(
     try:
         valid = explorer_class.validate_parameters(explorer.parameters)
     except Exception as e:
+        # A rule of the schema says what to change: its message is the detail,
+        # as the form shows it before sending.
+        violations = violations_payload(e)
+        if violations:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=" ".join(
+                    str(localize(violation["message"], accept_language))
+                    for violation in violations
+                ),
+            ) from e
         log.exception(e)
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -123,7 +152,18 @@ def validate_explorer_params(
                 detail="Dataset not found",
             )
 
-    if validate_columns:
+    # Stored as the column fields validate, so the explorer never reads an
+    # empty column where the field means None.
+    parameters = with_column_values(explorer_class.SCHEMA, explorer.parameters or {})
+    if explorer.parameters is not None:
+        explorer.parameters = parameters
+    names_columns = any(
+        column_value(parameters, name) is not None
+        for name in column_fields(explorer_class.SCHEMA)
+    )
+    columns_spec: Dict[str, Dict[str, Any]] = {}
+    needs_spec = validate_columns or (names_columns and notebook.data_kind != DOCUMENT)
+    if needs_spec:
         try:
             columns_spec = get_notebook_columns_spec(notebook)
         except FileNotFoundError as e:
@@ -131,6 +171,20 @@ def validate_explorer_params(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Notebook data not found",
             ) from e
+
+    column_problem = column_problems(
+        explorer_class.SCHEMA,
+        parameters,
+        columns_spec,
+        [column.get("columnName") for column in explorer.columns or []],
+        is_document=notebook.data_kind == DOCUMENT,
+    )
+    if column_problem:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail=column_problem[0]
+        )
+
+    if validate_columns:
         if notebook.data_kind == DOCUMENT:
             selection = selection_from_columns(explorer.columns or [])
             if len(selection) != 1:
@@ -323,12 +377,16 @@ async def create_explorer(
     params: ExplorerCreate,
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
     component_registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
+    accept_language: Optional[str] = Header(default=None),
 ):
     db: "Session"
     with session_factory() as db:
         explorer = Explorer(**params.model_dump())
         validate_explorer_params(
-            session=db, component_registry=component_registry, explorer=explorer
+            session=db,
+            component_registry=component_registry,
+            explorer=explorer,
+            accept_language=accept_language,
         )
 
         db.add(explorer)
@@ -345,6 +403,7 @@ async def update_explorer(
     params: ExplorerBase,
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
     component_registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
+    accept_language: Optional[str] = Header(default=None),
 ):
     db: "Session"
     with session_factory() as db:
@@ -355,7 +414,9 @@ async def update_explorer(
                 detail="Explorer not found",
             )
 
-        params_dict = params.model_dump()
+        # Only what the request sends: an omitted field keeps its value
+        # instead of falling back to the schema default.
+        params_dict = params.model_dump(exclude_unset=True)
         for key, value in params_dict.items():
             setattr(explorer, key, value)
 
@@ -364,6 +425,7 @@ async def update_explorer(
             component_registry=component_registry,
             explorer=explorer,
             validate_columns=False,
+            accept_language=accept_language,
         )
 
         db.commit()

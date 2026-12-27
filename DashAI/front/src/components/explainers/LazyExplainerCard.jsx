@@ -84,7 +84,6 @@ const LazyExplainerCard = React.memo(function LazyExplainerCard({
           cacheEntry={cacheEntry}
           onCacheUpdate={onCacheUpdate}
           isHighlighted={isHighlighted}
-          compact
         />
       ) : null}
     </Box>

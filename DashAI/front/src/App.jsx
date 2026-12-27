@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from "react";
+import React, { lazy, Suspense } from "react";
 
 import {
   BrowserRouter,
@@ -9,25 +9,21 @@ import {
 } from "react-router-dom";
 import { TourRegistryProvider } from "./contexts/TourRegistryContext";
 
-import "./App.css";
-import Home from "./pages/home/Home";
-import ResponsiveAppBar from "./components/ResponsiveAppBar";
+import AppShell from "./components/shell/AppShell";
+import RouteFallback from "./components/shell/RouteFallback";
 import { GenerativeProvider } from "./components/generative/GenerativeContext";
-import JobQueueWidget from "./components/jobs/JobQueueWidget";
 import { DatasetsAndNotebooksProvider } from "./components/custom/contexts/DatasetsAndNotebooksContext";
 import { DatasetsProvider } from "./contexts/DatasetsContext";
 import { ModelsProvider } from "./components/models/ModelsContext";
 import { RAG_WORKFLOW_NAME } from "./constants/generativeWorkflows";
 
+const Home = lazy(() => import("./pages/home/Home"));
 const DatasetsPage = lazy(() => import("./pages/datasets/Datasets"));
-const ModelsPage = lazy(() => import("./pages/models/Models"));
-const PluginsPage = lazy(() => import("./pages/plugins/Plugins"));
-const PluginsDetails = lazy(
-  () => import("./pages/plugins/components/PluginsDetails"),
-);
-const Generative = lazy(() => import("./pages/generative/Generative"));
 const HubContent = lazy(() => import("./pages/hub/HubContent"));
 const HubImportPage = lazy(() => import("./pages/hub/HubImportPage"));
+const ModelsPage = lazy(() => import("./pages/models/Models"));
+const Generative = lazy(() => import("./pages/generative/Generative"));
+const SessionRouter = lazy(() => import("./pages/generative/SessionRouter"));
 const RAGCreatePage = lazy(
   () => import("./pages/generative/RAG/RAGCreatePage"),
 );
@@ -37,7 +33,7 @@ const RAGPromptsPage = lazy(
 const RAGSessionPage = lazy(
   () => import("./pages/generative/RAGSession/RAGSessionPage"),
 );
-const SessionRouter = lazy(() => import("./pages/generative/SessionRouter"));
+const PluginsPage = lazy(() => import("./pages/plugins/Plugins"));
 
 /**
  * Scopes a RAG route to its own session list.
@@ -54,7 +50,9 @@ const SessionRouter = lazy(() => import("./pages/generative/SessionRouter"));
 function RAGScope({ children }) {
   return (
     <GenerativeProvider sessionFilter={{ workflowName: RAG_WORKFLOW_NAME }}>
-      <DatasetsAndNotebooksProvider>{children}</DatasetsAndNotebooksProvider>
+      <DatasetsAndNotebooksProvider>
+        <Suspense fallback={<RouteFallback />}>{children}</Suspense>
+      </DatasetsAndNotebooksProvider>
     </GenerativeProvider>
   );
 }
@@ -62,7 +60,9 @@ function RAGScope({ children }) {
 function DataSectionLayout() {
   return (
     <DatasetsAndNotebooksProvider>
-      <Outlet />
+      <Suspense fallback={<RouteFallback />}>
+        <Outlet />
+      </Suspense>
     </DatasetsAndNotebooksProvider>
   );
 }
@@ -76,56 +76,59 @@ function App() {
         <DatasetsProvider>
           <ModelsProvider>
             <GenerativeProvider>
-              <ResponsiveAppBar />
-              <Suspense fallback={null}>
-                <Routes>
-                  <Route path="/" element={<Home />} />
-                  <Route path="/app" element={<Home />} />
-                  <Route path="/app/data" element={<DataSectionLayout />}>
-                    <Route index element={<DatasetsPage />} />
-                    <Route path="new" element={<DatasetsPage />} />
+              <AppShell>
+                <Suspense fallback={<RouteFallback />}>
+                  <Routes>
+                    <Route path="/" element={<Home />} />
+                    <Route path="/app" element={<Home />} />
+                    <Route path="/app/data" element={<DataSectionLayout />}>
+                      <Route index element={<DatasetsPage />} />
+                      <Route path="new" element={<DatasetsPage />} />
+                      <Route
+                        path="new/:dataloaderName"
+                        element={<DatasetsPage />}
+                      />
+                      <Route
+                        path="datasets/new/*"
+                        element={<Navigate to="/app/data/new" replace />}
+                      />
+                      <Route path="datasets/:id" element={<DatasetsPage />} />
+                      <Route
+                        path="documents/new/*"
+                        element={<Navigate to="/app/data/new" replace />}
+                      />
+                      <Route path="documents/:id" element={<DatasetsPage />} />
+                      <Route path="notebooks/new" element={<DatasetsPage />} />
+                      <Route path="notebooks/:id" element={<DatasetsPage />} />
+                      <Route path="hub" element={<HubContent />} />
+                      <Route
+                        path="hub/import/:datafileId/*"
+                        element={<HubImportPage />}
+                      />
+                      <Route
+                        path="hub/:sourceName/*"
+                        element={<HubContent />}
+                      />
+                    </Route>
+                    <Route path="/app/models" element={<ModelsPage />} />
                     <Route
-                      path="new/:dataloaderName"
-                      element={<DatasetsPage />}
+                      path="/app/models/datasets/:id"
+                      element={<ModelsPage />}
                     />
                     <Route
-                      path="datasets/new/*"
-                      element={<Navigate to="/app/data/new" replace />}
+                      path="/app/models/sessions/:id"
+                      element={<ModelsPage />}
                     />
-                    <Route path="datasets/:id" element={<DatasetsPage />} />
                     <Route
-                      path="documents/new/*"
-                      element={<Navigate to="/app/data/new" replace />}
+                      path="/app/models/sessions/new/:taskName"
+                      element={<ModelsPage />}
                     />
-                    <Route path="documents/:id" element={<DatasetsPage />} />
-                    <Route path="notebooks/new" element={<DatasetsPage />} />
-                    <Route path="notebooks/:id" element={<DatasetsPage />} />
-                    <Route path="hub" element={<HubContent />} />
                     <Route
-                      path="hub/import/:datafileId/*"
-                      element={<HubImportPage />}
+                      path="/app/models/sessions/:id/model/:runId"
+                      element={<ModelsPage />}
                     />
-                    <Route path="hub/:sourceName" element={<HubContent />} />
-                  </Route>
-                  <Route path="/app/models" element={<ModelsPage />} />
-                  <Route
-                    path="/app/models/datasets/:id"
-                    element={<ModelsPage />}
-                  />
-                  <Route
-                    path="/app/models/sessions/:id"
-                    element={<ModelsPage />}
-                  />
-                  <Route
-                    path="/app/models/sessions/new/:taskName"
-                    element={<ModelsPage />}
-                  />
-                  <Route
-                    path="/app/models/sessions/:id/model/:runId"
-                    element={<ModelsPage />}
-                  />
-                  <Route path="/app/generative" element={<Generative />} />
-                  {/* RAG is an entry point of the Generative module, not a step
+                    <Route path="/app/generative" element={<Generative />} />
+                    {/* RAG is an entry point of the Generative module, not a step
                     inside session creation, and the entry point *is* creating a
                     session: picking RAG used to land on a menu whose only card
                     was "new session", so starting one took two clicks. Existing
@@ -133,63 +136,57 @@ function App() {
                     provider scopes to RAG so the shared list stays separate.
                     Route matching is case-insensitive, so the previous
                     /app/generative/RAG/... links keep working. */}
-                  <Route
-                    path="/app/generative/rag"
-                    element={
-                      <RAGScope>
-                        <RAGCreatePage />
-                      </RAGScope>
-                    }
-                  />
-                  <Route
-                    path="/app/generative/rag/new"
-                    element={<Navigate to="/app/generative/rag" replace />}
-                  />
-                  <Route
-                    path="/app/generative/rag/sessions/:id"
-                    element={
-                      <RAGScope>
-                        <RAGSessionPage />
-                      </RAGScope>
-                    }
-                  />
-                  {/* Documents belong to a session now, so that page is gone.
+                    <Route
+                      path="/app/generative/rag"
+                      element={
+                        <RAGScope>
+                          <RAGCreatePage />
+                        </RAGScope>
+                      }
+                    />
+                    <Route
+                      path="/app/generative/rag/new"
+                      element={<Navigate to="/app/generative/rag" replace />}
+                    />
+                    <Route
+                      path="/app/generative/rag/sessions/:id"
+                      element={
+                        <RAGScope>
+                          <RAGSessionPage />
+                        </RAGScope>
+                      }
+                    />
+                    {/* Documents belong to a session now, so that page is gone.
                     Prompts are shared templates again, with their own library
                     where create/delete and dependent sessions are explicit. */}
-                  <Route
-                    path="/app/generative/rag/documents"
-                    element={<Navigate to="/app/generative/rag" replace />}
-                  />
-                  <Route
-                    path="/app/generative/rag/prompts"
-                    element={
-                      <RAGScope>
-                        <RAGPromptsPage />
-                      </RAGScope>
-                    }
-                  />
-                  <Route
-                    path="/app/generative/sessions/new"
-                    element={<Generative />}
-                  />
-                  <Route
-                    path="/app/generative/sessions/new/:modelName"
-                    element={<Generative />}
-                  />
-                  <Route
-                    path="/app/generative/sessions/:id"
-                    element={<SessionRouter />}
-                  />
-                  <Route path="/app/plugins">
-                    <Route index element={<PluginsPage />} />
-                    <Route path=":category">
-                      <Route index element={<PluginsPage />} />
-                      <Route path="details/:id" element={<PluginsDetails />} />
-                    </Route>
-                  </Route>
-                </Routes>
-              </Suspense>
-              <JobQueueWidget />
+                    <Route
+                      path="/app/generative/rag/documents"
+                      element={<Navigate to="/app/generative/rag" replace />}
+                    />
+                    <Route
+                      path="/app/generative/rag/prompts"
+                      element={
+                        <RAGScope>
+                          <RAGPromptsPage />
+                        </RAGScope>
+                      }
+                    />
+                    <Route
+                      path="/app/generative/sessions/new"
+                      element={<Generative />}
+                    />
+                    <Route
+                      path="/app/generative/sessions/new/:modelName"
+                      element={<Generative />}
+                    />
+                    <Route
+                      path="/app/generative/sessions/:id"
+                      element={<SessionRouter />}
+                    />
+                    <Route path="/app/plugins/*" element={<PluginsPage />} />
+                  </Routes>
+                </Suspense>
+              </AppShell>
             </GenerativeProvider>
           </ModelsProvider>
         </DatasetsProvider>

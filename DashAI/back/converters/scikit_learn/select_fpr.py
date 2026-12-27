@@ -25,6 +25,13 @@ class SelectFprSchema(BaseSchema):
             de="Der höchste p-Wert für beizubehaltende Merkmale.",
             zh="保留特征的最高 p 值。",
         ),
+        alias=MultilingualString(
+            en="Alpha",
+            es="Alfa",
+            pt="Alfa",
+            de="Alpha",
+            zh="Alpha",
+        ),
     )  # type: ignore
 
 

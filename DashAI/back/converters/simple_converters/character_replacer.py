@@ -32,6 +32,13 @@ class CharacterReplacerSchema(BaseSchema):
             ),
             zh="要替换的字符或子字符串。不能为空。",
         ),
+        alias=MultilingualString(
+            en="Character to replace",
+            es="Carácter a reemplazar",
+            pt="Caractere a substituir",
+            de="Zu ersetzendes Zeichen",
+            zh="要替换的字符",
+        ),
     )  # type: ignore
     replacement_char: schema_field(
         none_type(string_field()),
@@ -54,6 +61,13 @@ class CharacterReplacerSchema(BaseSchema):
                 "wird 'char_to_replace' entfernt."
             ),
             zh="用于替换的字符或子字符串。如果为空，则删除'char_to_replace'。",
+        ),
+        alias=MultilingualString(
+            en="Replacement character",
+            es="Carácter de reemplazo",
+            pt="Caractere de substituição",
+            de="Ersatzzeichen",
+            zh="替换字符",
         ),
     )  # type: ignore
 

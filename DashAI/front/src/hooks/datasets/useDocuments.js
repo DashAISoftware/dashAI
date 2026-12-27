@@ -25,7 +25,7 @@ export const DOCUMENT_STATUS = Object.freeze({
 });
 
 export function useDocuments({ t }) {
-  const { enqueueSnackbar } = useSnackbar();
+  const { enqueueSnackbar, closeSnackbar } = useSnackbar();
   const [documents, setDocuments] = useState([]);
   const [selectedDocumentId, setSelectedDocumentId] = useState(null);
   const fetchRequestRef = useRef(0);
@@ -204,15 +204,17 @@ export function useDocuments({ t }) {
       variant: "success",
     });
 
-  const startDocumentPolling = (newDocument, job) => {
+  const startDocumentPolling = (newDocument, job, noticeKey) => {
     startJobPolling(
       job.id,
       async () => {
         await refreshDocument(newDocument.id);
+        if (noticeKey) closeSnackbar(noticeKey);
         notifyReady(newDocument.name);
       },
       async (result) => {
         const fresh = await refreshDocument(newDocument.id);
+        if (noticeKey) closeSnackbar(noticeKey);
         if (fresh?.status === DOCUMENT_STATUS.FINISHED) {
           notifyReady(newDocument.name);
           return;

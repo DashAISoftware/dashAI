@@ -6,6 +6,7 @@ from DashAI.back.core.schema_fields import (
     int_field,
     schema_field,
 )
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
 )
@@ -18,6 +19,13 @@ class DeepSeekSchema(BaseSchema):
         int_field(ge=1),
         placeholder=100,
         description="Maximum number of tokens to generate.",
+        alias=MultilingualString(
+            en="Max tokens",
+            es="Tokens máximos",
+            pt="Tokens máximos",
+            de="Maximale neue Token",
+            zh="最大 token 数",
+        ),
     )  # type: ignore
 
     temperature: schema_field(
@@ -26,6 +34,13 @@ class DeepSeekSchema(BaseSchema):
         description=(
             "Sampling temperature. Higher values make the output more random, "
             "while lower values make it more focused and deterministic."
+        ),
+        alias=MultilingualString(
+            en="Temperature",
+            es="Temperatura",
+            pt="Temperatura",
+            de="Temperatur",
+            zh="温度",
         ),
     )  # type: ignore
 
@@ -36,6 +51,13 @@ class DeepSeekSchema(BaseSchema):
             "Penalty for repeated tokens in the output. Higher values reduce the "
             "likelihood of repetition, encouraging more diverse text generation."
         ),
+        alias=MultilingualString(
+            en="Frequency penalty",
+            es="Penalización de frecuencia",
+            pt="Penalização de frequência",
+            de="Häufigkeitsstrafe",
+            zh="频率惩罚",
+        ),
     )  # type: ignore
 
     n_ctx: schema_field(
@@ -44,6 +66,13 @@ class DeepSeekSchema(BaseSchema):
         description=(
             "Maximum number of tokens the model can process in a single forward pass "
             "(context window size)."
+        ),
+        alias=MultilingualString(
+            en="Context window",
+            es="Ventana de contexto",
+            pt="Janela de contexto",
+            de="Kontextfenster",
+            zh="上下文窗口",
         ),
     )  # type: ignore
 

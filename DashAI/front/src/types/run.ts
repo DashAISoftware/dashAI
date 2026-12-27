@@ -1,3 +1,14 @@
+/** Whether a run can predict, as the runs API decides it. */
+export interface IRunPrediction {
+  available: boolean;
+  /** A code for why not; null when the run can predict. */
+  reason: string | null;
+  /** The reason in words, shown as the backend sends it. */
+  detail: string | null;
+  /** The column a prediction of the run is written to. */
+  column: string | null;
+}
+
 export interface IRun {
   id: string;
   model_session_id: string;
@@ -21,4 +32,5 @@ export interface IRun {
   start_time: Date;
   end_time: Date;
   nested?: object;
+  prediction?: IRunPrediction;
 }

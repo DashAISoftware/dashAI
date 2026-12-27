@@ -150,7 +150,7 @@ export default function ModelsContent() {
           <ModuleContainer>
             {/* Left Panel */}
             <LeftPanel data-tour="models-left-panel">
-              <ModelsLeftBar onToggle={threePanelLayout.handleToggleLeft} />
+              <ModelsLeftBar />
             </LeftPanel>
             {selectedSessionId ? (
               <TourProvider tourKey={TOUR_KEYS.MODELS_SESSION}>
@@ -161,9 +161,7 @@ export default function ModelsContent() {
                   data-tour="models-right-panel"
                   toggleButtonTop="50%"
                 >
-                  <ModelsRightBar
-                    onToggle={threePanelLayout.handleToggleRight}
-                  />
+                  <ModelsRightBar />
                 </RightPanel>
               </TourProvider>
             ) : (
@@ -177,9 +175,7 @@ export default function ModelsContent() {
                   data-tour="models-right-panel"
                   toggleButtonTop="50%"
                 >
-                  <ModelsRightBar
-                    onToggle={threePanelLayout.handleToggleRight}
-                  />
+                  <ModelsRightBar />
                 </RightPanel>
               </>
             )}

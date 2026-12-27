@@ -124,7 +124,7 @@ class Qwen25_05BInstruct(GGUFTextGenerationModel):  # noqa: N801
             "Qwen 2.5 0.5B Instruct is a 500M-parameter instruction-tuned "
             "language model by Alibaba Cloud, loaded as a Q8_0 GGUF for "
             "efficient CPU inference. It is the fastest and most "
-            "memory-efficient Qwen 2.5 variant in DashAI, ideal for rapid "
+            "memory-efficient Qwen 2.5 variant in dashAI, ideal for rapid "
             "prototyping or devices with limited RAM. Model available at "
             "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF."
         ),
@@ -132,27 +132,27 @@ class Qwen25_05BInstruct(GGUFTextGenerationModel):  # noqa: N801
             "Qwen 2.5 0.5B Instruct es un modelo de 500M parámetros ajustado "
             "para instrucciones por Alibaba Cloud, cargado como GGUF Q8_0 "
             "para inferencia eficiente en CPU. Es la variante Qwen 2.5 más "
-            "rápida y con menor uso de memoria en DashAI, ideal para "
+            "rápida y con menor uso de memoria en dashAI, ideal para "
             "prototipado rápido o dispositivos con RAM limitada."
         ),
         pt=(
             "Qwen 2.5 0.5B Instruct é um modelo de 500M parâmetros ajustado "
             "para instruções pela Alibaba Cloud, carregado como GGUF Q8_0 "
             "para inferência eficiente em CPU. É a variante Qwen 2.5 mais "
-            "rápida e com menor uso de memória no DashAI, ideal para "
+            "rápida e com menor uso de memória no dashAI, ideal para "
             "prototipagem rápida ou dispositivos com RAM limitada."
         ),
         de=(
             "Qwen 2.5 0.5B Instruct ist ein 500M-Parameter-Instruktionsmodell "
             "von Alibaba Cloud, als Q8_0-GGUF für effiziente CPU-Inferenz "
             "geladen. Es ist die schnellste und speichereffizienteste "
-            "Qwen-2.5-Variante in DashAI, ideal für schnelles Prototyping "
+            "Qwen-2.5-Variante in dashAI, ideal für schnelles Prototyping "
             "oder Geräte mit begrenztem RAM."
         ),
         zh=(
             "Qwen 2.5 0.5B Instruct 是阿里云推出的 5 亿参数指令微调语言模型，"
             "以 Q8_0 GGUF 格式加载，支持高效 CPU 推理。"
-            "这是 DashAI 中速度最快、内存占用最低的 Qwen 2.5 变体，"
+            "这是 dashAI 中速度最快、内存占用最低的 Qwen 2.5 变体，"
             "非常适合快速原型开发或内存受限的设备。"
         ),
     )

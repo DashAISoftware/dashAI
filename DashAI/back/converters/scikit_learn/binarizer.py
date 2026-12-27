@@ -35,6 +35,13 @@ class BinarizerSchema(AddColumnsConverterSchema):
             ),
             zh="低于或等于此阈值的特征值替换为 0，高于此值的替换为 1。",
         ),
+        alias=MultilingualString(
+            en="Threshold",
+            es="Umbral",
+            pt="Limiar",
+            de="Schwellenwert",
+            zh="阈值",
+        ),
     )  # type: ignore
 
 

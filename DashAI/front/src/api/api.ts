@@ -1,5 +1,6 @@
 import axios from "axios";
 import type { AxiosInstance } from "axios";
+import { enqueueSnackbar } from "notistack";
 import i18n from "../utils/i18n";
 
 const api: AxiosInstance = axios.create({
@@ -59,6 +60,33 @@ api.interceptors.response.use(undefined, async (error) => {
     config._launchRetried = true;
     await startLaunchSession();
     return api(config);
+  }
+  return Promise.reject(error);
+});
+
+const OTHER_ORIGIN_ERROR = "other_origin";
+
+async function readErrorBody(data: unknown): Promise<any> {
+  if (!(data instanceof Blob)) return data;
+  try {
+    return JSON.parse(await data.text());
+  } catch {
+    return null;
+  }
+}
+
+api.interceptors.response.use(undefined, async (error) => {
+  if (error.response?.status === 403) {
+    const body = await readErrorBody(error.response.data);
+    if (body?.code === OTHER_ORIGIN_ERROR) {
+      enqueueSnackbar(body.detail, {
+        key: OTHER_ORIGIN_ERROR,
+        preventDuplicate: true,
+        variant: "error",
+        autoHideDuration: 20000,
+        style: { maxWidth: 480 },
+      });
+    }
   }
   return Promise.reject(error);
 });

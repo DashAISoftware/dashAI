@@ -5,6 +5,7 @@ import type {
   IExportPreview,
   IModelSession,
   ISessionImportResult,
+  IStrategyParams,
   IStructureResult,
 } from "../types/modelSession";
 
@@ -50,6 +51,7 @@ export const createModelSession = async (
   evaluationStrategy: string,
   splitsValue: JSON,
   preprocessing: IConverterStep[] = [],
+  strategyParams: IStrategyParams | null = null,
 ): Promise<IModelSession> => {
   const data = {
     dataset_id: datasetId,
@@ -62,6 +64,9 @@ export const createModelSession = async (
     evaluation_strategy: evaluationStrategy,
     splits: splitsValue,
     preprocessing: preprocessing,
+    // Left out when the form was not touched: the backend then stores the
+    // strategy's defaults, written in full.
+    ...(strategyParams ? { strategy_params: strategyParams } : {}),
   };
 
   const response = await api.post<IModelSession>("/v1/model-session/", data);
@@ -172,11 +177,14 @@ export const exportModelSession = async (
   return response.data;
 };
 
+// The import dialog warns that trained models run code before the user picks
+// the file, so picking it is the confirmation the backend asks for.
 export const importModelSession = async (
   file: File,
 ): Promise<ISessionImportResult> => {
   const formData = new FormData();
   formData.append("file", file);
+  formData.append("trusted", "true");
   const response = await api.post<ISessionImportResult>(
     `${endpointURL}/import`,
     formData,

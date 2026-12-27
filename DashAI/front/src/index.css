@@ -18,9 +18,7 @@ body {
 }
 
 code {
-  font-family:
-    "Geist Mono", source-code-pro, Menlo, Monaco, Consolas, "Courier New",
-    monospace;
+  font-family: var(--dash-font-mono);
 }
 
 /* Plotly.js hardcodes the hover/active background of its updatemenus
@@ -30,4 +28,8 @@ code {
    unreadable, so force it back to the paper background here instead. */
 [data-theme="dark"] .updatemenu-item-rect {
   fill: var(--dashai-plot-menu-highlight, #1f1e1d) !important;
+}
+
+.app-snackbar-stack {
+  top: 16px !important;
 }

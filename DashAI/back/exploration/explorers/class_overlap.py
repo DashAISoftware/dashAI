@@ -1,11 +1,10 @@
-from typing import TYPE_CHECKING, Any, Dict, List
+from typing import TYPE_CHECKING, Any, Dict
 
 from DashAI.back.core.schema_fields import (
+    column_field,
     int_field,
     none_type,
     schema_field,
-    string_field,
-    union_type,
 )
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
@@ -34,9 +33,10 @@ MAX_CLASSES = 50
 class ClassOverlapExplorerSchema(BaseExplorerSchema):
     """Schema for ClassOverlapExplorer configuration.
 
-    ``target_column`` names the column holding the class labels; it is
-    mandatory, since the measures are supervised. The remaining selected
-    columns are treated as the numeric features that describe each point.
+    ``target_column`` names the column holding the class labels, a column
+    field of any type that is required, since the measures are supervised, and
+    not one of the selected columns. The selected columns are the numeric
+    features that describe each point.
 
     N1 and N2 both need a pairwise distance matrix, which grows with the square
     of the sample. ``max_samples`` caps the number of rows used for those two
@@ -46,37 +46,35 @@ class ClassOverlapExplorerSchema(BaseExplorerSchema):
     """
 
     target_column: schema_field(
-        union_type(string_field(), int_field(ge=0)),
-        "",
+        column_field(),
+        None,
         description=MultilingualString(
             en=(
-                "Required. Name or index of the column holding the class "
-                "labels. It is added to the exploration automatically, so it "
-                "does not need to be selected as a column."
+                "The column holding the class of each row. The selected columns "
+                "are the features whose overlap between classes is measured."
             ),
             es=(
-                "Obligatorio. Nombre o índice de la columna que contiene las "
-                "clases. Se agrega a la exploración automáticamente, así que "
-                "no hace falta seleccionarla como columna."
+                "La columna con la clase de cada fila. Las columnas "
+                "seleccionadas son las características cuyo solapamiento entre "
+                "clases se mide."
             ),
             pt=(
-                "Obrigatório. Nome ou índice da coluna que contém as classes. "
-                "É adicionada à exploração automaticamente, portanto não "
-                "precisa ser selecionada como coluna."
+                "A coluna com a classe de cada linha. As colunas selecionadas "
+                "são as características cuja sobreposição entre classes é medida."
             ),
             de=(
-                "Erforderlich. Name oder Index der Spalte mit den "
-                "Klassenbezeichnungen. Sie wird der Exploration automatisch "
-                "hinzugefügt und muss nicht als Spalte ausgewählt werden."
+                "Die Spalte mit der Klasse jeder Zeile. Die ausgewählten Spalten "
+                "sind die Merkmale, deren Überlappung zwischen den Klassen "
+                "gemessen wird."
             ),
-            zh=("必填。包含类别标签的列名或索引。该列会自动加入探索，无需作为列选中。"),
+            zh="包含每行类别的列。所选列是用于衡量类别之间重叠程度的特征。",
         ),
         alias=MultilingualString(
-            en="Target column",
-            es="Columna objetivo",
-            pt="Coluna alvo",
-            de="Zielspalte",
-            zh="目标列",
+            en="Class column",
+            es="Columna de clases",
+            pt="Coluna de classes",
+            de="Klassenspalte",
+            zh="类别列",
         ),
     )  # type: ignore
     max_samples: schema_field(
@@ -209,7 +207,7 @@ class ClassOverlapExplorer(DataComplexityExplorer):
         ----------
         **kwargs
             Keyword arguments matching ``ClassOverlapExplorerSchema`` fields:
-            target_column (str | int): Name or index of the label column.
+            target_column (str): Name of the column holding the classes.
             max_samples (int): Row budget for the distance-based measures.
             random_state (int | None): Seed used when subsampling.
         """
@@ -217,62 +215,6 @@ class ClassOverlapExplorer(DataComplexityExplorer):
         self.max_samples = kwargs.get("max_samples", DEFAULT_MAX_SAMPLES)
         self.random_state = kwargs.get("random_state")
         super().__init__(**kwargs)
-
-    def prepare_dataset(
-        self, loaded_dataset: "DashAIDataset", columns: List[Dict[str, Any]]
-    ) -> "DashAIDataset":
-        """Extend column selection to include the target column.
-
-        The target is configured through the schema rather than picked as one
-        of the explored columns, so it has to be appended to the selection
-        before the dataset is narrowed down.
-
-        Parameters
-        ----------
-        loaded_dataset : DashAIDataset
-            The full dataset.
-        columns : List[Dict[str, Any]]
-            Explicitly selected column descriptors.
-
-        Returns
-        -------
-        DashAIDataset
-            Dataset containing the selected feature columns plus the target.
-
-        Raises
-        ------
-        ValueError
-            If no target column was configured.
-        """
-        if self.target_column is None or self.target_column == "":
-            raise ValueError(
-                "A target column is required to measure class overlap. Set it "
-                "in the explorer parameters to the name or index of the column "
-                "holding the class labels."
-            )
-
-        explorer_columns = [col["columnName"] for col in columns]
-        dataset_columns = loaded_dataset.column_names
-
-        if isinstance(self.target_column, int):
-            index = self.target_column
-            if index >= len(dataset_columns):
-                raise ValueError(
-                    f"Target column index {index} is out of range for a "
-                    f"dataset with {len(dataset_columns)} columns."
-                )
-            name = dataset_columns[index]
-            if name not in explorer_columns:
-                columns.append({"id": index, "columnName": name})
-        else:
-            name = self.target_column
-            if name not in dataset_columns:
-                raise ValueError(f"Target column '{name}' is not in the dataset.")
-            if name not in explorer_columns:
-                columns.append({"columnName": name})
-
-        self.target_column = name
-        return super().prepare_dataset(loaded_dataset, columns)
 
     def launch_exploration(
         self, dataset: "DashAIDataset", __explorer_info__: Explorer
@@ -314,9 +256,7 @@ class ClassOverlapExplorer(DataComplexityExplorer):
                 f"The target column '{self.target_column}' has {distinct} "
                 f"distinct values, which exceeds the limit of {MAX_CLASSES}. "
                 "These measures apply to classification targets, so the target "
-                "should be the column holding the class labels, not a feature. "
-                "Note that an index refers to the position of the column in "
-                "the dataset, not among the columns selected for the explorer."
+                "should be the column holding the class labels, not a feature."
             )
 
         features = frame.drop(columns=[self.target_column])

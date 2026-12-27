@@ -83,7 +83,11 @@ RUN_FIELDS = (
 )
 # Run fields a file may leave out: written since format 3 had shipped, so a
 # file without them still imports, as NULL.
-OPTIONAL_RUN_FIELDS = ("exogenous", "resolved_parameters")
+# Session fields a file may leave out, for the same reason: a file written
+# before strategy options existed imports with them NULL, as a session
+# created then is stored.
+OPTIONAL_SESSION_FIELDS = ("strategy_params",)
+OPTIONAL_RUN_FIELDS = ("exogenous", "resolved_parameters", "strategy_params")
 # Encoders whose stored steps meant sklearn's "error" when they left
 # ``handle_unknown`` out, before sessions treated a category unseen in fit by
 # default. A file always says which one a step uses (``with_session_params``),
@@ -258,7 +262,8 @@ def _legacy_plots(path: Path, staging: Path, run_dir: str) -> Dict[str, str]:
     """Write a run's HPO plots one pickle per plot, as format 3 first did.
 
     A DashAI that predates ``run_plots`` reads only these, one figure per
-    file, so a plot saved as a group goes as its first figure.
+    file, so a plot saved as a group goes as its first figure. Each holds
+    plain data only, which this DashAI reads back without loading any class.
 
     Returns
     -------
@@ -377,6 +382,7 @@ def build_session_package(
         If no run is chosen, a chosen run belongs to another session or is
         still training, or the session's dataset has no stored files.
     """
+    from DashAI.back.core.run_plots import read_run_plot_file, write_run_plot_file
     from DashAI.back.dependencies.database.models import (
         Dataset,
         Metric,
@@ -410,7 +416,10 @@ def build_session_package(
                 f"The dataset '{dataset.name}' of this session has no stored files."
             )
         artifacts_path = session.preprocessing_artifacts_path
-        recipe_session = {field: getattr(session, field) for field in SESSION_FIELDS}
+        recipe_session = {
+            field: getattr(session, field)
+            for field in (*SESSION_FIELDS, *OPTIONAL_SESSION_FIELDS)
+        }
         # A step left without a session default runs with it, and the file
         # writes it down: importing reads an encoder without handle_unknown
         # as one from before that default changed.
@@ -496,8 +505,10 @@ def build_session_package(
                 for plot in run["run_plots"]:
                     if not Path(plot["path"]).is_file():
                         continue
-                    artifacts_entry = f"{run_dir}/{plot['view']}_plots.pickle"
-                    _copy(Path(plot["path"]), staging / artifacts_entry)
+                    artifacts_entry = f"{run_dir}/{plot['view']}_plots.json"
+                    target = staging / artifacts_entry
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    write_run_plot_file(target, read_run_plot_file(plot["path"]))
                     entry["run_plots"].append(
                         {
                             "view": plot["view"],

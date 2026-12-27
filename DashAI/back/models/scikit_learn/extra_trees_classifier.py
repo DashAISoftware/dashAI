@@ -38,10 +38,10 @@ class ExtraTreesClassifierSchema(BaseSchema):
             zh="森林中的树木数量。",
         ),
         alias=MultilingualString(
-            en="N estimators",
-            es="N estimadores",
-            pt="N estimadores",
-            de="Anzahl Schätzer",
+            en="Number of estimators",
+            es="Número de estimadores",
+            pt="Número de estimadores",
+            de="Anzahl der Schätzer",
             zh="估计器数量",
         ),
     )  # type: ignore
@@ -54,26 +54,27 @@ class ExtraTreesClassifierSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "The maximum depth of the tree. If None, nodes are expanded until "
-                "all leaves are pure or contain fewer than min_samples_split samples."
+                "all leaves are pure or contain fewer than 'Min samples split' "
+                "samples."
             ),
             es=(
                 "La profundidad máxima del árbol. Si es None, los nodos se expanden "
-                "hasta que todas las hojas sean puras o tengan menos de "
-                "min_samples_split muestras."
+                "hasta que todas las hojas sean puras o tengan menos muestras que "
+                "'Mínimas muestras de división'."
             ),
             pt=(
                 "A profundidade máxima da árvore. Se None, os nós são expandidos "
-                "até que todas as folhas sejam puras ou tenham menos de "
-                "min_samples_split amostras."
+                "até que todas as folhas sejam puras ou tenham menos amostras que "
+                "'Mínimas amostras de divisão'."
             ),
             de=(
                 "Die maximale Tiefe des Baums. Bei None werden Knoten erweitert, bis "
-                "alle Blätter rein sind oder weniger als min_samples_split Stichproben "
-                "enthalten."
+                "alle Blätter rein sind oder weniger Stichproben als "
+                "'Minimale Aufteilungsstichproben' enthalten."
             ),
             zh=(
                 "树的最大深度。若为None，则节点持续扩展，直到所有叶节点纯净或"
-                "样本数少于min_samples_split。"
+                "样本数少于“最小分裂样本数”。"
             ),
         ),
         alias=MultilingualString(

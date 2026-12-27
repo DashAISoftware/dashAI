@@ -1,13 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
-import {
-  Box,
-  ButtonBase,
-  Checkbox,
-  Link,
-  Radio,
-  Typography,
-} from "@mui/material";
+import { Box, Checkbox, Radio, Typography } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import { evaluateColumnEligibility } from "../../../utils/columnEligibility";
@@ -18,6 +11,15 @@ import {
 } from "../../documents/documentKinds";
 import { CONTENT_TYPE_ICONS, contentTypeLabel } from "./documentItems";
 import DocumentItemPicker from "./DocumentItemPicker";
+import KindPill from "../../documents/KindPill";
+import DashButton from "../../shared/DashButton";
+import SubtitleMark from "../../shared/logo/SubtitleMark";
+
+const SMALL_TEXT_BUTTON_SX = {
+  height: 28,
+  fontSize: "body2.fontSize",
+  ml: "-6px",
+};
 
 function sortedKinds(kinds) {
   const rank = (kind) => {
@@ -35,57 +37,6 @@ function cardinalityHolds(cardinality, count) {
   if (cardinality.max !== undefined && count > cardinality.max) return false;
   return count > 0;
 }
-
-function KindChip({ kind, count, selected, onToggle }) {
-  const { t } = useTranslation(["datasets"]);
-  const theme = useTheme();
-  const color = kindColor(theme, kind);
-  return (
-    <ButtonBase
-      onClick={onToggle}
-      aria-pressed={selected}
-      sx={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 1,
-        px: 1.5,
-        py: 0.5,
-        borderRadius: 999,
-        border: 1,
-        borderColor: selected ? color : theme.palette.ui.border,
-        bgcolor: selected ? alpha(color, 0.14) : "transparent",
-        color: selected ? "text.primary" : "text.secondary",
-        fontSize: "13px",
-        transition: "background-color 0.15s, border-color 0.15s",
-        "&:hover": { borderColor: color },
-        "&.Mui-focusVisible": {
-          outline: `2px solid ${theme.palette.primary.main}`,
-          outlineOffset: "2px",
-        },
-      }}
-    >
-      <Box sx={{ width: 8, height: 8, borderRadius: "50%", bgcolor: color }} />
-      {kindLabel(t, kind)}
-      <Typography
-        component="span"
-        sx={{
-          fontSize: "12px",
-          color: "text.secondary",
-          fontVariantNumeric: "tabular-nums",
-        }}
-      >
-        {count}
-      </Typography>
-    </ButtonBase>
-  );
-}
-
-KindChip.propTypes = {
-  kind: PropTypes.string.isRequired,
-  count: PropTypes.number.isRequired,
-  selected: PropTypes.bool.isRequired,
-  onToggle: PropTypes.func.isRequired,
-};
 
 function TypeCard({
   notebookId,
@@ -113,13 +64,15 @@ function TypeCard({
   return (
     <Box
       sx={{
-        border: 1,
-        borderColor: selected ? "primary.main" : theme.palette.ui.border,
-        borderRadius: 1,
+        border: `1px solid ${
+          selected ? theme.palette.primary.main : theme.palette.ui.borderMed
+        }`,
+        borderRadius: `${theme.layout.radius.surface}px`,
         opacity: eligible ? 1 : 0.55,
         bgcolor: selected
           ? alpha(theme.palette.primary.main, 0.04)
-          : "transparent",
+          : "background.paper",
+        transition: `border-color ${theme.layout.motion.fast}, background-color ${theme.layout.motion.fast}`,
       }}
     >
       <Box
@@ -140,11 +93,11 @@ function TypeCard({
           size="small"
           sx={{ p: 0.5 }}
         />
-        {Icon && <Icon sx={{ fontSize: 20, color: "text.secondary" }} />}
-        <Typography sx={{ fontWeight: 600, flex: 1 }}>
+        {Icon && <Icon sx={{ fontSize: 18, color: "text.secondary" }} />}
+        <Typography variant="subtitle1" sx={{ fontWeight: 700, flex: 1 }}>
           {contentTypeLabel(t, typeName)}
         </Typography>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" sx={{ color: "text.secondary" }}>
           {eligible
             ? t("datasets:documentNotebook.itemCount", { count: info.count })
             : t("datasets:documentNotebook.scopeNotCompatible")}
@@ -155,39 +108,39 @@ function TypeCard({
           <Box
             sx={{
               display: "flex",
-              alignItems: "baseline",
-              gap: 2,
+              alignItems: "center",
+              gap: 1,
               mb: 1,
             }}
           >
-            <Typography variant="caption" color="text.secondary">
+            <Typography variant="sectionLabel" color="text.secondary">
+              <SubtitleMark inline />
               {t("datasets:documentNotebook.scopeKinds")}
             </Typography>
-            <Link
-              component="button"
-              type="button"
-              variant="caption"
+            <DashButton
+              tone="text"
               onClick={() => onSetKinds(allKinds)}
+              sx={SMALL_TEXT_BUTTON_SX}
             >
               {t("datasets:documentNotebook.selectAll")}
-            </Link>
-            <Link
-              component="button"
-              type="button"
-              variant="caption"
+            </DashButton>
+            <DashButton
+              tone="text"
               onClick={() => onSetKinds([])}
+              sx={SMALL_TEXT_BUTTON_SX}
             >
               {t("datasets:documentNotebook.selectNone")}
-            </Link>
+            </DashButton>
           </Box>
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
             {allKinds.map((kind) => (
-              <KindChip
+              <KindPill
                 key={kind}
-                kind={kind}
+                label={kindLabel(t, kind)}
                 count={info.kinds[kind]}
+                color={kindColor(theme, kind)}
                 selected={kinds.includes(kind)}
-                onToggle={() => onToggleKind(kind)}
+                onClick={() => onToggleKind(kind)}
               />
             ))}
           </Box>
@@ -201,18 +154,16 @@ function TypeCard({
             </Typography>
           ) : (
             <>
-              <Link
-                component="button"
-                type="button"
-                variant="caption"
+              <DashButton
+                tone="text"
                 onClick={onTogglePicker}
                 aria-expanded={pickerOpen}
-                sx={{ display: "block", mt: 1.5 }}
+                sx={[SMALL_TEXT_BUTTON_SX, { display: "flex", mt: 1 }]}
               >
                 {pickerOpen
                   ? t("datasets:documentNotebook.scopeHideItems")
                   : t("datasets:documentNotebook.scopePickItems")}
-              </Link>
+              </DashButton>
               {pickerOpen && (
                 <DocumentItemPicker
                   notebookId={notebookId}
@@ -446,7 +397,7 @@ export default function DocumentItemScope({
           onClearPicked={() => updatePicked(typeName, () => ({}))}
         />
       ))}
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
         {t("datasets:documentNotebook.scopeSummary", {
           selected: selectedCount,
           total,

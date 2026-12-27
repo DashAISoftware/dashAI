@@ -25,14 +25,17 @@ class BaseChunkingModel(ConfigObject, metaclass=ABCMeta):
     CHUNK_UNIT: str = "characters"
 
     def __init__(self, **kwargs):
-        """Validate and store the chunking parameters.
+        """Store the chunking parameters.
+
+        The parameters are validated against the subclass schema by the
+        factory that builds the model, as for every other RAG component.
 
         Parameters
         ----------
         **kwargs
             Parameters matching the subclass schema.
         """
-        self.parameters = self.validate_and_transform(kwargs)
+        self.parameters = dict(kwargs)
 
     @abstractmethod
     def chunk_text(self, text: str) -> List[str]:

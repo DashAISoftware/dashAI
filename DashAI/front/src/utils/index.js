@@ -1,15 +1,17 @@
+import i18n from "i18next";
+import { getDateLocale } from "./localize";
+
 export const formatDate = (inputDate) => {
   if (inputDate == null) {
     return "";
   }
-  const date = new Date(inputDate);
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  const hours = String(date.getHours()).padStart(2, "0");
-  const minutes = String(date.getMinutes()).padStart(2, "0");
-
-  return `${year}/${month}/${day} ${hours}:${minutes}`;
+  return new Date(inputDate).toLocaleString(getDateLocale(i18n.language), {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 };
 
 export const getColorByStatus = (status, theme) => {
@@ -21,6 +23,7 @@ export const getColorByStatus = (status, theme) => {
       2: "#3e68ffff", // Started
       3: "#43A047", // Finished
       4: "#A70909", // Error
+      5: "#FFA578",
     };
     return fallbackColors[status] || "#000000";
   }
@@ -31,6 +34,7 @@ export const getColorByStatus = (status, theme) => {
     2: theme.palette.status.started,
     3: theme.palette.status.finished,
     4: theme.palette.status.error,
+    5: theme.palette.status.cancelled,
   };
 
   return statusMap[status] || "#000000";

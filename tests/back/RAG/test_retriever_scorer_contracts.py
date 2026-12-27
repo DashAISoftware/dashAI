@@ -21,7 +21,10 @@ from DashAI.back.models.RAG.RAG_defaults import (
     default_semantic_retriever,
 )
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
-from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
+from DashAI.back.models.RAG.retrievers.capabilities import (
+    ChunkScorer,
+    ChunkVectorScorer,
+)
 from DashAI.back.models.RAG.retrievers.composite.agentic_ensemble_retriever import (
     AgenticEnsembleRetriever,
 )
@@ -52,6 +55,7 @@ from DashAI.back.models.RAG.retrievers.dense.dense_embedding_retriever import (
 from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.RAG.retrievers.retriever_factory import RetrieverFactory
 from DashAI.back.models.RAG.retrievers.sparse.bm25_retriever import BM25Retriever
+from DashAI.back.models.RAG.retrievers.sparse.tfidf_retriever import TFIDFRetriever
 
 REGISTERED = [
     AgenticEnsembleRetriever,
@@ -63,6 +67,7 @@ REGISTERED = [
     ParallelRetriever,
     SentenceTransformerCrossEncoderRetriever,
     SequentialRetriever,
+    TFIDFRetriever,
 ]
 REGISTRY: Dict[str, Dict[str, Any]] = {
     klass.__name__: {"class": klass} for klass in REGISTERED
@@ -70,6 +75,7 @@ REGISTRY: Dict[str, Dict[str, Any]] = {
 
 DENSE = {"component": "DenseEmbeddingRetriever", "params": {}}
 BM25 = {"component": "BM25Retriever", "params": {}}
+TFIDF = {"component": "TFIDFRetriever", "params": {}}
 PARALLEL = {
     "component": "ParallelRetriever",
     "params": {"children": [dict(BM25), dict(BM25)]},
@@ -135,12 +141,30 @@ class TestChunkScorerIsARetrieverSubtype:
         parameter = inspect.signature(BaseRetriever.retrieve).parameters["top_k"]
         assert parameter.default is None
 
-    def test_only_dense_retrievers_provide_chunk_vectors(self):
-        assert hasattr(DenseEmbeddingRetriever, "get_chunk_vectors")
-        assert not hasattr(BM25Retriever, "get_chunk_vectors")
-        assert not hasattr(
-            SentenceTransformerCrossEncoderRetriever, "get_chunk_vectors"
-        )
+    def test_chunk_vectors_are_abstract_on_the_vector_scorer(self):
+        assert issubclass(ChunkVectorScorer, ChunkScorer)
+        assert "get_chunk_vectors" in ChunkVectorScorer.__abstractmethods__
+
+    def test_dense_keyword_and_cross_encoder_retrievers_provide_chunk_vectors(self):
+        for klass in (
+            DenseEmbeddingRetriever,
+            BM25Retriever,
+            TFIDFRetriever,
+            SentenceTransformerCrossEncoderRetriever,
+        ):
+            assert issubclass(klass, ChunkVectorScorer), klass.__name__
+
+    def test_fusing_and_agentic_composites_provide_no_chunk_vectors(self):
+        for klass in (
+            ParallelRetriever,
+            SequentialRetriever,
+            MMRRerankerRetriever,
+            AgenticSingleRetriever,
+            AgenticRerankerRetriever,
+            AgenticEnsembleRetriever,
+        ):
+            assert not issubclass(klass, ChunkVectorScorer), klass.__name__
+            assert not hasattr(klass, "get_chunk_vectors"), klass.__name__
 
 
 class TestRetrieve:
@@ -178,13 +202,31 @@ class TestChildParentsAtValidation:
                 _composite("SequentialRetriever", DENSE, PARALLEL), REGISTRY
             )
 
-    def test_mmr_requires_a_dense_embedding_child(self):
-        BaseRetriever.validate_tree(_composite("MMRRerankerRetriever", DENSE), REGISTRY)
-        with pytest.raises(
-            RAGReferenceValidationError, match="DenseEmbeddingRetriever"
-        ):
+    @pytest.mark.parametrize(
+        "child",
+        [
+            DENSE,
+            BM25,
+            TFIDF,
+            _composite("SentenceTransformerCrossEncoderRetriever", BM25),
+        ],
+        ids=["dense", "bm25", "tfidf", "cross_encoder"],
+    )
+    def test_mmr_accepts_a_child_with_chunk_vectors(self, child):
+        BaseRetriever.validate_tree(_composite("MMRRerankerRetriever", child), REGISTRY)
+
+    def test_mmr_rejects_a_child_without_chunk_vectors(self):
+        with pytest.raises(RAGReferenceValidationError, match="ChunkVectorScorer"):
             BaseRetriever.validate_tree(
-                _composite("MMRRerankerRetriever", BM25), REGISTRY
+                _composite("MMRRerankerRetriever", PARALLEL), REGISTRY
+            )
+        with pytest.raises(RAGReferenceValidationError, match="ChunkVectorScorer"):
+            BaseRetriever.validate_tree(
+                _composite(
+                    "MMRRerankerRetriever",
+                    _composite("SequentialRetriever", DENSE, BM25),
+                ),
+                REGISTRY,
             )
 
     def test_agentic_single_accepts_any_retriever_child(self):
@@ -210,9 +252,7 @@ class TestChildParentsAtValidation:
                 _composite("SequentialRetriever", DENSE, agentic_single),
                 REGISTRY,
             )
-        with pytest.raises(
-            RAGReferenceValidationError, match="DenseEmbeddingRetriever"
-        ):
+        with pytest.raises(RAGReferenceValidationError, match="ChunkVectorScorer"):
             BaseRetriever.validate_tree(
                 _composite("MMRRerankerRetriever", agentic_single), REGISTRY
             )
@@ -282,7 +322,7 @@ class TestChildParentDeclarations:
             declared_component_parent(
                 MMRRerankerRetriever.SCHEMA.model_fields["children"].annotation
             )
-            == "DenseEmbeddingRetriever"
+            == "ChunkVectorScorer"
         )
         assert (
             declared_component_parent(

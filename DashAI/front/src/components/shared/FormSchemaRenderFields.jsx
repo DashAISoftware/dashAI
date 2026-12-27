@@ -5,7 +5,11 @@ import FormSchemaFieldWithOptions from "./FormSchemaFieldWithOptions";
 import FormSchemaFieldWithCollapse from "./FormSchemaFieldWithCollapse";
 import FormSchemaFieldWithOptimizers from "./FormSchemaFieldWithOptimizers";
 import FormSchemaFieldWithParent from "./FormSchemaFieldWithParent";
-import { getSchemaRules, normalizeEmptyValue } from "../../utils/schema";
+import {
+  fieldTitle,
+  getSchemaRules,
+  normalizeEmptyValue,
+} from "../../utils/schema";
 import { evaluateRules } from "../../utils/ruleEngine";
 import { FormCardProvider } from "../../contexts/FormCardContext";
 import { Box, Stack, Typography } from "@mui/material";
@@ -70,10 +74,14 @@ function SubFieldItem({
         },
       }}
     >
-      <SubFieldHeader
-        label={fieldSubschema.title ?? subField}
-        paramKey={subField}
-      />
+      <Typography
+        variant="body2"
+        fontWeight={600}
+        color="text.primary"
+        sx={{ mb: 1 }}
+      >
+        {fieldTitle(fieldSubschema.title, subField)}
+      </Typography>
       <FormCardProvider>
         <FormSchemaField
           objName={`${objName}.${subField}`}
@@ -85,30 +93,10 @@ function SubFieldItem({
       {fieldSubschema.description && (
         <Typography
           variant="caption"
-          color="text.disabled"
+          color="text.secondary"
           sx={{ display: "block", mt: 2, lineHeight: 1.5 }}
         >
           {fieldSubschema.description}
-        </Typography>
-      )}
-    </Box>
-  );
-}
-
-function SubFieldHeader({ label, paramKey }) {
-  return (
-    <Box sx={{ mb: 1 }}>
-      <Typography variant="body2" fontWeight={600} color="text.primary">
-        {label}
-      </Typography>
-      {paramKey && paramKey !== label && (
-        <Typography
-          component="span"
-          variant="caption"
-          color="text.secondary"
-          sx={{ fontFamily: "monospace" }}
-        >
-          {paramKey}
         </Typography>
       )}
     </Box>
@@ -125,9 +113,12 @@ SubFieldItem.propTypes = {
   fieldSubschema: PropTypes.object.isRequired,
 };
 
-SubFieldHeader.propTypes = {
-  label: PropTypes.string,
-  paramKey: PropTypes.string,
+const nullableParentBranch = (fieldSchema) => {
+  const branches = fieldSchema?.anyOf;
+  if (!Array.isArray(branches) || branches.length !== 2) return null;
+  const component = branches.find((branch) => Boolean(branch?.parent));
+  const admitsNull = branches.some((branch) => branch?.type === "null");
+  return component && admitsNull ? component : null;
 };
 
 function FormSchemaRenderFields({
@@ -140,6 +131,7 @@ function FormSchemaRenderFields({
   errorsMessage,
   spacing = 1,
   excludeFields = [],
+  columns = 1,
 }) {
   const handleChange = useCallback(
     (name, subName) => (rawValue) => {
@@ -216,7 +208,8 @@ function FormSchemaRenderFields({
   );
 
   const renderFields = useCallback(() => {
-    const fields = [];
+    const entries = [];
+    const addField = (layout, node) => entries.push({ ...layout, node });
 
     for (const key in modelSchema) {
       // Fields the caller renders by hand: a schema field whose input needs
@@ -251,6 +244,7 @@ function FormSchemaRenderFields({
       const value = formik?.values?.[objName];
       const error = formik?.errors?.[objName];
       const isOptimizable = fieldSchema.placeholder?.optimize !== undefined;
+      const isColumn = fieldSchema["x-dashai-column"] !== undefined;
 
       const baseField = {
         value,
@@ -267,7 +261,8 @@ function FormSchemaRenderFields({
         // order: until now every such field carried `placeholder=None`, which
         // means no optimize signal at all, so none of them reached this branch
         // anyway.
-        fields.push(
+        addField(
+          { wide: Boolean(value?.optimize) },
           <FormSchemaFieldWithOptimizers
             key={objName}
             objName={objName}
@@ -275,9 +270,23 @@ function FormSchemaRenderFields({
             field={baseField}
           />,
         );
-      } else if ("anyOf" in fieldSchema) {
+      } else if (nullableParentBranch(fieldSchema)) {
+        addField(
+          { wide: true },
+          <FormSchemaFieldWithParent
+            key={objName}
+            name={objName}
+            field={baseField}
+            parent={nullableParentBranch(fieldSchema).parent}
+            label={fieldSchema.title}
+            description={description}
+            nullable
+          />,
+        );
+      } else if ("anyOf" in fieldSchema && !isColumn) {
         // FormSchemaFieldWithOptions renders its own card
-        fields.push(
+        addField(
+          { wide: false },
           <FormSchemaFieldWithOptions
             key={objName}
             title={fieldSchema.title}
@@ -295,7 +304,8 @@ function FormSchemaRenderFields({
       } else if (fieldSchema.type === "object") {
         if (Boolean(fieldSchema?.parent)) {
           // FormSchemaFieldWithParent renders its own card
-          fields.push(
+          addField(
+            { wide: true },
             <FormSchemaFieldWithParent
               key={objName}
               name={objName}
@@ -307,7 +317,8 @@ function FormSchemaRenderFields({
           );
         } else {
           // FormSchemaFieldWithCollapse renders its own card
-          fields.push(
+          addField(
+            { wide: true },
             <FormSchemaFieldWithCollapse
               key={objName}
               name={objName}
@@ -334,7 +345,8 @@ function FormSchemaRenderFields({
         }
       } else {
         // Simple scalar fields — wrap in a card here
-        fields.push(
+        addField(
+          { wide: false },
           <FormSchemaFieldCard
             key={objName}
             label={fieldSchema.title}
@@ -352,7 +364,7 @@ function FormSchemaRenderFields({
       }
     }
 
-    return fields;
+    return entries;
   }, [
     modelSchema,
     formik.values,
@@ -366,7 +378,39 @@ function FormSchemaRenderFields({
 
   if (!modelSchema) return null;
 
-  return <Stack spacing={spacing}>{renderFields()}</Stack>;
+  const entries = renderFields();
+
+  if (columns > 1) {
+    return (
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "minmax(0, 1fr)",
+            sm: `repeat(${columns}, minmax(0, 1fr))`,
+          },
+          gap: 3,
+        }}
+      >
+        {entries.map(({ node, wide }) => (
+          <Box
+            key={node.key}
+            sx={{
+              gridColumn: wide ? "1 / -1" : "auto",
+              display: "flex",
+              flexDirection: "column",
+              minWidth: 0,
+              "& > *": { flex: 1 },
+            }}
+          >
+            {node}
+          </Box>
+        ))}
+      </Box>
+    );
+  }
+
+  return <Stack spacing={spacing}>{entries.map(({ node }) => node)}</Stack>;
 }
 
 FormSchemaRenderFields.propTypes = {
@@ -379,6 +423,7 @@ FormSchemaRenderFields.propTypes = {
   errorsMessage: PropTypes.object,
   spacing: PropTypes.number,
   excludeFields: PropTypes.arrayOf(PropTypes.string),
+  columns: PropTypes.number,
 };
 
 export default FormSchemaRenderFields;

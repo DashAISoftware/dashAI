@@ -21,6 +21,7 @@ import {
   useCredentialStatuses,
   getComponentCredentialState,
 } from "../../credentials/credentialStatus";
+import LoadingText from "../../shared/LoadingText";
 
 const iconOnlySx = {
   minWidth: 0,
@@ -242,7 +243,7 @@ const ComponentDownloadControl = ({ component, onStatusChange }) => {
     return (
       <Box sx={{ my: 1 }}>
         <Typography variant="caption" color="text.secondary">
-          {t("common:componentDownload.downloading")}
+          <LoadingText>{t("common:componentDownload.downloading")}</LoadingText>
         </Typography>
         <LinearProgress sx={{ mt: 0.5 }} />
       </Box>

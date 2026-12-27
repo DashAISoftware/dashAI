@@ -17,6 +17,7 @@ from DashAI.back.dataloaders.classes.dashai_dataset import (
     to_dashai_dataset,
 )
 from DashAI.back.job.base_job import JobError
+from DashAI.back.tasks.base_task import BaseTask
 from DashAI.back.units.apply_session_preprocessing_unit import (
     ApplySessionPreprocessingUnit,
 )
@@ -89,8 +90,13 @@ class UnloadableModel(RecordingModel):
         raise OSError("the artifact is not there")
 
 
-class RecordingTask:
-    """Task that records the training dataset it was given for decoding."""
+class RecordingTask(BaseTask):
+    """Task that records the training dataset it was given for decoding.
+
+    A ``BaseTask``, like every registered task: the prediction units ask it
+    for the model's output (``model_output``) and for the column to save
+    (``prediction_column``), which it inherits.
+    """
 
     seen_train_columns = None
 
