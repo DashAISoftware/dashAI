@@ -32,7 +32,10 @@ class CategoricalEncoderMixin:
     A feature value outside what the encoders were fitted on is treated, not
     refused: label encoding gives it -1 and one-hot a row of zeros, the same
     as the session encoders by default. ``unseen_categories`` reports those
-    values. The target is never treated (``prepare_output``).
+    values. A missing value shares the -1, one-hot gives it its own column, and
+    neither is reported. An encoding stored without a code for missing values,
+    by a model trained before they had one, keeps refusing them. The target is
+    never treated (``prepare_output``).
     """
 
     #: The label code of a feature value the stored encoding does not have.
@@ -166,7 +169,9 @@ class CategoricalEncoderMixin:
 
         prepared = dataset
         if is_fit:
-            prepared, encodings = categorical_label_encoder(dataset, columns=columns)
+            prepared, encodings = categorical_label_encoder(
+                dataset, columns=columns, missing_value=self.UNKNOWN_LABEL
+            )
             self.encodings.update(encodings)
         elif self.encodings:
             relevant_encodings = {
