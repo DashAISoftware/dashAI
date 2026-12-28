@@ -30,11 +30,10 @@ const sidebars = {
           label: "Models",
           collapsed: false,
           items: [
-            "learn/tutorials/Models/overview",
             "learn/tutorials/Models/train",
+            "learn/tutorials/Models/comparison",
             "learn/tutorials/Models/predictions",
             "learn/tutorials/Models/explainability",
-            "learn/tutorials/Models/comparison",
             "learn/tutorials/Models/export",
             "learn/tutorials/Models/share-session",
           ],
