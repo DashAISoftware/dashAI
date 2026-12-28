@@ -1,6 +1,6 @@
 ---
 title: First Steps
-sidebar_label: First Steps
+sidebar_label: First steps
 description: Train and compare your first two models in dashAI with an example dataset.
 ---
 

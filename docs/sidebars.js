@@ -6,50 +6,44 @@ const sidebars = {
     "discover/first-steps",
     "discover/concepts",
     "discover/interface-tour",
+    "discover/comparison",
   ],
 
   learnSidebar: [
     {
       type: "category",
-      label: "Tutorials",
+      label: "Data",
       collapsed: false,
       items: [
-        {
-          type: "category",
-          label: "Data",
-          collapsed: false,
-          items: [
-            "learn/tutorials/upload-dataset",
-            "learn/tutorials/notebook",
-            "learn/tutorials/documents",
-          ],
-        },
-        {
-          type: "category",
-          label: "Models",
-          collapsed: false,
-          items: [
-            "learn/tutorials/Models/train",
-            "learn/tutorials/Models/comparison",
-            "learn/tutorials/Models/predictions",
-            "learn/tutorials/Models/explainability",
-            "learn/tutorials/Models/export",
-            "learn/tutorials/Models/share-session",
-          ],
-        },
-        {
-          type: "category",
-          label: "Generative AI",
-          collapsed: false,
-          items: [
-            "learn/tutorials/generative",
-            "learn/tutorials/generative-rag",
-            "learn/tutorials/generative-images",
-          ],
-        },
-        "learn/tutorials/plugins",
+        "learn/tutorials/upload-dataset",
+        "learn/tutorials/notebook",
+        "learn/tutorials/documents",
       ],
     },
+    {
+      type: "category",
+      label: "Models",
+      collapsed: false,
+      items: [
+        "learn/tutorials/Models/train",
+        "learn/tutorials/Models/comparison",
+        "learn/tutorials/Models/predictions",
+        "learn/tutorials/Models/explainability",
+        "learn/tutorials/Models/export",
+        "learn/tutorials/Models/share-session",
+      ],
+    },
+    {
+      type: "category",
+      label: "Generative AI",
+      collapsed: false,
+      items: [
+        "learn/tutorials/generative",
+        "learn/tutorials/generative-rag",
+        "learn/tutorials/generative-images",
+      ],
+    },
+    "learn/tutorials/plugins",
   ],
 
   deepDiveSidebar: [
@@ -69,7 +63,6 @@ const sidebars = {
         "deep-dive/dashai-dataset",
       ],
     },
-    "deep-dive/comparison",
     "deep-dive/replicability",
   ],
 

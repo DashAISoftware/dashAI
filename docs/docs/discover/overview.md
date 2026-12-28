@@ -84,7 +84,7 @@ You can do a first pass with an example dataset in
   [export a trained model](/learn/tutorials/Models/export) and use it from Python.
 
 If you are deciding between several tools, see the
-[comparison with KNIME, Orange and WEKA](/deep-dive/comparison).
+[comparison with KNIME, Orange and WEKA](/discover/comparison).
 
 ## An open source project
 

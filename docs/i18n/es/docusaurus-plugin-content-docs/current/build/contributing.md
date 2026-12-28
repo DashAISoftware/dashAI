@@ -23,7 +23,7 @@ Para contribuir código directamente al proyecto central:
 
 1. Haz un fork del [repositorio dashAI en GitHub](https://github.com/DashAISoftware/DashAI).
 2. Crea una rama para tu cambio.
-3. Sigue las guías de [Configuración de Desarrollo](/build/dev-setup) y [Testing](/build/testing) para
+3. Sigue las guías de [Entorno de desarrollo](/build/dev-setup) y [Testing](/build/testing) para
    ejecutar el proyecto localmente y verificar tus cambios.
 4. Antes de abrir el pull request, verifica que `uv run pytest tests/` y
    `uv run ruff check` pasen.

@@ -85,7 +85,7 @@ Puedes hacer un primer recorrido con un dataset de ejemplo en
   [exportar un modelo entrenado](/learn/tutorials/Models/export) y usarlo desde Python.
 
 Si estás decidiendo entre varias herramientas, revisa la
-[comparación con KNIME, Orange y WEKA](/deep-dive/comparison).
+[comparación con KNIME, Orange y WEKA](/discover/comparison).
 
 ## Un proyecto de código abierto
 

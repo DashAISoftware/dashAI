@@ -8,7 +8,7 @@
     "description": "The alt text of the navbar logo"
   },
   "item.label.Getting Started": { "message": "Comenzando" },
-  "item.label.Tutorials": { "message": "Tutoriales" },
+  "item.label.Guides": { "message": "Guías" },
   "item.label.Components": { "message": "Componentes" },
   "item.label.Plugin Development": { "message": "Plugins" },
   "item.label.Introduction": { "message": "Introducción" },

@@ -1,6 +1,6 @@
 ---
 title: Key Concepts
-sidebar_label: Key Concepts
+sidebar_label: Key concepts
 description: Short definitions of the words that dashAI uses, such as dataset, notebook, session, run and metric.
 ---
 

@@ -85,5 +85,5 @@ keywords = [
 ## Próximos Pasos
 
 - Ver [Desarrollar un Plugin](/build/plugin-development/develop) para una guía de implementación paso a paso
-- Revisar [Visión General de Plugins](/build/plugin-development/overview) para un ejemplo completo y funcional
+- Revisar [¿Qué es un plugin?](/build/plugin-development/overview) para un ejemplo completo y funcional
 - Aprender cómo [subir tu plugin a PyPI](/build/plugin-development/upload)

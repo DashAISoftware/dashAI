@@ -1,6 +1,6 @@
 ---
 title: Interface Tour
-sidebar_label: Interface Tour
+sidebar_label: Interface tour
 description: The parts of the dashAI window and what each one is for.
 ---
 

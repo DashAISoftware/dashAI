@@ -3,7 +3,7 @@
     "message": "Documentación"
   },
   "home.description": {
-    "message": "Tutoriales, arquitectura y referencia de componentes de dashAI, la plataforma de aprendizaje automático de código abierto."
+    "message": "Guías, arquitectura y referencia de componentes de dashAI, la plataforma de aprendizaje automático de código abierto."
   },
   "home.section.discover.title": {
     "message": "Introducción"
@@ -12,10 +12,10 @@
     "message": "Qué es dashAI y cómo empezar."
   },
   "home.section.learn.title": {
-    "message": "Tutoriales"
+    "message": "Guías"
   },
   "home.section.learn.desc": {
-    "message": "Guías paso a paso para cada módulo."
+    "message": "Cómo hacer cada tarea, paso a paso."
   },
   "home.section.deepDive.title": {
     "message": "Arquitectura"
@@ -36,7 +36,7 @@
     "message": "Ficha de cada componente, con sus parámetros."
   },
   "home.lead": {
-    "message": "Documentación, guías y tutoriales para entrenar y comparar modelos sin escribir código."
+    "message": "Documentación y guías para entrenar y comparar modelos sin escribir código."
   },
   "home.group.use": {
     "message": "Usar dashAI"
@@ -60,19 +60,19 @@
     "message": "Cargar un dataset"
   },
   "home.section.learn.link.notebook": {
-    "message": "Explorar y transformar datos en un notebook"
+    "message": "Explorar y transformar datos"
   },
   "home.section.learn.link.train": {
-    "message": "Entrenar un modelo"
+    "message": "Entrenar modelos"
   },
   "home.section.learn.link.comparison": {
-    "message": "Comparar modelos"
+    "message": "Evaluar y comparar modelos"
   },
   "home.section.learn.link.explainability": {
     "message": "Explicar un modelo"
   },
   "home.section.learn.link.generative": {
-    "message": "Usar IA generativa"
+    "message": "Conversar con un modelo"
   },
   "home.group.extend": {
     "message": "Entender y extender dashAI"
@@ -96,7 +96,7 @@
     "message": "Entorno de desarrollo"
   },
   "home.section.build.link.testing": {
-    "message": "Pruebas"
+    "message": "Testing"
   },
   "home.section.build.link.contributing": {
     "message": "Contribuir"

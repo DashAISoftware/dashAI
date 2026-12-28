@@ -1,9 +1,9 @@
 ---
-title: Plugin Overview
-sidebar_label: Plugin Overview
+title: What is a plugin?
+sidebar_label: What is a plugin?
 ---
 
-# What is a Plugin?
+# What is a plugin?
 
 A **plugin** is an extension package that adds new functionality to dashAI without modifying the core application. Plugins let you:
 
