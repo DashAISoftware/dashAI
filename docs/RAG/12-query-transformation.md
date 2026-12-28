@@ -579,8 +579,9 @@ and a `ParallelRetriever` is not a scorer at all (doc 11 §3.6).
 
 The factory deliberately does **not** build the reranker: a retriever needs the
 retrieval infrastructure (chunks, persistence, index), which only the index setup
-has. `SetupService._pipeline_from_index` builds it with the index (progress step
-"Building the reranker") and attaches it to the transformer, so its embedding
+has. `SetupService.build_index` builds it as part of the index (`_build_reranker`,
+progress step "Building the reranker") and `SetupService._pipeline_from_index`
+attaches it to the transformer, so its embedding
 work is part of the indexing run rather than a silent cost of the first chat
 turn. The transformer is closed at the end of the **transformation** stage, but
 the reranker it owns is used by the **retrieval** stage, so the pipeline releases
@@ -650,7 +651,10 @@ Every rule raises `ValueError`. On the write path it becomes
 `WorkflowSessionError` (`RAG_workflow_session_service._write_errors`) and the
 endpoints translate it to **HTTP 400 Bad Request** with the raw message as
 `detail`, for both create (`POST /api/v1/generative-session/`) and update
-(`PUT /api/v1/generative-session/{id}/parameters`). Pydantic errors from the
+(`PUT /api/v1/generative-session/{id}/parameters`). The other write-path
+errors keep their own statuses: a prompt collision (`WorkflowConflictError`) is
+**409 Conflict** and a storage failure (`WorkflowStorageError`) is
+**500**, in both endpoints. Pydantic errors from the
 later strict schema pass are collected into the same `ValueError` channel, so a
 bad `n_queries` (say `0`) is also a 400.
 
@@ -898,7 +902,7 @@ whole (forking, storage, localization and template injection).
 | Reranker is any `ChunkScorer`, not any retriever | Its scores must be comparable across the pool; parallel/ensemble averages are not. |
 | The factory never builds the reranker | A retriever needs chunks, persistence and an index, which only the index setup has. |
 | Reranking runs only for ≥2 queries and scores the original message | With one query there is no pool; scoring the user's message prevents transformed-query drift from redefining relevance. |
-| Merge is round-robin with a widest-window rule | No cross-retriever score fusion is sound; round-robin keeps coverage fair and dedupe keeps the prompt small. |
+| Merge is round-robin, with no score fusion | No cross-retriever score fusion is sound; round-robin keeps coverage fair and dedupe keeps the prompt small. |
 | Presets are produced by the real defaulting code | A preset must equal what a session stores, so it can be compared and applied without a second source of truth. |
 | Transformation config errors are pipeline runtime errors | Existing `RAGPipelineRuntimeError` handlers keep catching the optional stage; see 05. |
 

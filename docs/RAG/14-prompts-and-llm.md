@@ -226,14 +226,14 @@ epistemic contract, in all three languages:
 The general default instead says "Prioritize information from the documents over
 your own knowledge"; it permits world knowledge, the QA one forbids it. Nothing
 selects between them automatically; the session default is
-`DefaultRAGGenerationPrompt` (`services/RAG/session_defaults_service.py:29`,
-`models/RAG/prompts/...prompt_service.py:67`).
+`DefaultRAGGenerationPrompt` (`services/RAG/session_defaults_service.py:25`,
+`services/RAG/prompt_service.py:68`).
 
 **The `CUSTOM_CLASS` quirk.** `DefaultQARAGGenerationPrompt.CUSTOM_CLASS` is
-`"CustomRAGGenerationPrompt"` (`:112`), the *same* class the general default
+`"CustomRAGGenerationPrompt"` (`:155`), the *same* class the general default
 forks into. Forking a QA prompt therefore produces a row whose class does not
 signal "QA"; the behaviour survives only because the fork copies the template
-text into the new row (`PromptService.fork_prompt`, `:945-1045`). If you need a
+text into the new row (`PromptService.fork_prompt`, `:946-1046`). If you need a
 QA-specific class, changing `CUSTOM_CLASS` here is the only lever.
 
 Otherwise the QA class mirrors the general one: same schema shape, same
@@ -544,8 +544,9 @@ fallback**: `LLMRouteRunner.run()` refuses a model whose
 `RAGRetrieverEvaluationError(f"{type(model).__name__} does not support function
 calling; the LLM-backed retrievers require a model with function calling
 support.")` (`retrievers/composite/llm_route_runner.py:114-119`). The agentic
-retriever constructor performs the same check earlier and raises
-`RAGRetrieverCompositeValidationError` (`agentic_retriever.py:308-313`).
+retriever constructor (inherited from `LLMJudgedComposite`) performs the same
+check earlier and raises `RAGRetrieverCompositeValidationError`
+(`retrievers/composite/llm_judged_composite.py:115-119`).
 
 Rejected verdicts are retried with the error appended:
 `f"{prompt_text}\n\nYour previous decision was rejected: {feedback}. Correct it
@@ -677,7 +678,7 @@ formatted.
 
 ### 6.1 Tables
 
-`rag_prompt` (`dependencies/database/models.py:1147-1193`):
+`rag_prompt` (`dependencies/database/models.py:1238-1284`):
 
 | Column | Meaning |
 |---|---|
@@ -691,7 +692,7 @@ formatted.
 | `based_on_id` | fork lineage, deliberately a **soft** reference (no FK) |
 | `created`, `last_modified` | timestamps, `onupdate` on any UPDATE |
 
-`rag_session_prompt` (`models.py:1196-1217`): primary key
+`rag_session_prompt` (`models.py:1287-1308`): primary key
 `(session_id, slot_path)`, `prompt_id` FK with `ON DELETE RESTRICT`, and
 `language`: "Only meaningful for default prompts, whose parameters carry one
 template per language."
@@ -860,7 +861,7 @@ accepts a `prompts` map (`{slot_path: {"prompt_id": n} | {"component": ...,
 
 ## 7. `PromptService` responsibilities
 
-`services/RAG/prompt_service.py` (3175 lines) is the only SQL layer for prompts.
+`services/RAG/prompt_service.py` (3173 lines) is the only SQL layer for prompts.
 Constructor: `PromptService(db: Session, registry: ComponentRegistry)`. Services
 are not DI singletons; each request or job builds one.
 
@@ -938,7 +939,7 @@ deliberate:
 - a stored record is re-validated too, because it may predate a schema change;
 - the record is committed before any construction happens; if the later load
   fails, "the valid record is intentionally left persisted for reuse"
-  (`llm_service.py:384-386`).
+  (`llm_service.py:377-378`).
 
 ### 8.3 `LazyLLM` semantics
 
@@ -1292,9 +1293,9 @@ the retriever bridge rows, not on the pipeline.
 - **`PromptService.get_or_create` validates nothing.** It returns whatever row
   owns the hash, including a default or library row, and re-raises a raw
   `IntegrityError` if the re-query after a conflict finds nothing.
-- **Lazy proxies hide the model name in one error.** The agentic retriever
-  builds `"...; {type(self.llm_model).__name__} does not support function
-  calling."` (`agentic_retriever.py:308-313`); because the retriever holds a
+- **Lazy proxies hide the model name in one error.** The LLM-judged composite
+  base builds `"...; {type(self.llm_model).__name__} does not support function
+  calling."` (`llm_judged_composite.py:115-119`); because the retriever holds a
   `LazyLLM`, that placeholder reads `LazyLLM` rather than the offending
   component. Check the stored `rag_retrieval_model` row to find the real class.
 - **A read can seed and commit.** `GET /api/v1/prompt/` and `/library` call

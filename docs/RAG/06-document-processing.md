@@ -246,11 +246,12 @@ template.
 
 Each page is read with Surya's whole-page OCR prompt. The page image is scaled
 to at most 6,291,456 pixels, the full-page reference size. `Maximum tokens per
-page` (`max_tokens`, default 12,288, allowed range 128 to 16,384) caps the output. A page whose output reaches
-that cap is cut off, so the step fails with an error instead of saving partial
-text; raise the limit for dense pages. A page that degenerates into a repetition
-loop also fails the step. A failing page fails the whole document conversion;
-pages are not skipped, so inspect the document and adjust the budget before
+page` (`max_tokens`, default 12,288, allowed range 128 to 16,384) caps the
+output. A page whose output reaches that cap is cut off, so the step fails with
+an error instead of saving partial text; raise the limit for dense pages. A page
+that degenerates into a repetition loop also fails the step. A failing page
+fails the whole document conversion; pages are not skipped, so inspect the
+document and adjust the budget before
 retrying. Each page becomes one paragraph item holding its text in reading
 order. Layout labels, coordinates, and HTML tags are not stored; prompt-like
 special tokens that occur literally in the page text are removed too.
