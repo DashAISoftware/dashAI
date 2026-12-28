@@ -6,7 +6,7 @@ description: Guarda una sesión completa de dashAI en un archivo, con sus datos 
 
 # Compartir una sesión
 
-Puedes guardar una sesión completa en un archivo `.dashai` y abrirla en otro dashAI. Sirve para
+Puedes guardar una sesión completa en un archivo `.dashai` y abrirla en otro computador con dashAI. Sirve para
 enviarle tu trabajo a un colega, repartir un ejercicio en un curso o cambiarte de computador.
 
 ## Exportar la sesión {#export-the-session}

@@ -8,6 +8,9 @@
   "sidebar.learnSidebar.category.Models": {
     "message": "Modelos"
   },
+  "sidebar.learnSidebar.category.Generative AI": {
+    "message": "IA generativa"
+  },
   "sidebar.learnSidebar.category.Module Guides": {
     "message": "Guías por módulo"
   },

@@ -6,7 +6,7 @@ description: Save a whole dashAI session in one file, with its data and models, 
 
 # Share a Session
 
-You can save a whole session in a `.dashai` file and open it in another dashAI. It is useful to
+You can save a whole session in a `.dashai` file and open it on another computer with dashAI. It is useful to
 send your work to a colleague, hand out an exercise to a class or move to another computer.
 
 ## Export the session

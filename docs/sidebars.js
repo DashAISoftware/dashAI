@@ -24,7 +24,6 @@ const sidebars = {
             "learn/tutorials/documents",
           ],
         },
-        "learn/tutorials/generative",
         {
           type: "category",
           label: "Models",
@@ -38,13 +37,22 @@ const sidebars = {
             "learn/tutorials/Models/share-session",
           ],
         },
+        {
+          type: "category",
+          label: "Generative AI",
+          collapsed: false,
+          items: [
+            "learn/tutorials/generative",
+            "learn/tutorials/generative-images",
+          ],
+        },
       ],
     },
     {
       type: "category",
       label: "Module Guides",
       collapsed: false,
-      items: ["learn/guides/generative", "learn/guides/plugins"],
+      items: ["learn/guides/plugins"],
     },
   ],
 
