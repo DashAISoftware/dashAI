@@ -76,6 +76,8 @@
   "tagFilterPlaceholder": "按标签过滤，按 Enter 添加",
   "tags": "标签",
   "title": "数据文件中心",
+  "version": "版本",
+  "versionAt": "版本 {{version}}",
   "viewOnSource": "在来源查看",
   "downloadCancelled": "下载已取消",
   "datafileNotFound": "未找到此数据文件",

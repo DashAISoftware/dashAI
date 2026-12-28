@@ -13,7 +13,7 @@ import { InfoGrid, InfoHeading } from "../models/session/InfoSheet";
 import type { Datafile, DatasetEntry, DatasetInfo } from "../../api/hub";
 import HubDownloadStatus from "./HubDownloadStatus";
 import { withHubDatasetInfo } from "./useHubDatasetInfo";
-import { formatBytes, licenseFromTags } from "./hubUtils";
+import { formatBytes } from "./hubUtils";
 
 interface HubDatasetRightBarProps {
   dataset: DatasetEntry | null;
@@ -138,10 +138,11 @@ export default function HubDatasetRightBar({
     description,
     tags,
     size_bytes: sizeBytes,
+    license,
+    version,
   } = withHubDatasetInfo(dataset, info);
   const sizeLoading = infoLoading && sizeBytes == null;
   const status = download?.status ?? null;
-  const license = licenseFromTags(tags);
 
   const cells = [
     {
@@ -160,6 +161,17 @@ export default function HubDatasetRightBar({
       ),
       mono: Boolean(formatBytes(sizeBytes)),
     },
+    ...(version
+      ? [
+          {
+            key: "version",
+            label: t("hub:version"),
+            value: version,
+            mono: true,
+            truncate: true,
+          },
+        ]
+      : []),
     ...(license
       ? [
           {

@@ -82,6 +82,8 @@
   "tagFilterPlaceholder": "Filtrar por etiqueta, presiona Enter para agregar",
   "tags": "Etiquetas",
   "title": "Datafile Hub",
+  "version": "Versión",
+  "versionAt": "Versión {{version}}",
   "viewOnSource": "Ver en la fuente",
   "downloadCancelled": "Descarga cancelada",
   "datafileNotFound": "No se encontró este archivo de datos",

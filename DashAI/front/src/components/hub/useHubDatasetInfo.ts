@@ -38,6 +38,8 @@ export function withHubDatasetInfo(
     description: info?.description || dataset.description || "",
     tags: info?.tags?.length ? info.tags : (dataset.tags ?? []),
     size_bytes: info?.size_bytes ?? dataset.size_bytes,
+    license: dataset.license || info?.license || null,
+    version: dataset.version || info?.version || null,
   };
 }
 
