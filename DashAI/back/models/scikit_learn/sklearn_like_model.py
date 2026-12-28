@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING
 
 from DashAI.back.models.categorical_encoder_mixin import CategoricalEncoderMixin
+from DashAI.back.models.scikit_learn.library_params import library_param_names
 from DashAI.back.models.supervised_model import SupervisedModel
 
 if TYPE_CHECKING:
@@ -26,6 +27,15 @@ class SklearnLikeModel(CategoricalEncoderMixin, SupervisedModel):
         """Initialize the SklearnLikeModel."""
         super().__init__(*args, **kwargs)
         self._setup_categorical_encoders()
+
+    @classmethod
+    def _get_param_names(cls):
+        """The parameter names of the wrapped scikit-learn estimator.
+
+        The wrapper's own ``__init__`` takes ``**kwargs``, which scikit-learn
+        cannot read; see ``library_params``.
+        """
+        return library_param_names(cls)
 
     def save(self, filename: str) -> None:
         """Serialise the model to disk using joblib.

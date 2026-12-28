@@ -30,6 +30,9 @@ from DashAI.back.model_package.manifest import (
     ModelPackageError,
     check_manifest,
 )
+from DashAI.back.models.scikit_learn.legacy_parameters import (
+    normalize_legacy_parameters,
+)
 from DashAI.back.session_package.export import (
     CONTENTS,
     DATASET_ENTRY,
@@ -521,6 +524,13 @@ def import_session_package(
                         run = Run(
                             model_session_id=session.id,
                             **{field: entry[field] for field in RUN_FIELDS},
+                        )
+                        # A package exported before scikit-learn validated
+                        # the wrappers may hold values it now rejects; they
+                        # are rewritten as migration 6ac09b35144b rewrites
+                        # the stored runs, so the run can be trained again.
+                        run.parameters, _ = normalize_legacy_parameters(
+                            run.model_name, run.parameters
                         )
                         if entry.get("created"):
                             run.created = _date(entry["created"])

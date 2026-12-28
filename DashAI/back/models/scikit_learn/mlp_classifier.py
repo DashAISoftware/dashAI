@@ -261,6 +261,23 @@ class MLPClassifier(TabularClassificationModel, SklearnLikeClassifier, _MLPClass
             Hyperparameter values; ``hidden_layer_size`` is converted to a tuple
             ``(hidden_layer_size,)`` before being forwarded to sklearn's MLPClassifier.
         """
-        hidden_size = kwargs.pop("hidden_layer_size", 100)
-        kwargs["hidden_layer_sizes"] = (hidden_size,)
+        # Converted only when given: ``clone`` passes ``hidden_layer_sizes``
+        # back as it reads it, and requires it to be stored unchanged.
+        if "hidden_layer_size" in kwargs:
+            kwargs["hidden_layer_sizes"] = (kwargs.pop("hidden_layer_size"),)
         super().__init__(**kwargs)
+
+    @property
+    def hidden_layer_size(self) -> int:
+        """The size of the single hidden layer, as the schema names it.
+
+        A search sets each trial's value with ``setattr`` under the schema's
+        name. Stored as a plain attribute, it never reached the
+        ``hidden_layer_sizes`` that ``fit`` reads, so every trial trained the
+        same network.
+        """
+        return self.hidden_layer_sizes[0]
+
+    @hidden_layer_size.setter
+    def hidden_layer_size(self, value: int) -> None:
+        self.hidden_layer_sizes = (value,)

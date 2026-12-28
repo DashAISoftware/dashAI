@@ -203,7 +203,32 @@
   "parameters": {
    "d": 1,
    "p": 1,
-   "q": 0
+   "q": 0,
+   "season_length": {
+    "fixed_value": null,
+    "lower_bound": 1,
+    "optimize": false,
+    "upper_bound": 12
+   },
+   "seasonal_d": {
+    "fixed_value": 0,
+    "lower_bound": 0,
+    "optimize": false,
+    "upper_bound": 1
+   },
+   "seasonal_p": {
+    "fixed_value": 0,
+    "lower_bound": 0,
+    "optimize": false,
+    "upper_bound": 2
+   },
+   "seasonal_q": {
+    "fixed_value": 0,
+    "lower_bound": 0,
+    "optimize": false,
+    "upper_bound": 2
+   },
+   "use_exogenous": true
   },
   "split_indexes": {
    "horizon": 3,
@@ -423,7 +448,32 @@
     "optimize": true,
     "upper_bound": 1
    },
-   "q": 0
+   "q": 0,
+   "season_length": {
+    "fixed_value": null,
+    "lower_bound": 1,
+    "optimize": false,
+    "upper_bound": 12
+   },
+   "seasonal_d": {
+    "fixed_value": 0,
+    "lower_bound": 0,
+    "optimize": false,
+    "upper_bound": 1
+   },
+   "seasonal_p": {
+    "fixed_value": 0,
+    "lower_bound": 0,
+    "optimize": false,
+    "upper_bound": 2
+   },
+   "seasonal_q": {
+    "fixed_value": 0,
+    "lower_bound": 0,
+    "optimize": false,
+    "upper_bound": 2
+   },
+   "use_exogenous": true
   },
   "split_indexes": {
    "horizon": 3,
@@ -1061,7 +1111,14 @@
   "unevaluated_steps": 2
  },
  "holdout/seasonal_naive/run": {
-  "parameters": {},
+  "parameters": {
+   "season_length": {
+    "fixed_value": null,
+    "lower_bound": 1,
+    "optimize": false,
+    "upper_bound": 12
+   }
+  },
   "split_indexes": {
    "horizon": 3,
    "n_steps": 48,
@@ -1399,7 +1456,32 @@
   "parameters": {
    "d": 1,
    "p": 1,
-   "q": 0
+   "q": 0,
+   "season_length": {
+    "fixed_value": null,
+    "lower_bound": 1,
+    "optimize": false,
+    "upper_bound": 12
+   },
+   "seasonal_d": {
+    "fixed_value": 0,
+    "lower_bound": 0,
+    "optimize": false,
+    "upper_bound": 1
+   },
+   "seasonal_p": {
+    "fixed_value": 0,
+    "lower_bound": 0,
+    "optimize": false,
+    "upper_bound": 2
+   },
+   "seasonal_q": {
+    "fixed_value": 0,
+    "lower_bound": 0,
+    "optimize": false,
+    "upper_bound": 2
+   },
+   "use_exogenous": true
   },
   "split_indexes": {
    "horizon": 3,
@@ -1745,7 +1827,32 @@
     "optimize": true,
     "upper_bound": 1
    },
-   "q": 0
+   "q": 0,
+   "season_length": {
+    "fixed_value": null,
+    "lower_bound": 1,
+    "optimize": false,
+    "upper_bound": 12
+   },
+   "seasonal_d": {
+    "fixed_value": 0,
+    "lower_bound": 0,
+    "optimize": false,
+    "upper_bound": 1
+   },
+   "seasonal_p": {
+    "fixed_value": 0,
+    "lower_bound": 0,
+    "optimize": false,
+    "upper_bound": 2
+   },
+   "seasonal_q": {
+    "fixed_value": 0,
+    "lower_bound": 0,
+    "optimize": false,
+    "upper_bound": 2
+   },
+   "use_exogenous": true
   },
   "split_indexes": {
    "horizon": 3,
@@ -2761,7 +2868,14 @@
   "unevaluated_steps": 2
  },
  "rolling/seasonal_naive/run": {
-  "parameters": {},
+  "parameters": {
+   "season_length": {
+    "fixed_value": null,
+    "lower_bound": 1,
+    "optimize": false,
+    "upper_bound": 12
+   }
+  },
   "split_indexes": {
    "horizon": 3,
    "n_steps": 48,

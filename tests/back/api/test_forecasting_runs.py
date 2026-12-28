@@ -57,9 +57,18 @@ def test_the_run_stores_its_cuts_and_the_parameters_it_used(client, run_id):
     run = _get(client, Run, run_id)
 
     assert json.loads(run.split_indexes) == CUTS
-    # The season left out stays left out, so a retrain reads the frequency
+    # The season left empty stays empty, so a retrain reads the frequency
     # again; the season it used is recorded apart, with where it came from.
-    assert run.parameters == {}
+    # Created without parameters, the run was stored with the schema's
+    # defaults, whose season is empty.
+    assert run.parameters == {
+        "season_length": {
+            "optimize": False,
+            "fixed_value": None,
+            "lower_bound": 1,
+            "upper_bound": 12,
+        }
+    }
     assert run.resolved_parameters == {"season_length": MONTHLY_SEASON}
 
 
