@@ -77,13 +77,14 @@ los ajustes con que se entrenó.
 
 ![Una ejecución con sus pestañas, que muestra el resultado de la búsqueda de hiperparámetros](/img/app/interface-tour/es/run.webp)
 
-| Pestaña              | Qué muestra                                                                       |
-| -------------------- | --------------------------------------------------------------------------------- |
-| **Métricas en vivo** | Las métricas en entrenamiento, validación y prueba                                |
-| **Hiperparámetros**  | El resultado de la búsqueda de hiperparámetros. Está desactivada si no usaste una |
-| **Explicabilidad**   | Los explicadores que creaste                                                      |
-| **Predicciones**     | Las predicciones que hiciste con el modelo                                        |
-| **Reportes**         | Gráficos y tablas con más detalle, como la matriz de confusión                    |
+| Pestaña                  | Qué muestra                                                                       |
+| ------------------------ | --------------------------------------------------------------------------------- |
+| **Métricas en vivo**     | Las métricas en entrenamiento, validación y prueba                                |
+| **Hiperparámetros**      | El resultado de la búsqueda de hiperparámetros. Está desactivada si no usaste una |
+| **Gráficos de pliegues** | Los resultados de cada pliegue. Solo aparece en sesiones con validación cruzada   |
+| **Explicabilidad**       | Los explicadores que creaste                                                      |
+| **Predicciones**         | Las predicciones que hiciste con el modelo                                        |
+| **Reportes**             | Gráficos y tablas con más detalle, como la matriz de confusión                    |
 
 ## Generativo {#generative}
 

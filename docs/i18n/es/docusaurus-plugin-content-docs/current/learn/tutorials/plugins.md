@@ -45,7 +45,7 @@ Lo que agrega un plugin aparece en el lugar de siempre:
 | --------------------------- | ------------------------------------------------------------------------------ |
 | Un modelo                   | **Modelos**, al agregar un modelo a una sesión con una tarea compatible        |
 | Un modelo generativo        | **Generativo**, en la lista de modelos                                         |
-| Un convertidor              | **Datos**, en el notebook                                                      |
+| Un convertidor              | **Datos**, en un cuaderno                                                      |
 | Una forma de cargar datos   | **Datos**, al subir un archivo                                                 |
 | Una métrica o un explicador | **Modelos**, en los resultados o en la pestaña **Explicabilidad** de un modelo |
 

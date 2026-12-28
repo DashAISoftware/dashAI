@@ -6,7 +6,7 @@ description: Train and compare your first two models in dashAI with an example d
 
 # First Steps
 
-In this tutorial you train two models that predict whether a student gets a job
+In this guide you train two models that predict whether a student gets a job
 placement, and find out which one is better. It takes a few minutes, and you do not
 need your own data or any code.
 
@@ -92,6 +92,6 @@ Logistic Regression reaches 79%: it did learn something from the data.
 ## What to do next
 
 - Add other models to the same session and see if any of them beats Logistic Regression.
-- [Upload your own dataset](/learn/tutorials/upload-dataset).
+- [Load your own dataset](/learn/tutorials/upload-dataset).
 - [Use a trained model to make predictions](/learn/tutorials/Models/predictions).
 - [Find out which columns matter most to a model](/learn/tutorials/Models/explainability).

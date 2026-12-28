@@ -45,7 +45,7 @@ What a plugin adds appears in the usual place:
 | ------------------------ | ---------------------------------------------------------------------- |
 | A model                  | **Models**, when adding a model to a session with a compatible task    |
 | A generative model       | **Generative**, in the list of models                                  |
-| A converter              | **Data**, in the notebook                                              |
+| A converter              | **Data**, in a notebook                                                |
 | A way to load data       | **Data**, when uploading a file                                        |
 | A metric or an explainer | **Models**, in the results or in the **Explainability** tab of a model |
 

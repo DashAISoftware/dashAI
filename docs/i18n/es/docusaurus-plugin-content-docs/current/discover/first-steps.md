@@ -6,7 +6,7 @@ description: Entrena y compara tus dos primeros modelos en dashAI con un dataset
 
 # Primeros pasos
 
-En este tutorial entrenas dos modelos que predicen si un estudiante consigue una
+En esta guía entrenas dos modelos que predicen si un estudiante consigue una
 colocación laboral, y descubres cuál es mejor. Toma unos minutos, y no necesitas datos
 propios ni escribir código.
 

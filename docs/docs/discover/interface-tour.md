@@ -81,6 +81,7 @@ appear on the right.
 | ------------------- | ------------------------------------------------------------------------------ |
 | **Live metrics**    | The metrics on train, validation and test                                      |
 | **Hyperparameters** | The result of the hyperparameter search. It is disabled if you did not use one |
+| **Fold graphs**     | The results of each fold. It only appears in sessions with cross-validation    |
 | **Explainability**  | The explainers you created                                                     |
 | **Predictions**     | The predictions you made with the model                                        |
 | **Reports**         | Detailed charts and tables, such as the confusion matrix                       |

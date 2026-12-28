@@ -1,7 +1,7 @@
 ---
 title: Installation
 sidebar_label: Installation
-sidebar_position: 5
+description: Install dashAI with the desktop installer, pip or Docker, use a GPU and update it.
 ---
 
 # Installation
@@ -177,8 +177,8 @@ users open to `CORS_ALLOWED_ORIGINS`, or dashAI refuses their changes.
 
 ## Updating dashAI
 
-When a new version is available, dashAI lets you know. Datasets, models and
-experiments are kept when updating.
+When a new version is available, dashAI lets you know. Your datasets,
+sessions and models are kept when updating.
 
 - **Desktop installer:** download and install the new version from the
   **Updates** window inside dashAI, or download it again from the

@@ -6,7 +6,7 @@ sidebar_label: Comparison
 
 # Comparison with Existing Platforms
 
-This section compares dashAI with KNIME Analytics Platform, Orange Data Mining, and WEKA, three open-source, no-code machine learning platforms that meet the selection criteria described in the Methodology section below.
+This page compares dashAI with KNIME Analytics Platform, Orange Data Mining, and WEKA, three open-source, no-code machine learning platforms that meet the selection criteria described in the Methodology section below.
 
 ---
 

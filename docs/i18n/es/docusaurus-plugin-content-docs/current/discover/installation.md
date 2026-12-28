@@ -1,7 +1,7 @@
 ---
 title: Instalación
 sidebar_label: Instalación
-sidebar_position: 5
+description: Instala dashAI con el instalador de escritorio, pip o Docker, usa una GPU y actualízalo.
 ---
 
 # Instalación
@@ -180,7 +180,7 @@ la dirección que abren los usuarios, o dashAI rechaza sus cambios.
 
 ## Actualizar dashAI {#updating-dashai}
 
-Cuando hay una versión nueva, dashAI avisa. Los datasets, modelos y experimentos se
+Cuando hay una versión nueva, dashAI avisa. Tus datasets, sesiones y modelos se
 conservan al actualizar.
 
 - **Instalador de escritorio:** descarga e instala la versión nueva desde la ventana

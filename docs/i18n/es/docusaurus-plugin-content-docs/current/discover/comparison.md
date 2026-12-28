@@ -1,12 +1,12 @@
 ---
-title: Comparación con Plataformas Existentes
+title: Comparación con plataformas existentes
 description: Comparación de dashAI con KNIME, Orange y WEKA en licencia, extensibilidad y cobertura de tareas.
 sidebar_label: Comparación
 ---
 
-# Comparación con Plataformas Existentes
+# Comparación con plataformas existentes
 
-Esta sección compara dashAI con KNIME Analytics Platform, Orange Data Mining y WEKA, tres plataformas de machine learning de código abierto y sin código que cumplen los criterios de selección descritos en la sección de Metodología a continuación.
+Esta página compara dashAI con KNIME Analytics Platform, Orange Data Mining y WEKA, tres plataformas de machine learning de código abierto y sin código que cumplen los criterios de selección descritos en la sección de Metodología a continuación.
 
 ---
 
@@ -38,25 +38,25 @@ Los mecanismos de extensión de las otras tres plataformas son los siguientes:
 - **WEKA** sigue una arquitectura de plugins organizada en familias principales de componentes, incluidas clasificadores, agrupadores, asociadores, filtros, métodos de selección de atributos y cargadores de datos. Cada familia expone su propia API de extensión mediante clases base abstractas y/o interfaces (por ejemplo, `AbstractClassifier` para clasificadores y `Filter` para filtros). Los nuevos clasificadores suelen implementarse heredando de `AbstractClassifier` y redefiniendo los métodos `buildClassifier(Instances)` y `distributionForInstance(Instance)`, que operan sobre la abstracción de datos `Instances` de WEKA. La [estructura del repositorio de WEKA](https://github.com/Waikato/weka-3.8/tree/master), la [Javadoc de AbstractClassifier](https://weka.sourceforge.io/doc.dev/weka/classifiers/AbstractClassifier.html) y la [Javadoc de Filter](https://weka.sourceforge.io/doc.dev/weka/filters/Filter.html) documentan estos puntos de extensión.
 - **KNIME**, por la vía oficial, requiere un [plugin OSGi/Eclipse con cuatro clases Java](https://docs.knime.com/latest/analytics_platform_new_node_quickstart_guide/) (`NodeFactory`, `NodeModel`, `NodeDialog` y `NodeView`), además de los descriptores `plugin.xml` y `MANIFEST.MF`, y una compilación Maven/Tycho. Desde la versión 4.6 existe una [vía experimental en Python (Labs)](https://docs.knime.com/latest/pure_python_node_extensions_guide/) que genera un diálogo a partir de declaraciones de parámetros, pero no reemplaza la vía Java como enfoque oficial y requiere sus propias herramientas de empaquetado (`pixi`, `knime.yml`).
 
-### Arquitectura de la Interfaz
+### Arquitectura de la interfaz
 
 DashAI adopta una [arquitectura cliente-servidor](https://docs.dash-ai.com/deep-dive/architecture/): un servidor FastAPI expone el catálogo de componentes, los datasets, los trabajos de entrenamiento y los resultados, mientras que un frontend en React consume esa API vía HTTP. Esta separación permite que el backend se ejecute en otra máquina, incluidos servidores con GPU, mientras los usuarios interactúan desde un navegador web estándar sin necesidad de instalar localmente el backend de cómputo. Los componentes exponen su configuración mediante esquemas JSON derivados de modelos de Pydantic, lo que permite al frontend renderizar los formularios de configuración automáticamente.
 
 [KNIME está construido sobre Eclipse RCP](https://www.knime.com/open-source-story), [Orange sobre PyQt](https://github.com/biolab/orange3) y [WEKA sobre Java Swing](https://weka.sourceforge.io/doc.stable/weka/gui/explorer/Explorer.html). En los tres casos la interfaz y la lógica de negocio se ejecutan dentro de la misma aplicación de escritorio. Si bien estas arquitecturas evitan la sobrecarga de red de un diseño cliente-servidor, sus ediciones de código abierto no ofrecen acceso desde el navegador a un backend alojado remotamente.
 
-## Cobertura de Tareas
+## Cobertura de tareas
 
 El catálogo nativo de dashAI cubre siete tareas predictivas: clasificación tabular, regresión y clasificación de texto, cada una con quince modelos; traducción, con diez; clasificación de imágenes, con seis; y clustering y pronóstico de series de tiempo, con ocho cada una. Además incluye quince modelos de lenguaje de gran tamaño (LLMs) y diecinueve modelos de generación de imágenes, cinco de ellos modelos ControlNet. Todos los modelos del catálogo nativo se ejecutan localmente. La optimización de hiperparámetros se soporta mediante dos frameworks integrados, Optuna y HyperOpt.
 
 La interfaz está disponible en español, inglés, chino, alemán y portugués.
 
-### Acceso a LLMs Locales y por API en las Plataformas Comparadas
+### Acceso a LLMs locales y por API en las plataformas comparadas
 
 La [AI Extension](https://docs.knime.com/latest/analytics_platform_ai_extension_guide/) mantenida oficialmente por KNIME ofrece ejecución de LLMs sin conexión por dos vías: el nodo [Local GPT4All LLM Selector](https://hub.knime.com/knime/extensions/org.knime.python.features.llm/latest/org.knime.python3.nodes.extension.ExtensionNodeSetFactory%24DynamicExtensionNodeFactory:8f5a8be6), que ejecuta completamente sin conexión un archivo de modelo GGUF proporcionado por el usuario, y un [conector compatible con OpenAI apuntado a un endpoint local de Ollama](https://www.knime.com/blog/how-to-leverage-open-source-llms-ollama). Como se trata de nodos conectores de propósito general y no de un conjunto curado de modelos incluidos, no corresponden a un "número de modelos" fijo como los quince LLMs precargados de dashAI; el propio usuario proporciona el archivo del modelo o el endpoint de Ollama.
 
 No encontramos un complemento de Orange mantenido oficialmente que sea equivalente para inferencia local con LLMs; algunos artículos de la comunidad describen cómo conectar el widget de propósito general Python Script de Orange a un servidor local de Ollama o LM Studio, lo que es una integración válida pero basada en código y no un bloque sin código, por lo que Orange se mantiene en "No" en esta dimensión mientras no exista un complemento oficial.
 
-### Optimización de Hiperparámetros en las Plataformas Comparadas
+### Optimización de hiperparámetros en las plataformas comparadas
 
 Los conteos de un solo entero para la HPO de KNIME y WEKA subestiman la cantidad de _herramientas_ disponibles, pero se mantienen como conteos de _mecanismos por defecto listos para usar sin código_, para que la comparación con el selector integrado Optuna/HyperOpt de dashAI tenga sentido:
 
@@ -66,7 +66,7 @@ Los conteos de un solo entero para la HPO de KNIME y WEKA subestiman la cantidad
 
 ---
 
-## Tabla Comparativa
+## Tabla comparativa
 
 | Criterio                          |                                                                                       KNIME                                                                                       |                                                 Orange                                                  |                                              WEKA                                              |                                  **dashAI**                                   |
 | --------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------: |
