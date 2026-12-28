@@ -117,6 +117,5 @@ El documento nuevo aparece a la izquierda, junto al original.
 
 ## Qué hacer después {#what-to-do-next}
 
-- Usa el documento en **Generativo**, en una sesión de **Generación Aumentada por Recuperación
-  (RAG)**, para hacerle preguntas.
+- Haz preguntas sobre el documento con [RAG](/learn/tutorials/generative-rag).
 - Mira todas las opciones de cada cargador en [Componentes](/components/dataloaders).

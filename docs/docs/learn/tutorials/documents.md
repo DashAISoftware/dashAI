@@ -115,6 +115,5 @@ The new document appears on the left, next to the original.
 
 ## What to do next
 
-- Use the document in **Generative**, in a **Retrieval-Augmented Generation** session, to ask
-  questions about it.
+- Ask questions about the document with [RAG](/learn/tutorials/generative-rag).
 - See all the options of each loader in [Components](/components/dataloaders).

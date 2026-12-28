@@ -43,6 +43,7 @@ const sidebars = {
           collapsed: false,
           items: [
             "learn/tutorials/generative",
+            "learn/tutorials/generative-rag",
             "learn/tutorials/generative-images",
           ],
         },

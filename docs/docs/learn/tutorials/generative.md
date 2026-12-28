@@ -84,5 +84,6 @@ The model is not included: it has to be downloaded on that computer.
 
 ## What to do next
 
+- Ask questions about your documents with [RAG](/learn/tutorials/generative-rag).
 - [Generate images](/learn/tutorials/generative-images).
 - See every model and its settings in [Generative models](/components/generativemodels).

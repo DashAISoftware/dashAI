@@ -85,5 +85,6 @@ modelo no va incluido: hay que descargarlo en ese computador.
 
 ## Qué hacer después {#what-to-do-next}
 
+- Haz preguntas sobre tus documentos con [RAG](/learn/tutorials/generative-rag).
 - [Genera imágenes](/learn/tutorials/generative-images).
 - Revisa todos los modelos y sus ajustes en [Modelos generativos](/components/generativemodels).
