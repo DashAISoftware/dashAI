@@ -218,13 +218,14 @@ export default function ComponentSelector({
             {icon}
           </Box>
         )}
-        <Box sx={{ flex: 1, minWidth: 0, opacity: notReady ? 0.6 : 1 }}>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography
             variant="subtitle1"
             noWrap
             sx={{
               fontWeight: 600,
               color: isSelected ? "primary.main" : "text.primary",
+              opacity: notReady && !isSelected ? 0.6 : 1,
             }}
           >
             {getLabel(component)}
@@ -233,7 +234,11 @@ export default function ComponentSelector({
             variant="subtitle2"
             noWrap
             title={getDescription(component)}
-            sx={{ mt: 0.25, color: "text.secondary" }}
+            sx={{
+              mt: 0.25,
+              color: "text.secondary",
+              opacity: notReady ? 0.6 : 1,
+            }}
           >
             {getDescription(component, t("custom:noDescriptionAvailable"))}
           </Typography>
