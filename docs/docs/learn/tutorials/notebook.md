@@ -28,7 +28,8 @@ tabs:
   empty cells or turn text into numbers, among other things.
 
 A crossed out tool cannot be used with the columns of your dataset. For example, the word
-cloud needs a **Text** column.
+cloud needs a **Text** column. If the tool has a
+download icon, it uses a model that has to be downloaded once: select it to start.
 
 ## 2. Draw a chart
 

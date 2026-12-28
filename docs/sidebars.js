@@ -18,7 +18,11 @@ const sidebars = {
           type: "category",
           label: "Data",
           collapsed: false,
-          items: ["learn/tutorials/upload-dataset", "learn/tutorials/notebook"],
+          items: [
+            "learn/tutorials/upload-dataset",
+            "learn/tutorials/notebook",
+            "learn/tutorials/documents",
+          ],
         },
         "learn/tutorials/generative",
         {

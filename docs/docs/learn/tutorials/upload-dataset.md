@@ -11,7 +11,7 @@ models. In this guide you load a file, check that dashAI read it correctly and r
 its quality.
 
 You can use your own file or the one in the example,
-[customers.csv](pathname:///files/customers.csv): 1,200 made up customers of a company, with their
+<Download file="customers.csv" />: 1,200 made up customers of a company, with their
 plan, how much they spend and whether they left.
 
 ## 1. Choose the type of file
@@ -33,6 +33,7 @@ plan, how much they spend and whether they left.
 
 The first four also accept the file inside a `.zip`. The **Document Extractor** group
 reads PDF, Word and text files, which dashAI keeps as documents instead of tables.
+See [Work with documents](/learn/tutorials/documents).
 
 ## 2. Load the file
 

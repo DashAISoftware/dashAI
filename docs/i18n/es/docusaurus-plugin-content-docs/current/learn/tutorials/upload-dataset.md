@@ -10,7 +10,7 @@ Un **dataset** es una tabla de datos que cargas en dashAI para explorarla o para
 modelos. En esta guía cargas un archivo, compruebas que dashAI lo leyó bien y revisas su
 calidad.
 
-Puedes usar tu propio archivo o el del ejemplo, [clientes.csv](pathname:///files/clientes.csv): 1200
+Puedes usar tu propio archivo o el del ejemplo, <Download file="clientes.csv" />: 1200
 clientes inventados de una empresa, con su plan, cuánto gastan y si abandonaron la empresa.
 
 ## 1. Elige el tipo de archivo {#1-choose-the-type-of-file}
@@ -32,7 +32,7 @@ clientes inventados de una empresa, con su plan, cuánto gastan y si abandonaron
 
 Los cuatro primeros también aceptan el archivo dentro de un `.zip`. El grupo **Extractor de
 Documentos** lee archivos PDF, Word y de texto, que dashAI guarda como documentos y no como
-tablas.
+tablas. Mira [Trabajar con documentos](/learn/tutorials/documents).
 
 ## 2. Carga el archivo {#2-load-the-file}
 

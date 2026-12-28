@@ -28,7 +28,8 @@ dos pestañas:
   celdas vacías o convierten texto en números, entre otras cosas.
 
 Una herramienta tachada no se puede usar con las columnas de tu dataset. Por ejemplo, la
-nube de palabras necesita una columna de tipo **Texto**.
+nube de palabras necesita una columna de tipo **Texto**. Si tiene un ícono de
+descarga, usa un modelo que hay que descargar una vez: selecciónala para empezar.
 
 ## 2. Haz un gráfico {#2-draw-a-chart}
 
