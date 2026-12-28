@@ -142,6 +142,10 @@
   color: var(--lean-muted, inherit);
 }
 
+.lean-type-text {
+  font-weight: 400;
+}
+
 .lean-cell {
   padding: 7px 12px;
   border-bottom: 1px solid var(--lean-divider, rgba(128, 128, 128, 0.15));

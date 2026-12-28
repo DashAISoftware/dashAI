@@ -1,6 +1,6 @@
-import { Typography } from "@mui/material";
+import { memo } from "react";
 import { useTheme, type Theme } from "@mui/material/styles";
-import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { getTextColorByColumnType as getTextColorByColumnTypeJs } from "../../../utils";
 import { getColumnTypeLabel } from "../../../utils/typesLists";
 
@@ -11,19 +11,23 @@ const getTextColorByColumnType = getTextColorByColumnTypeJs as unknown as (
 
 interface ColumnTypeTextProps {
   type?: string;
+  t: TFunction;
 }
 
-export default function ColumnTypeText({ type }: ColumnTypeTextProps) {
+const ColumnTypeText = memo(function ColumnTypeText({
+  type,
+  t,
+}: ColumnTypeTextProps) {
   const theme = useTheme();
-  const { t } = useTranslation(["datasets"]);
   if (!type) return null;
   return (
-    <Typography
-      component="span"
-      variant="code"
-      sx={{ color: getTextColorByColumnType(type, theme) }}
+    <span
+      className="lean-type-text"
+      style={{ color: getTextColorByColumnType(type, theme) }}
     >
       {getColumnTypeLabel(type, t)}
-    </Typography>
+    </span>
   );
-}
+});
+
+export default ColumnTypeText;

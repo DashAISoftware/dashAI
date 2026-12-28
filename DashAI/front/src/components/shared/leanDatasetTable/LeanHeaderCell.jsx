@@ -71,7 +71,7 @@ export default function LeanHeaderCell({
           </button>
         </div>
         <div className="lean-th-type">
-          <ColumnTypeText type={type} />
+          <ColumnTypeText type={type} t={t} />
           {type === "Categorical" && datasetId && (
             <LeanEncoderChip
               columnName={columnKey}
