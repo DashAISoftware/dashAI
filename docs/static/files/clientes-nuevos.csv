@@ -1,0 +1,41 @@
+edad,ciudad,plan,meses,gasto_mensual,llamadas_soporte
+29,Santiago,Básico,4,12.06,0
+52,Santiago,Estándar,6,24.92,0
+23,Valparaíso,Estándar,8,22.74,2
+57,Santiago,Básico,15,14.78,0
+54,Santiago,Básico,20,12.23,0
+60,Santiago,Estándar,7,33.48,2
+51,Valparaíso,Estándar,28,23.34,5
+35,Valparaíso,Básico,45,10.54,1
+41,Valparaíso,Básico,19,11.21,1
+29,Concepción,Estándar,27,25.21,0
+70,Concepción,Estándar,21,19.11,2
+49,Santiago,Estándar,6,26.82,2
+64,Santiago,Básico,37,14.83,1
+21,Concepción,Estándar,23,28.52,1
+38,Santiago,Básico,16,13.74,4
+48,Santiago,Básico,18,11.02,4
+46,Concepción,Básico,44,14.01,0
+34,Valparaíso,Básico,1,11.99,0
+29,Santiago,Básico,24,13.51,0
+59,Valparaíso,Premium,48,50.43,4
+63,Valparaíso,Premium,26,43.86,0
+23,Santiago,Estándar,14,20.62,1
+20,La Serena,Básico,35,17.21,2
+33,La Serena,Básico,10,11.4,2
+27,Concepción,Básico,30,11.45,0
+41,Valparaíso,Básico,31,9.56,0
+43,Santiago,Premium,35,44.5,0
+25,Valparaíso,Estándar,17,18.59,0
+54,La Serena,Estándar,33,23.5,2
+68,Concepción,Estándar,52,20.96,3
+53,La Serena,Básico,47,15.64,3
+32,Valparaíso,Básico,23,15.26,3
+43,Santiago,Básico,7,11.41,1
+59,Concepción,Básico,31,7.65,0
+44,Valparaíso,Estándar,49,26.55,0
+41,Santiago,Estándar,47,28.41,3
+30,Santiago,Básico,9,11.02,5
+29,La Serena,Estándar,39,35.92,1
+28,Santiago,Estándar,52,28.67,3
+32,Valparaíso,Básico,14,11.14,0

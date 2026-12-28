@@ -44,11 +44,7 @@ const sidebars = {
       type: "category",
       label: "Module Guides",
       collapsed: false,
-      items: [
-        "learn/guides/models",
-        "learn/guides/generative",
-        "learn/guides/plugins",
-      ],
+      items: ["learn/guides/generative", "learn/guides/plugins"],
     },
   ],
 
