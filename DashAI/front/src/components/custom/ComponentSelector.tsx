@@ -184,14 +184,14 @@ export default function ComponentSelector({
           py: 2,
           cursor: "pointer",
           bgcolor: isSelected
-            ? alpha(theme.palette.primary.main, 0.07)
+            ? alpha(theme.palette.primary.main, 0.2)
             : "background.paper",
           borderTop: `1px solid ${theme.palette.divider}`,
           "&:first-of-type": { borderTop: "none" },
           transition: `background-color ${motion.fast} ${motion.easing}`,
           "&:hover": {
             bgcolor: isSelected
-              ? alpha(theme.palette.primary.main, 0.1)
+              ? alpha(theme.palette.primary.main, 0.2)
               : theme.palette.action.hover,
           },
           "&:focus-visible": {
