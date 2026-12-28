@@ -239,6 +239,8 @@ class ZenodoDatasetSource(BaseDatasetSource):
                         size_bytes=size_bytes,
                         url=record.get("links", {}).get("self_html", ""),
                         source=self.__class__.__name__,
+                        license=(metadata.get("license") or {}).get("id"),
+                        version=metadata.get("version") or None,
                     )
                 )
 
@@ -277,6 +279,8 @@ class ZenodoDatasetSource(BaseDatasetSource):
                 size_bytes=size_bytes,
                 url=record.get("links", {}).get("self_html", ""),
                 source=self.__class__.__name__,
+                license=(metadata.get("license") or {}).get("id"),
+                version=metadata.get("version") or None,
             )
         except Exception:
             log.debug("Could not fetch info for Zenodo record %s", dataset_id)

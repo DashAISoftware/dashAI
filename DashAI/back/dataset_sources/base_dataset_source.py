@@ -57,6 +57,10 @@ class DatasetEntry:
     rows, columns, classes : int or None, optional
         Size of the table and number of classes of its target. None if the
         service does not give the value or the dataset has none.
+    license : str or None, optional
+        Licence as the service names it. None if the answer does not bring it.
+    version : str or None, optional
+        Version as the service numbers it. None if the answer does not bring it.
     """
 
     id: str
@@ -69,6 +73,8 @@ class DatasetEntry:
     rows: int | None = None
     columns: int | None = None
     classes: int | None = None
+    license: str | None = None
+    version: str | None = None
 
 
 @dataclass
