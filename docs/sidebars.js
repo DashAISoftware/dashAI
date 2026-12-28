@@ -47,13 +47,8 @@ const sidebars = {
             "learn/tutorials/generative-images",
           ],
         },
+        "learn/tutorials/plugins",
       ],
-    },
-    {
-      type: "category",
-      label: "Module Guides",
-      collapsed: false,
-      items: ["learn/guides/plugins"],
     },
   ],
 
