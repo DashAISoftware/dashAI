@@ -3,6 +3,7 @@
 from typing import TYPE_CHECKING, Any
 
 from DashAI.back.models.clustering_model import ClusteringModel
+from DashAI.back.models.scikit_learn.library_params import library_param_names
 
 if TYPE_CHECKING:
     from numpy import ndarray
@@ -37,6 +38,15 @@ class SklearnLikeClusterer(ClusteringModel):
         super().__init__(*args, **kwargs)
         self._labels: "ndarray | None" = None
         self._fitted_feature_names: list[str] = []
+
+    @classmethod
+    def _get_param_names(cls):
+        """The parameter names of the wrapped scikit-learn estimator.
+
+        The wrapper's own ``__init__`` takes ``**kwargs``, which scikit-learn
+        cannot read; see ``library_params``.
+        """
+        return library_param_names(cls)
 
     def save(self, filename: str) -> None:
         """Serialise the model to disk using joblib.

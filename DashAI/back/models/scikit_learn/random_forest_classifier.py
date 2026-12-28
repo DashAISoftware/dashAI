@@ -57,8 +57,8 @@ class RandomForestClassifierSchema(BaseSchema):
         ),
     )  # type: ignore
     max_depth: search_space(
-        int_field(ge=1),
-        fixed=2,
+        none_type(int_field(ge=1)),
+        fixed=None,
         low=2,
         high=10,
         description=MultilingualString(
@@ -161,8 +161,8 @@ class RandomForestClassifierSchema(BaseSchema):
         ),
     )  # type: ignore
     max_leaf_nodes: search_space(
-        int_field(ge=2),
-        fixed=2,
+        none_type(int_field(ge=2)),
+        fixed=None,
         low=2,
         high=10,
         description=MultilingualString(
