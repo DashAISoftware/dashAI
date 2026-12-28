@@ -5,23 +5,62 @@ import json
 import re
 import shutil
 import sys
+import textwrap
 from pathlib import Path
+from typing import Callable
+
+# A code span ends at the next run of the same number of backticks, and cannot
+# contain a blank line.
+_CODE_SPAN = re.compile(
+    r"(?<!`)(`+)(?!`)(?:(?!\n[ \t]*\n).)+?(?<!`)\1(?!`)", flags=re.DOTALL
+)
+
+# A reStructuredText link: `text <url>`_
+_RST_LINK = re.compile(r"`([^`<]+?)\s*<(https?://[^>\s]+)>`__?")
+
+# A reStructuredText literal block: a line ending in "::", a blank line and the
+# lines indented below it.
+_RST_LITERAL_BLOCK = re.compile(
+    r"^(?P<intro>[^\s].*)?::[ \t]*\n(?:[ \t]*\n)+"
+    r"(?P<code>[ \t]+\S.*(?:\n(?:[ \t]+\S.*|[ \t]*(?=\n)))*)",
+    flags=re.MULTILINE,
+)
+
+
+def _escape_outside_code(text: str, escape: Callable[[str], str]) -> str:
+    """Apply ``escape`` to the text around the code spans.
+
+    MDX reads code spans literally, so an HTML entity inside one would be shown
+    instead of the character it stands for.  They are only joined in one line,
+    because a line that starts with ``{`` or ``<`` is parsed as JSX even there.
+    """
+    text = _RST_LINK.sub(
+        lambda match: f"[{' '.join(match.group(1).split())}]({match.group(2)})", text
+    )
+    parts = []
+    end = 0
+    for match in _CODE_SPAN.finditer(text):
+        code = re.sub(r"\s*\n\s*", " ", match.group())
+        parts += [escape(text[end : match.start()]), code]
+        end = match.end()
+    return "".join([*parts, escape(text[end:])])
+
+
+def _escape_jsx(text: str) -> str:
+    """Replace the characters that MDX parses as JSX with HTML entities."""
+    text = text.replace("{", "&#123;").replace("}", "&#125;")
+    return text.replace("<", "&lt;").replace(">", "&gt;")
 
 
 def _escape_table_cell(text: str) -> str:
     """Escape characters that would break Markdown table columns or MDX parsing.
 
     MDX (used by Docusaurus) parses ``{`` / ``}`` as JSX expressions and
-    ``<`` / ``>`` as JSX tags even inside Markdown table cells.  We replace
-    them with HTML entities so the rendered output is correct while the MDX
-    source remains valid.
+    ``<`` / ``>`` as JSX tags even inside Markdown table cells.  A pipe ends
+    the cell even inside a code span, so it is escaped everywhere.
     """
-    s = str(text)
-    s = s.replace("\n", " ")
-    s = s.replace("|", "\\|")
-    s = s.replace("{", "&#123;").replace("}", "&#125;")
-    s = s.replace("<", "&lt;").replace(">", "&gt;")
-    return s
+    s = str(text).replace("\n", " ").replace("|", "\\|")
+    return _escape_outside_code(s, _escape_jsx)
 
 
 def _escape_mdx_text(text: str) -> str:
@@ -29,21 +68,30 @@ def _escape_mdx_text(text: str) -> str:
 
     Docusaurus uses MDX 2, which parses ``{``/``}`` as JSX expressions and
     ``<``/``>`` as JSX tags *everywhere* in the document - including inside
-    HTML elements like ``<dd>``.  We replace all four with HTML entities so
-    the rendered output is correct while the MDX source remains valid.
+    HTML elements like ``<dd>``.
     """
     s = str(text)
-    s = s.replace("{", "&#123;").replace("}", "&#125;")
-    s = s.replace("<", "&lt;").replace(">", "&gt;")
+    parts = []
+    end = 0
+    for match in _RST_LITERAL_BLOCK.finditer(s):
+        intro = f"{match['intro']}:\n\n" if match["intro"] else ""
+        code = textwrap.dedent(match["code"]).strip("\n")
+        parts += [
+            _escape_mdx_prose(s[end : match.start()] + intro),
+            f"```text\n{code}\n```",
+        ]
+        # The blank lines after the block belong to the text that follows.
+        end = match.end() - (len(match["code"]) - len(match["code"].rstrip()))
+    return "".join([*parts, _escape_mdx_prose(s[end:])])
+
+
+def _escape_mdx_prose(text: str) -> str:
+    """Escape text that has no literal blocks."""
     # Sphinx roles mean nothing here: ":meth:`save`" is shown as `save`.
-    s = re.sub(r":[a-z]+:(?=`)", "", s)
+    s = re.sub(r":[a-z]+:(?=`)", "", text)
     # Docusaurus reads ``:name`` as a directive and drops it, as in "HH:MM".
-    # Code spans are left as they are: entities are not decoded inside them.
-    return re.sub(
-        r"(`+).*?\1|:(?=[^\W\d_])",
-        lambda match: match.group() if match.group(1) else "&#58;",
-        s,
-        flags=re.DOTALL,
+    return _escape_outside_code(
+        s, lambda part: re.sub(r":(?=[^\W\d_])", "&#58;", _escape_jsx(part))
     )
 
 
