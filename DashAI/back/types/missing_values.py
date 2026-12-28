@@ -117,3 +117,31 @@ def missing_values_message(
     if len(missing) > limit:
         parts.append(f"And {len(missing) - limit} more rows.")
     return "The model cannot predict rows with missing values. " + " ".join(parts)
+
+
+def missing_target_message(target: "DashAIDataset") -> Optional[str]:
+    """Explain that a target has rows with no value, or None if it has none.
+
+    Only values that are really missing count. A null-like string is a class
+    like any other here, as it is for the models.
+
+    Parameters
+    ----------
+    target : DashAIDataset
+        The output columns of every row the session uses.
+
+    Returns
+    -------
+    str or None
+        A message naming the first incomplete column, how many rows it misses
+        and what to do about them.
+    """
+    for column, count in target.to_pandas().isna().sum().items():
+        if count:
+            rows = "1 row" if count == 1 else f"{count} rows"
+            return (
+                f"The target column '{column}' has {rows} with no value. "
+                "Remove them with the NaN Remover tool in a notebook of the "
+                "Data module and train with the resulting dataset."
+            )
+    return None

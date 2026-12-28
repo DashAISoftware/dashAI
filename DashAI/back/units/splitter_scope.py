@@ -30,6 +30,7 @@ from DashAI.back.core.schema_fields import (
 )
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.job.base_job import JobError
+from DashAI.back.types.missing_values import missing_target_message
 
 if TYPE_CHECKING:
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
@@ -460,6 +461,10 @@ class SplitterScopeMixin:
             raise JobError(
                 f"Error selecting input and output columns from dataset {dataset_id}",
             ) from e
+
+        message = missing_target_message(y)
+        if message is not None:
+            raise JobError(message)
 
         return task, n_labels, x, y
 
