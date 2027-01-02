@@ -12,6 +12,7 @@ import plotly.express as px
 import pyarrow as pa
 import pytest
 
+from DashAI.back.core.chart_theme import SURFACE_SCALE
 from DashAI.back.core.schema_fields import column_fields, find_column_problems
 from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
 from DashAI.back.exploration.explorers.box_plot import BoxPlotExplorer
@@ -105,6 +106,7 @@ def test_the_density_heatmap_draws_x_and_y():
         y="b",
         nbinsx=3,
         nbinsy=None,
+        color_continuous_scale=SURFACE_SCALE,
         title="Density Heatmap of a and b",
     )
 

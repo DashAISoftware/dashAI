@@ -43,13 +43,25 @@ MATRIX = {
 HISTOGRAM = {"histfunc": "count", "histnorm": "", "color_column": "kind"}
 ECDF = {"ecdf_norm": "probability", "color_column": "kind"}
 EXPLORERS = [
-    ("scatter_plot.ScatterPlotExplorer", ["a", "b"], {"color_column": "kind"}),
-    ("scatter_plot.ScatterPlotExplorer", ["a", "b"], {"color_column": "c"}),
-    ("box_plot.BoxPlotExplorer", ["a"], {}),
+    (
+        "scatter_plot.ScatterPlotExplorer",
+        [],
+        {"x_column": "a", "y_column": "b", "color_column": "kind"},
+    ),
+    (
+        "scatter_plot.ScatterPlotExplorer",
+        [],
+        {"x_column": "a", "y_column": "b", "color_column": "c"},
+    ),
+    ("box_plot.BoxPlotExplorer", [], {"value_column": "a"}),
     ("multibox_plot.MultiColumnBoxPlotExplorer", NUMBERS, {}),
     ("corr_matrix.CorrelationMatrixExplorer", NUMBERS, MATRIX),
     ("cov_matrix.CovarianceMatrixExplorer", NUMBERS, MATRIX),
-    ("density_heatmap.DensityHeatmapExplorer", ["a", "b"], {}),
+    (
+        "density_heatmap.DensityHeatmapExplorer",
+        [],
+        {"x_column": "a", "y_column": "b"},
+    ),
     ("ecdf_plot.ECDFPlotExplorer", ["a"], ECDF),
     ("histogram_plot.HistogramPlotExplorer", ["a"], HISTOGRAM),
     ("scatter_matrix.ScatterMatrixExplorer", NUMBERS, {"color_column": "kind"}),
