@@ -15,6 +15,8 @@ from DashAI.back.models.scikit_learn.sklearn_like_classifier import (
 )
 from DashAI.back.models.tabular_classification_model import TabularClassificationModel
 
+DEFAULT_INITIAL_LEARNING_RATE = 0.01
+
 
 class SGDClassifierSchema(BaseSchema):
     """Schema that configures the SGD Classifier.
@@ -191,6 +193,43 @@ class SGDClassifierSchema(BaseSchema):
         ),
     )  # type: ignore
 
+    eta0: search_space(
+        float_field(gt=0.0),
+        fixed=DEFAULT_INITIAL_LEARNING_RATE,
+        low=0.0001,
+        high=1.0,
+        description=MultilingualString(
+            en=(
+                "Size of the first steps of the training. The constant, decaying "
+                "and adaptive learning rates start from it; the optimal one does "
+                "not use it."
+            ),
+            es=(
+                "Tamaño de los primeros pasos del entrenamiento. Las tasas de "
+                "aprendizaje constante, decreciente y adaptativa parten de él; la "
+                "óptima no lo usa."
+            ),
+            pt=(
+                "Tamanho dos primeiros passos do treinamento. As taxas de "
+                "aprendizado constante, decrescente e adaptativa partem dele; a "
+                "ótima não o usa."
+            ),
+            de=(
+                "Größe der ersten Trainingsschritte. Die konstante, die abnehmende "
+                "und die adaptive Lernrate beginnen mit ihr; die optimale verwendet "
+                "sie nicht."
+            ),
+            zh="训练最初几步的步长。恒定、衰减和自适应学习率从该值开始；最优学习率不使用它。",
+        ),
+        alias=MultilingualString(
+            en="Initial learning rate",
+            es="Tasa de aprendizaje inicial",
+            pt="Taxa de aprendizado inicial",
+            de="Anfängliche Lernrate",
+            zh="初始学习率",
+        ),
+    )  # type: ignore
+
     random_state: schema_field(
         none_type(int_field(ge=0)),
         placeholder=None,
@@ -277,8 +316,9 @@ class SGDClassifier(TabularClassificationModel, SklearnLikeClassifier, _SGDClass
     not all loss functions expose ``predict_proba`` natively, this wrapper
     consistently calibrates the model with ``CalibratedClassifierCV``.
 
-    Key hyperparameters include ``loss``, ``alpha``, ``max_iter``, ``tol``, and
-    ``learning_rate``. The implementation wraps scikit-learn's ``SGDClassifier``.
+    Key hyperparameters include ``loss``, ``alpha``, ``max_iter``, ``tol``,
+    ``learning_rate``, and ``eta0``. The implementation wraps scikit-learn's
+    ``SGDClassifier``.
 
     References
     ----------
@@ -309,8 +349,12 @@ class SGDClassifier(TabularClassificationModel, SklearnLikeClassifier, _SGDClass
         Parameters
         ----------
         **kwargs : dict
-            Hyperparameter values forwarded to the parent sklearn wrapper.
+            Hyperparameter values forwarded to the parent sklearn wrapper. A
+            run saved before ``eta0`` was a parameter takes its default value,
+            since scikit-learn's own default of 0 only trains with the
+            ``optimal`` learning rate.
         """
+        kwargs.setdefault("eta0", DEFAULT_INITIAL_LEARNING_RATE)
         super().__init__(**kwargs)
         self._calibrated = None
 
@@ -350,6 +394,7 @@ class SGDClassifier(TabularClassificationModel, SklearnLikeClassifier, _SGDClass
                 "max_iter",
                 "tol",
                 "learning_rate",
+                "eta0",
                 "random_state",
                 "class_weight",
             ]

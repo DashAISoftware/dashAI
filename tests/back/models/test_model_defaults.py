@@ -62,6 +62,7 @@ EXCEPTIONS = {
     # "auto" resolves to True for the default epsilon_insensitive loss, and
     # the form cannot draw a field that is a boolean or a string.
     ("LinearSVR", "dual"): "same as auto for the default loss",
+    ("SGDClassifier", "eta0"): "the library default trains only with optimal",
 }
 
 #: Fields the library has no default for, by name or by (model, name).

@@ -319,6 +319,25 @@ def test_check_is_fitted_new_classifiers(
         )
 
 
+@pytest.mark.parametrize(
+    "learning_rate", ["constant", "optimal", "invscaling", "adaptive"]
+)
+def test_sgd_trains_with_every_learning_rate(
+    divided_dataset: Tuple[DatasetDict, DatasetDict], learning_rate: str
+):
+    model = SGDClassifier(learning_rate=learning_rate, random_state=0)
+    model.train(divided_dataset[0]["train"], divided_dataset[1]["train"])
+
+    fitted = model._calibrated.calibrated_classifiers_[0].estimator
+    assert (
+        fitted.eta0
+        == SGDClassifier.get_schema()["properties"]["eta0"]["placeholder"][
+            "fixed_value"
+        ]
+    )
+    assert len(model.predict(divided_dataset[0]["test"])) > 0
+
+
 def test_predict_new_classifiers(
     divided_dataset: Tuple[DatasetDict, DatasetDict], model_params: dict
 ):
