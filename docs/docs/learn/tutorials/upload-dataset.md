@@ -122,7 +122,7 @@ The parameters in this section depend on the dataloader you selected.
 | **Data key** | String | The key inside your JSON file that contains the actual data records. Default is `data`. Change this to match the key in your file where the rows or records are located (e.g., `"results"`, `"records"`, `"items"`). |
 
 :::note JSON structure
-dashAI expects your JSON file to contain a top level object with a key pointing to
+DashAI expects your JSON file to contain a top level object with a key pointing to
 an array of records. For example: `{ "data": [ {...}, {...} ] }`.
 If your data is stored under a different key, set **Data key** accordingly.
 :::
@@ -159,7 +159,7 @@ defined strings will be treated as missing.
 Once you have reviewed the column types and configured the parameters, click **"UPLOAD"**
 to finalize the process.
 
-dashAI will process the file and add it to the **Available Datasets** list in the left
+DashAI will process the file and add it to the **Available Datasets** list in the left
 sidebar, showing the total number of rows and columns.
 
 Click **"BACK"** at any point to return to the previous step without losing your configuration.

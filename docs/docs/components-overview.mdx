@@ -1,0 +1,74 @@
+---
+title: Component Reference
+sidebar_label: Overview
+slug: /components
+---
+
+import ComponentMapDiagram from "@site/src/components/diagrams/ComponentMapDiagram";
+
+# Component Reference
+
+A **component** is the fundamental building block of dashAI. Every pluggable piece of
+functionality is a component: models, tasks, metrics, explorers, explainers, converters,
+data loaders, optimizers, and jobs.
+
+To learn how components are defined, registered, and configured, see
+[Components](/deep-dive/components) in the architecture section.
+
+## Components by stage
+
+The diagram shows which categories take part in each step.
+
+<ComponentMapDiagram />
+
+## Categories
+
+### Machine learning workflow
+
+| Category                                                 | Description                                                                                              |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| [Data Loaders](/components/dataloaders)                  | Read a file and turn it into a dataset.                                                                  |
+| [Dataset Sources](/components/datasetsources)            | Search and download public datasets from external repositories.                                          |
+| [Explorers](/components/explorers)                       | Describe and visualize a dataset before training.                                                        |
+| [Converters](/components/converters)                     | Transform columns: scaling, encoding, imputation, embeddings, and more.                                  |
+| [Tasks](/components/tasks)                               | Define the problem to solve, such as classification, regression, or translation.                         |
+| [Models](/components/models)                             | Algorithms that are trained to solve a task.                                                             |
+| [Splitters](/components/splitters)                       | Divide the data into training, validation, and test sets, or into folds.                                 |
+| [Optimizers](/components/optimizers)                     | Search for the best hyperparameters of a model.                                                          |
+| [Evaluation Strategies](/components/evaluationstrategys) | Define how a model is evaluated, for example with holdout or cross-validation.                           |
+| [Metrics](/components/metrics)                           | Summarize the quality of a model in one number.                                                          |
+| [Reports](/components/reports)                           | Show the results in detail, such as a confusion matrix or a ROC curve.                                   |
+| [Statistical Tests](/components/statisticaltests)        | Check whether the differences between models are significant, and the assumptions behind the comparison. |
+| [Global Explainers](/components/globalexplainers)        | Explain how a model behaves across a whole dataset.                                                      |
+| [Local Explainers](/components/localexplainers)          | Explain one prediction at a time.                                                                        |
+
+### Generative AI
+
+| Category                                                | Description                                                                           |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| [Generative Tasks](/components/generativetasks)         | Define what is generated and from what input, such as text or images.                 |
+| [Generative Models](/components/generativemodels)       | Pretrained models that generate the content.                                          |
+| [Generative Workflows](/components/generativeworkflows) | Define how a session answers: directly with the model, or consulting documents (RAG). |
+
+### Document retrieval (RAG)
+
+These components are used by generative sessions that consult documents.
+
+| Category                                                  | Description                                                      |
+| --------------------------------------------------------- | ---------------------------------------------------------------- |
+| [Chunking Models](/components/chunkingmodels)             | Split documents into smaller fragments.                          |
+| [Vector Databases](/components/vectordatabases)           | Store the vectors of the fragments and search among them.        |
+| [Similarity Metrics](/components/similaritymetrics)       | Measure how close two vectors are.                               |
+| [Retrievers](/components/retrievers)                      | Select the fragments that are most relevant to a question.       |
+| [Query Transformations](/components/querytransformations) | Rewrite, expand, or split the question before searching.         |
+| [Prompts](/components/prompts)                            | Templates for the instructions that the language model receives. |
+
+### Internal components
+
+DashAI uses these components to operate. They are useful mainly to those who develop it.
+
+| Category                               | Description                                                           |
+| -------------------------------------- | --------------------------------------------------------------------- |
+| [Jobs](/components/jobs)               | Long operations that run in the background, such as training a model. |
+| [Units](/components/units)             | Reusable steps that jobs are made of.                                 |
+| [Credentials](/components/credentials) | Keys to access external platforms, such as Hugging Face or Kaggle.    |

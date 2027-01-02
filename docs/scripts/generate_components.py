@@ -2,6 +2,7 @@
 
 import inspect
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -34,7 +35,16 @@ def _escape_mdx_text(text: str) -> str:
     s = str(text)
     s = s.replace("{", "&#123;").replace("}", "&#125;")
     s = s.replace("<", "&lt;").replace(">", "&gt;")
-    return s
+    # Sphinx roles mean nothing here: ":meth:`save`" is shown as `save`.
+    s = re.sub(r":[a-z]+:(?=`)", "", s)
+    # Docusaurus reads ``:name`` as a directive and drops it, as in "HH:MM".
+    # Code spans are left as they are: entities are not decoded inside them.
+    return re.sub(
+        r"(`+).*?\1|:(?=[^\W\d_])",
+        lambda match: match.group() if match.group(1) else "&#58;",
+        s,
+        flags=re.DOTALL,
+    )
 
 
 SCRIPT_DIR = Path(__file__).parent
@@ -546,7 +556,7 @@ def _render_index_mdx(type_label: str, components: list) -> str:
     components : list
         List of dicts with keys: class_name, display_name, description.
     """
-    plural = type_label + "s"
+    plural = _get_category_config(type_label.lower())["label"]
     sorted_components = sorted(components, key=lambda c: c["class_name"])
 
     lines = []
@@ -579,19 +589,34 @@ def _render_index_mdx(type_label: str, components: list) -> str:
 # Category configuration
 # ---------------------------------------------------------------------------
 
+# Keep the same order as the tables in docs/components-overview.mdx.
 CATEGORY_CONFIG: dict[str, dict] = {
-    "task": {"label": "Tasks", "position": 1},
-    "model": {"label": "Models", "position": 2},
-    "generativemodel": {"label": "Generative Models", "position": 3},
-    "dataloader": {"label": "Data Loaders", "position": 4},
-    "metric": {"label": "Metrics", "position": 5},
-    "optimizer": {"label": "Optimizers", "position": 6},
-    "explorer": {"label": "Explorers", "position": 7},
-    "globalexplainer": {"label": "Global Explainers", "position": 8},
-    "localexplainer": {"label": "Local Explainers", "position": 9},
-    "converter": {"label": "Converters", "position": 10},
-    "job": {"label": "Jobs", "position": 11},
-    "generativetask": {"label": "Generative Tasks", "position": 12},
+    "dataloader": {"label": "Data Loaders", "position": 1},
+    "datasetsource": {"label": "Dataset Sources", "position": 2},
+    "explorer": {"label": "Explorers", "position": 3},
+    "converter": {"label": "Converters", "position": 4},
+    "task": {"label": "Tasks", "position": 5},
+    "model": {"label": "Models", "position": 6},
+    "splitter": {"label": "Splitters", "position": 7},
+    "optimizer": {"label": "Optimizers", "position": 8},
+    "evaluationstrategy": {"label": "Evaluation Strategies", "position": 9},
+    "metric": {"label": "Metrics", "position": 10},
+    "report": {"label": "Reports", "position": 11},
+    "statisticaltest": {"label": "Statistical Tests", "position": 12},
+    "globalexplainer": {"label": "Global Explainers", "position": 13},
+    "localexplainer": {"label": "Local Explainers", "position": 14},
+    "generativetask": {"label": "Generative Tasks", "position": 15},
+    "generativemodel": {"label": "Generative Models", "position": 16},
+    "generativeworkflow": {"label": "Generative Workflows", "position": 17},
+    "chunkingmodel": {"label": "Chunking Models", "position": 18},
+    "vectordatabase": {"label": "Vector Databases", "position": 19},
+    "similaritymetric": {"label": "Similarity Metrics", "position": 20},
+    "retriever": {"label": "Retrievers", "position": 21},
+    "querytransformation": {"label": "Query Transformations", "position": 22},
+    "prompt": {"label": "Prompts", "position": 23},
+    "job": {"label": "Jobs", "position": 24},
+    "unit": {"label": "Units", "position": 25},
+    "credential": {"label": "Credentials", "position": 26},
 }
 
 
@@ -600,16 +625,21 @@ def _type_to_dir(component_type: str) -> str:
     return component_type.lower() + "s"
 
 
-def _render_category_json(type_key: str) -> str:
-    """Render the _category_.json content for a component type directory."""
-    cfg = CATEGORY_CONFIG.get(
+def _get_category_config(type_key: str) -> dict:
+    """Return the label and position of a component type, with a fallback."""
+    return CATEGORY_CONFIG.get(
         type_key, {"label": type_key.capitalize() + "s", "position": 99}
     )
+
+
+def _render_category_json(type_key: str) -> str:
+    """Render the _category_.json content for a component type directory."""
+    cfg = _get_category_config(type_key)
     data = {
         "label": cfg["label"],
         "position": cfg["position"],
         "collapsible": True,
-        "collapsed": False,
+        "collapsed": True,
     }
     return json.dumps(data, indent=2)
 

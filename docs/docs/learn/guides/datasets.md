@@ -20,21 +20,34 @@ The **New Dataset/Notebook** button at the top of the sidebar is the entry point
 
 ## Uploading Data
 
-dashAI supports four file formats. Each has a dedicated dataloader that controls how the file is parsed.
+These file formats are supported. Each has a dedicated dataloader that controls how the file is parsed.
 
 ### Supported Formats and Dataloaders
 
-| Format | Dataloader        | Extensions      |
-| ------ | ----------------- | --------------- |
-| CSV    | `CSVDataLoader`   | `.csv`          |
-| Excel  | `ExcelDataLoader` | `.xlsx`, `.xls` |
-| JSON   | `JSONDataLoader`  | `.json`         |
+| Format | Dataloader        | Extensions                       |
+| ------ | ----------------- | -------------------------------- |
+| CSV    | `CSVDataLoader`   | `.csv`                           |
+| Excel  | `ExcelDataLoader` | `.xlsx`, `.xls`                  |
+| JSON   | `JSONDataLoader`  | `.json`                          |
+| ARFF   | `ARFFDataLoader`  | `.arff`                          |
+| Image  | `ImageDataLoader` | `.zip` with one folder per class |
+
+CSV, Excel, ARFF, and JSON files can also be uploaded compressed in a `.zip` file.
+
+Documents are loaded with document dataloaders and kept as documents rather than tables. You can explore them in a Notebook or use them in RAG sessions:
+
+| Format          | Dataloaders                                           | Extensions                    |
+| --------------- | ----------------------------------------------------- | ----------------------------- |
+| PDF             | `pypdf`, `pdfminer.six`, `pdfplumber`, `unstructured` | `.pdf`                        |
+| Word            | `python-docx`, `unstructured`                         | `.docx`                       |
+| Plain text      | Plain text dataloader                                 | `.txt`, `.md`, `.rst`, `.tex` |
+| Other documents | `unstructured`                                        | `.pptx`, `.html`, `.htm`      |
 
 The upload flow is inline. Everything happens within the Datasets page without navigating away.
 
 ### Type Inference
 
-After uploading a file, dashAI reads a configurable number of rows (**Inference Rows**, default 1000) and automatically assigns a semantic type to each column: `Categorical`, `Float`, or `Integer`. These types are used throughout the platform: by the Explorer tabs, the Models module for column compatibility checks, and Notebook converters for filtering applicable operations.
+After uploading a file, dashAI reads a configurable number of rows (**Inference Rows**, default 1000) and automatically assigns a semantic type to each column, such as `Integer`, `Float`, `Text`, `Categorical`, or `Date` (see [Semantic Types](/deep-dive/semantic-types)). These types are used throughout the platform: by the Explorer tabs, the Models module for column compatibility checks, and Notebook converters for filtering applicable operations.
 
 You can override any inferred type directly in the upload preview by clicking the dropdown in each column header. Correcting types at upload time prevents downstream issues in experiments and transformations.
 
@@ -158,50 +171,60 @@ The original dataset is never modified. All changes are isolated to the notebook
 
 ### Explorer Tools (EXPLORE tab)
 
-Explorers generate visualizations and statistical summaries from the current state of the data. They do not modify the data. Available explorers are organized into five categories:
+Explorers generate visualizations and statistical summaries from the current state of the data. They do not modify the data. Available explorers are organized into eight categories:
 
-| Category                      | What it contains                                                                |
-| ----------------------------- | ------------------------------------------------------------------------------- |
-| **Preview Inspection**        | Describe Dataset (statistical summary table), Show Rows (paginated record view) |
-| **Relationship Analysis**     | Density Heatmap, Multiple Scatter Plot, Scatter Plot                            |
-| **Statistical Analysis**      | Correlation Matrix, Covariance Matrix                                           |
-| **Distribution Analysis**     | Box Plot, Empirical Cumulative Distribution, Histogram Plot, Word Cloud         |
-| **Multidimensional Analysis** | Multiple Column Chart, Parallel Categories, Parallel Coordinates                |
+| Category                      | What it contains                                                                                                                |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| **Preview Inspection**        | Describe Dataset (statistical summary table)                                                                                    |
+| **Relationship Analysis**     | Density Heatmap, Multiple Scatter Plot, Scatter Plot, Time Series Plot, Seasonal Decomposition                                  |
+| **Statistical Analysis**      | Correlation Matrix, Covariance Matrix, Autocorrelation Plot, Time Index Audit                                                   |
+| **Distribution Analysis**     | Box Plot, Empirical Cumulative Distribution, Histogram Plot, Word Cloud                                                         |
+| **Multidimensional Analysis** | Multiple Column Box Plot, Parallel Categories, Parallel Coordinates                                                             |
+| **Clustering Analysis**       | Clustering Profile, Clustering Scatter Plot, Cluster Feature Heatmap, Cluster Feature Distribution, Silhouette Plot, Dendrogram |
+| **Data Complexity**           | Class Overlap                                                                                                                   |
+| **Text Analysis**             | Text Statistics, Top Terms, Named Entities                                                                                      |
+
+The Clustering Analysis explorers read the cluster of each row from the column you choose in their **Cluster labels** parameter, such as the one the **Clustering** converter adds. A label of -1 marks noise.
 
 Each explorer has a two step configuration: first select which columns to include (scope), then set the explorer's parameters. Results render inline in the notebook timeline below the data preview.
 
 ### Converter Tools (CONVERT tab)
 
-Converters modify the data. Each is applied to a configurable set of columns and rows, and the dataset preview updates immediately after each converter runs. Available converters are organized into eight categories:
+Converters modify the data. Each is applied to a configurable set of columns and rows, and the dataset preview updates immediately after each converter runs. Available converters are organized into eleven categories:
 
 **Basic Preprocessing**
 
-| Converter            | What it does                                                         |
-| -------------------- | -------------------------------------------------------------------- |
-| `NaN Remover`        | Removes rows that contain at least one missing value                 |
-| `Simple Imputer`     | Fills missing values with mean, median, most frequent, or a constant |
-| `KNN Imputer`        | Fills missing values using k nearest neighbors                       |
-| `Missing Indicator`  | Adds binary columns marking which values were missing                |
-| `Column Remover`     | Removes selected columns entirely from the dataset                   |
-| `Character Replacer` | Replaces specific characters or strings in text columns              |
+| Converter                | What it does                                                                                            |
+| ------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `NaN Remover`            | Removes rows that contain at least one missing value                                                    |
+| `Simple Imputer`         | Fills missing values with mean, median, most frequent, or a constant                                    |
+| `KNN Imputer`            | Fills missing values using k nearest neighbors                                                          |
+| `Missing Indicator`      | Adds binary columns marking which values were missing                                                   |
+| `Column Remover`         | Removes selected columns entirely from the dataset                                                      |
+| `Character Replacer`     | Replaces specific characters or strings in text columns                                                 |
+| `Regex Replace / Redact` | Replaces text that matches a regular expression, with presets to redact emails, URLs, and phone numbers |
+| `Text Cleaner`           | Cleans extracted text: normalizes Unicode, rejoins hyphenated words, collapses whitespace               |
+| `Type Cast`              | Changes the type of the selected columns (Integer, Float, Text, or Categorical)                         |
+| `Date Range`             | Adds a date column to rows that are already in time order                                               |
+| `Time Resampler`         | Puts a dated table on a regular calendar grid, aggregating readings per period                          |
 
 **Encoding**
 
 | Converter         | What it does                                                |
 | ----------------- | ----------------------------------------------------------- |
 | `Binarizer`       | Maps numeric values to 0 or 1 based on a threshold          |
-| `Label Binarizer` | Binarizes labels in a one-vs-all scheme                     |
 | `Label Encoder`   | Encodes categorical labels as integers (for target columns) |
 | `One-Hot Encoder` | Creates a binary column for each category value             |
 | `Ordinal Encoder` | Encodes categories as ordered integers                      |
 
 **Scaling and Normalization**
 
-| Converter        | What it does                                                       |
-| ---------------- | ------------------------------------------------------------------ |
-| `Max Abs Scaler` | Scales each feature by its maximum absolute value (range: -1 to 1) |
-| `Min-Max Scaler` | Scales features to a specified range (default: 0 to 1)             |
-| `Normalizer`     | Scales each row (record) to unit norm                              |
+| Converter             | What it does                                                       |
+| --------------------- | ------------------------------------------------------------------ |
+| `Max Abs Scaler`      | Scales each feature by its maximum absolute value (range: -1 to 1) |
+| `Min-Max Scaler`      | Scales features to a specified range (default: 0 to 1)             |
+| `Standard Scaler`     | Removes the mean and scales each feature to unit variance          |
+| `Row Wise Normalizer` | Scales each row (record) to unit norm                              |
 
 **Dimensionality Reduction**
 
@@ -223,7 +246,7 @@ Converters modify the data. Each is applied to a configurable set of columns and
 | `Select FDR`                | Selects features controlling the false discovery rate                 |
 | `Select FPR`                | Selects features by p-value significance threshold                    |
 | `Select FWE`                | Selects features with strict family wise error correction             |
-| `Generic Univariate Filter` | Configurable univariate selector combining scoring and selection mode |
+| `Generic Univariate Select` | Configurable univariate selector combining scoring and selection mode |
 
 **Polynomial & Kernel Methods**
 
@@ -244,12 +267,44 @@ Converters modify the data. Each is applied to a configurable set of columns and
 
 **Advanced Preprocessing**
 
-| Converter      | What it does                                                        |
-| -------------- | ------------------------------------------------------------------- |
-| `TF-IDF`       | Converts text to TF-IDF feature vectors (weighted word frequencies) |
-| `Bag of Words` | Converts text to raw word count vectors                             |
-| `Tokenizer`    | Converts text into sequences of integer token indices               |
-| `Embedding`    | Maps token sequences to dense semantic vector representations       |
+| Converter         | What it does                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------ |
+| `TF-IDF`          | Converts text to TF-IDF feature vectors (weighted word frequencies)                                          |
+| `Bag of Words`    | Converts text to raw word count vectors                                                                      |
+| `Tokenizer`       | Converts text into sequences of integer token indices                                                        |
+| Text embeddings   | Encode text into dense vectors with a Hugging Face model (E5, Instructor, Sentence Transformers, and others) |
+| `Image Embedding` | Encodes an image column into dense vectors with a Hugging Face vision model                                  |
+| Translation       | Translates a text column with an Opus-MT model                                                               |
+| `Summarizer`      | Replaces long texts with a summary in their own language                                                     |
+| `SAM3 Segmenter`  | Detects the objects described by a prompt in each image and adds them as new columns                         |
+
+**Feature Engineering**
+
+| Converter            | What it does                                                                                        |
+| -------------------- | --------------------------------------------------------------------------------------------------- |
+| `Column Arithmetic`  | Adds, subtracts, multiplies, or divides columns, or a column and a constant                         |
+| `Column Concat`      | Joins text columns, with an optional separator                                                      |
+| `Numeric Expansion`  | Adds the log1p, square, or square root of each selected column                                      |
+| `Date Features`      | Extracts calendar features (year, month, weekday, quarter, and others) from date columns            |
+| `Time Series Window` | Turns a time series into rows of previous values and the value that followed, for regression models |
+
+**Clustering**
+
+| Converter    | What it does                                                                    |
+| ------------ | ------------------------------------------------------------------------------- |
+| `Clustering` | Groups rows into clusters by numeric similarity and adds a cluster label column |
+
+**Document Processing**
+
+These converters apply to notebooks created from a document:
+
+| Converter             | What it does                                                        |
+| --------------------- | ------------------------------------------------------------------- |
+| `Text Splitter`       | Splits text items into sentences, lines, or paragraphs              |
+| `Item Filter`         | Drops items that are too short or too long, or that match a pattern |
+| `Language Filter`     | Keeps only the text items in the chosen languages                   |
+| `OCR (Image to Text)` | Reads the text inside the images of the document (also `Surya OCR`) |
+| `Image Captioning`    | Describes each image of the document with a generated caption       |
 
 ### Saving a Transformed Dataset
 

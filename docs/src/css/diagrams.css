@@ -1,0 +1,547 @@
+/* Architecture diagrams. They stack vertically when their own width is small,
+   so they also work next to an open sidebar. */
+.diagram {
+  --diagram-radius: 8px;
+  container-type: inline-size;
+  margin: 28px 0 32px;
+  font-size: var(--text-13);
+  line-height: 1.45;
+  color: var(--dashai-text-secondary);
+}
+
+.diagram strong {
+  font-size: var(--text-14);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--dashai-text-primary);
+}
+
+.diagram code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--text-12);
+  line-height: 1.5;
+  color: var(--dashai-accent-text);
+}
+
+.diagram ul {
+  margin: 0;
+  padding: 12px 14px;
+  list-style: none;
+}
+
+.diagram li + li {
+  margin-top: 4px;
+}
+
+.diagram figcaption {
+  margin-top: 14px;
+  font-size: var(--text-13);
+  text-align: center;
+  color: var(--dashai-text-muted);
+}
+
+/* Boxes */
+.diagram-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 8px;
+  border: 1px solid var(--dashai-blue-border);
+  border-radius: var(--diagram-radius);
+  background: var(--dashai-bg-surface);
+  text-align: center;
+}
+
+.diagram-box__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.diagram-box code > span {
+  display: block;
+}
+
+.diagram-box--row,
+.diagram-box--plain {
+  flex-direction: row;
+  gap: 12px;
+  padding: 14px;
+  text-align: left;
+}
+
+.diagram-box--plain {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.diagram-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.diagram-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.diagram-icon--blue {
+  background: var(--dashai-blue-dim);
+  color: var(--dashai-blue);
+}
+
+.diagram-icon--teal {
+  background: var(--dashai-teal-dim);
+  color: var(--dashai-teal);
+}
+
+.diagram-icon--amber {
+  background: var(--dashai-amber-dim);
+  color: var(--dashai-amber);
+}
+
+/* Arrows */
+.diagram-arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-12);
+  color: var(--dashai-text-primary);
+}
+
+.diagram-arrow--left {
+  flex-direction: column-reverse;
+}
+
+.diagram-arrow__line {
+  position: relative;
+  width: 100%;
+  height: 2px;
+  background: var(--dashai-blue);
+}
+
+.diagram-arrow__line::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  right: -1px;
+  border: 5px solid transparent;
+  border-right-width: 0;
+  border-left: 8px solid var(--dashai-blue);
+}
+
+.diagram-arrow--left .diagram-arrow__line {
+  transform: rotate(180deg);
+}
+
+.diagram-arrow--down {
+  position: relative;
+  height: 44px;
+}
+
+.diagram-arrow--down .diagram-arrow__line {
+  width: 2px;
+  height: 100%;
+}
+
+.diagram-arrow--down .diagram-arrow__line::after {
+  top: auto;
+  right: -4px;
+  bottom: -1px;
+  border: 5px solid transparent;
+  border-top: 8px solid var(--dashai-blue);
+  border-bottom-width: 0;
+}
+
+.diagram-arrow--down .diagram-arrow__label {
+  position: absolute;
+  top: 50%;
+  left: calc(50% + 12px);
+  transform: translateY(-50%);
+}
+
+/* Client server */
+.client-server {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 62px minmax(0, 1fr) 62px minmax(0, 1fr);
+  grid-template-areas:
+    "place place place place place"
+    "web http api jobs queue"
+    "web-tasks . api-tasks . queue-tasks"
+    ". . reads . saves"
+    "note . storage storage storage";
+  padding: 16px;
+  border: 1px dashed var(--dashai-blue-border);
+  border-radius: 12px;
+}
+
+.client-server__place {
+  grid-area: place;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-weight: 600;
+  color: var(--dashai-text-primary);
+}
+
+.client-server__place svg {
+  width: 18px;
+  height: 18px;
+  color: var(--dashai-blue);
+}
+
+.client-server__web {
+  grid-area: web;
+}
+
+.client-server__api {
+  grid-area: api;
+}
+
+.client-server__queue {
+  grid-area: queue;
+}
+
+.client-server__link {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding: 0 3px;
+}
+
+.client-server__link--http {
+  grid-area: http;
+}
+
+.client-server__link--jobs {
+  grid-area: jobs;
+}
+
+.client-server ul,
+.client-server__note {
+  border-radius: var(--diagram-radius);
+  background: var(--dashai-bg-elevated);
+}
+
+.client-server ul {
+  margin-top: 12px;
+}
+
+.client-server__web-tasks {
+  grid-area: web-tasks;
+}
+
+.client-server__api-tasks {
+  grid-area: api-tasks;
+}
+
+.client-server__queue-tasks {
+  grid-area: queue-tasks;
+}
+
+.client-server__reads {
+  grid-area: reads;
+}
+
+.client-server__saves {
+  grid-area: saves;
+}
+
+.client-server__note {
+  grid-area: note;
+  padding: 12px 14px;
+  font-size: var(--text-12);
+}
+
+.client-server__storage {
+  grid-area: storage;
+}
+
+/* Component registry */
+.diagram--registry > .diagram-box {
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.registry-types {
+  padding: 14px;
+  border: 1px solid var(--dashai-blue-border);
+  border-radius: 12px;
+  background: var(--dashai-bg-elevated);
+}
+
+.registry-types__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.registry-types .diagram-box {
+  gap: 10px;
+  padding: 12px 10px;
+}
+
+/* Schema to form */
+.schema-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 140px minmax(0, 1.25fr);
+}
+
+.schema-form__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--dashai-blue-border);
+  border-radius: 12px;
+  background: var(--dashai-bg-surface);
+}
+
+.schema-form__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.schema-form__fields code {
+  padding: 7px 10px;
+  border-radius: 4px;
+  background: var(--dashai-bg-elevated);
+  font-size: var(--text-12);
+  color: var(--dashai-text-primary);
+}
+
+.schema-form__fields b {
+  font-weight: 500;
+  color: var(--dashai-accent-text);
+}
+
+.schema-form__hint {
+  margin-top: auto;
+  font-size: var(--text-12);
+}
+
+.schema-form__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.schema-form__link .diagram-arrow {
+  width: 100%;
+  font-weight: 600;
+}
+
+.schema-form__link code {
+  font-size: var(--text-12);
+  color: var(--dashai-text-secondary);
+}
+
+.schema-form__input {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 3px 12px;
+  align-items: center;
+}
+
+.schema-form__value {
+  padding: 6px 10px;
+  border: 1px solid var(--dashai-blue-border);
+  border-radius: 4px;
+  color: var(--dashai-text-primary);
+}
+
+.schema-form__input code {
+  grid-column: 2;
+  font-size: var(--text-12);
+  color: var(--dashai-text-muted);
+}
+
+.schema-form__button {
+  padding: 8px;
+  border-radius: 4px;
+  background: #1f66e5;
+  font-weight: 500;
+  text-align: center;
+  color: #fefeff;
+}
+
+/* Component map */
+.component-map__workflow {
+  padding: 14px;
+  border: 1px solid var(--dashai-blue-border);
+  border-radius: 12px;
+  background: var(--dashai-bg-elevated);
+}
+
+.component-map__stages {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr) 20px minmax(0, 1fr) 20px minmax(0, 1fr)
+    20px minmax(0, 1fr) 20px minmax(0, 1fr);
+  margin-top: 10px;
+}
+
+.component-map__stages .diagram-arrow {
+  justify-content: center;
+}
+
+.component-map__stages .diagram-arrow__label {
+  display: none;
+}
+
+.component-map__group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 6px;
+  border: 1px solid var(--dashai-blue-border);
+  border-radius: var(--diagram-radius);
+  background: var(--dashai-bg-surface);
+  text-align: center;
+}
+
+.component-map__stages strong {
+  display: flex;
+  align-items: center;
+  min-height: 2.7em;
+}
+
+.component-map__group ul {
+  padding: 0;
+  font-size: var(--text-12);
+}
+
+.component-map__others {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.component-map__others li + li {
+  margin-top: 0;
+}
+
+.component-map__others ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+}
+
+@container (max-width: 600px) {
+  .component-map__stages,
+  .component-map__others {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .component-map__stages strong {
+    min-height: 0;
+  }
+
+  .component-map__stages ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 14px;
+  }
+
+  .component-map__stages li + li {
+    margin-top: 0;
+  }
+
+  .client-server {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "place place"
+      "web web"
+      "web-tasks web-tasks"
+      "http http"
+      "api api"
+      "api-tasks api-tasks"
+      "jobs jobs"
+      "queue queue"
+      "queue-tasks queue-tasks"
+      "reads saves"
+      "storage storage"
+      "note note";
+  }
+
+  .client-server__link {
+    flex-direction: row;
+    gap: 96px;
+    padding: 4px 0;
+  }
+
+  .client-server__note {
+    margin-top: 12px;
+  }
+
+  .registry-types__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .schema-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .schema-form__link {
+    padding: 6px 0;
+  }
+
+  /* Horizontal arrows turn into vertical ones */
+  .diagram-arrow--right,
+  .diagram-arrow--left {
+    position: relative;
+    height: 44px;
+  }
+
+  .diagram-arrow--right .diagram-arrow__line,
+  .diagram-arrow--left .diagram-arrow__line {
+    width: 2px;
+    height: 100%;
+  }
+
+  .diagram-arrow--right .diagram-arrow__line::after,
+  .diagram-arrow--left .diagram-arrow__line::after {
+    top: auto;
+    right: -4px;
+    bottom: -1px;
+    border: 5px solid transparent;
+    border-top: 8px solid var(--dashai-blue);
+    border-bottom-width: 0;
+  }
+
+  .diagram-arrow--right .diagram-arrow__label,
+  .diagram-arrow--left .diagram-arrow__label {
+    position: absolute;
+    top: 50%;
+    left: calc(50% + 12px);
+    white-space: nowrap;
+    transform: translateY(-50%);
+  }
+}
+
+@container (max-width: 450px) {
+  .registry-types__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

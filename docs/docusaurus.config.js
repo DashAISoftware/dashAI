@@ -1,5 +1,5 @@
 // @ts-check
-const { themes: prismThemes } = require("prism-react-renderer");
+const prismThemes = require("./src/prismThemes");
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -7,7 +7,7 @@ const config = {
   tagline: "Open-source ML platform for developers",
   favicon: "img/dashai-isotype.svg",
 
-  url: "https://DashAISoftware.github.io",
+  url: "https://docs.dash-ai.com",
   baseUrl: "/",
 
   organizationName: "DashAISoftware",
@@ -38,7 +38,10 @@ const config = {
         },
         blog: false,
         theme: {
-          customCss: require.resolve("./src/css/custom.css"),
+          customCss: [
+            require.resolve("./src/css/custom.css"),
+            require.resolve("./src/css/home.css"),
+          ],
         },
       }),
     ],
@@ -58,6 +61,7 @@ const config = {
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
       navbar: {
+        title: "Docs",
         logo: {
           alt: "dashAI",
           src: "img/dashai-logo.svg",
@@ -68,28 +72,28 @@ const config = {
             type: "docSidebar",
             sidebarId: "discoverSidebar",
             position: "left",
-            label: "Discover",
+            label: "Introduction",
             className: "navbar-item--discover",
           },
           {
             type: "docSidebar",
             sidebarId: "learnSidebar",
             position: "left",
-            label: "Learn",
+            label: "Tutorials",
             className: "navbar-item--learn",
           },
           {
             type: "docSidebar",
             sidebarId: "deepDiveSidebar",
             position: "left",
-            label: "Deep Dive",
+            label: "Architecture",
             className: "navbar-item--deep-dive",
           },
           {
             type: "docSidebar",
             sidebarId: "buildSidebar",
             position: "left",
-            label: "Build",
+            label: "Development",
             className: "navbar-item--build",
           },
           {
@@ -112,8 +116,8 @@ const config = {
         ],
       },
       prism: {
-        theme: prismThemes.github,
-        darkTheme: prismThemes.dracula,
+        theme: prismThemes.light,
+        darkTheme: prismThemes.dark,
         additionalLanguages: ["python", "bash", "json"],
       },
       colorMode: {

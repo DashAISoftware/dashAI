@@ -6,7 +6,7 @@ sidebar_label: Explainability
 # Explainability
 
 The Explainability tab lets you attach explainers to a trained model to understand
-how it makes decisions. dashAI supports two types of explainers: **Global Explainers**
+how it makes decisions. DashAI supports two types of explainers: **Global Explainers**
 and **Local Explainers**.
 
 ---
@@ -14,7 +14,7 @@ and **Local Explainers**.
 ## Accessing Explainability
 
 1. Open a session from the left sidebar.
-2. Expand a model card that has a **Finalizado** status.
+2. Expand a model card that has a **Finished** status.
 3. Click the **EXPLAINABILITY** tab.
 
 The tab is divided into two panels side by side:
@@ -85,7 +85,7 @@ or row to explain. This varies by the explainer type.
 Once created, each explainer appears as a result card in its panel with:
 
 - The explainer name and type.
-- A **Finalizado** badge when complete.
+- A **Finished** badge when complete.
 - The explanation output rendered inline (chart, table, or visualization depending
   on the explainer type).
 - An **Edit** button to modify scope or parameters and rerun.

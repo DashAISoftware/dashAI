@@ -28,7 +28,7 @@ nunca se entrenaron van sin modelo y llegan sin entrenar.
 ## Importar
 
 Junto al título **Sesiones** del panel izquierdo, presiona el botón de
-importar, lee el aviso y elige el archivo `.dashai`. dashAI crea una sesión
+importar, lee el aviso y elige el archivo `.dashai`. DashAI crea una sesión
 nueva con su propia copia del dataset y la abre. Desde ahí puedes predecir,
 re-entrenar y agregar modelos como en cualquier otra sesión.
 

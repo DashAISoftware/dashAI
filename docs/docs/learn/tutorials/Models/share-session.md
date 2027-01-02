@@ -28,7 +28,7 @@ never trained travel without a model and arrive untrained.
 ## Import
 
 Next to the **Sessions** title in the left panel, click the import button,
-read the warning and choose the `.dashai` file. dashAI creates a new session
+read the warning and choose the `.dashai` file. DashAI creates a new session
 with its own copy of the dataset and opens it. From there you can predict,
 retrain and add models as in any other session.
 

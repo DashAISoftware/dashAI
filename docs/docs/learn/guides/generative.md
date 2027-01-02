@@ -18,19 +18,19 @@ The module is organized by task type. Selecting a task filters the available mod
 
 Generates text from a text prompt. Suitable for open ended generation, summarization, instruction following, and question answering.
 
-| Model       | Description                                                                                         |
-| ----------- | --------------------------------------------------------------------------------------------------- |
-| `QwenModel` | Qwen series language model. Supports instruction following and conversational generation            |
-| Other LLMs  | Additional text models may be available depending on your dashAI installation and installed plugins |
+| Model                           | Description                                                                                                        |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `Qwen25_7BInstruct`, `Qwen3_8B` | Qwen 2.5 (0.5B to 7B) and Qwen 3 (8B) language models. Support instruction following and conversational generation |
+| Other LLMs                      | Additional text models may be available depending on your dashAI installation and installed plugins                |
 
 ### TextToImageGenerationTask
 
 Generates images from a text description.
 
-| Model                    | Description                                                          |
-| ------------------------ | -------------------------------------------------------------------- |
-| `StableDiffusionV2Model` | Stable Diffusion v2 for general purpose text-to-image synthesis      |
-| `StableDiffusionV3Model` | Stable Diffusion v3 with improved prompt adherence and image quality |
+| Model                                                                         | Description                                                                 |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `StableDiffusion2`, `StableDiffusion21`                                       | Stable Diffusion 2 and 2.1 for general purpose text-to-image synthesis      |
+| `StableDiffusion3Medium`, `StableDiffusion35Medium`, `StableDiffusion35Large` | Stable Diffusion 3 and 3.5 with improved prompt adherence and image quality |
 
 ### ControlNetTask
 

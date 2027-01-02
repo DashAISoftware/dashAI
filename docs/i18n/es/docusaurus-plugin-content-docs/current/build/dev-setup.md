@@ -116,7 +116,7 @@ yarn lint
 
 ## Hooks de Pre-commit
 
-dashAI usa hooks de pre-commit para mantener la calidad del código:
+Los hooks de pre-commit mantienen la calidad del código de dashAI:
 
 ```bash
 # Ejecutar todos los hooks manualmente
@@ -132,6 +132,7 @@ uv run pre-commit run
 DashAI/
 ├── DashAI/
 │   ├── __main__.py         # Punto de entrada CLI (Typer)
+│   ├── alembic/            # Migraciones de base de datos
 │   ├── back/               # Backend FastAPI
 │   │   ├── app.py          # Application factory
 │   │   ├── container.py    # Kink DI container
@@ -155,6 +156,5 @@ DashAI/
 │           ├── components/ # Componentes de UI
 │           └── pages/      # Componentes de páginas
 ├── docs/                   # Sitio de documentación (Docusaurus)
-├── tests/                  # Tests del backend
-└── alembic/                # Migraciones de base de datos
+└── tests/                  # Tests del backend
 ```

@@ -73,22 +73,26 @@ DashAIDataType
 
 ## Type Inference
 
-Types are assigned automatically when a dataset is loaded. dashAI supports two inference methods, selectable at upload time.
+Types are assigned automatically when a dataset is loaded. DashAI supports two inference methods, selectable at upload time.
 
 ### Primary: `DashAIPtype`
 
 Uses the **ptype** probabilistic type inference model, which analyses each column's values to estimate the most likely semantic type. Supported ptype outputs and their dashAI mappings:
 
-| ptype output    | dashAI type                             |
-| --------------- | --------------------------------------- |
-| `integer`       | `Integer` (`int64`)                     |
-| `float`         | `Float` (`float64`)                     |
-| `string`        | `Text` (`string`, UTF-8)                |
-| `boolean`       | `Categorical` (`string`)                |
-| `categorical`   | `Categorical` (`string`)                |
-| `date-iso-8601` | `Text` (date parsing not yet automatic) |
-| `date-eu`       | `Text`                                  |
-| `float_comma`   | `Float` (comma decimal normalised)      |
+| ptype output    | dashAI type                              |
+| --------------- | ---------------------------------------- |
+| `integer`       | `Integer` (`int64`)                      |
+| `float`         | `Float` (`float64`)                      |
+| `string`        | `Text` (`string`, UTF-8)                 |
+| `boolean`       | `Categorical` (`string`)                 |
+| `categorical`   | `Categorical` (`string`)                 |
+| `date-iso-8601` | `Date` (format detected from the values) |
+| `date-eu`       | `Date` (day first, format detected)      |
+| `date-non-std`  | `Text` (no format can be inferred)       |
+| `time`          | `Text`                                   |
+| `float_comma`   | `Float` (comma decimal normalised)       |
+
+For date columns, dashAI looks for a format that reads every value of the column. If none does, the column stays `Text`.
 
 After ptype classification, any column whose unique value count and ratio fall within configurable thresholds is further promoted to `Categorical` regardless of the original ptype output.
 
@@ -170,7 +174,7 @@ Each converter implements `get_output_type(column_name)` to declare the semantic
 
 ### Label Encoding
 
-Classification tasks require a `Categorical` output column, but most ML models require numeric targets. dashAI handles this automatically:
+Classification tasks require a `Categorical` output column, but most ML models require numeric targets. DashAI handles this automatically:
 
 1. **Before training**: `categorical_label_encoder()` converts each `Categorical` output column to `Integer` using the `Categorical` type's `str2int` map. The mapping is saved so that it can be reversed.
 2. **After prediction**: `process_predictions()` applies the reverse `int2str` map to convert integer predictions back to their original string labels before displaying results or saving to disk.

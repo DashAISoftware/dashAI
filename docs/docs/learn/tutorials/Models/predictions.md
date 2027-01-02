@@ -6,7 +6,7 @@ sidebar_label: Predictions
 # Predictions
 
 Once a model has been trained, you can use it to generate predictions on new data.
-dashAI supports two prediction modes: **Dataset Predictions** and **Manual Predictions**.
+DashAI supports two prediction modes: **Dataset Predictions** and **Manual Predictions**.
 Both are accessed from the **PREDICTIONS** tab inside each model card.
 
 ---
@@ -14,7 +14,7 @@ Both are accessed from the **PREDICTIONS** tab inside each model card.
 ## Accessing Predictions
 
 1. Open a session from the left sidebar.
-2. Expand a model card that has a **Finalizado** status.
+2. Expand a model card that has a **Finished** status.
 3. Click the **PREDICTIONS** tab.
 
 The tab is divided into two sections:
@@ -70,7 +70,7 @@ Once complete, the prediction appears as a card under **Dataset Predictions** wi
 - **Prediction #N**: sequential number.
 - **Timestamp**: date and time the prediction was run.
 - **Dataset name**: the source dataset used.
-- **Finalizado** badge when processing is complete.
+- **Finished** badge when processing is complete.
 - A **preview table** showing the first 100 rows of results.
 - A note: _"Preview of first 100 rows. Download the CSV for complete results."_
 - A **download** button (↓) to export the full results as a CSV file.
@@ -122,7 +122,7 @@ Click **SEND** to submit. Click **BACK** to return and edit the data.
 ### Prediction Result
 
 The result appears under **Manual Predictions** with the same structure as
-dataset predictions: a numbered card with a timestamp, **Finalizado** badge,
+dataset predictions: a numbered card with a timestamp, **Finished** badge,
 and a preview table showing the input values alongside the predicted output.
 
 A download button (↓) and delete button (🗑) are available on each result card.

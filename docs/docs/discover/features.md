@@ -8,13 +8,13 @@ sidebar_position: 2
 
 ## Dataset Management
 
-Upload and manage datasets in multiple formats: CSV, Excel, and JSON. Each dataset shows a summary of rows, columns, data types, and distributions. From the dataset view you can directly launch EDA explorations and apply data converters.
+Upload and manage datasets in multiple formats: CSV, Excel, JSON, ARFF, and images. Each dataset shows a summary of rows, columns, data types, and distributions. From the dataset view you can directly launch EDA explorations and apply data converters. Documents (PDF, DOCX, and text files) can also be loaded, to explore them or to use them in RAG sessions.
 
-**Supported formats:** `.csv`, `.xlsx` / `.xls`, `.json`
+**Supported formats:** `.csv`, `.xlsx` / `.xls`, `.json`, `.arff`, and `.zip` image folders; for documents, `.pdf`, `.docx`, `.pptx`, `.txt`, `.md`, and `.html`
 
 ## Data Exploration (EDA)
 
-Analyze your data visually with built in explorers before committing to a model. Available explorers include:
+Analyze your data visually with built in explorers before committing to a model. There are 27 explorers, in eight categories that include clustering, time series, text, and data complexity analysis. Some of them:
 
 | Explorer                  | Purpose                                                    |
 | ------------------------- | ---------------------------------------------------------- |
@@ -32,13 +32,16 @@ Create experiments that associate a dataset with a task, then train one or more 
 - **Tabular Classification**: predict a category from structured data
 - **Regression**: predict a continuous value
 - **Text Classification**: assign categories to text
+- **Image Classification**: assign categories to images
 - **Translation**: sequence-to-sequence language translation
+- **Clustering**: group similar rows without a target column
+- **Forecasting**: predict future values of a time series
 - **Text-to-Image Generation**: generative image synthesis
 - **Text-to-Text Generation**: conversational and summarization models
 
 ## Data Converters
 
-Transform your data with a library of 30+ converters before training: normalization, encoding, dimensionality reduction, imputation, and more. Converters are composable into chains and powered by Scikit-learn and imbalanced-learn.
+Transform your data with a library of more than 80 converters before training: normalization, encoding, dimensionality reduction, imputation, feature engineering, text embeddings, document processing, and more. Converters are composable into chains and powered by Scikit-learn, imbalanced-learn, and Hugging Face models.
 
 ## Predictions
 
@@ -51,10 +54,13 @@ Understand model decisions with built in explainability tools:
 - **Kernel SHAP**: per instance feature contributions
 - **Permutation Feature Importance**: global feature ranking via permutation
 - **Partial Dependence Plots**: relationship between a feature and the model's output
+- **Counterfactuals** (Nearest Counterfactual, DiCE): examples that would change the prediction
+- **Text explainers** (LIME, Token Ablation): the contribution of each word
+- **Image explainers** (Grad-CAM, Occlusion Saliency): the image regions behind a prediction
 
 ## Hyperparameter Optimization
 
-Automatically search for the best hyperparameter configuration using Optuna or HyperOpt optimizers. Optimization history, parallel coordinate plots, and feature importance plots are generated per run.
+Automatically search for the best hyperparameter configuration using Optuna or HyperOpt optimizers. Optimization history, slice, contour, and parameter importance plots are generated per run.
 
 ## Plugin System
 

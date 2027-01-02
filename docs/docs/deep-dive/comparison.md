@@ -20,7 +20,7 @@ The comparison is organized along three measurable dimensions: licensing terms, 
 
 ## Licensing
 
-DashAI is distributed under the **[MIT license](https://docs.dash-ai.com/discover/overview/)**, which permits use, modification, and redistribution—including in commercial or institutional settings—subject to retention of the original copyright and license notice.
+For distribution, dashAI uses the **[MIT license](https://docs.dash-ai.com/discover/overview/)**, which permits use, modification, and redistribution, including in commercial or institutional settings, subject to retention of the original copyright and license notice.
 
 [KNIME](https://www.knime.com/downloads/full-license) and [Orange](https://orangedatamining.com/license/) are distributed under GPLv3; [WEKA](https://waikato.github.io/weka-wiki/faqs/commercial_applications/), under GPL. All three licenses impose copyleft obligations on distributed derivative works.
 
@@ -30,7 +30,7 @@ KNIME's desktop client, the KNIME Analytics Platform, is free and open-source un
 
 ## Extensibility
 
-DashAI exposes [twelve base classes](https://docs.dash-ai.com/deep-dive/components/), organized by functional role, including `BaseModel`, `BaseMetric`, `BaseTask`, and `BaseGlobalExplainer`. A new component is implemented by subclassing the corresponding base class and declaring its parameters through a Pydantic schema; [the platform derives the configuration form shown in the interface directly from this schema](https://docs.dash-ai.com/deep-dive/architecture/), without additional frontend code. The resulting component is packaged as a plugin and distributed via PyPI, then installed from within the dashAI interface.
+Extending dashAI starts from [twelve base classes](https://docs.dash-ai.com/deep-dive/components/), organized by functional role, including `BaseModel`, `BaseMetric`, `BaseTask`, and `BaseGlobalExplainer`. A new component is implemented by subclassing the corresponding base class and declaring its parameters through a Pydantic schema; [the platform derives the configuration form shown in the interface directly from this schema](https://docs.dash-ai.com/deep-dive/architecture/), without additional frontend code. The resulting component is packaged as a plugin and distributed via PyPI, then installed from within the dashAI interface.
 
 The extension mechanisms of the other three platforms are as follows:
 
@@ -46,13 +46,13 @@ DashAI adopts a [client-server architecture](https://docs.dash-ai.com/deep-dive/
 
 ## Task Coverage
 
-DashAI's native catalog covers four predictive tasks: tabular classification, regression, and text classification, each with fifteen models, and translation, with nine. It additionally includes five large language models (LLMs) and eleven image generation models. All models in the native catalog run locally. Hyperparameter optimization is supported through two integrated frameworks, Optuna and HyperOpt.
+DashAI's native catalog covers seven predictive tasks: tabular classification, regression, and text classification, each with fifteen models; translation, with ten; image classification, with six; and clustering and time series forecasting, with eight each. It additionally includes fifteen large language models (LLMs) and nineteen image generation models, five of them ControlNet models. All models in the native catalog run locally. Hyperparameter optimization is supported through two integrated frameworks, Optuna and HyperOpt.
 
 The interface is available in Spanish, English, Chinese, German, and Portuguese.
 
 ### Local and API-based LLM Access on Competing Platforms
 
-KNIME's officially maintained [AI Extension](https://docs.knime.com/latest/analytics_platform_ai_extension_guide/) provides offline LLM execution through two paths: the [Local GPT4All LLM Selector](https://hub.knime.com/knime/extensions/org.knime.python.features.llm/latest/org.knime.python3.nodes.extension.ExtensionNodeSetFactory%24DynamicExtensionNodeFactory:8f5a8be6) node, which runs a user-supplied GGUF model file entirely offline, and an [OpenAI-compatible connector pointed at a local Ollama endpoint](https://www.knime.com/blog/how-to-leverage-open-source-llms-ollama). Because these are general-purpose connector nodes rather than a curated set of bundled models, they do not map onto a fixed "number of models" the way dashAI's five preloaded LLMs do; the user supplies the model file or Ollama endpoint themselves.
+KNIME's officially maintained [AI Extension](https://docs.knime.com/latest/analytics_platform_ai_extension_guide/) provides offline LLM execution through two paths: the [Local GPT4All LLM Selector](https://hub.knime.com/knime/extensions/org.knime.python.features.llm/latest/org.knime.python3.nodes.extension.ExtensionNodeSetFactory%24DynamicExtensionNodeFactory:8f5a8be6) node, which runs a user-supplied GGUF model file entirely offline, and an [OpenAI-compatible connector pointed at a local Ollama endpoint](https://www.knime.com/blog/how-to-leverage-open-source-llms-ollama). Because these are general-purpose connector nodes rather than a curated set of bundled models, they do not map onto a fixed "number of models" the way dashAI's fifteen preloaded LLMs do; the user supplies the model file or Ollama endpoint themselves.
 
 We could not find an equivalent officially maintained Orange add-on for local LLM inference; community write-ups describe wiring Orange's general-purpose Python Script widget to a locally running Ollama or LM Studio server, which is a valid but code-based integration rather than a no-code building block, so Orange remains "No" on this dimension pending an official add-on.
 
@@ -60,7 +60,7 @@ We could not find an equivalent officially maintained Orange add-on for local LL
 
 The single-integer HPO counts for KNIME and WEKA understate the number of available _tools_ but are retained as counts of _default, no-code-ready mechanisms_, to keep the comparison meaningful against dashAI's built-in Optuna/HyperOpt selector:
 
-- **WEKA** ships [`CVParameterSelection`](https://waikato.github.io/weka-wiki/optimizing_parameters/) in its base distribution, performing cross-validated grid search over user-specified parameter ranges. `GridSearch` (nested-parameter support) ships only in WEKA's developer builds. Two further options—`MultiSearch` and [Auto-WEKA](https://www.jmlr.org/papers/v18/16-261.html), a combined algorithm-selection and hyperparameter-optimization (CASH) system using sequential model-based Bayesian optimization—are one-click installs from WEKA's built-in Package Manager, which ships with every WEKA distribution but requires the user to install the specific package.
+- **WEKA** ships [`CVParameterSelection`](https://waikato.github.io/weka-wiki/optimizing_parameters/) in its base distribution, performing cross-validated grid search over user-specified parameter ranges. `GridSearch` (nested-parameter support) ships only in WEKA's developer builds. Two further options, `MultiSearch` and [Auto-WEKA](https://www.jmlr.org/papers/v18/16-261.html) (a combined algorithm-selection and hyperparameter-optimization, or CASH, system using sequential model-based Bayesian optimization), are one-click installs from WEKA's built-in Package Manager, which ships with every WEKA distribution but requires the user to install the specific package.
 - **KNIME** provides [Parameter Optimization Loop Start/End](https://hub.knime.com/knime/extensions/org.knime.features.optimization/latest/org.knime.optimization.internal.node.parameter.loopstart.LoopStartParOptNodeFactory) nodes supporting brute-force, hill-climbing, and random-search strategies over an arbitrary model-learner node. These ship as a small, official "KNIME Optimization" extension rather than in the default node repository.
 - **Orange** includes a native [Parameter Fitter widget](https://orange3.readthedocs.io/projects/orange-visual-programming/en/master/widgets/evaluate/parameterfitter.html) in its default distribution. Its scope is narrow: it tunes a single integer hyperparameter, and only for Random Forest and PLS models. We revise Orange's entry from "No" to "Partial" to reflect this widget, while keeping the WEKA/KNIME entries at "1", since Auto-WEKA, MultiSearch, and the KNIME Optimization extension are additional installs, comparable in status to the AI Extension discussed above, rather than defaults.
 
@@ -81,9 +81,9 @@ The single-integer HPO counts for KNIME and WEKA understate the number of availa
 | Tabular classification models   |                                                                                        ~11                                                                                         |                                                  ~12                                                   |                                              ~39                                               |                                      15                                       |
 | Regression models               |                                                                                         ~9                                                                                         |                                                  ~12                                                   |                                              ~32                                               |                                      15                                       |
 | Text classification models      |                                                                                    Partial (b)                                                                                     |                                              Partial (b)                                               |                                          Partial (b)                                           |                                      15                                       |
-| Translation models              |                                                                                      Partial                                                                                       |                                                   No                                                   |                                               No                                               |                                       9                                       |
-| LLMs run locally                |                                                                                    Partial (c)                                                                                     |                                                   No                                                   |                                               No                                               |                                       5                                       |
-| Image generation models         |                                                                                      Partial                                                                                       |                                                   No                                                   |                                               No                                               |                                      11                                       |
+| Translation models              |                                                                                      Partial                                                                                       |                                                   No                                                   |                                               No                                               |                                      10                                       |
+| LLMs run locally                |                                                                                    Partial (c)                                                                                     |                                                   No                                                   |                                               No                                               |                                      15                                       |
+| Image generation models         |                                                                                      Partial                                                                                       |                                                   No                                                   |                                               No                                               |                                      19                                       |
 | Integrated HPO frameworks       |                                                                                       1 (d)                                                                                        |                                              Partial (d)                                               |                                             1 (d)                                              |                                       2                                       |
 | Multilingual interface          |                                                                                         No                                                                                         |                                              Partial (e)                                               |                                               No                                               |                                      Yes                                      |
 
@@ -110,7 +110,7 @@ The single-integer HPO counts for KNIME and WEKA understate the number of availa
 - Orange license: https://orangedatamining.com/license/
 - Orange3 GitHub repository (GPLv3+, PyQt dependency): https://github.com/biolab/orange3
 - WEKA licensing FAQ (GPL 2.0 for 3.6, GPL 3.0 for >3.7.5): https://waikato.github.io/weka-wiki/faqs/commercial_applications/
-- dashAI license (MIT): https://docs.dash-ai.com/discover/overview/
+- DashAI license (MIT): https://docs.dash-ai.com/discover/overview/
 
 **Local/API LLM Access**
 
@@ -144,15 +144,15 @@ The single-integer HPO counts for KNIME and WEKA understate the number of availa
 - WEKA: AbstractClassifier Javadoc (class and method contracts for `buildClassifier(Instances)` and `distributionForInstance(Instance)`): https://weka.sourceforge.io/doc.dev/weka/classifiers/AbstractClassifier.html
 - WEKA: Filter Javadoc (base abstraction for the filter family): https://weka.sourceforge.io/doc.dev/weka/filters/Filter.html
 - WEKA: six top-level abstract hierarchies confirmed against the repository structure (`weka.classifiers.AbstractClassifier`, `weka.clusterers.AbstractClusterer`, `weka.associations.AbstractAssociator`, `weka.filters.Filter`, `weka.attributeSelection.ASEvaluation`, `weka.core.converters.AbstractLoader`): https://github.com/Waikato/weka-3.8/tree/master
-- dashAI: Abstract Classes API reference (12 base classes): https://docs.dash-ai.com/deep-dive/components/
-- dashAI: Architecture deep dive (FastAPI/React, Pydantic-to-JSON-Schema autogeneration): https://docs.dash-ai.com/deep-dive/architecture/
+- DashAI: Abstract Classes API reference (12 base classes): https://docs.dash-ai.com/deep-dive/components/
+- DashAI: Architecture deep dive (FastAPI/React, Pydantic-to-JSON-Schema autogeneration): https://docs.dash-ai.com/deep-dive/architecture/
 
 **Interface Architecture**
 
 - KNIME on Eclipse: https://www.knime.com/open-source-story
 - Orange on PyQt: https://github.com/biolab/orange3
 - WEKA Explorer extends `javax.swing.JPanel` (Javadoc): https://weka.sourceforge.io/doc.stable/weka/gui/explorer/Explorer.html
-- dashAI client-server architecture: https://docs.dash-ai.com/deep-dive/architecture/
+- DashAI client-server architecture: https://docs.dash-ai.com/deep-dive/architecture/
 
 **Native Catalog**
 Catalog counts were obtained by direct inspection of each platform's own interface (KNIME's node repository, Orange's widget catalog, WEKA's Explorer / Package Manager, and dashAI's model catalog), rather than from a single external listing page, since none of the four platforms publishes an authoritative count broken down exactly this way.

@@ -66,7 +66,7 @@ Ambos campos son opcionales. Si se dejan vacíos, dashAI asigna un nombre por de
 
 ### 5. Crear la Sesión
 
-Haz clic en **"Create a session"** para inicializar la sesión. dashAI cargará el modelo seleccionado. Esto puede tardar un momento, especialmente en el primer uso cuando los pesos del modelo necesitan descargarse.
+Haz clic en **"Create a session"** para inicializar la sesión. DashAI cargará el modelo seleccionado. Esto puede tardar un momento, especialmente en el primer uso cuando los pesos del modelo necesitan descargarse.
 
 Una vez que la sesión esté lista, se abre la interfaz de interacción.
 

@@ -3,6 +3,9 @@ title: Components
 sidebar_label: Components
 ---
 
+import ComponentRegistryDiagram from "@site/src/components/diagrams/ComponentRegistryDiagram";
+import SchemaFormDiagram from "@site/src/components/diagrams/SchemaFormDiagram";
+
 ## What is a Component?
 
 A **component** is the fundamental building block of dashAI. Every pluggable piece of
@@ -28,6 +31,9 @@ Each component class declares a `TYPE` class attribute that determines its categ
 | `Optimizer`       | `BaseOptimizer`       | Hyperparameter optimization          | Optuna based optimizers                                             |
 | `Job`             | `BaseJob`             | Background task execution            | ModelJob, ExplorerJob, PredictJob                                   |
 
+The table shows the main types. For the complete list, with an entry for each
+component, see the [Component Reference](/components).
+
 ## Component Metadata
 
 Every component can expose metadata used by the frontend for display and filtering:
@@ -45,6 +51,8 @@ Every component can expose metadata used by the frontend for display and filteri
 The **Component Registry** (`back/dependencies/registry/component_registry.py`) is a
 centralized catalog of all available components. It is created during application
 startup and stored in the DI container.
+
+<ComponentRegistryDiagram />
 
 ### Registration
 
@@ -94,6 +102,12 @@ A **Configurable Object** is any component whose behavior can be customized thro
 user supplied parameters. The mechanism is built on top of Pydantic and JSON Schema.
 
 ### How It Works
+
+Forms are not written component by component: the frontend receives each schema as JSON
+Schema and generates one field per parameter. A new component therefore appears in the
+application without frontend changes.
+
+<SchemaFormDiagram />
 
 1. **Schema definition**: A component defines a `SCHEMA` class attribute as a Pydantic
    model. Each field in the model represents a configurable parameter:
@@ -154,7 +168,7 @@ model as a parameter:
 ```python
 class BagOfWordsSchema(BaseSchema):
     tabular_classifier: schema_field(
-        component_field(component_type="TabularClassificationModel"),
+        component_field(parent="TabularClassificationModel"),
         placeholder=None,
         description=MultilingualString(
             en="Tabular classifier used as the underlying model.",

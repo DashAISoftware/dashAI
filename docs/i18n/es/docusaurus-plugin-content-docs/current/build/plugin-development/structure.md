@@ -19,7 +19,7 @@ Un plugin es un paquete Python con una estructura estandarizada. Consta de 4 par
 
 1. **src**: Esta carpeta contiene la carpeta con el **nombre del plugin o paquete**. Esto es importante para una correcta organización y descubrimiento.
 
-   La carpeta con el nombre del plugin o paquete debe contener todos los archivos **Python** y **JSON** necesarios para extender el software.
+   La carpeta con el nombre del plugin o paquete debe contener todos los archivos **Python** necesarios para extender el software. Los parámetros de los componentes se declaran en Python, con clases `BaseSchema`.
 
 2. **pyproject.toml**: Archivo de configuración. Determina cómo se crea el paquete, qué metadatos contiene y qué clases registrar como entry points del plugin.
 
@@ -38,8 +38,8 @@ dashai-my-plugin
 │   readme.md
 └───src
     └───dashai_my_plugin
+        │  __init__.py
         │  example_model.py
-        │  ExampleModel.json
 ```
 
 ---
@@ -61,12 +61,12 @@ Esto le indica a dashAI qué clases registrar y hacer disponibles en la UI.
 
 ### 2. Sección de Keywords
 
-Tu **pyproject.toml** DEBE incluir una sección **keywords**. Estas etiquetas se muestran al presentar el plugin en el módulo **Plugins** de dashAI.
+Tu **pyproject.toml** debe incluir una sección **keywords**. Estas etiquetas se muestran al presentar el plugin en el módulo **Plugins** de dashAI. Las keywords que no son válidas se ignoran.
 
-Los únicos tags válidos son:
+Los tags válidos son:
 
 ```toml
-"DashAI", "Model", "Task", "Dataloaders", "Converter", "Explainer"
+"DashAI", "Package", "Task", "Model", "Metric", "Dataloader", "Converter", "Explainer"
 ```
 
 ### Ejemplo de Sección Keywords
@@ -76,7 +76,7 @@ Los únicos tags válidos son:
 keywords = [
     "DashAI",
     "Model",
-    "Dataloaders"
+    "Dataloader"
 ]
 ```
 
