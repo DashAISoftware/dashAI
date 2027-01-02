@@ -147,6 +147,9 @@ export function parseJobName(job: JobNameSource): JobLabelParts {
       else if (rest) parts.subject = rest;
       return parts;
     }
+    case "hubDownload":
+      parts.subject = rest && !/^\d+$/.test(rest) ? rest : null;
+      return parts;
     case "preprocessing":
     case "plugins":
       return parts;

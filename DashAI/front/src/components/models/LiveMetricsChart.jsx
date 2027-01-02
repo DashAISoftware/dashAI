@@ -8,7 +8,10 @@ import SegmentedControl from "../shared/SegmentedControl";
 import PlotActions from "../shared/PlotActions";
 import { getTraceColors } from "../../utils/chartColors";
 import { useStrategyMetadata } from "../../hooks/useStrategyKind";
-import { STRATEGY_KINDS } from "../../utils/splitsPayload";
+import {
+  hasValidationPartition,
+  STRATEGY_KINDS,
+} from "../../utils/splitsPayload";
 import { useModels } from "./ModelsContext";
 import { metricSummary } from "../../utils/metricSummary";
 import { componentLabels } from "../../utils/componentLabel";
@@ -332,9 +335,8 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
     setPickedLevel(newLevel);
   };
 
-  // Both strategies score a validation split. A session only produces test
-  // metrics when it reserved rows the training never saw, and its configured
-  // metric lists are what say so.
+  // A session only produces test metrics when it reserved rows the training
+  // never saw, and its configured metric lists are what say so.
   const hasTestSplit = useMemo(() => {
     if (!sessionDetail) return true;
     return (sessionDetail.test_metrics ?? []).length > 0;
@@ -345,11 +347,13 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
     const offered = Array.isArray(scored)
       ? SPLITS.filter((name) => scored.includes(name.toLowerCase()))
       : SPLITS;
-    const withTest = hasTestSplit
-      ? offered
-      : offered.filter((name) => name !== "TEST");
-    return withTest.length > 0 ? withTest : SPLITS;
-  }, [strategyMetadata, hasTestSplit]);
+    const existing = offered.filter(
+      (name) =>
+        (name !== "TEST" || hasTestSplit) &&
+        (name !== "VALIDATION" || hasValidationPartition(sessionDetail)),
+    );
+    return existing.length > 0 ? existing : SPLITS;
+  }, [strategyMetadata, hasTestSplit, sessionDetail]);
 
   // Never leave the group pointing at a button that is no longer rendered.
   useEffect(() => {

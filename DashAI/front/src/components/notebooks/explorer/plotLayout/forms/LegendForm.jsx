@@ -9,6 +9,7 @@ import {
   Typography,
 } from "@mui/material";
 
+import DecimalInput from "../../../../shared/DecimalInput";
 import DebouncedColorPicker from "../DebouncedColorPicker";
 import { useTranslation } from "react-i18next";
 import SubtitleMark from "../../../../shared/logo/SubtitleMark";
@@ -69,7 +70,6 @@ export default function LegendForm({ layout, handleChange }) {
           label={t("datasets:label.legendXPosition")}
           variant="outlined"
           size="small"
-          type="number"
           value={layout.legend?.x ?? 1}
           onChange={(e) =>
             handleChange("legend", {
@@ -78,7 +78,10 @@ export default function LegendForm({ layout, handleChange }) {
             })
           }
           fullWidth
-          slotProps={{ htmlInput: { step: 0.1, min: -2, max: 3 } }}
+          slotProps={{
+            input: { inputComponent: DecimalInput },
+            htmlInput: { step: 0.1, min: -2, max: 3 },
+          }}
           helperText={t(
             "datasets:label.legendPositionHelper",
             "0 = left, 1 = right",
@@ -88,7 +91,6 @@ export default function LegendForm({ layout, handleChange }) {
           label={t("datasets:label.legendYPosition")}
           variant="outlined"
           size="small"
-          type="number"
           value={layout.legend?.y ?? 1}
           onChange={(e) =>
             handleChange("legend", {
@@ -97,7 +99,10 @@ export default function LegendForm({ layout, handleChange }) {
             })
           }
           fullWidth
-          slotProps={{ htmlInput: { step: 0.1, min: -2, max: 3 } }}
+          slotProps={{
+            input: { inputComponent: DecimalInput },
+            htmlInput: { step: 0.1, min: -2, max: 3 },
+          }}
           helperText={t(
             "datasets:label.legendPositionHelper2",
             "0 = bottom, 1 = top",

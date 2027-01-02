@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { Box, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import DecimalInput from "../../shared/DecimalInput";
 import InputWithDebounceView from "../../shared/InputWithDebounce";
 
 const InputWithDebounce = InputWithDebounceView as unknown as ComponentType<
@@ -18,6 +19,7 @@ interface SearchRangeFieldsProps {
   lowerError: string | null;
   upperError: string | null;
   htmlInput?: Record<string, unknown>;
+  decimal?: boolean;
 }
 
 export default function SearchRangeFields({
@@ -29,6 +31,7 @@ export default function SearchRangeFields({
   lowerError,
   upperError,
   htmlInput,
+  decimal = false,
 }: SearchRangeFieldsProps) {
   const { t } = useTranslation("configurableObject");
 
@@ -47,9 +50,10 @@ export default function SearchRangeFields({
       onChange={onChange}
       error={error !== null}
       helperText={error}
-      type="number"
+      type={decimal ? undefined : "number"}
       fullWidth
       slotProps={{
+        input: decimal ? { inputComponent: DecimalInput } : undefined,
         htmlInput: { ...(htmlInput ?? {}), "aria-label": ariaLabel },
       }}
     />

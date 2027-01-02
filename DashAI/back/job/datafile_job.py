@@ -121,7 +121,22 @@ class DatafileJob(BaseJob):
             log.exception("on_cancel cleanup failed for DatafileJob")
 
     def get_job_name(self) -> str:
-        return f"Hub download: {self.kwargs.get('dataset_source_id', '')}"
+        """Get a descriptive name for the job.
+
+        Returns
+        -------
+        str
+            ``"Hub download: <name>"`` with the name of the dataset, which its
+            id in the source may not tell, or ``"Hub download"`` without one.
+        """
+        try:
+            with di["session_factory"]() as db:
+                row = db.get(Datafile, self.kwargs.get("datafile_id"))
+                if row is not None and row.name:
+                    return f"Hub download: {row.name}"
+        except Exception:
+            log.warning("Could not read the name of a hub download", exc_info=True)
+        return "Hub download"
 
     @inject
     def run(self) -> None:

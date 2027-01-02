@@ -19,6 +19,7 @@ import {
   getPredictionSplits,
   getPredictions,
 } from "../../api/predict";
+import DecimalInput from "../shared/DecimalInput";
 import DatasetPredictionPanel from "./DatasetPredictionPanel";
 import { enqueuePredictionJob } from "../../api/job";
 import { startJobPolling } from "../../utils/jobPoller";
@@ -325,14 +326,16 @@ export default function HorizonPredictionPanel({ run, onSaved }) {
                     key={column.name}
                     label={column.name}
                     size="small"
-                    type={
-                      NUMERIC_TYPES.includes(column.type) ? "number" : "text"
-                    }
+                    type={column.type === "Integer" ? "number" : "text"}
                     value={row[column.name] ?? ""}
                     onChange={(event) =>
                       setValue(index, column.name, event.target.value)
                     }
                     slotProps={{
+                      input:
+                        column.type === "Float"
+                          ? { inputComponent: DecimalInput }
+                          : undefined,
                       htmlInput: {
                         "aria-label": `${column.name} ${row[timeIndex]}`,
                       },
