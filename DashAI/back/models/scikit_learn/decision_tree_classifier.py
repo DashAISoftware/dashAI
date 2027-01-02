@@ -149,22 +149,22 @@ class DecisionTreeClassifierSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "The number of features to consider when looking for the best split. "
-                "If it is a float, it is a fraction of the total number of features."
+                "If it is a decimal, it is a fraction of the total number of features."
             ),
             es=(
                 "El número de características a considerar al buscar la mejor "
-                "división. Si es float, es una fracción del total de características."
+                "división. Si es decimal, es una fracción del total de características."
             ),
             pt=(
                 "O número de características a considerar ao buscar a melhor divisão. "
-                "Se float, é uma fração do total de características."
+                "Se for decimal, é uma fração do total de características."
             ),
             de=(
                 "Die Anzahl der Merkmale, die bei der Suche nach der besten Aufteilung "
-                "berücksichtigt werden. Als Float ist es ein Anteil an der Gesamtzahl "
-                "der Merkmale."
+                "berücksichtigt werden. Als Dezimalzahl ist es ein Anteil an der "
+                "Gesamtzahl der Merkmale."
             ),
-            zh=("寻找最佳分裂时考虑的特征数量。若为浮点数，则表示占特征总数的比例。"),
+            zh=("寻找最佳分裂时考虑的特征数量。若为小数，则表示占特征总数的比例。"),
         ),
         alias=MultilingualString(
             en="Max features",

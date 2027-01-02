@@ -213,6 +213,7 @@ class OpusMtEnEsTranslator(OpusMtTranslator):
     MODEL_NAME = "Helsinki-NLP/opus-mt-en-es"
     DOWNLOAD_SIZE_BYTES = 315310815
     DISPLAY_NAME = pair_name(NAMES["en"], NAMES["es"], FAMILY)
+    IMAGE_PREVIEW = "opus_mt_en_es.png"
     DESCRIPTION = pair_description(NAMES["en"], NAMES["es"], MODEL_NAME)
 
 
@@ -222,6 +223,7 @@ class OpusMtEsEnTranslator(OpusMtTranslator):
     MODEL_NAME = "Helsinki-NLP/opus-mt-es-en"
     DOWNLOAD_SIZE_BYTES = 315310760
     DISPLAY_NAME = pair_name(NAMES["es"], NAMES["en"], FAMILY)
+    IMAGE_PREVIEW = "opus_mt_es_en.png"
     DESCRIPTION = pair_description(NAMES["es"], NAMES["en"], MODEL_NAME)
 
 
@@ -231,6 +233,7 @@ class OpusMtEnDeTranslator(OpusMtTranslator):
     MODEL_NAME = "Helsinki-NLP/opus-mt-en-de"
     DOWNLOAD_SIZE_BYTES = 300772148
     DISPLAY_NAME = pair_name(NAMES["en"], NAMES["de"], FAMILY)
+    IMAGE_PREVIEW = "opus_mt_en_de.png"
     DESCRIPTION = pair_description(NAMES["en"], NAMES["de"], MODEL_NAME)
 
 
@@ -240,6 +243,7 @@ class OpusMtDeEnTranslator(OpusMtTranslator):
     MODEL_NAME = "Helsinki-NLP/opus-mt-de-en"
     DOWNLOAD_SIZE_BYTES = 300770208
     DISPLAY_NAME = pair_name(NAMES["de"], NAMES["en"], FAMILY)
+    IMAGE_PREVIEW = "opus_mt_de_en.png"
     DESCRIPTION = pair_description(NAMES["de"], NAMES["en"], MODEL_NAME)
 
 
@@ -249,6 +253,7 @@ class OpusMtEnFrTranslator(OpusMtTranslator):
     MODEL_NAME = "Helsinki-NLP/opus-mt-en-fr"
     DOWNLOAD_SIZE_BYTES = 303750994
     DISPLAY_NAME = pair_name(NAMES["en"], NAMES["fr"], FAMILY)
+    IMAGE_PREVIEW = "opus_mt_en_fr.png"
     DESCRIPTION = pair_description(NAMES["en"], NAMES["fr"], MODEL_NAME)
 
 
@@ -259,6 +264,7 @@ class OpusMtFrEnTranslator(OpusMtTranslator):
     HF_IGNORE_PATTERNS = [*HFDownloadableMixin.HF_IGNORE_PATTERNS, "*.bin"]
     DOWNLOAD_SIZE_BYTES = 303727012
     DISPLAY_NAME = pair_name(NAMES["fr"], NAMES["en"], FAMILY)
+    IMAGE_PREVIEW = "opus_mt_fr_en.png"
     DESCRIPTION = pair_description(NAMES["fr"], NAMES["en"], MODEL_NAME)
 
 
@@ -268,6 +274,7 @@ class OpusMtZhEnTranslator(OpusMtTranslator):
     MODEL_NAME = "Helsinki-NLP/opus-mt-zh-en"
     DOWNLOAD_SIZE_BYTES = 315322845
     DISPLAY_NAME = pair_name(NAMES["zh"], NAMES["en"], FAMILY)
+    IMAGE_PREVIEW = "opus_mt_zh_en.png"
     DESCRIPTION = pair_description(NAMES["zh"], NAMES["en"], MODEL_NAME)
 
 
@@ -277,6 +284,7 @@ class OpusMtRoaEnTranslator(OpusMtTranslator):
     MODEL_NAME = "Helsinki-NLP/opus-mt-roa-en"
     DOWNLOAD_SIZE_BYTES = 315135823
     DISPLAY_NAME = pair_name(NAMES["roa"], NAMES["en"], FAMILY)
+    IMAGE_PREVIEW = "opus_mt_roa_en.png"
     DESCRIPTION = pair_description(NAMES["roa"], NAMES["en"], MODEL_NAME)
 
 
@@ -299,6 +307,7 @@ class OpusMtEnRoaTranslator(OpusMtMultiTargetTranslator):
     MODEL_NAME = "Helsinki-NLP/opus-mt-en-roa"
     DOWNLOAD_SIZE_BYTES = 297844640
     DISPLAY_NAME = pair_name(NAMES["en"], NAMES["roa"], FAMILY)
+    IMAGE_PREVIEW = "opus_mt_en_roa.png"
     DESCRIPTION = pair_description(NAMES["en"], NAMES["roa"], MODEL_NAME)
 
 
@@ -321,4 +330,5 @@ class OpusMtEnZhTranslator(OpusMtMultiTargetTranslator):
     MODEL_NAME = "Helsinki-NLP/opus-mt-en-zh"
     DOWNLOAD_SIZE_BYTES = 315322114
     DISPLAY_NAME = pair_name(NAMES["en"], NAMES["zh"], FAMILY)
+    IMAGE_PREVIEW = "opus_mt_en_zh.png"
     DESCRIPTION = pair_description(NAMES["en"], NAMES["zh"], MODEL_NAME)

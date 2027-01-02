@@ -696,14 +696,14 @@ class BaseTask:
                 if isinstance(value, bool):
                     raise TypeError(
                         f"Row {row_idx}, column '{column_name}': "
-                        f"Boolean cannot be converted to float categorical"
+                        f"Boolean cannot be converted to decimal categorical"
                     )
                 try:
                     normalized_value = float(value)
                 except (TypeError, ValueError) as e:
                     raise TypeError(
                         f"Row {row_idx}, column '{column_name}': "
-                        f"Cannot convert '{value}' to float categorical"
+                        f"Cannot convert '{value}' to decimal categorical"
                     ) from e
 
             elif dtype == "bool":
@@ -742,14 +742,14 @@ class BaseTask:
             if isinstance(value, bool):
                 raise TypeError(
                     f"Row {row_idx}, column '{column_name}': "
-                    f"Boolean cannot be converted to Float"
+                    f"Boolean cannot be converted to Decimal"
                 )
             try:
                 return float(value)
             except (TypeError, ValueError) as e:
                 raise TypeError(
                     f"Row {row_idx}, column '{column_name}': "
-                    f"Cannot convert '{value}' to Float"
+                    f"Cannot convert '{value}' to Decimal"
                 ) from e
 
         if col_type == "Integer":
@@ -763,7 +763,7 @@ class BaseTask:
                 if isinstance(value, float) and not np.isclose(value, int_val):
                     raise TypeError(
                         f"Row {row_idx}, column '{column_name}': "
-                        f"Float value '{value}' has decimals, cannot convert to Integer"
+                        f"Value '{value}' has decimals, cannot convert to Integer"
                     )
                 return int_val
             except (TypeError, ValueError) as e:

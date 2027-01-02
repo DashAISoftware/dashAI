@@ -3,6 +3,7 @@
 from typing import Any, Dict, List
 
 from DashAI.back.core.artifacts import Artifact, PlotlyArtifact
+from DashAI.back.core.chart_theme import NEUTRAL, series_color
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.reports.base_report import ReportError
 from DashAI.back.reports.forecasting.forecasting_report import (
@@ -63,7 +64,7 @@ class ResidualsOverTime(ForecastingReport):
                 y=[0, 0],
                 mode="lines",
                 name="Zero",
-                line={"dash": "dash", "width": 1, "color": "#9e9e9e"},
+                line={"dash": "dash", "width": 1, "color": NEUTRAL},
                 hoverinfo="skip",
             )
         )
@@ -76,6 +77,7 @@ class ResidualsOverTime(ForecastingReport):
                         y=[value for _, value in mine],
                         mode="markers",
                         name=origin_label(origin),
+                        marker={"color": series_color(len(figure.data) - 1)},
                     )
                 )
         figure.update_layout(

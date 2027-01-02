@@ -58,6 +58,7 @@ class TextStatisticsExplorer(TextAnalysisExplorer):
         de="Textstatistik",
         zh="文本统计",
     )
+    IMAGE_PREVIEW = "text_statistics.png"
     DESCRIPTION = MultilingualString(
         en=(
             "Counts characters, words and sentences, with words per item by "

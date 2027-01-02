@@ -1,3 +1,4 @@
+import withDefaultColorsOf from "./plotlyDefaults";
 import { decomposeColor } from "@mui/material/styles";
 
 const solidColor = (color, background) => {
@@ -30,7 +31,8 @@ function applyThemeToLayout(baseLayout, theme) {
   const gridColor = theme.palette.divider;
 
   // Strip backend-provided fixed dimensions so the caller's sizing takes over
-  const { width: _w, height: _h, ...rest } = baseLayout ?? {};
+  const { width: _w, height: _h, ...given } = baseLayout ?? {};
+  const rest = withDefaultColorsOf(theme, given);
 
   const axisOverride = {
     gridcolor: gridColor,

@@ -5,6 +5,7 @@ from typing import Dict
 
 from kink import Container, di
 
+from DashAI.back.core.chart_theme import use_chart_theme
 from DashAI.back.credentials.encryptor import CredentialEncryptor
 from DashAI.back.credentials.key_storage import resolve_credential_keys
 from DashAI.back.credentials.store import CredentialStore
@@ -35,6 +36,7 @@ def build_container(config: Dict[str, str]) -> Container:
             * ComponentRegistry: The app component registry.
             * BaseJobQueue: The app job queue.
     """
+    use_chart_theme()
     engine, session_factory = setup_sqlite_db(config)
 
     di["config"] = config

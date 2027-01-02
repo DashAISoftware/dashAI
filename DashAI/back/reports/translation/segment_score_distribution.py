@@ -3,6 +3,7 @@
 from typing import List, Optional
 
 from DashAI.back.core.artifacts import Artifact, PlotlyArtifact
+from DashAI.back.core.chart_theme import MAIN_COLORS, NEUTRAL
 from DashAI.back.core.schema_fields import BaseSchema, int_field, schema_field
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.reports.base_report import BaseReport
@@ -107,14 +108,14 @@ class SegmentScoreDistribution(BaseReport):
             go.Histogram(
                 x=scores,
                 nbinsx=int(self.bins),
-                marker={"color": "#ab47bc"},
+                marker={"color": MAIN_COLORS[0]},
                 name="Scores",
             )
         )
         figure.add_vline(
             x=sum(scores) / len(scores),
             line_dash="dash",
-            line_color="#9e9e9e",
+            line_color=NEUTRAL,
         )
         figure.update_layout(
             title=(

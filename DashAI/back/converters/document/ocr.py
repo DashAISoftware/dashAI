@@ -65,6 +65,7 @@ class OCRConverter(ImageReader):
         de="OCR (Bild zu Text)",
         zh="OCR（图像转文本）",
     )
+    IMAGE_PREVIEW = "ocr.png"
     DESCRIPTION = MultilingualString(
         en="Reads the text in image items (GOT-OCR 2.0) as new text items.",
         es=(

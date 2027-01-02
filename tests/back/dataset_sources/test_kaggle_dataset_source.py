@@ -177,16 +177,6 @@ def test_get_info_returns_enriched_entry():
         return meta_path
 
     api.dataset_metadata.side_effect = _write_metadata
-    files_response = MagicMock()
-    file_a = MagicMock()
-    file_a.name = "Iris.csv"
-    file_a.total_bytes = 5107
-    file_b = MagicMock()
-    file_b.name = "database.sqlite"
-    file_b.total_bytes = 10240
-    files_response.files = [file_a, file_b]
-    api.dataset_list_files.return_value = files_response
-
     with fake_kaggle(api):
         source = _make_source()
         entry = source.get_info("uciml/iris")
@@ -196,9 +186,10 @@ def test_get_info_returns_enriched_entry():
     assert entry.name == "Iris Species"
     assert entry.description == "The classic iris dataset."
     assert entry.tags == ["biology"]
-    assert entry.size_bytes == 15347
+    assert entry.size_bytes is None
     assert entry.url == "https://www.kaggle.com/datasets/uciml/iris"
     assert entry.source == "KaggleDatasetSource"
+    api.dataset_list_files.assert_not_called()
 
 
 def test_get_info_returns_none_on_error():

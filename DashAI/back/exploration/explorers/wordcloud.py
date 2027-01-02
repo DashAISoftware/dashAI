@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING, Any, Dict, List
 
 from DashAI.back.core.artifacts import Artifact, ImageArtifact, ImagePayload
+from DashAI.back.core.chart_theme import MAIN_COLORS
 from DashAI.back.core.data_kinds import DATASET, DOCUMENT
 from DashAI.back.core.schema_fields import (
     int_field,
@@ -182,6 +183,7 @@ class WordcloudExplorer(DistributionExplorer):
             mode="RGBA" if self.background_color is None else "RGB",
             width=800,
             height=600,
+            color_func=lambda *_, random_state, **__: random_state.choice(MAIN_COLORS),
         ).generate(text)
 
         return wordcloud.to_image()
