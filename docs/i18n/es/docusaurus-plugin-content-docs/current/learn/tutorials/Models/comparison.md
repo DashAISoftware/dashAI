@@ -1,80 +1,138 @@
 ---
-title: Comparación de Modelos
-sidebar_label: Comparación de Modelos
+title: Evaluar y comparar modelos
+sidebar_label: Evaluar y comparar
+description: Lee los resultados de tus modelos en dashAI, mira en qué se equivocan y revisa si la diferencia entre dos modelos podría ser suerte.
 ---
 
-# Comparación de Modelos
+# Evaluar y comparar modelos
 
-El panel de Comparación de Modelos se encuentra en la parte superior de cada sesión y te proporciona una vista unificada de todos los modelos en la sesión y sus métricas de rendimiento. Se actualiza automáticamente a medida que los modelos terminan de entrenarse.
+Esta guía sigue con los tres modelos de [Entrenar modelos](/learn/tutorials/Models/train), que
+intentan predecir qué clientes se van a ir. Ahora vas a averiguar cuál es más útil, y cuánto
+puedes confiar en esa respuesta.
 
----
+Tus números pueden ser un poco distintos, porque el optimizador no siempre prueba los mismos
+valores.
 
-## La Tabla de Comparación
+## 1. Compara los resultados {#1-compare-the-results}
 
-Por defecto el panel muestra una vista de **TABLE** con una fila por modelo. Las columnas incluyen:
+En la sesión, mira la tabla **Comparación de modelos** y selecciona **Validación**.
 
-| Columna                  | Descripción                                                                                                                                                                                         |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Model Name**           | El nombre asignado cuando se añadió el modelo.                                                                                                                                                      |
-| **Model**                | El tipo de algoritmo (p. ej., Support Vector Machine, Decision Tree).                                                                                                                               |
-| **Columnas de métricas** | Una columna por métrica de evaluación. Para clasificación: Accuracy, F1, Precision, Recall, ROCAUC, LogLoss y más. Para regresión: RMSE, MAE y otras. Las métricas mostradas varían según la tarea. |
-| **Actions**              | ▶ ejecutar, 👁 ver detalles, 🗑 eliminar.                                                                                                                                                             |
+![Tabla de comparación con los resultados de validación de los tres modelos, y sus gráficos debajo](/img/app/models/es/compare-table.webp)
 
-Los modelos que aún no han sido entrenados muestran `-` en las columnas de métricas.
+Estas son las columnas más útiles para el ejemplo:
 
-### Cambiar Entre Divisiones
+| Modelo              | Exactitud | Exactitud balanceada | Exhaustividad |
+| ------------------- | --------- | -------------------- | ------------- |
+| Clasificador Dummy  | 85%       | 50%                  | 0%            |
+| Regresión Logística | 86%       | 57%                  | 16%           |
+| Bosque Aleatorio    | 71%       | 66%                  | 59%           |
 
-Tres botones sobre la tabla te permiten elegir qué división de datos reflejan las métricas:
+- La **exactitud** es la proporción de respuestas correctas. El Clasificador Dummy llega al 85%
+  diciendo siempre que nadie se va, así que aquí este número dice poco.
+- La **exhaustividad** (_recall_) es cuántos de los clientes que se fueron se encontraron.
+  Regresión Logística encuentra 16 de cada 100, y Bosque Aleatorio 59.
+- La **exactitud balanceada** da la misma importancia a los dos grupos de clientes.
 
-| Botón          | Descripción                                                                                                                |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| **TRAINING**   | Métricas calculadas sobre el subconjunto de entrenamiento.                                                                 |
-| **VALIDATION** | Métricas calculadas sobre el subconjunto de validación. Usadas durante el desarrollo para ajustar hiperparámetros.         |
-| **TEST**       | Métricas calculadas sobre el subconjunto de prueba reservado. El indicador más confiable del rendimiento en el mundo real. |
+Si el objetivo es llamar a los clientes que podrían irse, Bosque Aleatorio es más útil, aunque
+tenga menos exactitud.
 
-Cambia entre divisiones para entender si un modelo está sobreajustando (métricas de entrenamiento altas pero métricas de prueba bajas) o generalizando bien.
+### Cómo leer la tabla {#how-to-read-the-table}
 
----
+- La **estrella** marca el mejor valor de cada columna.
+- La **flecha** junto a una métrica dice si es mejor un valor alto (↑) o uno bajo (↓).
+- El número pequeño con **±** dice cuánto cambió el resultado de un pliegue a otro. Mientras más
+  chico, más estable es el modelo.
+- Las filas con fondo verde usaron optimización.
 
-## Vista de Gráficos
+**Entrenamiento**, **Validación** y **Prueba** cambian las filas con que se calculan los
+resultados:
 
-Haz clic en **CHARTS** en la parte superior derecha del panel de comparación para cambiar a una vista visual.
+| Filas             | Úsalas para                                                                         |
+| ----------------- | ----------------------------------------------------------------------------------- |
+| **Entrenamiento** | Ver si el modelo aprendió. No sirven para elegir un modelo                          |
+| **Validación**    | Comparar modelos y elegir uno                                                       |
+| **Prueba**        | Revisar al final el modelo elegido, con filas que no influyeron en ninguna decisión |
 
-### Tipos de Gráficos
+Si a un modelo le va mucho mejor en **Entrenamiento** que en **Validación**, memorizó los
+ejemplos en vez de aprender de ellos. Esto se llama **sobreajuste** (_overfitting_).
 
-Hay dos tipos de gráficos disponibles, seleccionables con los interruptores **BARRA** (Barra) y **RADAR**:
+## 2. Mira los errores {#2-look-at-the-mistakes}
 
-**Gráfico de Barras**
+Un **reporte** muestra en detalle dónde acierta y dónde se equivoca un modelo.
 
-Muestra un gráfico de barras agrupadas donde cada grupo representa una métrica y cada barra dentro del grupo representa un modelo. Esto facilita comparar modelos en cualquier métrica individual de un vistazo.
+1. Selecciona el nombre de **Bosque Aleatorio 1** para abrirlo.
+2. Abre la pestaña **Reportes**.
+3. A la derecha, selecciona **Matriz de Confusión** y luego **Crear**.
+4. En el reporte, selecciona **Prueba**.
 
-**Gráfico Radar**
+![Matriz de confusión de Bosque Aleatorio con las filas de prueba](/img/app/models/es/compare-matrix.webp)
 
-Muestra un gráfico de araña/radar donde cada eje representa una métrica. Cada modelo se dibuja como un polígono. Un modelo con un rendimiento uniformemente bueno en todas las métricas aparece como un polígono más grande y equilibrado. Útil para identificar compensaciones: un modelo puede obtener puntuaciones altas en Accuracy pero bajas en Recall, lo que se ve como una forma irregular.
+Cada fila de la matriz es lo que pasó de verdad, y cada columna lo que dijo el modelo. De los 120
+clientes del conjunto de prueba:
 
-### Selección de Métricas
+- 17 se fueron. El modelo encontró a 9 y no detectó a 8.
+- 103 se quedaron. El modelo acertó con 82, y dio una falsa alarma con 21.
 
-En el lado izquierdo de la vista de gráficos, un panel **Metrics** lista todas las métricas disponibles con casillas de verificación. Hay dos botones de selección rápida disponibles:
+Con esto puedes decidir si el modelo te sirve. Si llamar a un cliente es barato, quizá valga la
+pena hacer 21 llamadas de más.
 
-- **ALL** habilita todas las métricas.
-- **NONE** limpia todas las selecciones.
+Cada tarea tiene sus propios reportes. La lista completa está en [Reportes](/components/reports).
 
-Selecciona solo las métricas relevantes para tu análisis para reducir el desorden visual. El gráfico se actualiza de inmediato al marcar o desmarcar métricas.
+## 3. Revisa si la diferencia podría ser suerte {#3-check-if-the-difference-could-be-luck}
 
----
+Bosque Aleatorio tuvo mejor exactitud balanceada, pero con otras filas el resultado podría haber
+sido distinto. Una **prueba estadística** mide qué tan probable es eso.
 
-## Consejos
+1. Vuelve a la sesión y, a la derecha, abre **Pruebas estadísticas**.
+2. Selecciona **Prueba t pareada corregida**.
+3. En **Métrica**, elige **Exactitud Balanceada**.
+4. Selecciona **Regresión Logística 1** y **Bosque Aleatorio 1**, y luego **Ejecutar**.
 
-- Siempre compara modelos en la división **TEST** para la evaluación final, ya que las métricas de entrenamiento y validación pueden ser engañosas si el modelo sobreajustó.
-- Usa el **Gráfico Radar** para identificar rápidamente modelos con rendimiento equilibrado en todas las métricas frente a modelos que sobresalen en un área pero tienen bajo rendimiento en otras.
-- Añade un modelo de referencia (p. ej., Dummy Classifier para tareas de clasificación) a la sesión antes de entrenar otros modelos. Establece un umbral mínimo de rendimiento que todos los demás modelos deben superar.
-- La tabla de comparación se puede desplazar horizontalmente cuando se muestran muchas métricas. Desplázate hacia la derecha para ver todas las columnas.
+![Resultado de la prueba entre Regresión Logística y Bosque Aleatorio, que no es significativo](/img/app/models/es/compare-test.webp)
 
-## Solución de Problemas
+El **valor p** es la probabilidad de ver una diferencia al menos así de grande si los dos modelos
+fueran igual de buenos. El límite habitual es 0,05: por debajo, la diferencia se llama
+**significativa**.
 
-| Síntoma                                                      | Causa probable                          | Solución                                                                              |
-| ------------------------------------------------------------ | --------------------------------------- | ------------------------------------------------------------------------------------- |
-| Todas las columnas de métricas muestran `-`                  | Ningún modelo ha sido entrenado todavía | Entrena al menos un modelo usando el botón **TRAIN** en su tarjeta                    |
-| Algunos modelos muestran `-` mientras otros muestran valores | Esos modelos no han sido entrenados     | Haz clic en **TRAIN** en cada tarjeta de modelo no entrenado, o usa **RUN ALL**       |
-| La vista de gráficos está vacía                              | No hay modelos entrenados en la sesión  | Entrena al menos un modelo antes de cambiar a la vista de gráficos                    |
-| El gráfico radar es difícil de leer                          | Demasiadas métricas seleccionadas       | Deselecciona las métricas menos relevantes usando el panel **Metrics** a la izquierda |
+Aquí es cerca de 0,1, así que el resultado es **No significativo**. Eso no demuestra que los
+modelos sean iguales. Significa que cinco pliegues no bastan para asegurar que uno es mejor. Para
+tener una respuesta más clara, puedes crear otra sesión con más pliegues o con más datos.
+
+:::warning Decide antes de mirar
+Elige la métrica y la prueba antes de ver los resultados. Si pruebas muchas hasta que una sea
+significativa, lo más probable es que la encuentres por azar.
+:::
+
+### Qué prueba usar {#which-test-to-use}
+
+| Para comparar                                  | Usa                                        |
+| ---------------------------------------------- | ------------------------------------------ |
+| Dos modelos                                    | **Prueba t pareada corregida**             |
+| Dos modelos, si los valores son muy disparejos | **Prueba de Rangos con signo de Wilcoxon** |
+| Tres o más modelos                             | **Prueba de Friedman**                     |
+
+La primera está hecha para la validación cruzada, donde los pliegues comparten filas de
+entrenamiento. Las **pruebas de supuestos** ayudan a revisar si los valores sirven para cada
+prueba. El detalle está en [Pruebas estadísticas](/components/statisticaltests).
+
+Las pruebas necesitan los resultados de varios pliegues, así que funcionan en sesiones con
+**Validación Cruzada**.
+
+## 4. Mira qué hizo el optimizador {#4-see-what-the-optimizer-did}
+
+En la página de un modelo que usó optimización, abre la pestaña **Hiperparámetros**.
+
+![Historial de optimización de Bosque Aleatorio, con un punto por cada prueba](/img/app/models/es/compare-optimization.webp)
+
+Cada punto es una prueba, y la línea roja es el mejor resultado hasta ese momento. Si la línea
+seguía subiendo al final, más pruebas podrían ayudar. Si lleva un rato plana, probablemente no. El
+valor elegido aparece a la derecha, en **Configuración del modelo**.
+
+La pestaña **Gráficos de pliegues** muestra los resultados de cada pliegue, por si quieres ver si
+uno fue muy distinto del resto.
+
+## Qué hacer después {#what-to-do-next}
+
+- [Usa el modelo para predecir](/learn/tutorials/Models/predictions) con clientes nuevos.
+- [Averigua por qué responde lo que responde](/learn/tutorials/Models/explainability).
+- Mira qué significa cada métrica en [Métricas](/components/metrics).

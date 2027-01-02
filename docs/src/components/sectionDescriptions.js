@@ -11,7 +11,7 @@ export default {
   ),
   learnSidebar: (
     <Translate id="home.section.learn.desc">
-      Step by step guides for each module.
+      How to do each task, step by step.
     </Translate>
   ),
   deepDiveSidebar: (

@@ -2,50 +2,48 @@
 const sidebars = {
   discoverSidebar: [
     "discover/overview",
-    "discover/features",
-    "discover/use-cases",
-    "discover/workbench",
+    "discover/installation",
+    "discover/first-steps",
     "discover/concepts",
     "discover/interface-tour",
-    "discover/installation",
+    "discover/comparison",
   ],
 
   learnSidebar: [
     {
       type: "category",
-      label: "Tutorials",
+      label: "Data",
       collapsed: false,
       items: [
         "learn/tutorials/upload-dataset",
         "learn/tutorials/notebook",
-        "learn/tutorials/generative",
-        {
-          type: "category",
-          label: "Models",
-          collapsed: false,
-          items: [
-            "learn/tutorials/Models/overview",
-            "learn/tutorials/Models/train",
-            "learn/tutorials/Models/predictions",
-            "learn/tutorials/Models/explainability",
-            "learn/tutorials/Models/comparison",
-            "learn/tutorials/Models/export",
-            "learn/tutorials/Models/share-session",
-          ],
-        },
+        "learn/tutorials/documents",
       ],
     },
     {
       type: "category",
-      label: "Module Guides",
+      label: "Models",
       collapsed: false,
       items: [
-        "learn/guides/datasets",
-        "learn/guides/models",
-        "learn/guides/generative",
-        "learn/guides/plugins",
+        "learn/tutorials/Models/train",
+        "learn/tutorials/Models/comparison",
+        "learn/tutorials/Models/predictions",
+        "learn/tutorials/Models/explainability",
+        "learn/tutorials/Models/export",
+        "learn/tutorials/Models/share-session",
       ],
     },
+    {
+      type: "category",
+      label: "Generative AI",
+      collapsed: false,
+      items: [
+        "learn/tutorials/generative",
+        "learn/tutorials/generative-rag",
+        "learn/tutorials/generative-images",
+      ],
+    },
+    "learn/tutorials/plugins",
   ],
 
   deepDiveSidebar: [
@@ -65,7 +63,6 @@ const sidebars = {
         "deep-dive/dashai-dataset",
       ],
     },
-    "deep-dive/comparison",
     "deep-dive/replicability",
   ],
 

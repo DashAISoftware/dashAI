@@ -1,5 +1,6 @@
 // @ts-check
 const prismThemes = require("./src/prismThemes");
+const darkImages = require("./src/remark/darkImages");
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -35,6 +36,7 @@ const config = {
           editUrl:
             "https://github.com/DashAISoftware/DashAI/tree/develop/docs/",
           routeBasePath: "/",
+          beforeDefaultRemarkPlugins: [darkImages],
         },
         blog: false,
         theme: {
@@ -53,6 +55,37 @@ const config = {
       {
         hashed: true,
         docsRouteBasePath: "/",
+      },
+    ],
+    // Keeps the links to pages that were moved or merged working. Only the
+    // production build creates these redirects.
+    [
+      "@docusaurus/plugin-client-redirects",
+      {
+        redirects: [
+          {
+            from: [
+              "/discover/features",
+              "/discover/use-cases",
+              "/discover/workbench",
+            ],
+            to: "/discover/overview",
+          },
+          { from: "/deep-dive/comparison", to: "/discover/comparison" },
+          {
+            from: "/learn/guides/datasets",
+            to: "/learn/tutorials/upload-dataset",
+          },
+          {
+            from: ["/learn/guides/models", "/learn/tutorials/Models/overview"],
+            to: "/learn/tutorials/Models/train",
+          },
+          {
+            from: "/learn/guides/generative",
+            to: "/learn/tutorials/generative",
+          },
+          { from: "/learn/guides/plugins", to: "/learn/tutorials/plugins" },
+        ],
       },
     ],
   ],
@@ -79,7 +112,7 @@ const config = {
             type: "docSidebar",
             sidebarId: "learnSidebar",
             position: "left",
-            label: "Tutorials",
+            label: "Guides",
             className: "navbar-item--learn",
           },
           {

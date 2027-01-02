@@ -1,12 +1,12 @@
 {
-  "sidebar.learnSidebar.category.Tutorials": {
-    "message": "Tutoriales"
+  "sidebar.learnSidebar.category.Data": {
+    "message": "Datos"
   },
   "sidebar.learnSidebar.category.Models": {
     "message": "Modelos"
   },
-  "sidebar.learnSidebar.category.Module Guides": {
-    "message": "Guías por módulo"
+  "sidebar.learnSidebar.category.Generative AI": {
+    "message": "IA generativa"
   },
   "sidebar.deepDiveSidebar.category.System Design": {
     "message": "Diseño del sistema"

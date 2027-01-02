@@ -31,18 +31,18 @@ const GROUPS = [
             ),
           },
           {
-            to: "/discover/features",
+            to: "/discover/installation",
             label: (
-              <Translate id="home.section.discover.link.features">
-                Key features
+              <Translate id="home.section.discover.link.installation">
+                Installation
               </Translate>
             ),
           },
           {
-            to: "/discover/use-cases",
+            to: "/discover/first-steps",
             label: (
-              <Translate id="home.section.discover.link.useCases">
-                Use cases
+              <Translate id="home.section.discover.link.firstSteps">
+                First steps
               </Translate>
             ),
           },
@@ -62,26 +62,18 @@ const GROUPS = [
               </Translate>
             ),
           },
-          {
-            to: "/discover/installation",
-            label: (
-              <Translate id="home.section.discover.link.installation">
-                Installation
-              </Translate>
-            ),
-          },
         ],
       },
       {
         id: "learn",
-        title: <Translate id="home.section.learn.title">Tutorials</Translate>,
+        title: <Translate id="home.section.learn.title">Guides</Translate>,
         desc: sectionDescriptions.learnSidebar,
         links: [
           {
             to: "/learn/tutorials/upload-dataset",
             label: (
               <Translate id="home.section.learn.link.dataset">
-                Upload a dataset
+                Load a dataset
               </Translate>
             ),
           },
@@ -89,7 +81,7 @@ const GROUPS = [
             to: "/learn/tutorials/notebook",
             label: (
               <Translate id="home.section.learn.link.notebook">
-                Explore and transform data in a notebook
+                Explore and transform data
               </Translate>
             ),
           },
@@ -97,7 +89,7 @@ const GROUPS = [
             to: "/learn/tutorials/Models/train",
             label: (
               <Translate id="home.section.learn.link.train">
-                Train a model
+                Train models
               </Translate>
             ),
           },
@@ -105,7 +97,7 @@ const GROUPS = [
             to: "/learn/tutorials/Models/comparison",
             label: (
               <Translate id="home.section.learn.link.comparison">
-                Compare models
+                Evaluate and compare models
               </Translate>
             ),
           },
@@ -121,7 +113,7 @@ const GROUPS = [
             to: "/learn/tutorials/generative",
             label: (
               <Translate id="home.section.learn.link.generative">
-                Use generative AI
+                Chat with a model
               </Translate>
             ),
           },
@@ -314,7 +306,7 @@ export default function Home() {
       description={translate({
         id: "home.description",
         message:
-          "Tutorials, architecture and component reference for dashAI, the open source machine learning platform.",
+          "Guides, architecture and component reference for dashAI, the open source machine learning platform.",
       })}
     >
       <div className="home">
@@ -326,8 +318,8 @@ export default function Home() {
               </h1>
               <p className="home__lead">
                 <Translate id="home.lead">
-                  Documentation, guides and tutorials to train and compare
-                  models without writing code.
+                  Documentation and guides to train and compare models without
+                  writing code.
                 </Translate>
               </p>
             </div>

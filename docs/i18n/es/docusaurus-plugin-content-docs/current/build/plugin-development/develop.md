@@ -37,7 +37,7 @@ git clone https://github.com/DashAISoftware/DashAI.git
 cd DashAI
 ```
 
-Sigue la guía de [Configuración de Desarrollo](/build/dev-setup) para instalarlo con `uv sync`. Este enfoque te permite ejecutar dashAI y probar tu plugin mientras lo desarrollas.
+Sigue la guía de [Entorno de desarrollo](/build/dev-setup) para instalarlo con `uv sync`. Este enfoque te permite ejecutar dashAI y probar tu plugin mientras lo desarrollas.
 
 ---
 

@@ -1,10 +1,10 @@
 ---
-title: Development Setup
-sidebar_label: Development Setup
+title: Development environment
+sidebar_label: Development environment
 sidebar_position: 2
 ---
 
-# Development Setup
+# Development environment
 
 ## Prerequisites
 

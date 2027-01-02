@@ -1,96 +1,93 @@
 ---
-title: Explicabilidad
-sidebar_label: Explicabilidad
+title: Explicar un modelo
+sidebar_label: Explicar un modelo
+description: Averigua en qué columnas se fija un modelo de dashAI y por qué dio una respuesta en particular.
 ---
 
-# Explicabilidad
+# Explicar un modelo
 
-La pestaña de Explicabilidad te permite adjuntar explicadores a un modelo entrenado para entender cómo toma sus decisiones. DashAI admite dos tipos de explicadores: **Explicadores Globales** y **Explicadores Locales**.
+Un modelo da respuestas, pero no razones. Los **explicadores** te ayudan a encontrarlas. Sirven para
+detectar errores, para aprender de tus datos y para justificar una decisión ante otras personas.
 
----
+Hay dos tipos:
 
-## Acceder a la Explicabilidad
+| Explicador | Pregunta que responde                                     |
+| ---------- | --------------------------------------------------------- |
+| **Global** | ¿En qué se fija el modelo en general?                     |
+| **Local**  | ¿Por qué dio esta respuesta para este caso en particular? |
 
-1. Abre una sesión desde la barra lateral izquierda.
-2. Expande una tarjeta de modelo que tenga estado **Finalizado**.
-3. Haz clic en la pestaña **EXPLAINABILITY**.
+El ejemplo usa el Bosque Aleatorio de [Entrenar modelos](/learn/tutorials/Models/train).
 
-La pestaña está dividida en dos paneles lado a lado:
+## Mira qué le importa al modelo {#see-what-matters-to-the-model}
 
-| Panel                 | Descripción                                                                                                                                     |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Global Explainers** | Analiza el comportamiento del modelo en todo el dataset: qué características importan más en general.                                           |
-| **Local Explainers**  | Analiza el comportamiento del modelo en predicciones individuales: por qué el modelo produjo una salida específica para una entrada específica. |
+1. En **Modelos**, abre tu sesión y selecciona el modelo.
+2. Abre la pestaña **Explicabilidad**.
+3. A la derecha, selecciona **Importancia por Permutación**.
+4. En **Métrica de evaluación**, elige **balanced_accuracy** (exactitud balanceada) y selecciona
+   **Guardar**.
 
-Cada panel muestra una insignia de conteo de los explicadores ya creados, y un botón para añadir uno nuevo.
+![Importancia de cada columna, con llamadas_soporte en primer lugar](/img/app/models/es/explain-global.webp)
 
----
+Este explicador desordena los valores de una columna y revisa cuánto empeora el modelo. Si empeora
+mucho, la columna era importante.
 
-## Explicadores Globales
+En el ejemplo, `llamadas_soporte` es la que más importa: el modelo se fija en cuántas veces llamó
+cada cliente. El texto bajo el gráfico resume el resultado.
 
-Los explicadores globales responden la pregunta: _"¿En qué se basa el modelo en general?"_
+La línea delgada de cada barra muestra cuánto cambió el resultado entre repeticiones. Si toca el
+cero, puede que esa columna no importe.
 
-Producen resultados como rankings de importancia de características o gráficos de resumen SHAP que describen los patrones generales de toma de decisiones del modelo a través de los datos de entrenamiento o prueba.
+:::tip Una columna que importa demasiado
+Si una sola columna tiene casi toda la importancia, revisa que no esté revelando la respuesta. Por
+ejemplo, una fecha de cancelación solo existe para los clientes que ya se fueron.
+:::
 
-### Añadir un Explicador Global
+## Entiende una respuesta {#understand-one-answer}
 
-Haz clic en **+ NEW GLOBAL EXPLAINER** para abrir el flujo de configuración del explicador.
+Ahora vas a averiguar por qué el modelo cree que un cliente se va a ir.
 
-El flujo sigue el mismo patrón de dos pasos usado en toda dashAI:
+1. A la derecha, en **Explicadores locales**, selecciona **Kernel SHAP**.
+2. Abre **Ingresar manualmente** y escribe los valores del cliente. En el ejemplo, 4 meses, plan
+   Básico y 4 llamadas a soporte.
+3. Selecciona **Siguiente**, deja las opciones como están y selecciona **Guardar**.
 
-**Paso 1: Configurar Alcance**
+![Explicación de un cliente, con una barra por cada columna](/img/app/models/es/explain-local.webp)
 
-Selecciona qué columnas analizará el explicador. La tabla de selección de columnas muestra el índice, nombre, tipo de valor y tipo de dato de cada columna. Selecciona las columnas que deseas incluir en la explicación.
+El gráfico parte de la respuesta promedio del modelo y le suma el efecto de cada columna:
 
-Algunos explicadores requieren un número mínimo de columnas. El contador en la parte superior de la tabla muestra cuántas están seleccionadas y el mínimo requerido.
+- Las barras **rojas** empujan hacia **Sí**, es decir, que el cliente se va.
+- Las barras **azules** empujan hacia **No**.
+- Mientras más larga la barra, mayor es su efecto.
 
-**Paso 2: Configurar Parámetros**
+Para este cliente el modelo responde **Sí** con una probabilidad de 0,74. Las razones principales son
+las 4 llamadas a soporte y los pocos meses que lleva como cliente.
 
-Cada explicador tiene sus propios parámetros. Estos varían según el algoritmo. Las opciones comunes incluyen el número de muestras a usar, configuraciones del dataset de fondo y preferencias de formato de salida. Cada parámetro tiene un icono de ayuda **?** con una descripción.
+Para explicar varias filas a la vez, usa **Desde un dataset** en el paso 2. Puede demorar si son
+muchas.
 
-Haz clic en **CREATE EXPLAINER** para ejecutarlo y añadir el resultado a la pestaña.
+:::warning Una explicación no es una causa
+Los explicadores dicen en qué se fija el modelo, no qué pasa en el mundo real. Que importen las
+llamadas a soporte no significa que contestar menos llamadas vaya a retener a los clientes.
+:::
 
----
+## Qué explicador usar {#which-explainer-to-use}
 
-## Explicadores Locales
+| Para saber                                              | Usa                                      | Funciona con          |
+| ------------------------------------------------------- | ---------------------------------------- | --------------------- |
+| Qué columnas importan más                               | **Importancia por Permutación**          | Tablas                |
+| Cómo cambia la respuesta cuando una columna sube o baja | **Dependencia Parcial**                  | Tablas                |
+| Cuánto aportó cada columna a una respuesta              | **Kernel SHAP**                          | Tablas                |
+| Por qué eligió una categoría y no otra                  | **SHAP contrastivo**                     | Tablas, clasificación |
+| Qué caso parecido tuvo otra respuesta                   | **Contrafactual más cercano**            | Tablas, clasificación |
+| Qué tendría que cambiar para obtener otra respuesta     | **Contrafactuales DiCE**                 | Tablas, clasificación |
+| Qué palabras importaron                                 | **LIME (texto)**, **Ablación de tokens** | Textos                |
+| Qué partes de la imagen importaron                      | **Saliencia por oclusión**, **Grad-CAM** | Imágenes              |
 
-Los explicadores locales responden la pregunta: _"¿Por qué el modelo predijo esta salida específica para esta instancia específica?"_
+El panel solo muestra los que funcionan con tu modelo. Las opciones de cada uno están en
+[Explicadores globales](/components/globalexplainers) y
+[Explicadores locales](/components/localexplainers).
 
-Producen explicaciones a nivel de instancia. Por ejemplo, muestran qué características empujaron la predicción hacia una clase particular para una fila de datos específica.
+## Qué hacer después {#what-to-do-next}
 
-### Añadir un Explicador Local
-
-Haz clic en **+ NEW LOCAL EXPLAINER** para abrir el flujo de configuración del explicador.
-
-La configuración sigue el mismo patrón de dos pasos que los explicadores globales, con selección de alcance (columnas) y configuración de parámetros.
-
-Algunos explicadores locales adicionalmente requieren que selecciones una predicción o fila específica para explicar. Esto varía según el tipo de explicador.
-
----
-
-## Resultados del Explicador
-
-Una vez creado, cada explicador aparece como una tarjeta de resultado en su panel con:
-
-- El nombre y tipo del explicador.
-- Una insignia **Finalizado** cuando está completo.
-- La salida de la explicación renderizada en línea (gráfico, tabla o visualización según el tipo de explicador).
-- Un botón **Edit** para modificar el alcance o los parámetros y volver a ejecutar.
-- Un botón **Delete** para eliminar el explicador.
-
----
-
-## Consejos
-
-- Ejecuta un **Explicador Global** primero para obtener una visión general de la importancia de las características. Esto ayuda a identificar qué columnas de entrada son más relevantes y cuáles pueden ser redundantes.
-- Usa **Explicadores Locales** cuando una predicción específica parezca inesperada. Ayudan a rastrear qué características impulsaron un resultado inusual.
-- Las herramientas de explicabilidad están disponibles por modelo, por lo que puedes ejecutar el mismo explicador en múltiples modelos de la misma sesión para comparar cómo diferentes algoritmos usan las mismas características.
-- La insignia de la pestaña **EXPLAINABILITY** muestra un conteo de los explicadores creados, facilitando el seguimiento de qué modelos han sido analizados.
-
-## Solución de Problemas
-
-| Síntoma                                            | Causa probable                                                  | Solución                                                                    |
-| -------------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| La pestaña EXPLAINABILITY está inactiva            | El modelo no ha sido entrenado                                  | Entrena el modelo primero antes de añadir explicadores                      |
-| La creación del explicador falla                   | Tipos de columnas incompatibles para el explicador seleccionado | Revisa los requisitos de tipo de columna del explicador y ajusta el alcance |
-| No se renderizan resultados después de la creación | Error de procesamiento                                          | Revisa la Job Queue para detalles del error y vuelve a intentarlo           |
+- [Usa el modelo desde Python](/learn/tutorials/Models/export).
+- [Comparte la sesión](/learn/tutorials/Models/share-session) con otra persona.

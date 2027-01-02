@@ -1,129 +1,64 @@
 ---
-title: Predicciones
-sidebar_label: Predicciones
+title: Hacer predicciones
+sidebar_label: Hacer predicciones
+description: Usa un modelo entrenado en dashAI para obtener respuestas sobre datos nuevos, desde un archivo o escribiendo los valores.
 ---
 
-# Predicciones
+# Hacer predicciones
 
-Una vez que un modelo ha sido entrenado, puedes usarlo para generar predicciones sobre nuevos datos. DashAI admite dos modos de predicción: **Predicciones de Dataset** y **Predicciones Manuales**. Ambas se acceden desde la pestaña **PREDICTIONS** dentro de cada tarjeta de modelo.
+Cuando un modelo ya está entrenado, puedes preguntarle por datos que nunca ha visto. En esta guía
+usas el Bosque Aleatorio de [Entrenar modelos](/learn/tutorials/Models/train) para saber qué
+clientes nuevos podrían irse.
 
----
+Hay dos formas:
 
-## Acceder a las Predicciones
+- **Desde un dataset**, cuando tienes muchas filas en un archivo.
+- **A mano**, cuando quieres probar uno o pocos casos.
 
-1. Abre una sesión desde la barra lateral izquierda.
-2. Expande una tarjeta de modelo que tenga estado **Finalizado**.
-3. Haz clic en la pestaña **PREDICTIONS**.
+## Predecir con un dataset {#predict-with-a-dataset}
 
-La pestaña está dividida en dos secciones:
+El ejemplo usa <Download file="clientes-nuevos.csv" />: 40 clientes inventados con las mismas
+columnas de los datos de entrenamiento, pero sin `abandono`, que es lo que quieres saber.
 
-| Sección                 | Descripción                                                                       |
-| ----------------------- | --------------------------------------------------------------------------------- |
-| **Dataset Predictions** | Ejecuta el modelo contra un dataset completo cargado en dashAI.                   |
-| **Manual Predictions**  | Ingresa una o más filas de datos manualmente y obtén una predicción de inmediato. |
+1. [Carga el archivo](/learn/tutorials/upload-dataset) en **Datos**, como cualquier otro dataset.
+2. En **Modelos**, abre tu sesión y selecciona el modelo.
+3. Abre la pestaña **Predicciones** y selecciona **Agregar nueva predicción**.
+4. Elige `clientes-nuevos` y selecciona **Ejecutar predicción**.
 
-Cada sección muestra una insignia de conteo con el número de predicciones ya creadas, y un botón para añadir una nueva.
+![Predicciones para los clientes nuevos, con la respuesta del modelo en la última columna](/img/app/models/es/use-dataset.webp)
 
----
+La última columna, marcada como **Predicción**, es la respuesta del modelo. Para guardar la tabla
+completa como archivo CSV, usa el botón de descarga de la predicción.
 
-## Predicciones de Dataset
-
-Usa este modo cuando deseas aplicar el modelo a un dataset completo, por ejemplo para generar predicciones para un conjunto de prueba o un nuevo lote de registros.
-
-### Crear una Predicción de Dataset
-
-Haz clic en **NEW DATASET PREDICTION** para abrir el modal **Create New Prediction**. El modal tiene dos pasos.
-
-**Paso 1: Configurar Entrada**
-
-- **Select a dataset**: Elige entre los datasets disponibles en dashAI. El desplegable muestra el nombre del dataset y el conteo de filas (p. ej., `Dataset_1 (45000 Rows)`).
-- Una vez seleccionado un dataset, un panel **Prediction Information** muestra:
-  - **Input Columns**: las columnas de características que el modelo espera, mostradas como etiquetas.
-  - **Target Column**: la columna que el modelo predecirá, resaltada en teal.
-- Una tabla de vista previa muestra las primeras filas del dataset seleccionado para que puedas verificar que tiene la estructura correcta antes de continuar.
-
-Haz clic en **NEXT** para continuar.
-
-**Paso 2: Confirmar**
-
-Una tarjeta resumen muestra la configuración de la predicción:
-
-- **Model**: el tipo de algoritmo.
-- **Run**: el nombre específico de la instancia del modelo.
-- **Input Type**: `Dataset`.
-- **Dataset**: el dataset seleccionado en el Paso 1.
-
-Revisa el resumen y haz clic en **SEND** para poner en cola el trabajo de predicción. Haz clic en **BACK** para volver al Paso 1, o en **CANCEL** para descartar.
-
-### Resultado de la Predicción
-
-Una vez completada, la predicción aparece como una tarjeta bajo **Dataset Predictions** con:
-
-- **Prediction #N**: número secuencial.
-- **Timestamp**: fecha y hora en que se ejecutó la predicción.
-- **Dataset name**: el dataset fuente utilizado.
-- Insignia **Finalizado** cuando el procesamiento está completo.
-- Una **tabla de vista previa** que muestra las primeras 100 filas de resultados.
-- Una nota: _"Preview of first 100 rows. Download the CSV for complete results."_
-- Un botón de **descarga** (↓) para exportar los resultados completos como archivo CSV.
-- Un botón de **eliminación** (🗑) para eliminar la predicción.
-
-:::tip
-La vista previa muestra 100 filas. Siempre descarga el CSV completo cuando trabajes con datasets grandes para acceder a todos los resultados de predicción.
+:::note Mi dataset no aparece en la lista
+La lista solo muestra los datasets que tienen todas las columnas con que aprendió el modelo, con
+los mismos nombres. Si falta el tuyo, revisa los nombres de sus columnas.
 :::
 
----
+No tienes que preparar los datos como hiciste en la sesión. Si agregaste preprocesamiento, como
+rellenar las celdas vacías, dashAI lo aplica por ti.
 
-## Predicciones Manuales
+## Predecir a mano {#predict-by-hand}
 
-Usa este modo cuando deseas probar el modelo con valores de entrada específicos creados manualmente. Por ejemplo, para entender cómo responde el modelo a una combinación particular de características, o para demostrar el comportamiento del modelo en un contexto de aula o presentación.
+1. En la pestaña **Predicciones**, abre **Predicciones manuales**.
+2. Selecciona **Agregar fila**. La fila viene con valores de ejemplo.
+3. Cambia los valores. Prueba con un cliente de 4 meses, plan Básico y 4 llamadas a soporte.
+4. Selecciona **Ejecutar predicción**.
 
-### Crear una Predicción Manual
+![Un cliente escrito a mano, con la predicción Sí](/img/app/models/es/use-manual.webp)
 
-Haz clic en **NEW MANUAL PREDICTION** para abrir el modal **Create New Prediction**.
+Puedes agregar varias filas y cambiar un valor en cada una, para ver cuándo cambia la respuesta.
 
-**Paso 1: Configurar Entrada (Ingreso Manual de Datos)**
+## Cuánto confiar en la respuesta {#how-much-to-trust-the-answer}
 
-El modal muestra una tabla con una fila por instancia de predicción. Cada columna corresponde a una característica de entrada que el modelo espera.
+Una predicción no es una certeza. Este modelo encuentra cerca de 6 de cada 10 clientes que se van,
+y también da falsas alarmas, como viste en
+[Evaluar y comparar modelos](/learn/tutorials/Models/comparison).
 
-- Las **columnas categóricas** aparecen como desplegables con los valores de categoría válidos.
-- Las **columnas numéricas** aparecen como campos de texto editables.
+Además, solo conoce casos como los que usó para entrenar. Si los datos nuevos son muy distintos,
+por ejemplo clientes de otro país, sus respuestas pueden estar equivocadas.
 
-Rellena los valores para cada columna en la fila. Haz clic en **Add Row** (el botón `+`) para añadir filas adicionales si deseas predecir múltiples instancias a la vez.
+## Qué hacer después {#what-to-do-next}
 
-Haz clic en **NEXT** para continuar.
-
-**Paso 2: Confirmar**
-
-Una tarjeta resumen muestra:
-
-- **Model**: el tipo de algoritmo.
-- **Run**: el nombre específico de la instancia del modelo.
-- **Input Type**: `Manual Input`.
-- **Manual Rows**: el número de filas que ingresaste.
-
-Haz clic en **SEND** para enviar. Haz clic en **BACK** para volver y editar los datos.
-
-### Resultado de la Predicción
-
-El resultado aparece bajo **Manual Predictions** con la misma estructura que las predicciones de dataset: una tarjeta numerada con una marca de tiempo, insignia **Finalizado**, y una tabla de vista previa que muestra los valores de entrada junto al resultado predicho.
-
-Un botón de descarga (↓) y un botón de eliminación (🗑) están disponibles en cada tarjeta de resultado.
-
----
-
-## Consejos
-
-- Para **Predicciones de Dataset**, el dataset seleccionado debe tener las mismas columnas de entrada (mismos nombres y tipos) que el dataset con el que se entrenó el modelo. Si los nombres de las columnas difieren, la predicción fallará.
-- Usa **Predicciones Manuales** para validar rápidamente que el comportamiento del modelo tenga sentido intuitivo en ejemplos específicos antes de ejecutarlo sobre un dataset completo.
-- Puedes crear múltiples predicciones del mismo modelo entrenado. Cada una se almacena de forma independiente y puede descargarse por separado.
-- Las predicciones persisten en la sesión incluso después de cerrar y volver a abrir dashAI.
-
-## Solución de Problemas
-
-| Síntoma                                                     | Causa probable                                                                    | Solución                                                                                               |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| La pestaña PREDICTIONS está vacía o deshabilitada           | El modelo no ha sido entrenado                                                    | Entrena el modelo primero; la pestaña se activa después de una ejecución exitosa                       |
-| La predicción de dataset falla                              | Incompatibilidad de columnas entre el dataset de entrenamiento y el de predicción | Asegúrate de que el dataset de predicción tenga las mismas columnas de entrada que el de entrenamiento |
-| El formulario de predicción manual tiene columnas faltantes | La configuración del modelo ha cambiado desde el entrenamiento                    | Reabre el modelo y verifica las columnas de entrada en la configuración de sesión                      |
-| El botón de descarga produce un archivo vacío               | El trabajo de predicción no se completó exitosamente                              | Revisa la Job Queue para errores y vuelve a ejecutar la predicción                                     |
+- [Averigua por qué el modelo dio esa respuesta](/learn/tutorials/Models/explainability).
+- [Usa el modelo desde Python](/learn/tutorials/Models/export), sin abrir dashAI.

@@ -1,10 +1,10 @@
 ---
-title: Configuración de Desarrollo
-sidebar_label: Configuración de Desarrollo
+title: Entorno de desarrollo
+sidebar_label: Entorno de desarrollo
 sidebar_position: 2
 ---
 
-# Configuración de Desarrollo
+# Entorno de desarrollo
 
 ## Requisitos Previos
 
