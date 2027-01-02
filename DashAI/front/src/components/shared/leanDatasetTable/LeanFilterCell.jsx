@@ -3,7 +3,27 @@ import PropTypes from "prop-types";
 import { Box, Menu, MenuItem } from "@mui/material";
 import { useTranslation } from "react-i18next";
 
+import DecimalInput from "../DecimalInput";
 import { NUMERIC_TYPES, opsByType } from "./operators";
+
+function FilterInput({ numeric, half = false, ...props }) {
+  const className = half
+    ? "lean-filter-input lean-filter-input--half"
+    : "lean-filter-input";
+  if (!numeric) return <input {...props} type="text" className={className} />;
+  return (
+    <span
+      className={`decimal-field ${half ? "lean-filter-number--half" : "lean-filter-number"}`}
+    >
+      <DecimalInput {...props} className="lean-filter-input" />
+    </span>
+  );
+}
+
+FilterInput.propTypes = {
+  numeric: PropTypes.bool.isRequired,
+  half: PropTypes.bool,
+};
 
 const LeanFilterCell = memo(function LeanFilterCell({
   columnKey,
@@ -23,7 +43,6 @@ const LeanFilterCell = memo(function LeanFilterCell({
   const isNumeric = NUMERIC_TYPES.has(type);
   const isEmptyOp = operator === "empty" || operator === "notEmpty";
   const isBetween = operator === "between";
-  const inputType = isNumeric ? "number" : "text";
   const v1 = Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
   const v2 = Array.isArray(value) ? (value[1] ?? "") : "";
 
@@ -52,25 +71,24 @@ const LeanFilterCell = memo(function LeanFilterCell({
           <div className="lean-filter-placeholder" />
         ) : isBetween ? (
           <>
-            <input
-              className="lean-filter-input lean-filter-input--half"
-              type={inputType}
+            <FilterInput
+              half
+              numeric={isNumeric}
               placeholder={t("datasets:table.filterMin")}
               value={v1}
               onChange={(e) => onValueChange([e.target.value, v2])}
             />
-            <input
-              className="lean-filter-input lean-filter-input--half"
-              type={inputType}
+            <FilterInput
+              half
+              numeric={isNumeric}
               placeholder={t("datasets:table.filterMax")}
               value={v2}
               onChange={(e) => onValueChange([v1, e.target.value])}
             />
           </>
         ) : (
-          <input
-            className="lean-filter-input"
-            type={inputType}
+          <FilterInput
+            numeric={isNumeric}
             placeholder={opLabel(currentOp.value).toLowerCase()}
             value={v1}
             onChange={(e) => onValueChange(e.target.value)}

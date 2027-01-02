@@ -233,6 +233,20 @@
   width: 0;
 }
 
+.lean-filter-number {
+  flex: 1 1 auto;
+}
+
+.lean-filter-number--half {
+  flex: 1 1 0;
+  width: 0;
+}
+
+.lean-filter-number .lean-filter-input,
+.lean-filter-number--half .lean-filter-input {
+  width: 100%;
+}
+
 .lean-filter-input:focus {
   border-color: rgba(100, 150, 255, 0.7);
 }
