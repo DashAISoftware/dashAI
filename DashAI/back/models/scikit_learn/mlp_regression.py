@@ -113,25 +113,25 @@ class MLPRegressorSchema(BaseSchema):
         placeholder=32,
         description=MultilingualString(
             en=(
-                "Number of samples per gradient update during training. "
-                "If greater than dataset size or None, uses full dataset."
+                "Number of samples per gradient update during training. When greater "
+                "than the dataset size or not specified, the full dataset is used."
             ),
             es=(
                 "Número de muestras por actualización de gradiente durante el "
-                "entrenamiento. Si es mayor que el tamaño del dataset o None, "
+                "entrenamiento. Si es mayor que el tamaño del dataset o no se indica, "
                 "usa el dataset completo."
             ),
             pt=(
                 "Número de amostras por atualização de gradiente durante o "
-                "treinamento. Se maior que o tamanho do conjunto ou None, "
-                "usa o conjunto completo."
+                "treinamento. Se maior que o tamanho do conjunto ou se não for "
+                "indicado, usa o conjunto completo."
             ),
             de=(
                 "Anzahl der Stichproben pro Gradienten-Update während des Trainings. "
-                "Bei größer als Datensatzgröße oder None wird der vollständige "
-                "Datensatz verwendet."
+                "Wenn größer als die Datensatzgröße oder nicht angegeben, wird der "
+                "vollständige Datensatz verwendet."
             ),
-            zh="训练时每次梯度更新的样本数。若大于数据集大小或为None，则使用全部数据集。",
+            zh="训练时每次梯度更新的样本数。大于数据集大小或未指定时，使用全部数据集。",
         ),
         alias=MultilingualString(
             en="Batch size",
@@ -162,22 +162,22 @@ class MLPRegressorSchema(BaseSchema):
         placeholder=1,
         description=MultilingualString(
             en=(
-                "Log metrics for train split every n epochs during training. "
-                "If None, it won't log per epoch."
+                "Log metrics for train split every n epochs during training. When not "
+                "specified, it won't log per epoch."
             ),
             es=(
-                "Registrar métricas del split de entrenamiento cada n épocas. "
-                "Si es None, no registrará por época."
+                "Registrar métricas del split de entrenamiento cada n épocas. Si no se "
+                "indica, no registrará por época."
             ),
             pt=(
-                "Registrar métricas do split de treinamento a cada n épocas. "
-                "Se None, não registrará por época."
+                "Registrar métricas do split de treinamento a cada n épocas. Se não "
+                "for indicado, não registrará por época."
             ),
             de=(
-                "Trainingsmetriken jede n-te Epoche protokollieren. "
-                "Bei None keine Protokollierung pro Epoche."
+                "Trainingsmetriken jede n-te Epoche protokollieren. Wenn nicht "
+                "angegeben, keine Protokollierung pro Epoche."
             ),
-            zh="训练时每n个轮次记录训练集指标。若为None，则不按轮次记录。",
+            zh="训练时每n个轮次记录训练集指标。未指定时不按轮次记录。",
         ),
         alias=MultilingualString(
             en="Log train every N epochs",
@@ -193,22 +193,22 @@ class MLPRegressorSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "Log metrics for train split every n steps during training. "
-                "If None, it won't log per step."
+                "Log metrics for train split every n steps during training. When not "
+                "specified, it won't log per step."
             ),
             es=(
-                "Registrar métricas del split de entrenamiento cada n pasos. "
-                "Si es None, no registrará por paso."
+                "Registrar métricas del split de entrenamiento cada n pasos. Si no se "
+                "indica, no registrará por paso."
             ),
             pt=(
-                "Registrar métricas do split de treinamento a cada n passos. "
-                "Se None, não registrará por passo."
+                "Registrar métricas do split de treinamento a cada n passos. Se não "
+                "for indicado, não registrará por passo."
             ),
             de=(
-                "Trainingsmetriken jeden n-ten Schritt protokollieren. "
-                "Bei None keine Protokollierung pro Schritt."
+                "Trainingsmetriken jeden n-ten Schritt protokollieren. Wenn nicht "
+                "angegeben, keine Protokollierung pro Schritt."
             ),
-            zh="训练时每n步记录训练集指标。若为None，则不按步数记录。",
+            zh="训练时每n步记录训练集指标。未指定时不按步数记录。",
         ),
         alias=MultilingualString(
             en="Log train every N steps",
@@ -224,22 +224,22 @@ class MLPRegressorSchema(BaseSchema):
         placeholder=1,
         description=MultilingualString(
             en=(
-                "Log metrics for validation split every n epochs during training. "
-                "If None, it won't log per epoch."
+                "Log metrics for validation split every n epochs during training. When "
+                "not specified, it won't log per epoch."
             ),
             es=(
-                "Registrar métricas del split de validación cada n épocas. "
-                "Si es None, no registrará por época."
+                "Registrar métricas del split de validación cada n épocas. Si no se "
+                "indica, no registrará por época."
             ),
             pt=(
-                "Registrar métricas do split de validação a cada n épocas. "
-                "Se None, não registrará por época."
+                "Registrar métricas do split de validação a cada n épocas. Se não for "
+                "indicado, não registrará por época."
             ),
             de=(
-                "Validierungsmetriken jede n-te Epoche protokollieren. "
-                "Bei None keine Protokollierung pro Epoche."
+                "Validierungsmetriken jede n-te Epoche protokollieren. Wenn nicht "
+                "angegeben, keine Protokollierung pro Epoche."
             ),
-            zh="训练时每n个轮次记录验证集指标。若为None，则不按轮次记录。",
+            zh="训练时每n个轮次记录验证集指标。未指定时不按轮次记录。",
         ),
         alias=MultilingualString(
             en="Log validation every N epochs",
@@ -255,22 +255,22 @@ class MLPRegressorSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "Log metrics for validation split every n steps during training. "
-                "If None, it won't log per step."
+                "Log metrics for validation split every n steps during training. When "
+                "not specified, it won't log per step."
             ),
             es=(
-                "Registrar métricas del split de validación cada n pasos. "
-                "Si es None, no registrará por paso."
+                "Registrar métricas del split de validación cada n pasos. Si no se "
+                "indica, no registrará por paso."
             ),
             pt=(
-                "Registrar métricas do split de validação a cada n passos. "
-                "Se None, não registrará por passo."
+                "Registrar métricas do split de validação a cada n passos. Se não for "
+                "indicado, não registrará por passo."
             ),
             de=(
-                "Validierungsmetriken jeden n-ten Schritt protokollieren. "
-                "Bei None keine Protokollierung pro Schritt."
+                "Validierungsmetriken jeden n-ten Schritt protokollieren. Wenn nicht "
+                "angegeben, keine Protokollierung pro Schritt."
             ),
-            zh="训练时每n步记录验证集指标。若为None，则不按步数记录。",
+            zh="训练时每n步记录验证集指标。未指定时不按步数记录。",
         ),
         alias=MultilingualString(
             en="Log validation every N steps",

@@ -2,6 +2,13 @@ import * as Yup from "yup";
 import { getComponents } from "../api/component";
 import i18n from "./i18n";
 import { withRules } from "./ruleEngine";
+import {
+  admitsNull,
+  branchHoldsType,
+  choiceForValue,
+  unionChoices,
+  valueBranches,
+} from "./unionSchema";
 
 /**
  * Where a schema's cross-field rules travel once `formattedModel` has flattened
@@ -270,15 +277,22 @@ const generateField = (subSchema) => {
         bounded.exclusiveMaximum,
       );
 
-    // Create base validators for optimizer fields with min/max constraints
+    // Create base validators for optimizer fields with min/max constraints.
+    // A whole-number parameter checks for whole numbers: its inputs keep what
+    // was typed rather than truncating it, so 1.5 has to be reported here.
+    const numericType =
+      subSchema["x-dashai-search-dtype"] === "integer" ||
+      subSchema.type === "integer"
+        ? "integer"
+        : "number";
     const fixedValueValidator = withBounds(
-      getTypeValidator("number").nullable(),
+      getTypeValidator(numericType).nullable(),
     );
     const lowerBoundValidator = withBounds(
-      getTypeValidator("number").nullable(),
+      getTypeValidator(numericType).nullable(),
     );
     const upperBoundValidator = withBounds(
-      getTypeValidator("number").nullable(),
+      getTypeValidator(numericType).nullable(),
     );
 
     field = Yup.object()
@@ -323,7 +337,7 @@ const generateField = (subSchema) => {
 
   // For normal fields (non-optimizable)
   if (subSchema.anyOf) {
-    field = Yup.mixed().nullable();
+    field = getAnyOfValidator(subSchema);
   } else if (subSchema.type === "object") {
     field = Yup.object();
 
@@ -498,6 +512,99 @@ const applyArrayConstraints = (validator, itemSchema, minItems, maxItems) => {
     validator = validator.max(maxItems, tooManyValuesMessage);
   }
   return validator;
+};
+
+/**
+ * Validate a field whose schema is an `anyOf`: a value of one of several
+ * shapes, or null when the field admits it.
+ *
+ * It used to be `Yup.mixed().nullable()`, which accepted anything: a depth of
+ * -3, a whole-number count of 1.5, and an empty union that does not admit
+ * null, which then failed on the server instead of in the form.
+ *
+ * Empty is valid only when the field admits null, and otherwise reported as a
+ * missing value. A value is valid when some branch of its type accepts it, so
+ * 0.5 passes `int | float(0, 1)` through the fraction branch; when none does,
+ * the first such branch's own message is shown ("must be a whole number",
+ * "must be at least 1").
+ *
+ * A value alone does not say which option it was typed under, so this is the
+ * check for a value nobody is editing. While the form shows the field,
+ * `getChoiceError` also holds the value to the option picked.
+ *
+ * @param {object} subSchema one property of a formatted schema
+ * @returns {import("yup").AnySchema} a Yup validator
+ */
+export const getAnyOfValidator = (subSchema) => {
+  const nullable = admitsNull(subSchema);
+  const branches = valueBranches(subSchema);
+  const label = subSchema.title;
+
+  return Yup.mixed()
+    .nullable()
+    .label(label)
+    .test("any-of", function (value) {
+      if (value === null || value === undefined || value === "") {
+        return (
+          nullable ||
+          this.createError({ message: requiredMessage({ path: label }) })
+        );
+      }
+      let firstMessage;
+      for (const branch of branches) {
+        if (!branchHoldsType(branch, value)) continue;
+        try {
+          getValidator({
+            ...branch,
+            title: label,
+            required: false,
+          }).validateSync(value);
+          return true;
+        } catch (error) {
+          firstMessage ??= error.message;
+        }
+      }
+      return this.createError({
+        message:
+          firstMessage ??
+          i18n.t("configurableObject:error.invalidValue", { field: label }),
+      });
+    });
+};
+
+/**
+ * What is wrong with an `anyOf` field, given the option picked for it.
+ *
+ * The value has to satisfy the option the user picked, not just any of them:
+ * 0.5 under "Number of components" is a mistake even though PCA also takes a
+ * fraction. An option that asks for a value and has none is a missing value:
+ * "nothing" is an option of its own, and submitting null for "Set a value"
+ * would be choosing it for the user.
+ *
+ * @param {object} subSchema one property of a formatted schema
+ * @param {*} value the field's value
+ * @param {string|null} picked key of the option picked, see `unionChoices`
+ * @returns {string|undefined} the message, or undefined when it is fine
+ */
+export const getChoiceError = (subSchema, value, picked = null) => {
+  const choices = unionChoices(subSchema, i18n.t);
+  const key = choiceForValue(choices, value, picked);
+  const choice = choices.find((candidate) => candidate.key === key);
+  const empty = value === null || value === undefined || value === "";
+  if (empty && choice?.kind !== "none" && choice?.kind !== "option") {
+    return requiredMessage({ path: subSchema.title });
+  }
+  if (choice?.kind !== "branch") return undefined;
+  try {
+    getValidator({
+      ...choice.branch,
+      title: subSchema.title,
+      required: false,
+    }).validateSync(value);
+    return undefined;
+  } catch (error) {
+    return error.message;
+  }
 };
 
 // Generate a Yup validator from a JSON schema object

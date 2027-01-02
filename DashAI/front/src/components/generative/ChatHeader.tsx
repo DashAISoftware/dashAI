@@ -126,7 +126,12 @@ export default function ChatHeader({
   onRenamed,
 }: ChatHeaderProps) {
   const theme = useTheme();
-  const { t } = useTranslation(["generative", "common", "models"]);
+  const { t } = useTranslation([
+    "generative",
+    "common",
+    "models",
+    "configurableObject",
+  ]);
   const { editSession } = useGenerativeSlice();
   const taskLabel = useTaskDisplayName(session?.task_name);
   const workflowLabel = useTaskDisplayName(session?.workflow_name);
@@ -152,7 +157,7 @@ export default function ChatHeader({
     value:
       key === DEVICE_KEY && parameters[key] != null && parameters[key] !== ""
         ? deviceLabel(parameters[key], schemaProperties?.[key])
-        : formatParamValue(parameters[key], t),
+        : formatParamValue(parameters[key], t, schemaProperties?.[key]),
   }));
 
   const startEditing = () => {

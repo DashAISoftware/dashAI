@@ -1,6 +1,11 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { TFunction } from "i18next";
 import { useGenerative as useGenerativeJs } from "./GenerativeContext";
+import {
+  noneText,
+  optionLabel,
+  type ParamSchema,
+} from "../../utils/paramDisplay";
 
 export type SessionId = number;
 
@@ -89,9 +94,16 @@ export function propertyLabel(
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
 
-export function formatParamValue(value: unknown, t: TFunction): string {
+export function formatParamValue(
+  value: unknown,
+  t: TFunction,
+  property?: SchemaProperty | null,
+): string {
+  const schema = property as ParamSchema | null | undefined;
+  const named = optionLabel(schema, value);
+  if (named !== undefined) return named;
   if (value === null || value === undefined || value === "")
-    return t("common:none");
+    return noneText(schema, t);
   if (typeof value === "boolean") return t(value ? "common:on" : "common:off");
   if (Array.isArray(value)) return value.map(String).join(", ");
   if (typeof value === "object") {
@@ -116,11 +128,9 @@ export function deviceLabel(
   property?: SchemaProperty | null,
 ): string {
   const raw = String(value);
-  const options = Array.isArray(property?.enum) ? property.enum : [];
-  const names = Array.isArray(property?.enumNames) ? property.enumNames : [];
-  const index = options.indexOf(raw);
-  if (index >= 0 && typeof names[index] === "string" && names[index])
-    return names[index] as string;
+  // The card's name first: a GPU option is its own label, so the declared name
+  // still carries the slot and the compute capability.
   const match = GPU_DEVICE.exec(raw.trim());
-  return match ? match[1].trim() : raw;
+  if (match) return match[1].trim();
+  return optionLabel(property as ParamSchema | null | undefined, raw) ?? raw;
 }

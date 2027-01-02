@@ -258,15 +258,14 @@ def test_a_numeric_weight_column_is_accepted():
 
 def test_a_non_numeric_weight_column_is_rejected():
     assert _weight_problems("name") == [
-        "The column 'name' of parameter 'weight_column' is Text, and the "
+        "The column 'name' of “Weight column” is Text, and the "
         "parameter takes a column of type Float, Integer"
     ]
 
 
 def test_a_weight_column_outside_the_dataset_is_rejected():
     assert _weight_problems("missing") == [
-        "The column 'missing' of parameter 'weight_column' is not a column of "
-        "the dataset"
+        "The column 'missing' of “Weight column” is not a column of the dataset"
     ]
 
 

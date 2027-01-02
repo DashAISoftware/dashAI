@@ -1,7 +1,8 @@
 import { Box, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import useMetricLabel from "./useMetricLabel";
-import useComponentDisplayName from "../../hooks/useComponentDisplayName";
+import useComponentInfo from "../../hooks/useComponentInfo";
+import { formatParamValue } from "../../utils/paramDisplay";
 import { InfoGrid, InfoHeading, ParamGrid } from "./session/InfoSheet";
 import type { SessionModel, SessionRun } from "./session/runTypes";
 
@@ -27,11 +28,10 @@ export default function ModelConfigurationContent({
   model,
   minCellWidth = 108,
 }: ModelConfigurationContentProps) {
-  const { t } = useTranslation(["models", "common"]);
+  const { t } = useTranslation(["models", "common", "configurableObject"]);
   const metricLabel = useMetricLabel() as (name?: string | null) => string;
-  const optimizerLabel = useComponentDisplayName(run.optimizer_name);
+  const optimizer = useComponentInfo(run.optimizer_name);
   const properties = model?.schema?.properties ?? {};
-  const paramLabel = (key: string) => properties[key]?.title ?? key;
 
   const resolved = (run.resolved_parameters ?? {}) as Record<
     string,
@@ -43,13 +43,7 @@ export default function ModelConfigurationContent({
   });
   const shown = (key: string, value: unknown) => {
     const entry = resolved[key];
-    if (!entry) {
-      if (typeof value !== "object" || value === null) return String(value);
-      const record = value as Record<string, unknown>;
-      return "fixed_value" in record
-        ? String(record.fixed_value)
-        : JSON.stringify(value);
-    }
+    if (!entry) return formatParamValue(value, properties[key], t);
     const values = entry.reason?.values ?? {};
     const reason = t(`models:resolved.${entry.reason?.key}`, {
       ...values,
@@ -57,7 +51,7 @@ export default function ModelConfigurationContent({
         ? t(`models:frequencyStep.${String(values.step)}`)
         : undefined,
     });
-    return `${entry.value} (${reason})`;
+    return `${formatParamValue(entry.value, properties[key], t)} (${reason})`;
   };
 
   const hasParams = Object.keys(parameters).length > 0;
@@ -86,7 +80,7 @@ export default function ModelConfigurationContent({
           <InfoHeading>{t("models:label.modelConfiguration")}</InfoHeading>
           <ParamGrid
             params={parameters}
-            label={paramLabel}
+            properties={properties}
             shown={shown}
             minCellWidth={minCellWidth}
           />
@@ -120,7 +114,7 @@ export default function ModelConfigurationContent({
               {
                 key: "optimizer",
                 label: t("common:optimizer"),
-                value: optimizerLabel ?? run.optimizer_name ?? "",
+                value: optimizer.displayName,
               },
               {
                 key: "goal",
@@ -133,7 +127,7 @@ export default function ModelConfigurationContent({
             <Box sx={{ mt: 2 }}>
               <ParamGrid
                 params={optimizerParameters}
-                label={(key) => key}
+                properties={optimizer.properties}
                 minCellWidth={minCellWidth}
               />
             </Box>

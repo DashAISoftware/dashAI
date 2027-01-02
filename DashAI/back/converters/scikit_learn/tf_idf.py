@@ -21,7 +21,27 @@ class TFIDFConverterSchema(TextVectorizerSchema):
     TF-IDF weighting."""
 
     norm: schema_field(
-        none_type(enum_field(["l1", "l2"])),
+        none_type(
+            enum_field(
+                ["l1", "l2"],
+                labels={
+                    "l1": MultilingualString(
+                        en="L1 (sum of absolute values)",
+                        es="L1 (suma de valores absolutos)",
+                        pt="L1 (soma dos valores absolutos)",
+                        de="L1 (Summe der Absolutwerte)",
+                        zh="L1（绝对值之和）",
+                    ),
+                    "l2": MultilingualString(
+                        en="L2 (Euclidean length)",
+                        es="L2 (longitud euclidiana)",
+                        pt="L2 (comprimento euclidiano)",
+                        de="L2 (euklidische Länge)",
+                        zh="L2（欧几里得长度）",
+                    ),
+                },
+            )
+        ),
         placeholder="l2",
         description=MultilingualString(
             en="Norm used to normalize term vectors.",

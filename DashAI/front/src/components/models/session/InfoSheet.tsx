@@ -4,6 +4,16 @@ import { useTheme } from "@mui/material/styles";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import { SpecCell, type SpecCellData } from "../../shared/SpecSheet";
 import SubtitleMark from "../../shared/logo/SubtitleMark";
+import { useTranslation } from "react-i18next";
+import useComponentInfo from "../../../hooks/useComponentInfo";
+import {
+  formatParamValue,
+  isNestedObject,
+  nestedProperties,
+  paramLabel,
+  showsLiteral,
+  type ParamSchemas,
+} from "../../../utils/paramDisplay";
 
 interface NestedComponent {
   component: string;
@@ -51,20 +61,35 @@ export function asNestedComponent(value: unknown): NestedComponent | null {
   return null;
 }
 
-export function formatParamValue(value: unknown): string {
-  if (typeof value !== "object" || value === null) return String(value);
-  if ("fixed_value" in (value as Record<string, unknown>)) {
-    return String((value as Record<string, unknown>).fixed_value);
-  }
-  return JSON.stringify(value);
-}
-
-function NestedParams({
+/** A parameter that holds a component: its name, and its own parameters. */
+function NestedComponentParams({
   label,
   nested,
 }: {
   label: string;
   nested: NestedComponent;
+}) {
+  const { displayName, properties } = useComponentInfo(nested.component);
+  return (
+    <NestedParams
+      label={label}
+      name={displayName}
+      params={nested.params}
+      properties={properties}
+    />
+  );
+}
+
+function NestedParams({
+  label,
+  name,
+  params,
+  properties,
+}: {
+  label: string;
+  name?: string;
+  params: Record<string, unknown>;
+  properties: ParamSchemas;
 }) {
   const theme = useTheme();
   const [open, setOpen] = useState(false);
@@ -104,17 +129,15 @@ function NestedParams({
           <Typography variant="body2" sx={{ color: "text.secondary" }}>
             {label}
           </Typography>
-          <Typography
-            variant="subtitle1"
-            sx={{
-              mt: 0.5,
-              fontWeight: 600,
-              fontFamily: "fontFamilyMono",
-            }}
-            noWrap
-          >
-            {nested.component}
-          </Typography>
+          {name && (
+            <Typography
+              variant="subtitle1"
+              sx={{ mt: 0.5, fontWeight: 600 }}
+              noWrap
+            >
+              {name}
+            </Typography>
+          )}
         </Box>
         <ExpandMoreRoundedIcon
           sx={{
@@ -128,8 +151,8 @@ function NestedParams({
       <Collapse in={open} unmountOnExit>
         <Box sx={{ px: 3, pb: 3 }}>
           <ParamGrid
-            params={nested.params}
-            label={(key) => key}
+            params={params}
+            properties={properties}
             minCellWidth={120}
           />
         </Box>
@@ -180,38 +203,55 @@ export function InfoGrid({
 
 interface ParamGridProps {
   params: Record<string, unknown>;
-  label: (key: string) => string;
+  /** The schemas of the parameters: they name each one and its value. */
+  properties?: ParamSchemas;
+  /** Overrides for a view that says more than the schema does. */
+  label?: (key: string) => string;
   shown?: (key: string, value: unknown) => string;
   minCellWidth?: number;
 }
 
 export function ParamGrid({
   params,
-  label,
+  properties = {},
+  label = (key) => paramLabel(key, properties[key]),
   shown,
   minCellWidth = 150,
 }: ParamGridProps) {
+  const { t } = useTranslation(["common", "configurableObject"]);
   const entries = Object.entries(params);
-  const flat = entries.filter(([, value]) => !asNestedComponent(value));
-  const nested = entries.filter(([, value]) => asNestedComponent(value));
+  const flat = entries.filter(([, value]) => !isNestedObject(value));
+  const nested = entries.filter(([, value]) => isNestedObject(value));
   return (
     <InfoGrid
       minCellWidth={minCellWidth}
       cells={flat.map(([key, value]) => ({
         key,
         label: label(key),
-        value: shown ? shown(key, value) : formatParamValue(value),
-        mono: true,
-        truncate: true,
+        value: shown
+          ? shown(key, value)
+          : formatParamValue(value, properties[key], t),
+        mono: showsLiteral(value, properties[key]),
+        truncate: showsLiteral(value, properties[key]),
       }))}
     >
-      {nested.map(([key, value]) => (
-        <NestedParams
-          key={key}
-          label={label(key)}
-          nested={asNestedComponent(value) as NestedComponent}
-        />
-      ))}
+      {nested.map(([key, value]) => {
+        const component = asNestedComponent(value);
+        return component ? (
+          <NestedComponentParams
+            key={key}
+            label={label(key)}
+            nested={component}
+          />
+        ) : (
+          <NestedParams
+            key={key}
+            label={label(key)}
+            params={value as Record<string, unknown>}
+            properties={nestedProperties(properties[key], params)}
+          />
+        );
+      })}
     </InfoGrid>
   );
 }

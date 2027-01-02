@@ -64,7 +64,25 @@ class NearestCounterfactualSchema(BaseSchema):
     )  # type: ignore
 
     distance: schema_field(
-        enum_field(enum=["l1", "l2"]),
+        enum_field(
+            enum=["l1", "l2"],
+            labels={
+                "l1": MultilingualString(
+                    en="Manhattan (L1)",
+                    es="Manhattan (L1)",
+                    pt="Manhattan (L1)",
+                    zh="曼哈顿距离（L1）",
+                    de="Manhattan (L1)",
+                ),
+                "l2": MultilingualString(
+                    en="Euclidean (L2)",
+                    es="Euclidiana (L2)",
+                    pt="Euclidiana (L2)",
+                    zh="欧几里得距离（L2）",
+                    de="Euklidisch (L2)",
+                ),
+            },
+        ),
         placeholder="l1",
         description=MultilingualString(
             en=(

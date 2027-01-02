@@ -6,6 +6,7 @@ import DialogHeaderView from "../shared/DialogHeader";
 import SpecSheet, { type SpecCellData } from "../shared/SpecSheet";
 import { InfoHeading, ParamGrid } from "../models/session/InfoSheet";
 import { dialogSurfaceSx } from "../../styles/surfaces";
+import type { ParamSchemas } from "../../utils/paramDisplay";
 import { formatDate as formatDateJs } from "../../pages/results/constants/formatDate";
 import { useTaskDisplayName as useTaskDisplayNameJs } from "../../hooks/generative/useTaskDisplayName";
 import workflowIcon from "./workflowIcon";
@@ -38,7 +39,7 @@ export default function InfoSessionModal({
   onClose,
 }: InfoSessionModalProps) {
   const theme = useTheme();
-  const { t } = useTranslation(["generative", "common"]);
+  const { t } = useTranslation(["generative", "common", "configurableObject"]);
   const { models, modelLabel } = useGenerativeSlice();
   const taskLabel = useTaskDisplayName(sessionData?.task_name);
   const workflowLabel = useTaskDisplayName(sessionData?.workflow_name);
@@ -124,8 +125,11 @@ export default function InfoSessionModal({
             <InfoHeading>{t("common:parameters")}</InfoHeading>
             <ParamGrid
               params={parameters}
+              properties={properties as ParamSchemas}
               label={(key) => propertyLabel(key, properties[key])}
-              shown={(_, value) => formatParamValue(value, t)}
+              shown={(key, value) =>
+                formatParamValue(value, t, properties[key])
+              }
             />
           </Box>
         )}

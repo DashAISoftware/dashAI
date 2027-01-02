@@ -354,8 +354,6 @@
     "noSchema": "O componente {{component}} não tem esquema de configuração e não pode ser selecionado.",
     "formUnavailable": "O formulário de configurações ainda não está pronto. Tente novamente em instantes."
   },
-  "component": "Componente",
-  "null": "Nulo",
   "fieldType": {
     "string": "Texto",
     "integer": "Inteiro",

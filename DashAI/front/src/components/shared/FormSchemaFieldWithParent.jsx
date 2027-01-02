@@ -32,6 +32,7 @@ import { dialogSurfaceSx, iconTileSx } from "../../styles/surfaces";
 import { resolveLocalizedText } from "../../utils/localize";
 import { useTheme } from "@mui/material/styles";
 
+// The select's value for the "nothing" option; never a component name.
 const NONE_VALUE = "__none__";
 
 /**
@@ -52,8 +53,10 @@ const NONE_VALUE = "__none__";
  * @param {object} props.field current field state: `value` plus `onChange`
  * @param {string} [props.description] card description
  * @param {string} [props.errorMessage] validation message shown on the card
- * @param {boolean} [props.nullable] whether "None" is offered next to the
+ * @param {boolean} [props.nullable] whether "nothing" is offered next to the
  *   components; choosing it writes null
+ * @param {string} [props.noneLabel] what null means for the field, as the
+ *   backend declares it (`x-none-label`); a generic "Don't specify" without it
  * @returns {JSX.Element} the selector card and its sub-model configuration dialog
  */
 function FormSchemaFieldWithParent({
@@ -64,12 +67,13 @@ function FormSchemaFieldWithParent({
   description,
   errorMessage,
   nullable = false,
+  noneLabel = undefined,
 }) {
   const parentComponent = parent;
   const { models, markDownloaded } = useModelParents({
     parent: parentComponent,
   });
-  const { t, i18n } = useTranslation(["common"]);
+  const { t, i18n } = useTranslation(["common", "configurableObject"]);
   const theme = useTheme();
   const subformTitleId = useId();
 
@@ -166,6 +170,21 @@ function FormSchemaFieldWithParent({
     setOpenSubModal(false);
   };
 
+  /**
+   * Save from the dialog's button, unless the form has errors: they are shown
+   * next to their fields, and the dialog stays open on them.
+   */
+  const handleDialogSave = async () => {
+    const formik = formikRef.current;
+    if (!formik?.values) {
+      handleSubModelSave(getSubModelInitialValues());
+      return;
+    }
+    const errors = await formik.validateForm();
+    if (Object.keys(errors).length > 0) return;
+    handleSubModelSave(formik.values);
+  };
+
   const configureButton = (
     <Tooltip title={t("common:configureSubmodel")}>
       <span>
@@ -198,7 +217,9 @@ function FormSchemaFieldWithParent({
           sx={{ width: "100%" }}
         >
           {nullable && (
-            <MenuItem value={NONE_VALUE}>{t("common:none")}</MenuItem>
+            <MenuItem value={NONE_VALUE}>
+              {noneLabel ?? t("configurableObject:noValue")}
+            </MenuItem>
           )}
           {models?.map((model) => (
             <MenuItem key={model.name} value={model.name}>
@@ -271,16 +292,7 @@ function FormSchemaFieldWithParent({
           <DashButton tone="secondary" onClick={() => setOpenSubModal(false)}>
             {t("common:cancel")}
           </DashButton>
-          <DashButton
-            tone="primary"
-            onClick={() => {
-              if (formikRef.current && formikRef.current.values) {
-                handleSubModelSave(formikRef.current.values);
-              } else {
-                handleSubModelSave(getSubModelInitialValues());
-              }
-            }}
-          >
+          <DashButton tone="primary" onClick={handleDialogSave}>
             {t("common:save")}
           </DashButton>
         </DialogActions>
@@ -301,6 +313,7 @@ FormSchemaFieldWithParent.propTypes = {
   description: PropTypes.string,
   errorMessage: PropTypes.string,
   nullable: PropTypes.bool,
+  noneLabel: PropTypes.string,
 };
 
 export default FormSchemaFieldWithParent;

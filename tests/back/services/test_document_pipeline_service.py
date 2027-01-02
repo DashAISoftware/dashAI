@@ -167,7 +167,7 @@ def test_validate_fills_the_schema_defaults():
 
 
 def test_validate_rejects_a_constructor_error():
-    with pytest.raises(DocumentPipelineInvalidError, match="char_to_replace"):
+    with pytest.raises(DocumentPipelineInvalidError, match="Character to replace"):
         _service().validate(
             [{"converter": "CharacterReplacer", "params": {"char_to_replace": ""}}]
         )

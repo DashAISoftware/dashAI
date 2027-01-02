@@ -39,6 +39,13 @@ SCHEMA = {
 }
 
 #: (explorer, the field, scope, other parameters)
+#: The title of the field of each case, which its messages name.
+TITLES = {
+    "ParallelCategoriesExplorer": "Line color",
+    "ParallelCordinatesExplorer": "Line color",
+    "ScatterPlotExplorer": "Point size",
+}
+
 CASES = {
     "ParallelCategoriesExplorer": (
         "color_column",
@@ -160,8 +167,8 @@ def test_a_categorical_column_of_text_is_refused(client, notebook, exploration_t
     response = _post(client, notebook, exploration_type, "Species")
 
     assert response.status_code == 400
-    field = CASES[exploration_type][0]
+    title = TITLES[exploration_type]
     assert response.json()["detail"] == (
-        f"The column 'Species' of parameter '{field}' is stored as 'string', "
+        f"The column 'Species' of “{title}” is stored as 'string', "
         "which the parameter does not take"
     )

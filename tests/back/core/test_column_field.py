@@ -119,7 +119,7 @@ def test_valid_columns_have_no_problems():
 @pytest.mark.parametrize("value", [None, ""])
 def test_a_required_column_left_unset_is_a_problem(value):
     assert column_problems(ColumnsSchema, {"labels": value}, COLUMNS) == [
-        "Parameter 'labels' requires a column"
+        "“labels” requires a column"
     ]
     assert missing_columns(ColumnsSchema, {"labels": value}) == ["labels"]
 
@@ -134,9 +134,7 @@ def test_an_optional_column_may_be_left_unset():
 def test_a_column_outside_the_dataset_is_a_problem():
     problems = column_problems(ColumnsSchema, {"labels": "gone"}, COLUMNS)
 
-    assert problems == [
-        "The column 'gone' of parameter 'labels' is not a column of the dataset"
-    ]
+    assert problems == ["The column 'gone' of “labels” is not a column of the dataset"]
 
 
 def test_a_column_of_a_type_not_allowed_is_a_problem():
@@ -145,7 +143,7 @@ def test_a_column_of_a_type_not_allowed_is_a_problem():
     )
 
     assert problems == [
-        "The column 'name' of parameter 'size' is Text, and the parameter takes "
+        "The column 'name' of “size” is Text, and the parameter takes "
         "a column of type Float, Integer"
     ]
 
@@ -187,7 +185,7 @@ def test_a_column_of_a_refused_dtype_is_a_problem():
         ("axis", "dtype")
     ]
     assert problems[0].message == (
-        "The column 'species' of parameter 'axis' is stored as 'string', which "
+        "The column 'species' of “axis” is stored as 'string', which "
         "the parameter does not take"
     )
 
@@ -197,7 +195,7 @@ def test_a_column_without_a_dtype_reads_as_the_empty_dtype(column):
     problems = column_problems(AxisSchema, {"axis": column}, AXIS_COLUMNS)
 
     assert problems == [
-        f"The column {column!r} of parameter 'axis' is stored as an unnamed "
+        f"The column {column!r} of “axis” is stored as an unnamed "
         "dtype, which the parameter does not take"
     ]
 
@@ -206,7 +204,7 @@ def test_a_column_in_the_scope_is_a_problem_unless_the_field_allows_it():
     params = {"labels": "cluster", "color": "cluster"}
 
     assert column_problems(ColumnsSchema, params, COLUMNS, ["cluster"]) == [
-        "The column 'cluster' of parameter 'labels' is also among the selected columns"
+        "The column 'cluster' of “labels” is also among the selected columns"
     ]
     assert column_problems(ColumnsSchema, params, COLUMNS, None) == []
 
@@ -217,8 +215,8 @@ def test_a_document_takes_no_column():
     )
 
     assert problems == [
-        "Parameter 'labels' takes a column, and documents have no columns",
-        "Parameter 'color' takes a column, and documents have no columns",
+        "“labels” takes a column, and documents have no columns",
+        "“color” takes a column, and documents have no columns",
     ]
 
 

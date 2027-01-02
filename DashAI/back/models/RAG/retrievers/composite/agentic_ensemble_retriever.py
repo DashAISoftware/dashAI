@@ -97,23 +97,28 @@ class AgenticEnsembleRetrieverSchema(RetrievalExpansionSchema):
         placeholder=[default_semantic_retriever(), default_keyword_retriever()],
         description=MultilingualString(
             en="Child retrievers the LLM may consult. A catalog of their"
-            " indices, names and top_k values is rendered into the prompt."
+            " indices, names and “Selected chunks (top-k)” values is rendered into"
+            " the prompt."
             " Defaults to the default semantic and keyword retrievers; you can"
             " change them.",
             es="Recuperadores hijos que el LLM puede consultar. Se renderiza un"
-            " catálogo de sus índices, nombres y valores top_k en el prompt."
+            " catálogo de sus índices, nombres y valores de “Segmentos"
+            " seleccionados (top-k)” en el prompt."
             " Por defecto usa los recuperadores semántico y de palabras clave"
             " predeterminados; puedes cambiarlos.",
             pt="Recuperadores filhos que o LLM pode consultar. Um catálogo de"
-            " seus índices, nomes e valores top_k é renderizado no prompt."
+            " seus índices, nomes e valores de “Trechos selecionados (top-k)” é"
+            " renderizado no prompt."
             " Por padrão usa os recuperadores semântico e de palavras-chave"
             " padrão; você pode alterá-los.",
             de="Kind-Retriever, die das LLM konsultieren darf. Ein Katalog ihrer"
-            " Indizes, Namen und top_k-Werte wird in den Prompt gerendert."
+            " Indizes, Namen und Werte für “Ausgewählte Fragmente (Top-k)” wird in"
+            " den Prompt gerendert."
             " Standardmäßig werden der semantische Standard-Retriever und der"
             " Standard-Stichwort-Retriever verwendet; sie sind änderbar.",
             zh=(
-                "LLM 可咨询的子检索器。其索引、名称和 top_k 值的目录会渲染到提示词中。"
+                "LLM 可咨询的子检索器。"
+                "其索引、名称和“已选片段（top-k）”值的目录会渲染到提示词中。"
                 "默认为默认语义检索器和关键词检索器，可随时修改。"
             ),
         ),

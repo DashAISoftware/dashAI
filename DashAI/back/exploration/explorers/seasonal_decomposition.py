@@ -35,7 +35,25 @@ class SeasonalDecompositionSchema(BaseExplorerSchema):
     """Schema for SeasonalDecompositionExplorer hyperparameters."""
 
     method: schema_field(
-        enum_field(METHODS),
+        enum_field(
+            METHODS,
+            labels={
+                "stl": MultilingualString(
+                    en="STL (flexible season)",
+                    es="STL (estación flexible)",
+                    pt="STL (estação flexível)",
+                    de="STL (flexible Saison)",
+                    zh="STL（灵活季节）",
+                ),
+                "moving_average": MultilingualString(
+                    en="Moving average (fixed season)",
+                    es="Media móvil (estación fija)",
+                    pt="Média móvel (estação fixa)",
+                    de="Gleitender Durchschnitt (feste Saison)",
+                    zh="移动平均（固定季节）",
+                ),
+            },
+        ),
         "stl",
         description=MultilingualString(
             en=(
@@ -115,7 +133,21 @@ class SeasonalDecompositionSchema(BaseExplorerSchema):
         ),
     )  # type: ignore
     model: schema_field(
-        enum_field(MODELS),
+        enum_field(
+            MODELS,
+            labels={
+                "additive": MultilingualString(
+                    en="Additive", es="Aditivo", pt="Aditivo", de="Additiv", zh="加法"
+                ),
+                "multiplicative": MultilingualString(
+                    en="Multiplicative",
+                    es="Multiplicativo",
+                    pt="Multiplicativo",
+                    de="Multiplikativ",
+                    zh="乘法",
+                ),
+            },
+        ),
         "additive",
         description=MultilingualString(
             en=(

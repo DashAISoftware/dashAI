@@ -12,6 +12,7 @@ import RagRetrieverComponentField, {
 } from "./RagRetrieverComponentField";
 import { isPromptFieldSchema } from "./promptSchema";
 import { getSchemaRules } from "../../../utils/schema";
+import { NONE_LABEL_KEY } from "../../../utils/unionSchema";
 import {
   OPTIMIZE_PLACEHOLDER_KEY,
   SCHEMA_TYPE_OBJECT,
@@ -339,7 +340,7 @@ function FormSchemaWithPrompts({
           fieldError,
         )}
         nullable={info.nullable}
-        placeholder={fieldSchema.placeholder}
+        noneLabel={fieldSchema[NONE_LABEL_KEY]}
         disabled={disabled}
         field={{
           value: formik.values?.[key],
@@ -404,6 +405,7 @@ function FormSchemaWithPrompts({
             return (
               <FormSchemaRenderFields
                 key={`fields-${segment.keys[0]}`}
+                component={model}
                 modelSchema={modelSchema}
                 formik={formik}
                 autoSave={autoSave}

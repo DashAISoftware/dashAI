@@ -40,19 +40,19 @@ class MultiColumnBoxPlotSchema(BaseExplorerSchema):
         bool_field(),
         False,
         description=MultilingualString(
-            en=("If True, the box plot will be horizontal; otherwise vertical."),
+            en="When enabled, the box plot is horizontal; otherwise vertical.",
             es=(
-                "Si es True, el diagrama de caja será horizontal; en caso "
+                "Cuando está activado, el diagrama de caja es horizontal; en caso "
                 "contrario, vertical."
             ),
             pt=(
-                "Se True, o diagrama de caixa será horizontal; caso "
-                "contrário, vertical."
+                "Quando ativado, o diagrama de caixa é horizontal; caso contrário, "
+                "vertical."
             ),
-            zh="如果为True，箱线图将水平显示；否则垂直显示。",
+            zh="启用时，箱线图水平显示；否则垂直显示。",
             de=(
-                "Wenn True, wird das Boxplot horizontal dargestellt; "
-                "andernfalls vertikal."
+                "Wenn aktiviert, wird das Boxplot horizontal dargestellt; andernfalls "
+                "vertikal."
             ),
         ),
         alias=MultilingualString(
@@ -67,21 +67,19 @@ class MultiColumnBoxPlotSchema(BaseExplorerSchema):
         enum_field(["all", "outliers", "False"]),
         "outliers",
         description=MultilingualString(
-            en=(
-                "One of 'all', 'outliers', or 'False'. Determines which points "
-                "are shown."
-            ),
+            en="Which points are shown: “Every point”, “Outliers only” or “No points”.",
             es=(
-                "Una de 'all', 'outliers' o 'False'. Determina qué puntos se muestran."
+                "Qué puntos se muestran: “Todos los puntos”, “Solo los valores "
+                "atípicos” o “Ningún punto”."
             ),
             pt=(
-                "Um de 'all', 'outliers' ou 'False'. Determina quais pontos "
-                "são exibidos."
+                "Quais pontos são exibidos: “Todos os pontos”, “Apenas os valores "
+                "atípicos” ou “Nenhum ponto”."
             ),
-            zh="'all'、'outliers'或'False'之一。确定显示哪些数据点。",
+            zh="显示哪些数据点：“所有点”、“仅离群点”或“不显示点”。",
             de=(
-                "Eines von 'all', 'outliers' oder 'False'. Bestimmt, welche "
-                "Punkte angezeigt werden."
+                "Welche Punkte angezeigt werden: “Alle Punkte”, “Nur Ausreißer” oder "
+                "“Keine Punkte”."
             ),
         ),
         alias=MultilingualString(

@@ -57,9 +57,9 @@ class StableDiffusionSchema(BaseSchema):
                 ),
                 de=(
                     "Text, der beschreibt, was aus dem generierten Bild ausgeschlossen "
-                    "werden soll. Häufige Werte: 'unscharf, geringe Qualität, verzerrt,"
-                    "Wasserzeichen'. Leer lassen, um die negative Konditionierung zu "
-                    "überspringen."
+                    "werden soll. Häufige Werte: 'unscharf, geringe Qualität, "
+                    "verzerrt, Wasserzeichen'. Leer lassen, um die negative "
+                    "Konditionierung zu überspringen."
                 ),
                 zh=(
                     "描述要从生成图像中排除内容的文本。"
@@ -180,30 +180,32 @@ class StableDiffusionSchema(BaseSchema):
             en=(
                 "Hardware device for inference. Select a GPU option for hardware "
                 "acceleration, which is strongly recommended for diffusion models. "
-                "Select 'CPU' on systems without a compatible GPU, but expect "
-                "significantly longer generation times."
+                "Select “CPU (processor)” on systems without a compatible GPU, but "
+                "expect significantly longer generation times."
             ),
             es=(
-                "Dispositivo de hardware para la inferencia. Seleccione una opción "
-                "de GPU para aceleración por hardware, muy recomendado para modelos "
-                "de difusión. Seleccione 'CPU' en sistemas sin GPU compatible, pero "
-                "espere tiempos de generación significativamente más largos."
+                "Dispositivo de hardware para la inferencia. Seleccione una opción de "
+                "GPU para aceleración por hardware, muy recomendado para modelos de "
+                "difusión. Seleccione “CPU (procesador)” en sistemas sin GPU "
+                "compatible, pero espere tiempos de generación significativamente más "
+                "largos."
             ),
             pt=(
                 "Dispositivo de hardware para inferência. Selecione uma opção de GPU "
                 "para aceleração por hardware, altamente recomendado para modelos de "
-                "difusão. Selecione 'CPU' em sistemas sem GPU compatível, mas espere "
-                "tempos de geração significativamente mais longos."
+                "difusão. Selecione “CPU (processador)” em sistemas sem GPU "
+                "compatível, mas espere tempos de geração significativamente mais "
+                "longos."
             ),
             de=(
                 "Hardware-Gerät für die Inferenz. Wählen Sie eine GPU-Option für "
                 "Hardwarebeschleunigung, die für Diffusionsmodelle dringend empfohlen "
-                "wird. Wählen Sie 'CPU' auf Systemen ohne kompatible GPU, aber erwarten"
-                "Sie deutlich längere Generierungszeiten."
+                "wird. Wählen Sie “CPU (Prozessor)” auf Systemen ohne kompatible GPU, "
+                "aber erwarten Sie deutlich längere Generierungszeiten."
             ),
             zh=(
                 "推理硬件设备。建议选择 GPU 选项以加速扩散模型推理。"
-                "在没有兼容 GPU 的系统上可选择 CPU，但生成时间将显著增加。"
+                "在没有兼容 GPU 的系统上可选择“CPU（处理器）”，但生成时间将显著增加。"
             ),
         ),
         alias=MultilingualString(
@@ -256,29 +258,29 @@ class StableDiffusionSchema(BaseSchema):
         placeholder=512,
         description=MultilingualString(
             en=(
-                "Width of the output image in pixels. Must be a multiple of 8. "
-                "Native resolution is 512 for '-base' variants and 768 for others. "
+                "Width of the output image in pixels. Must be a multiple of 8. Native "
+                "resolution is 512 for the 512px variants and 768 for the others. "
                 "Using the native resolution produces the best quality results."
             ),
             es=(
-                "Ancho de la imagen de salida en píxeles. Debe ser múltiplo de 8. "
-                "La resolución nativa es 512 para variantes '-base' y 768 para las "
+                "Ancho de la imagen de salida en píxeles. Debe ser múltiplo de 8. La "
+                "resolución nativa es 512 para las variantes de 512px y 768 para las "
                 "demás. Usar la resolución nativa produce los mejores resultados."
             ),
             pt=(
                 "Largura da imagem de saída em pixels. Deve ser múltiplo de 8. "
-                "A resolução nativa é 512 para variantes '-base' e 768 para as "
+                "A resolução nativa é 512 para as variantes de 512px e 768 para as "
                 "demais. Usar a resolução nativa produz os melhores resultados."
             ),
             de=(
                 "Breite des Ausgabebildes in Pixeln. Muss ein Vielfaches von 8 sein. "
-                "Die native Auflösung beträgt 512 für '-base'-Varianten und 768 für "
-                "andere. "
-                "Die native Auflösung liefert die besten Qualitätsergebnisse."
+                "Die native Auflösung beträgt 512 für die 512px-Varianten und 768 "
+                "für andere. Die native Auflösung liefert die besten "
+                "Qualitätsergebnisse."
             ),
             zh=(
                 "输出图像的宽度（像素）。必须是 8 的倍数。"
-                "'-base' 变体原生分辨率为 512，其他变体为 768。"
+                "512px 变体原生分辨率为 512，其他变体为 768。"
                 "使用原生分辨率可获得最佳质量。"
             ),
         ),
@@ -292,29 +294,28 @@ class StableDiffusionSchema(BaseSchema):
         placeholder=512,
         description=MultilingualString(
             en=(
-                "Height of the output image in pixels. Must be a multiple of 8. "
-                "Native resolution is 512 for '-base' variants and 768 for others. "
+                "Height of the output image in pixels. Must be a multiple of 8. Native "
+                "resolution is 512 for the 512px variants and 768 for the others. "
                 "Using the native resolution produces the best quality results."
             ),
             es=(
-                "Altura de la imagen de salida en píxeles. Debe ser múltiplo de 8. "
-                "La resolución nativa es 512 para variantes '-base' y 768 para las "
+                "Altura de la imagen de salida en píxeles. Debe ser múltiplo de 8. La "
+                "resolución nativa es 512 para las variantes de 512px y 768 para las "
                 "demás. Usar la resolución nativa produce los mejores resultados."
             ),
             pt=(
                 "Altura da imagem de saída em pixels. Deve ser múltiplo de 8. "
-                "A resolução nativa é 512 para variantes '-base' e 768 para as "
+                "A resolução nativa é 512 para as variantes de 512px e 768 para as "
                 "demais. Usar a resolução nativa produz os melhores resultados."
             ),
             de=(
-                "Höhe des Ausgabebildes in Pixeln. Muss ein Vielfaches von 8 sein. "
-                "Die native Auflösung beträgt 512 für '-base'-Varianten und 768 für "
-                "andere. "
-                "Die native Auflösung liefert die besten Qualitätsergebnisse."
+                "Höhe des Ausgabebildes in Pixeln. Muss ein Vielfaches von 8 sein. Die "
+                "native Auflösung beträgt 512 für die 512px-Varianten und 768 für "
+                "andere. Die native Auflösung liefert die besten Qualitätsergebnisse."
             ),
             zh=(
                 "输出图像的高度（像素）。必须是 8 的倍数。"
-                "'-base' 变体原生分辨率为 512，其他变体为 768。"
+                "512px 变体原生分辨率为 512，其他变体为 768。"
                 "使用原生分辨率可获得最佳质量。"
             ),
         ),

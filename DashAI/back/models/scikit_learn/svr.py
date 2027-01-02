@@ -26,22 +26,22 @@ class SVRSchema(BaseSchema):
         fixed="rbf",
         description=MultilingualString(
             en=(
-                "Specifies the kernel type to be used in the algorithm. "
-                "'rbf' is the default radial basis function."
+                "Specifies the kernel type to be used in the algorithm. “Radial basis "
+                "function” is the default."
             ),
             es=(
-                "Especifica el tipo de kernel a usar. "
-                "'rbf' es la función de base radial predeterminada."
+                "Especifica el tipo de kernel a usar. “Función de base radial” es el "
+                "predeterminado."
             ),
             pt=(
-                "Especifica o tipo de kernel a usar. "
-                "'rbf' é a função de base radial padrão."
+                "Especifica o tipo de kernel a usar. “Função de base radial” é o "
+                "padrão."
             ),
             de=(
-                "Gibt den Kerneltyp an, der im Algorithmus verwendet wird. "
-                "'rbf' ist die standardmäßige radiale Basisfunktion."
+                "Gibt den Kerneltyp an, der im Algorithmus verwendet wird. “Radiale "
+                "Basisfunktion” ist der Standard."
             ),
-            zh="指定算法中使用的核函数类型。'rbf' 为默认的径向基函数。",
+            zh="指定算法中使用的核函数类型。“径向基函数”为默认值。",
         ),
         alias=MultilingualString(
             en="Kernel", es="Kernel", pt="Kernel", de="Kernel", zh="核函数"
@@ -72,7 +72,13 @@ class SVRSchema(BaseSchema):
             ),
             zh="正则化参数，与正则化强度成反比。",
         ),
-        alias=MultilingualString(en="C", es="C", pt="C", de="C", zh="C"),
+        alias=MultilingualString(
+            en="Regularization (C)",
+            es="Regularización (C)",
+            pt="Regularização (C)",
+            de="Regularisierung (C)",
+            zh="正则化 (C)",
+        ),
     )  # type: ignore
 
     epsilon: search_space(
@@ -109,25 +115,33 @@ class SVRSchema(BaseSchema):
         fixed="scale",
         description=MultilingualString(
             en=(
-                "Kernel coefficient for 'rbf', 'poly' and 'sigmoid'. "
-                "'scale' uses 1/(n_features * X.var()); 'auto' uses 1/n_features."
+                "Kernel coefficient for the “Radial basis function”, “Polynomial” and "
+                "“Sigmoid” kernels. “Scaled by the feature variance” uses 1/(number of "
+                "features × variance of X); “One over the feature count” uses 1/number "
+                "of features."
             ),
             es=(
-                "Coeficiente del kernel para 'rbf', 'poly' y 'sigmoid'. "
-                "'scale' usa 1/(n_features * X.var()); 'auto' usa 1/n_features."
+                "Coeficiente del kernel para “Función de base radial”, “Polinomial” y "
+                "“Sigmoide”. “Escalado por la varianza de las características” usa "
+                "1/(número de características × varianza de X); “Uno dividido por el "
+                "número de características” usa 1/número de características."
             ),
             pt=(
-                "Coeficiente do kernel para 'rbf', 'poly' e 'sigmoid'. "
-                "'scale' usa 1/(n_features * X.var()); 'auto' usa 1/n_features."
+                "Coeficiente do kernel para “Função de base radial”, “Polinomial” e "
+                "“Sigmoide”. “Escalado pela variância das características” usa "
+                "1/(número de características × variância de X); “Um dividido pelo "
+                "número de características” usa 1/número de características."
             ),
             de=(
-                "Kernel-Koeffizient für 'rbf', 'poly' und 'sigmoid'. "
-                "'scale' verwendet 1/(n_features * X.var()); 'auto' verwendet "
-                "1/n_features."
+                "Kernel-Koeffizient für “Radiale Basisfunktion”, “Polynomial” und "
+                "“Sigmoid”. “Nach der Merkmalsvarianz skaliert” verwendet 1/(Anzahl "
+                "der Merkmale × Varianz von X); “Eins geteilt durch die "
+                "Merkmalsanzahl” verwendet 1/Anzahl der Merkmale."
             ),
             zh=(
-                "'rbf'、'poly' 和 'sigmoid' 的核系数。"
-                "'scale' 使用 1/(n_features * X.var())；'auto' 使用 1/n_features。"
+                "“径向基函数”、“多项式”和“S 形函数”核的系数。"
+                "“按特征方差缩放”使用 1/(特征数 × X 的方差)；"
+                "“特征数的倒数”使用 1/特征数。"
             ),
         ),
         alias=MultilingualString(

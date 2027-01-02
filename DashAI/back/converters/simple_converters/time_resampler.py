@@ -23,6 +23,8 @@ FREQUENCIES: Dict[str, str] = {
     "year": "YS",
 }
 
+#: The unit a period is counted in. Nouns, because the form reads them after
+#: “Every”: every 5, minute.
 FREQUENCY_LABELS: Dict[str, MultilingualString] = {
     "minute": MultilingualString(
         en="Minute", es="Minuto", pt="Minuto", de="Minute", zh="分钟"
@@ -48,6 +50,96 @@ AGGREGATIONS: List[str] = ["mean", "sum", "median", "min", "max", "first", "last
 
 FILLS: List[str] = ["none", "forward", "backward", "interpolate", "zero"]
 
+AGGREGATION_LABELS: Dict[str, MultilingualString] = {
+    "mean": MultilingualString(
+        en="Mean",
+        es="Media",
+        pt="Média",
+        de="Mittelwert",
+        zh="平均值",
+    ),
+    "sum": MultilingualString(
+        en="Sum",
+        es="Suma",
+        pt="Soma",
+        de="Summe",
+        zh="总和",
+    ),
+    "median": MultilingualString(
+        en="Median",
+        es="Mediana",
+        pt="Mediana",
+        de="Median",
+        zh="中位数",
+    ),
+    "min": MultilingualString(
+        en="Minimum",
+        es="Mínimo",
+        pt="Mínimo",
+        de="Minimum",
+        zh="最小值",
+    ),
+    "max": MultilingualString(
+        en="Maximum",
+        es="Máximo",
+        pt="Máximo",
+        de="Maximum",
+        zh="最大值",
+    ),
+    "first": MultilingualString(
+        en="First value",
+        es="Primer valor",
+        pt="Primeiro valor",
+        de="Erster Wert",
+        zh="第一个值",
+    ),
+    "last": MultilingualString(
+        en="Last value",
+        es="Último valor",
+        pt="Último valor",
+        de="Letzter Wert",
+        zh="最后一个值",
+    ),
+}
+
+FILL_LABELS: Dict[str, MultilingualString] = {
+    "none": MultilingualString(
+        en="Leave empty",
+        es="Dejar vacío",
+        pt="Deixar vazio",
+        de="Leer lassen",
+        zh="留空",
+    ),
+    "forward": MultilingualString(
+        en="Previous value",
+        es="Valor anterior",
+        pt="Valor anterior",
+        de="Vorheriger Wert",
+        zh="前一个值",
+    ),
+    "backward": MultilingualString(
+        en="Next value",
+        es="Valor siguiente",
+        pt="Valor seguinte",
+        de="Nächster Wert",
+        zh="后一个值",
+    ),
+    "interpolate": MultilingualString(
+        en="Linear interpolation",
+        es="Interpolación lineal",
+        pt="Interpolação linear",
+        de="Lineare Interpolation",
+        zh="线性插值",
+    ),
+    "zero": MultilingualString(
+        en="Zero",
+        es="Cero",
+        pt="Zero",
+        de="Null",
+        zh="零",
+    ),
+}
+
 EXACT_AGGREGATIONS: List[str] = ["sum", "min", "max", "first", "last"]
 
 
@@ -60,27 +152,27 @@ class TimeResamplerSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "How many units of the frequency one period spans: 5 with "
-                "minute gives one row every 5 minutes, 2 with week one row "
-                "every two weeks."
+                "“Minute” gives one row every 5 minutes, 2 with “Week” one "
+                "row every two weeks."
             ),
             es=(
                 "Cuántas unidades de la frecuencia abarca un período: 5 con "
-                "minuto da una fila cada 5 minutos, 2 con semana una fila "
-                "cada dos semanas."
+                "“Minuto” da una fila cada 5 minutos, 2 con “Semana” una "
+                "fila cada dos semanas."
             ),
             pt=(
                 "Quantas unidades da frequência um período abrange: 5 com "
-                "minuto dá uma linha a cada 5 minutos, 2 com semana uma linha "
-                "a cada duas semanas."
+                "“Minuto” dá uma linha a cada 5 minutos, 2 com “Semana” uma "
+                "linha a cada duas semanas."
             ),
             de=(
                 "Wie viele Einheiten der Frequenz ein Zeitraum umfasst: 5 mit "
-                "Minute ergibt eine Zeile alle 5 Minuten, 2 mit Woche eine "
+                "“Minute” ergibt eine Zeile alle 5 Minuten, 2 mit “Woche” eine "
                 "Zeile alle zwei Wochen."
             ),
             zh=(
-                "一个时间段包含多少个频率单位：5 配合分钟表示每 5 分钟一行，"
-                "2 配合周表示每两周一行。"
+                "一个时间段包含多少个频率单位：5 配合“分钟”表示每 5 分钟一行，"
+                "2 配合“周”表示每两周一行。"
             ),
         ),
         alias=MultilingualString(
@@ -98,22 +190,22 @@ class TimeResamplerSchema(BaseSchema):
             en=(
                 "The unit of the calendar grid to put the rows on: minute, "
                 "hour, day, week, month, quarter or year. Together with "
-                "'Every' it sets the length of one period."
+                "“Every” it sets the length of one period."
             ),
             es=(
                 "La unidad de la grilla de calendario sobre la que quedan las "
                 "filas: minuto, hora, día, semana, mes, trimestre o año. Junto "
-                "con 'Cada' fija el largo de un período."
+                "con “Cada” fija el largo de un período."
             ),
             pt=(
                 "A unidade da grade de calendário em que as linhas ficam: "
                 "minuto, hora, dia, semana, mês, trimestre ou ano. Junto com "
-                "'A cada' define a duração de um período."
+                "“A cada” define a duração de um período."
             ),
             de=(
                 "Die Einheit des Kalenderrasters für die Zeilen: Minute, "
                 "Stunde, Tag, Woche, Monat, Quartal oder Jahr. Zusammen mit "
-                "'Alle' legt sie die Länge eines Zeitraums fest."
+                "“Alle” legt sie die Länge eines Zeitraums fest."
             ),
             zh=(
                 "行所落在的日历网格的单位：分钟、小时、天、周、月、季度或年。"
@@ -129,7 +221,7 @@ class TimeResamplerSchema(BaseSchema):
         ),
     )  # type: ignore
     aggregation: schema_field(
-        enum_field(AGGREGATIONS),
+        enum_field(AGGREGATIONS, labels=AGGREGATION_LABELS),
         "mean",
         description=MultilingualString(
             en=(
@@ -159,7 +251,7 @@ class TimeResamplerSchema(BaseSchema):
         ),
     )  # type: ignore
     fill: schema_field(
-        enum_field(FILLS),
+        enum_field(FILLS, labels=FILL_LABELS),
         "none",
         description=MultilingualString(
             en=(

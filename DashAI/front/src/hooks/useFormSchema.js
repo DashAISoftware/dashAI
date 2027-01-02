@@ -1,5 +1,5 @@
 import { useFormik } from "formik";
-import { useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useFormSchemaStore } from "../contexts/schema";
 import useSchema from "./useSchema";
 
@@ -23,7 +23,13 @@ function useFormSchema({
     modelName: model,
   });
 
-  const { formValues, handleUpdateSchema } = useFormSchemaStore();
+  const { formValues, handleUpdateSchema: storeValues } = useFormSchemaStore();
+
+  // Whether the user has changed something in this component's form.
+  const editedRef = useRef(false);
+  useEffect(() => {
+    editedRef.current = false;
+  }, [model]);
 
   const formik = useFormik({
     initialValues:
@@ -33,6 +39,22 @@ function useFormSchema({
     enableReinitialize: true,
     validationSchema: yupSchema,
   });
+
+  const handleUpdateSchema = useCallback(
+    (values, onSubmit) => {
+      editedRef.current = true;
+      return storeValues(values, onSubmit);
+    },
+    [storeValues],
+  );
+
+  // A parent that hands the form its own values back makes formik start over
+  // from them, and starting over drops the errors: the value just refused
+  // would stay in the form with nothing against it. A form nobody has touched
+  // is left alone, so it does not open covered in errors.
+  useEffect(() => {
+    if (editedRef.current) formik.validateForm();
+  }, [formik.initialValues]);
 
   // Updates the formSubmitRef with the current formik object if formSubmitRef is not null
   useEffect(() => {
@@ -64,9 +86,9 @@ function useFormSchema({
   useEffect(() => {
     if (!formValuesEmpty || awaitingSchema) return;
     if (hasInitialValues) {
-      handleUpdateSchema({ ...defaultValues, ...initialValues });
+      storeValues({ ...defaultValues, ...initialValues });
     } else if (hasDefaultValues) {
-      handleUpdateSchema(defaultValues);
+      storeValues(defaultValues);
     }
   }, [
     formValuesEmpty,

@@ -25,13 +25,36 @@ BOUNDARIES = {
     LINES: re.compile(r"\r?\n"),
     PARAGRAPHS: re.compile(r"\r?\n[^\S\r\n]*\r?\n\s*"),
 }
+BOUNDARY_LABELS = {
+    SENTENCES: MultilingualString(
+        en="Sentences",
+        es="Oraciones",
+        pt="Frases",
+        de="Sätze",
+        zh="句子",
+    ),
+    LINES: MultilingualString(
+        en="Lines",
+        es="Líneas",
+        pt="Linhas",
+        de="Zeilen",
+        zh="行",
+    ),
+    PARAGRAPHS: MultilingualString(
+        en="Paragraphs",
+        es="Párrafos",
+        pt="Parágrafos",
+        de="Absätze",
+        zh="段落",
+    ),
+}
 
 
 class TextSplitterSchema(BaseSchema):
     """Schema for the text splitter."""
 
     split_by: schema_field(
-        enum_field(list(BOUNDARIES)),
+        enum_field(list(BOUNDARIES), labels=BOUNDARY_LABELS),
         SENTENCES,
         description=MultilingualString(
             en=(

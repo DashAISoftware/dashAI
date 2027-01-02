@@ -65,7 +65,7 @@ def test_the_constant_check_does_not_run_for_other_strategies(strategy):
 def test_constant_requires_a_fill_value():
     with pytest.raises(ValidationError) as raised:
         SimpleImputerSchema.model_validate(params(strategy="constant", fill_value=None))
-    assert 'The "constant" strategy needs a fill value' in str(raised.value)
+    assert "The “A fixed value” strategy needs a fill value" in str(raised.value)
 
 
 def test_constant_with_a_fill_value_passes():
@@ -104,7 +104,7 @@ def test_the_rules_reach_the_wire_localized():
     relevance = next(rule for rule in rules if rule["kind"] == "relevance")
     assert relevance["field"] == "fill_value"
     assert relevance["effect"] == "disable"
-    assert 'estrategia "constant"' in relevance["reason"]
+    assert "estrategia “Un valor fijo”" in relevance["reason"]
 
     check = next(rule for rule in rules if rule["kind"] == "check")
     assert check["id"] == "simple_imputer.constant_needs_fill_value"

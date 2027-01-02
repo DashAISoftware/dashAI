@@ -45,23 +45,28 @@ class AgglomerativeClusteringSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Linkage criterion determining which distances to use between "
-                "clusters. 'ward' minimises variance and only supports "
-                "'euclidean' metric."
+                "clusters. “Ward (minimum variance)” minimises variance and only "
+                "supports the “Euclidean, straight-line” metric."
             ),
             es=(
-                "Criterio de enlace que determina la distancia entre clusters. "
-                "'ward' minimiza la varianza y solo admite la métrica 'euclidean'."
+                "Criterio de enlace que determina la distancia entre clusters. “Ward "
+                "(mínima varianza)” minimiza la varianza y solo admite la métrica "
+                "“Euclidiana, en línea recta”."
             ),
             pt=(
-                "Critério de ligação que determina a distância entre clusters. "
-                "'ward' minimiza a variância e admite apenas a métrica 'euclidean'."
+                "Critério de ligação que determina a distância entre clusters. “Ward "
+                "(variância mínima)” minimiza a variância e admite apenas a métrica "
+                "“Euclidiana, em linha reta”."
             ),
             de=(
-                "Linkage-Kriterium, das die Distanz zwischen Clustern bestimmt. "
-                "'ward' minimiert die Varianz und unterstützt nur die "
-                "'euclidean'-Metrik."
+                "Linkage-Kriterium, das die Distanz zwischen Clustern bestimmt. “Ward "
+                "(minimale Varianz)” minimiert die Varianz und unterstützt nur die "
+                "Metrik “Euklidisch, Luftlinie”."
             ),
-            zh="决定聚类间使用哪种距离的链接准则。'ward'最小化方差，仅支持'euclidean'度量。",
+            zh=(
+                "决定聚类间使用哪种距离的链接准则。“Ward（最小方差）”最小化方差，"
+                "仅支持“欧几里得距离（直线）”度量。"
+            ),
         ),
         alias=MultilingualString(
             en="Linkage", es="Enlace", pt="Ligação", de="Linkage", zh="链接方式"
@@ -72,22 +77,25 @@ class AgglomerativeClusteringSchema(BaseSchema):
         "euclidean",
         description=MultilingualString(
             en=(
-                "Distance metric used to compute linkage. "
-                "'ward' linkage only supports 'euclidean'."
+                "Distance metric used to compute linkage. The “Ward (minimum "
+                "variance)” linkage only supports “Euclidean, straight-line”."
             ),
             es=(
-                "Métrica de distancia usada para el enlace. "
-                "El enlace 'ward' solo admite 'euclidean'."
+                "Métrica de distancia usada para el enlace. El enlace “Ward (mínima "
+                "varianza)” solo admite “Euclidiana, en línea recta”."
             ),
             pt=(
-                "Métrica de distância usada para a ligação. "
-                "A ligação 'ward' admite apenas 'euclidean'."
+                "Métrica de distância usada para a ligação. A ligação “Ward (variância "
+                "mínima)” admite apenas “Euclidiana, em linha reta”."
             ),
             de=(
-                "Distanzmetrik zur Berechnung des Linkage. "
-                "'ward'-Linkage unterstützt nur 'euclidean'."
+                "Distanzmetrik zur Berechnung des Linkage. Das Linkage “Ward (minimale "
+                "Varianz)” unterstützt nur “Euklidisch, Luftlinie”."
             ),
-            zh="用于计算链接的距离度量。'ward'链接仅支持'euclidean'。",
+            zh=(
+                "用于计算链接的距离度量。“Ward（最小方差）”链接仅支持“欧几里得距离（直"
+                "线）”。"
+            ),
         ),
         alias=MultilingualString(
             en="Metric", es="Métrica", pt="Métrica", de="Metrik", zh="度量"

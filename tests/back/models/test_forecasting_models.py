@@ -844,8 +844,8 @@ def test_the_season_says_what_empty_and_a_number_do(model_class, lang):
         (
             "en",
             (
-                "Left empty: it uses one season of lags (the value of Season "
-                "length, or the season of the frequency when that field is "
+                "Left empty: it uses one season of lags (the value of “Season "
+                "length”, or the season of the frequency when that field is "
                 "empty too), with a minimum of 3.",
                 "A number sets another count.",
             ),
@@ -853,8 +853,8 @@ def test_the_season_says_what_empty_and_a_number_do(model_class, lang):
         (
             "es",
             (
-                "Vacío: usa una temporada de rezagos (el valor de Largo de "
-                "temporada, o la temporada según la frecuencia si ese campo "
+                "Vacío: usa una temporada de rezagos (el valor de “Largo de "
+                "temporada”, o la temporada según la frecuencia si ese campo "
                 "también está vacío), con un mínimo de 3.",
                 "Un número fija otra cantidad.",
             ),

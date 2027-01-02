@@ -15,6 +15,11 @@ import { useSessionRoleColumns as useSessionRoleColumnsJs } from "../../hooks/us
 import useComponentDisplayName from "../../hooks/useComponentDisplayName";
 import { InfoGrid, InfoHeading } from "./session/InfoSheet";
 import type { SessionShape } from "./session/runTypes";
+import {
+  formatParamValue,
+  paramLabel,
+  type ParamSchemas,
+} from "../../utils/paramDisplay";
 import type { ModelTask, ModelsDataset } from "./modelsTypes";
 
 interface ConverterMeta {
@@ -156,7 +161,12 @@ export default function SessionInfoContent({
   variant = "dialog",
 }: SessionInfoContentProps) {
   const theme = useTheme();
-  const { t, i18n } = useTranslation(["common", "experiments", "models"]);
+  const { t, i18n } = useTranslation([
+    "common",
+    "experiments",
+    "models",
+    "configurableObject",
+  ]);
   const roleColumns = useSessionRoleColumns(session);
   const strategyLabel = useComponentDisplayName(session?.evaluation_strategy);
   const [convertersMeta, setConvertersMeta] = useState<
@@ -164,7 +174,7 @@ export default function SessionInfoContent({
   >({});
   const [splitterComponent, setSplitterComponent] = useState<{
     display_name?: string | null;
-    schema?: { properties?: Record<string, { title?: string }> };
+    schema?: { properties?: ParamSchemas };
   } | null>(null);
 
   const splits = useMemo(() => parseSplits(session?.splits), [session?.splits]);
@@ -248,10 +258,12 @@ export default function SessionInfoContent({
     Object.entries(splits)
       .filter(([key]) => !SPLITS_META_KEYS.includes(key))
       .forEach(([key, value]) => {
+        const label = paramLabel(key, properties[key]);
+        const shown = formatParamValue(value, properties[key], t);
         configCells.push(
           typeof value === "boolean"
-            ? { key, label: properties[key]?.title ?? key, value: yesNo(value) }
-            : mono(key, properties[key]?.title ?? key, value),
+            ? { key, label, value: shown }
+            : mono(key, label, shown),
         );
       });
   } else if (splits?.splitType) {

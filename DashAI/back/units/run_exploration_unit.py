@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any, Type
 from DashAI.back.core.schema_fields import (
     BaseSchema,
     component_field,
+    field_title,
     find_column_problems,
     int_field,
     missing_columns,
@@ -39,9 +40,7 @@ def _column_label(explorer_class: Type["BaseExplorer"], name: str) -> str:
     str
         The field's English title, or its name when it has none.
     """
-    extra = explorer_class.SCHEMA.model_fields[name].json_schema_extra or {}
-    label = extra.get("display_name") if isinstance(extra, dict) else None
-    return getattr(label, "en", None) or (label if isinstance(label, str) else name)
+    return field_title(explorer_class.SCHEMA, name)
 
 
 def _check_column_fields(
