@@ -12,6 +12,7 @@ from DashAI.back.dataset_sources.base_dataset_source import (
     BaseDatasetSource,
     DatasetEntry,
     SearchPage,
+    shorten_description,
 )
 
 log = logging.getLogger(__name__)
@@ -127,11 +128,13 @@ class KaggleDatasetSource(BaseDatasetSource):
         return DatasetEntry(
             id=ref,
             name=item.title or slug,
-            description=(item.description or "") or (item.subtitle or ""),
+            description=shorten_description(item.description or item.subtitle),
             tags=cls._tag_names(item.tags),
             size_bytes=item.total_bytes,
             url=f"https://www.kaggle.com/datasets/{ref}",
             source=cls.__name__,
+            license=item.license_name or None,
+            version=str(item.current_version_number or "") or None,
         )
 
     def search(
@@ -199,8 +202,8 @@ class KaggleDatasetSource(BaseDatasetSource):
     def get_info(self, dataset_id: str) -> "DatasetEntry | None":
         """Return full metadata for a single Kaggle dataset.
 
-        Uses ``dataset_metadata`` (writes a JSON file into a temp dir) for the
-        description and keywords, and ``dataset_list_files`` for the total size.
+        Uses ``dataset_metadata``, which writes a JSON file into a temp dir. It
+        does not bring the size, which the listing already gives.
 
         Parameters
         ----------
@@ -218,19 +221,17 @@ class KaggleDatasetSource(BaseDatasetSource):
                 meta_file = kaggle.api.dataset_metadata(dataset_id, tmp_dir)
                 with open(meta_file, encoding="utf-8") as f:
                     info = json.load(f).get("info", {}) or {}
-                files_response = kaggle.api.dataset_list_files(dataset_id)
-                size_bytes = sum(
-                    int(file.total_bytes or 0) for file in (files_response.files or [])
-                )
             title = info.get("title") or dataset_id.split("/")[-1]
+            names = [item.get("name") for item in info.get("licenses") or []]
             return DatasetEntry(
                 id=dataset_id,
                 name=title,
                 description=info.get("description") or "",
                 tags=list(info.get("keywords") or []),
-                size_bytes=size_bytes,
+                size_bytes=None,
                 url=f"https://www.kaggle.com/datasets/{dataset_id}",
                 source=self.__class__.__name__,
+                license=", ".join(filter(None, names)) or None,
             )
         except Exception:
             log.debug("Could not fetch info for Kaggle dataset %s", dataset_id)

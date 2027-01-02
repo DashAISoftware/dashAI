@@ -136,10 +136,16 @@ class MissingIndicator(
         sklearn's ``_get_mask`` uses ``x != x`` which is ``False`` for ``None``
         (only ``float('nan') != float('nan')`` is ``True``).  We also treat
         empty strings as missing to match the dataset-filter behaviour.
+
+        Timestamps and durations become text, since sklearn refuses their
+        dtypes even though it only has to look for missing values.
         """
         import numpy as np
 
         frame = frame.copy()
+        moments = frame.select_dtypes(include=["datetime", "datetimetz", "timedelta"])
+        for col in moments.columns:
+            frame[col] = frame[col].astype(str).where(frame[col].notna(), np.nan)
         for col in frame.select_dtypes(include="object").columns:
             frame[col] = frame[col].replace("", np.nan)
             frame[col] = frame[col].where(frame[col].notna(), np.nan)

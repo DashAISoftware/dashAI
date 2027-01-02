@@ -18,6 +18,10 @@ class DashAIDataType(ABC):
         """
         return cls.DISPLAY_NAME or cls.__name__
 
+    def __str__(self) -> str:
+        """Return the visible name, so a message never shows the raw object."""
+        return self.display_name()
+
     @abstractmethod
     def to_string(self) -> str:
         """Convert to string representation."""

@@ -26,20 +26,20 @@ class RUSchema(BaseSchema):
         union_type(float_field(gt=0.0, le=1.0), enum_field(["auto"])),
         "auto",
         description=MultilingualString(
-            en="Sampling strategy (float or 'auto') to reduce majority class.",
+            en="Sampling strategy (decimal or 'auto') to reduce majority class.",
             es=(
-                "Estrategia de muestreo (float o 'auto') para reducir la clase "
+                "Estrategia de muestreo (decimal o 'auto') para reducir la clase "
                 "mayoritaria."
             ),
             pt=(
-                "Estratégia de amostragem (float ou 'auto') para reduzir a classe "
+                "Estratégia de amostragem (decimal ou 'auto') para reduzir a classe "
                 "majoritária."
             ),
             de=(
-                "Abtaststrategie (float oder 'auto') zur Reduzierung der "
+                "Abtaststrategie (Dezimalzahl oder 'auto') zur Reduzierung der "
                 "Mehrheitsklasse."
             ),
-            zh="采样策略（浮点数或'auto'），用于减少多数类。",
+            zh="采样策略（小数或'auto'），用于减少多数类。",
         ),
         alias=MultilingualString(
             en="Sampling strategy",

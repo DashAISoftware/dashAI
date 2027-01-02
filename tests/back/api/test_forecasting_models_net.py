@@ -365,10 +365,14 @@ def test_a_regressor_is_built_with_the_same_hyperparameters(registry, name):
 
 #: Regressors whose fit follows a path the platform's rounding can change:
 #: libsvm's SMO stops at ``tol=1e-3``, and AdaBoost reweights its samples with
-#: ``pow`` and fits trees whose split ties the rounding breaks. On macOS
-#: (arm64) their predictions move past 1e-9 from the golden recorded on
-#: Windows; on Linux and Windows they match it.
-PLATFORM_PATH = {"AdaBoostRegression", "SVR"}
+#: ``pow`` and fits trees whose split ties the rounding breaks. Random forest
+#: weighs every feature at each split since its ``max_features`` follows
+#: scikit-learn's default (1.0), so the duplicated rows of its bootstrap
+#: samples tie features too: a 1-ulp change in the target moves its
+#: predictions by up to 0.09. On macOS (arm64) their predictions move past
+#: 1e-9 from the golden recorded on Linux or Windows; on Linux and Windows
+#: they match it.
+PLATFORM_PATH = {"AdaBoostRegression", "RandomForestRegression", "SVR"}
 
 
 def _prediction_scenarios():

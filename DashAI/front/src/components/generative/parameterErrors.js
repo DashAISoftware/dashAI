@@ -19,43 +19,43 @@ const parameterErrorMessage = (t, error, properties) => {
   const limit = error.limit;
   switch (error.reason) {
     case "required":
-      return t("generative:parameterError.requiredField", { field });
+      return t("configurableObject:error.requiredField", { field });
     case "type":
       if (limit === "integer") {
-        return t("generative:parameterError.mustBeInteger", { field });
+        return t("configurableObject:error.mustBeInteger", { field });
       }
       if (limit === "number") {
-        return t("generative:parameterError.mustBeNumber", { field });
+        return t("configurableObject:error.mustBeNumber", { field });
       }
-      return t("generative:parameterError.invalidValue", { field });
+      return t("configurableObject:error.invalidValue", { field });
     case "multiple_of":
-      return t("generative:parameterError.multipleOf", {
+      return t("configurableObject:error.multipleOf", {
         field,
         factor: limit,
       });
     case "ge":
-      return t("generative:parameterError.minValue", { field, limit });
+      return t("configurableObject:error.minValue", { field, limit });
     case "le":
-      return t("generative:parameterError.maxValue", { field, limit });
+      return t("configurableObject:error.maxValue", { field, limit });
     case "gt":
-      return t("generative:parameterError.mustBeGreaterThan", { field, limit });
+      return t("configurableObject:mustBeGreaterThan", { field, limit });
     case "lt":
-      return t("generative:parameterError.mustBeLessThan", { field, limit });
+      return t("configurableObject:mustBeLessThan", { field, limit });
     case "min_length":
-      return t("generative:parameterError.minLength", { field, limit });
+      return t("configurableObject:error.minLength", { field, limit });
     case "max_length":
-      return t("generative:parameterError.maxLength", { field, limit });
+      return t("configurableObject:error.maxLength", { field, limit });
     case "min_items":
-      return t("generative:parameterError.tooFewValues", { field, limit });
+      return t("configurableObject:error.tooFewValues", { field, limit });
     case "max_items":
-      return t("generative:parameterError.tooManyValues", { field, limit });
+      return t("configurableObject:error.tooManyValues", { field, limit });
     case "enum":
-      return t("generative:parameterError.oneOf", {
+      return t("configurableObject:error.oneOf", {
         field,
         values: optionLabels(property, Array.isArray(limit) ? limit : []),
       });
     default:
-      return t("generative:parameterError.invalidValue", { field });
+      return t("configurableObject:error.invalidValue", { field });
   }
 };
 
