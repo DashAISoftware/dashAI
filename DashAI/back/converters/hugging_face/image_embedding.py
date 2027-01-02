@@ -194,6 +194,7 @@ class ImageEmbeddingConverter(AdvancedPreprocessingConverter, HuggingFaceWrapper
         de="Bildeinbettung",
         zh="图像嵌入",
     )
+    IMAGE_PREVIEW = "image_embedding.png"
 
     CHANGES_ROW_COUNT = False
 

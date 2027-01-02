@@ -20,6 +20,7 @@ class MultilingualE5SmallEmbedding(E5TextEmbedding):
     MODEL_NAME = "intfloat/multilingual-e5-small"
     DOWNLOAD_SIZE_BYTES = 493308085
     DISPLAY_NAME = same_label("multilingual-e5-small")
+    IMAGE_PREVIEW = "multilingual_e5_small.png"
     DESCRIPTION = MultilingualString(
         en="Small multilingual retrieval model, good quality for its size.",
         es="Modelo multilingüe pequeño de recuperación, buena calidad para su tamaño.",
@@ -36,6 +37,7 @@ class MultilingualE5BaseEmbedding(E5TextEmbedding):
     MODEL_NAME = "intfloat/multilingual-e5-base"
     DOWNLOAD_SIZE_BYTES = 1134536483
     DISPLAY_NAME = same_label("multilingual-e5-base")
+    IMAGE_PREVIEW = "multilingual_e5_base.png"
     DESCRIPTION = MultilingualString(
         en="Multilingual retrieval model, balanced size and quality.",
         es="Modelo multilingüe de recuperación, equilibrio entre tamaño y calidad.",
@@ -51,6 +53,7 @@ class MultilingualE5LargeEmbedding(E5TextEmbedding):
     MODEL_NAME = "intfloat/multilingual-e5-large"
     DOWNLOAD_SIZE_BYTES = 2261940460
     DISPLAY_NAME = same_label("multilingual-e5-large")
+    IMAGE_PREVIEW = "multilingual_e5_large.png"
     DESCRIPTION = MultilingualString(
         en="Best multilingual retrieval quality in this list. Best on a GPU.",
         es="La mejor calidad multilingüe de esta lista. Mejor con GPU.",

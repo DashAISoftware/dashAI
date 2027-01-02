@@ -79,6 +79,7 @@ class TextSplitter(DocumentProcessingConverter, DocumentConverter):
         de="Textteiler",
         zh="文本切分器",
     )
+    IMAGE_PREVIEW = "text_splitter.png"
     DESCRIPTION = MultilingualString(
         en=(
             "Splits Text items into sentences, lines or paragraphs, each one a "
