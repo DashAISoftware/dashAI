@@ -8,6 +8,7 @@ from DashAI.back.core.schema_fields import int_field, schema_field
 from DashAI.back.core.schema_fields.base_schema import BaseSchema
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.types.dashai_data_type import DashAIDataType
+from DashAI.back.types.type_labels import type_label
 from DashAI.back.types.value_types import Date, Float, Integer
 
 if TYPE_CHECKING:
@@ -235,9 +236,9 @@ class TimeSeriesWindowConverter(FeatureEngineeringConverter, BaseConverter):
         target_type = y.types.get(self._target_column)
         if not isinstance(target_type, (Float, Integer)):
             raise ValueError(
-                "The target of TimeSeriesWindowConverter must be Float or "
+                "The target of TimeSeriesWindowConverter must be Decimal or "
                 f"Integer, but '{self._target_column}' is "
-                f"{type(target_type).__name__}."
+                f"{type_label(type(target_type).__name__)}."
             )
         self._target_is_integer = isinstance(target_type, Integer)
 
