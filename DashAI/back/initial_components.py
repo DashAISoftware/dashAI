@@ -192,12 +192,14 @@ from DashAI.back.exploration.explorers.clustering_profile import (
 from DashAI.back.exploration.explorers.clustering_scatter import (
     ClusteringScatterExplorer,
 )
+from DashAI.back.exploration.explorers.contour_plot import ContourPlotExplorer
 from DashAI.back.exploration.explorers.corr_matrix import CorrelationMatrixExplorer
 from DashAI.back.exploration.explorers.cov_matrix import CovarianceMatrixExplorer
 from DashAI.back.exploration.explorers.dendrogram import DendrogramExplorer
 from DashAI.back.exploration.explorers.density_heatmap import DensityHeatmapExplorer
 from DashAI.back.exploration.explorers.describe_explorer import DescribeExplorer
 from DashAI.back.exploration.explorers.ecdf_plot import ECDFPlotExplorer
+from DashAI.back.exploration.explorers.funnel_chart import FunnelChartExplorer
 from DashAI.back.exploration.explorers.histogram_plot import HistogramPlotExplorer
 from DashAI.back.exploration.explorers.multibox_plot import MultiColumnBoxPlotExplorer
 from DashAI.back.exploration.explorers.named_entities import (
@@ -209,12 +211,19 @@ from DashAI.back.exploration.explorers.parallel_categories import (
 from DashAI.back.exploration.explorers.parallel_cordinates import (
     ParallelCordinatesExplorer,
 )
+from DashAI.back.exploration.explorers.pie_chart import PieChartExplorer
+from DashAI.back.exploration.explorers.radar_chart import RadarChartExplorer
+from DashAI.back.exploration.explorers.sankey_diagram import SankeyDiagramExplorer
+from DashAI.back.exploration.explorers.scatter_3d_plot import Scatter3DPlotExplorer
 from DashAI.back.exploration.explorers.scatter_matrix import ScatterMatrixExplorer
 from DashAI.back.exploration.explorers.scatter_plot import ScatterPlotExplorer
 from DashAI.back.exploration.explorers.seasonal_decomposition import (
     SeasonalDecompositionExplorer,
 )
 from DashAI.back.exploration.explorers.silhouette_plot import SilhouettePlotExplorer
+from DashAI.back.exploration.explorers.sunburst import SunburstExplorer
+from DashAI.back.exploration.explorers.surface_plot import SurfacePlotExplorer
+from DashAI.back.exploration.explorers.ternary_plot import TernaryPlotExplorer
 from DashAI.back.exploration.explorers.text_statistics import (
     TextStatisticsExplorer,
 )
@@ -223,6 +232,8 @@ from DashAI.back.exploration.explorers.time_series_plot import (
     TimeSeriesPlotExplorer,
 )
 from DashAI.back.exploration.explorers.top_terms import TopTermsExplorer
+from DashAI.back.exploration.explorers.treemap import TreemapExplorer
+from DashAI.back.exploration.explorers.violin_plot import ViolinPlotExplorer
 from DashAI.back.exploration.explorers.wordcloud import WordcloudExplorer
 
 # Jobs
@@ -996,6 +1007,17 @@ def get_initial_components():
         ClusterDistributionExplorer,
         DendrogramExplorer,
         ClassOverlapExplorer,
+        ViolinPlotExplorer,
+        PieChartExplorer,
+        FunnelChartExplorer,
+        Scatter3DPlotExplorer,
+        SurfacePlotExplorer,
+        ContourPlotExplorer,
+        TernaryPlotExplorer,
+        TreemapExplorer,
+        SunburstExplorer,
+        SankeyDiagramExplorer,
+        RadarChartExplorer,
         # Converters
         ColumnRemover,
         Clustering,

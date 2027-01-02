@@ -5,10 +5,15 @@ import DebouncedColorPicker from "../DebouncedColorPicker";
 import ColorscaleSelector from "../ColorscaleSelector";
 import { useTranslation } from "react-i18next";
 
+const colorsPointsByScale = (trace) =>
+  trace.type === "scatter3d" && Boolean(trace.marker?.coloraxis);
+
 const usesColormap = (trace) =>
-  ["heatmap", "surface", "scatter3d", "choropleth", "histogram2d"].includes(
+  ["heatmap", "contour", "surface", "choropleth", "histogram2d"].includes(
     trace.type,
-  );
+  ) || colorsPointsByScale(trace);
+
+const HAS_MANY_COLORS = new Set(["pie", "sankey", "sunburst", "treemap"]);
 
 export default function TraceForm({
   layout,
@@ -30,10 +35,12 @@ export default function TraceForm({
   // increasing/decreasing/totals.marker.color, line-mode scatters under
   // line.color, everything else under marker.color.
   const type = trace.type || "scatter";
-  const isScatter = type === "scatter" || type === "scattergl";
+  const isScatter = ["scatter", "scattergl", "scatterpolar"].includes(type);
   const mode = trace.mode || "";
   const showLine = isScatter && (mode === "" || mode.includes("lines"));
-  const showMarker = !isScatter || mode === "" || mode.includes("markers");
+  const showMarker =
+    (!isScatter && !HAS_MANY_COLORS.has(type)) ||
+    (isScatter && (mode === "" || mode.includes("markers")));
 
   // px.imshow() (correlation matrix, density heatmap) sets coloraxis: "coloraxis"
   // on the trace, so its colorscale and colorbar live under layout.coloraxis and
@@ -41,7 +48,8 @@ export default function TraceForm({
   // (the confusion matrix report) references no shared axis and reads both off
   // the trace instead, so every write below has to follow the same rule or it
   // lands on a key nothing renders from.
-  const usesSharedColorAxis = Boolean(trace.coloraxis);
+  const usesSharedColorAxis =
+    Boolean(trace.coloraxis) || colorsPointsByScale(trace);
   const colorbarSrc = usesSharedColorAxis
     ? layout.coloraxis?.colorbar
     : trace.colorbar;

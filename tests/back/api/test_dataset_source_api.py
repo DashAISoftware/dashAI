@@ -1,5 +1,6 @@
 """Tests for the dataset_source API endpoints."""
 
+import json
 import os
 import shutil
 from typing import Any, Dict
@@ -8,6 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from DashAI.back.core.enums.status import DatafileStatus
+from DashAI.back.dataloaders.classes.arff_dataloader import ARFFDataLoader
 from DashAI.back.dataloaders.classes.dataloader import BaseDataLoader
 from DashAI.back.dataset_sources.base_dataset_source import (
     BaseDatasetSource,
@@ -102,7 +104,12 @@ class MockDatasetSource(BaseDatasetSource):
 def setup_test_registry(client, monkeypatch):
     container = client.app.container
     test_registry = ComponentRegistry(
-        initial_components=[MockDatasetSource, MockDataLoader, CachingDataLoader]
+        initial_components=[
+            MockDatasetSource,
+            MockDataLoader,
+            CachingDataLoader,
+            ARFFDataLoader,
+        ]
     )
     monkeypatch.setitem(container._services, "component_registry", test_registry)
     return test_registry
@@ -329,3 +336,78 @@ def test_import_job_keeps_loader_cache_out_of_datafile(client, ready_datafile):
 
     assert _datafile_contents(client, ready_datafile) == ["mock.csv"]
     shutil.rmtree(entry.file_path, ignore_errors=True)
+
+
+ARFF_WITH_NATIVE_TYPES = (
+    """@relation declared
+@attribute grade {1,2,3}
+@attribute size numeric
+@attribute note string
+@data
+1,1,red
+2,2,red
+?,3,?
+"""
+    + "1,1,red\n2,2,red\n" * 20
+)
+
+
+@pytest.fixture
+def ready_arff(client, ready_datafile):
+    """Leave an ARFF file as the only file of a READY datafile."""
+    session_factory = client.app.container._services["session_factory"]
+    with session_factory() as db:
+        local_path = db.get(Datafile, ready_datafile).local_path
+    os.remove(os.path.join(local_path, "mock.csv"))
+    with open(os.path.join(local_path, "mock.arff"), "w") as file:
+        file.write(ARFF_WITH_NATIVE_TYPES)
+    return ready_datafile
+
+
+def _preview_types(client, datafile_id, params):
+    response = client.post(
+        "/api/v1/dataset-source/MockDatasetSource/mock%2Fdataset/preview",
+        json={
+            "dataloader": "ARFFDataLoader",
+            "params": params,
+            "n_rows": 100,
+            "datafile_id": datafile_id,
+        },
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["sample"][2] == {"grade": None, "size": 3.0, "note": None}
+    return {
+        name: (info["type"], info["inference_reason"].get("source"))
+        for name, info in data["inferred_types"].items()
+    }
+
+
+def test_preview_shows_the_native_types_when_asked(client, ready_arff):
+    """The types of the file header, the same an uploaded file shows."""
+    assert _preview_types(client, ready_arff, {"use_native_types": True}) == {
+        "grade": ("Categorical", "arff_metadata"),
+        "size": ("Float", "arff_metadata"),
+        "note": ("Text", "arff_metadata"),
+    }
+
+    uploaded = client.post(
+        "/api/v1/dataset/preview_with_types",
+        files={"file": ("mock.arff", ARFF_WITH_NATIVE_TYPES)},
+        data={
+            "params": json.dumps(
+                {"dataloader_name": "ARFFDataLoader", "use_native_types": True}
+            )
+        },
+    )
+    assert {
+        name: info["type"] for name, info in uploaded.json()["inferred_types"].items()
+    } == {"grade": "Categorical", "size": "Float", "note": "Text"}
+
+
+@pytest.mark.parametrize("params", [{}, {"use_native_types": False}])
+def test_preview_infers_the_types_otherwise(client, ready_arff, params):
+    """Without the option every column is inferred from its values."""
+    types = _preview_types(client, ready_arff, params)
+
+    assert all(source != "arff_metadata" for _, source in types.values())

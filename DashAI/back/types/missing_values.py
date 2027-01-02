@@ -5,7 +5,8 @@ cannot handle them explains which rows and columns are missing; both must
 agree on what "missing" means.
 """
 
-from typing import TYPE_CHECKING, Dict, List, Optional
+from contextlib import contextmanager
+from typing import TYPE_CHECKING, Dict, Iterator, List, Optional
 
 if TYPE_CHECKING:
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
@@ -117,3 +118,86 @@ def missing_values_message(
     if len(missing) > limit:
         parts.append(f"And {len(missing) - limit} more rows.")
     return "The model cannot predict rows with missing values. " + " ".join(parts)
+
+
+def missing_target_message(target: "DashAIDataset") -> Optional[str]:
+    """Explain that a target has rows with no value, or None if it has none.
+
+    Only values that are really missing count. A null-like string is a class
+    like any other here, as it is for the models.
+
+    Parameters
+    ----------
+    target : DashAIDataset
+        The output columns of every row the session uses.
+
+    Returns
+    -------
+    str or None
+        A message naming the first incomplete column, how many rows it misses
+        and what to do about them.
+    """
+    for column, count in target.to_pandas().isna().sum().items():
+        if count:
+            rows = "1 row" if count == 1 else f"{count} rows"
+            return (
+                f"The target column '{column}' has {rows} with no value. "
+                "Remove them with the NaN Remover tool in a notebook of the "
+                "Data module and train with the resulting dataset."
+            )
+    return None
+
+
+@contextmanager
+def naming_missing_columns(dataset: "DashAIDataset") -> Iterator[None]:
+    """Name the incomplete columns if a model refuses the missing values.
+
+    Categories are left out: a model encodes a missing one like any other, so
+    they are never the reason a model refuses its data.
+
+    Parameters
+    ----------
+    dataset : DashAIDataset
+        The input columns of the rows that the model is given.
+
+    Yields
+    ------
+    None
+        Control, to train or to predict with those rows.
+
+    Raises
+    ------
+    ValueError
+        If the model fails on NaN and a numeric column has missing values. Any
+        other failure keeps its own error.
+    """
+    from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
+    from DashAI.back.types.categorical import Categorical
+
+    try:
+        yield
+    except Exception as e:
+        if "nan" not in str(e).lower() or not isinstance(dataset, DashAIDataset):
+            raise
+        columns = [
+            column
+            for column in dataset.column_names
+            if not isinstance(dataset.types.get(column), Categorical)
+        ]
+        counts = {}
+        for names in missing_columns_by_row(dataset, columns).values():
+            for name in names:
+                counts[name] = counts.get(name, 0) + 1
+        if not counts:
+            raise
+        listed = ", ".join(
+            f"{column} ({counts[column]} {'row' if counts[column] == 1 else 'rows'})"
+            for column in columns
+            if column in counts
+        )
+        raise ValueError(
+            "The model does not accept missing values. Columns with no value "
+            f"in some rows: {listed}. Fill them with the Simple Imputer tool or remove "
+            "the rows with the NaN Remover tool in a notebook of the Data module, "
+            "or choose a model that accepts missing values."
+        ) from e

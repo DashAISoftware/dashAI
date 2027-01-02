@@ -263,3 +263,46 @@ def test_two_units_in_one_context_do_not_share_their_resolved_task(registry):
     assert first._task is not None
     assert second._task is not None
     assert first._task is not second._task
+
+
+@pytest.mark.parametrize("unit", [_split_unit, _fold_unit])
+@pytest.mark.parametrize("kind", ["csv", "arff"])
+def test_a_target_with_missing_values_stops_with_its_name(
+    registry, tmp_path, unit, kind
+):
+    """No row is dropped and no class is made up: the user decides."""
+    from DashAI.back.dataloaders.classes.arff_dataloader import ARFFDataLoader
+    from DashAI.back.dataloaders.classes.csv_dataloader import CSVDataLoader
+    from DashAI.back.dataloaders.classes.dashai_dataset import (
+        transform_dataset_with_schema,
+    )
+
+    missing = {"csv": "", "arff": "?"}[kind]
+    header = {
+        "csv": "a,b,y\n",
+        "arff": "@relation r\n@attribute a real\n@attribute b real\n"
+        "@attribute y {no,yes}\n@data\n",
+    }[kind]
+    labels = [missing, "yes", "no", missing] + ["yes", "no"] * 8
+    path = tmp_path / f"data.{kind}"
+    path.write_text(header + "".join(f"{i},{i},{y}\n" for i, y in enumerate(labels)))
+    loader, params = {
+        "csv": (CSVDataLoader(), {"separator": ","}),
+        "arff": (ARFFDataLoader(), {}),
+    }[kind]
+    ctx = ExecutionContext()
+    ctx.put_ref("dataset_id", 7)
+    ctx.put(
+        "dataset",
+        transform_dataset_with_schema(
+            loader.load_data(str(path), str(tmp_path / "work"), params),
+            {
+                "a": {"type": "Float", "dtype": "float64"},
+                "b": {"type": "Float", "dtype": "float64"},
+                "y": {"type": "Categorical", "dtype": "string"},
+            },
+        ),
+    )
+
+    with pytest.raises(JobError, match="'y' has 2 rows with no value.*NaN Remover"):
+        unit()(ctx)

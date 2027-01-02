@@ -31,6 +31,7 @@ from DashAI.back.core.schema_fields import (
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.job.base_job import JobError
 from DashAI.back.metrics.base_metric import cannot_be_optimized
+from DashAI.back.types.missing_values import naming_missing_columns
 
 if TYPE_CHECKING:
     from DashAI.back.optimizers.base_optimizer import BaseOptimizer
@@ -326,11 +327,18 @@ class ModelFitScopeMixin:
         splitter produces holds the pooled rows and the reserved ones and has
         no validation partition at all, so there is nothing to hand over even
         where the policy would allow it.
+
+        Raises
+        ------
+        ValueError
+            If the model refuses missing values, naming the columns that have
+            them. Any other failure keeps its own error.
         """
-        if with_validation and "validation" in x:
-            model.train(x["train"], y["train"], x["validation"], y["validation"])
-        else:
-            model.train(x["train"], y["train"])
+        with naming_missing_columns(x["train"]):
+            if with_validation and "validation" in x:
+                model.train(x["train"], y["train"], x["validation"], y["validation"])
+            else:
+                model.train(x["train"], y["train"])
 
     def _search(
         self,

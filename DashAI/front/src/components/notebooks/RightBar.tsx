@@ -81,6 +81,7 @@ interface Eligibility {
   shortfall: { kind: string; required: number; available: number } | null;
   restrictions: string[];
   restricted: boolean;
+  unfillableFields: { name: string; title: string }[];
 }
 
 interface TourHandle {
@@ -91,7 +92,7 @@ interface TourHandle {
 const evaluateColumnEligibility = evaluateJs as unknown as (
   metadata: unknown,
   columns: DatasetColumn[],
-  options: { unknownLabel: string },
+  options: { unknownLabel: string; schema?: unknown },
 ) => Eligibility;
 
 const getColumnTypeListLabel = getColumnTypeListLabelJs as unknown as (
@@ -442,12 +443,24 @@ export default function RightBar({ notebook }: RightBarProps) {
         if (!datasetColumns.length)
           return { ...explorer, disabled: false, tooltip: "", notebook };
         const metadata = explorer.metadata ?? {};
-        const { validColumns, shortfall, restrictions, restricted } =
-          evaluateColumnEligibility(metadata, datasetColumns, {
-            unknownLabel: t("common:unknown"),
-          });
+        const {
+          validColumns,
+          shortfall,
+          restrictions,
+          restricted,
+          unfillableFields,
+        } = evaluateColumnEligibility(metadata, datasetColumns, {
+          unknownLabel: t("common:unknown"),
+          schema: explorer.schema,
+        });
         let disabled = shortfall !== null;
         let tooltip = explorer.description || metadata.short_description || "";
+        // A required column parameter, such as a scatter plot's axis, that no
+        // column of the dataset fits: the form could not be filled.
+        unfillableFields.forEach(({ title }) => {
+          disabled = true;
+          tooltip += `\n\n${t("datasets:error.noColumnForField", { field: title })}`;
+        });
         if (shortfall !== null) {
           if (validColumns.length === 0)
             tooltip += `\n\n${t("datasets:error.noValidColumnsForExplorer")}`;

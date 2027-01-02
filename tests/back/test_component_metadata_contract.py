@@ -167,8 +167,21 @@ def test_the_declared_blacklists_are_the_ones_we_think_they_are():
         "SMOTEConverter",
         "SMOTEENNConverter",
         "ScatterMatrixExplorer",
-        "ScatterPlotExplorer",
     ], with_blacklist
+
+
+@pytest.mark.parametrize(("name", "metadata"), FILTERING, ids=[n for n, _ in FILTERING])
+def test_a_tool_without_a_scope_restricts_no_scope(name: str, metadata: Dict[str, Any]):
+    """A tool that takes no column has no scope for these lists to filter.
+
+    Its columns are column fields, which declare their own types and dtypes.
+    A list left in the metadata would still make the sidebar disable the tool
+    when no column fits it, next to the column fields' own message.
+    """
+    if metadata["input_cardinality"].get("exact") != 0:
+        pytest.skip("takes a scope")
+    assert metadata["allowed_types"] == [], name
+    assert metadata["non_allowed_dtypes"] == [], name
 
 
 TOOLS = [

@@ -98,6 +98,7 @@
     "loadingDatasetPreview": "Erro ao carregar visualização prévia do conjunto de dados",
     "noDatasetDataAvailable": "Não há dados do conjunto de dados disponíveis",
     "noDatasetFileAvailable": "Não há arquivo do conjunto de dados disponível",
+    "noColumnForField": "Nenhuma coluna deste conjunto de dados serve para “{{field}}”.",
     "noValidColumnsForExplorer": "Não há colunas válidas disponíveis para este explorador.",
     "noValidColumnsWithDtypesMentioned": "Este conjunto de dados não possui colunas com os tipos necessários ({{dtypes}}).",
     "notebookNameEmpty": "O nome do caderno não pode estar vazio",

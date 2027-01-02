@@ -192,6 +192,10 @@ async def preview_dataset_with_params(
 ) -> Dict[str, Any]:
     """Fetch a sample preview using a DataLoader and params.
 
+    The column types are the ones the file declares when ``params`` asks for
+    them with ``use_native_types`` and the loader reads them, as in an upload.
+    Otherwise they are inferred from the sample.
+
     If ``hub_download_id`` is provided the already-downloaded local file is
     used directly; no redownload from the source occurs.
 
@@ -295,6 +299,10 @@ async def preview_dataset_with_params(
                 preview_df = dataset.to_pandas().head(n_rows)
                 del dataset
 
+        native_types = None
+        if params.get("use_native_types") and dataloader_class.SUPPORTS_NATIVE_TYPES:
+            native_types = dataloader.extract_native_types(file_path, params)
+
     except HTTPException:
         raise
     except Exception as exc:
@@ -310,7 +318,7 @@ async def preview_dataset_with_params(
             detail=f"Source returned no data for dataset '{decoded_id}'.",
         )
 
-    inferred = infer_types(preview_df, method="DashAIPtype")
+    inferred = native_types or infer_types(preview_df, method="DashAIPtype")
     sample = frame_with_text_values(preview_df).to_dict(orient="records")
 
     return {
