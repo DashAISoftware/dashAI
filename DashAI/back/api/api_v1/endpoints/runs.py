@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Query, Response, status
 from fastapi.exceptions import HTTPException
 from kink import di, inject
 from sqlalchemy import exc, select
+from sqlalchemy.orm.attributes import flag_modified
 
 from DashAI.back.api.api_v1.schemas.runs_params import RunParams, UpdateRunParams
 from DashAI.back.api.utils import (
@@ -16,6 +17,7 @@ from DashAI.back.api.utils import (
 )
 from DashAI.back.core.artifacts import PlotOverrideBody
 from DashAI.back.core.enums.metrics import LevelEnum, SplitEnum
+from DashAI.back.core.schema_fields.typed_values import typed_parameters
 from DashAI.back.credentials.requirements import (
     credential_labels,
     missing_credentials,
@@ -675,14 +677,16 @@ async def upload_run(
     HTTPException
         If the session's task does not offer the model (HTTP 422).
     HTTPException
-        If a parameter is not valid for the model's schema (HTTP 422).
+        If a parameter is not valid for the model's schema, or an optimizer
+        parameter for the optimizer's (HTTP 422).
 
     Notes
     -----
     The run is stored with ``parameters`` and ``optimizer_parameters``
     completed: a parameter left out takes the default the model's (or the
     optimizer's) schema declares, so the run names every value it trains
-    with.
+    with. The values are stored with the type the schema declares: a browser
+    sends the decimal 1.0 as 1.
     """
     with session_factory() as db:
         try:
@@ -721,9 +725,6 @@ async def upload_run(
             entry = component_registry[params.model_name]
             parameters = complete_parameters(
                 params.model_name, params.parameters, component_registry
-            )
-            optimizer_parameters = _complete_optimizer_parameters(
-                component_registry, params.optimizer_name, params.optimizer_parameters
             )
             if getattr(
                 entry["class"], "REQUIRES_DOWNLOAD", False
@@ -775,6 +776,12 @@ async def upload_run(
                     ),
                 )
             _check_parameters(component_registry, params.model_name, parameters)
+            parameters = typed_parameters(
+                entry["class"], parameters, component_registry
+            )
+            optimizer_parameters = _checked_optimizer_parameters(
+                component_registry, params.optimizer_name, params.optimizer_parameters
+            )
             _check_goal_metric(
                 component_registry,
                 task_name,
@@ -848,14 +855,87 @@ def _check_exogenous_requirement(model_class, model_session, task, parameters) -
     )
 
 
-def _complete_optimizer_parameters(component_registry, optimizer_name, parameters):
-    """An optimizer's parameters with what they leave out set to its defaults.
+def _optimizer_class(component_registry, optimizer_name) -> type:
+    """The class of a registered optimizer.
 
-    A run without a search (no optimizer name) keeps them as given.
+    Raises
+    ------
+    HTTPException
+        422 for a name that is not registered, or that is another component's.
+    """
+    if (
+        optimizer_name not in component_registry
+        or component_registry[optimizer_name]["type"] != "Optimizer"
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Unknown optimizer {optimizer_name!r}.",
+        )
+    return component_registry[optimizer_name]["class"]
+
+
+def _checked_optimizer_parameters(
+    component_registry, optimizer_name, parameters
+) -> dict:
+    """An optimizer's parameters completed, checked and typed by its schema.
+
+    What they leave out takes the optimizer's default. A run without a search
+    (no optimizer name) keeps them as given.
+
+    Raises
+    ------
+    HTTPException
+        422 for an optimizer that is not registered, and for a parameter it
+        does not have or does not accept.
     """
     if not optimizer_name:
         return parameters
-    return complete_parameters(optimizer_name, parameters or {}, component_registry)
+    optimizer_class = _optimizer_class(component_registry, optimizer_name)
+    parameters = complete_parameters(
+        optimizer_name, parameters or {}, component_registry
+    )
+    errors = [
+        f"{name}: {optimizer_name} has no such parameter"
+        for name in parameters
+        if name not in optimizer_class.SCHEMA.model_fields
+    ]
+    errors += run_parameter_errors(optimizer_name, parameters, component_registry)
+    if errors:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=(
+                f"Invalid parameters for optimizer {optimizer_name!r}: "
+                f"{'; '.join(errors)}"
+            ),
+        )
+    return typed_parameters(optimizer_class, parameters, component_registry)
+
+
+def _patched_optimizer_parameters(component_registry, run, params) -> dict:
+    """The optimizer parameters a patch leaves the run with.
+
+    Parameters sent replace the stored ones whole. When only the optimizer is
+    sent, the stored ones are kept if it is the run's own, and dropped if it
+    is another: they belong to the optimizer that is replaced. For the same
+    reason a stored parameter that the new optimizer does not have is dropped
+    instead of refused when the client sends it back. One that both have is
+    the client's to choose: a value the new optimizer does not accept is a
+    422, also when it is the one stored for the old optimizer.
+    """
+    stored = run.optimizer_parameters or {}
+    current = run.optimizer_name or ""
+    name = current if params.optimizer is None else params.optimizer
+    given = params.optimizer_parameters
+    if given is None:
+        given = stored if name == current else {}
+    if name:
+        fields = _optimizer_class(component_registry, name).SCHEMA.model_fields
+        given = {
+            key: value
+            for key, value in given.items()
+            if key in fields or key not in stored
+        }
+    return _checked_optimizer_parameters(component_registry, name, given)
 
 
 def _check_parameters(component_registry, model_name, parameters) -> None:
@@ -1004,14 +1084,16 @@ async def update_run(
     HTTPException
         If no parameters passed.
     HTTPException
-        If a parameter is not valid for the run's model schema (HTTP 422).
+        If a parameter is not valid for the schema of the run's model or
+        optimizer (HTTP 422).
 
     Notes
     -----
     New ``parameters`` replace the old ones whole and are completed with the
     model's defaults, as on creation. When the optimizer or its parameters
     change, the run's optimizer parameters are completed with the defaults
-    of the run's optimizer.
+    of the run's optimizer; those of an optimizer that is replaced are
+    dropped (``_patched_optimizer_parameters``).
     """
     with session_factory() as db:
         try:
@@ -1026,6 +1108,18 @@ async def update_run(
                     run.model_name, parameters, component_registry
                 )
                 _check_parameters(component_registry, run.model_name, parameters)
+                parameters = typed_parameters(
+                    component_registry[run.model_name]["class"],
+                    parameters,
+                    component_registry,
+                )
+            optimizer_sent = (
+                params.optimizer is not None or params.optimizer_parameters is not None
+            )
+            if optimizer_sent:
+                optimizer_parameters = _patched_optimizer_parameters(
+                    component_registry, run, params
+                )
 
             # apply updates
             stale_files = []
@@ -1035,17 +1129,16 @@ async def update_run(
                 run.description = params.run_description
             if parameters is not None:
                 run.parameters = parameters
+                # SQLAlchemy skips the write when the new value equals the old
+                # one, and 1 == 1.0: a run stored with 1 would keep it.
+                flag_modified(run, "parameters")
                 stale_files += reset_run(run)
             if params.optimizer is not None:
                 run.optimizer_name = params.optimizer
+            if optimizer_sent:
+                run.optimizer_parameters = optimizer_parameters
+                flag_modified(run, "optimizer_parameters")
                 stale_files += reset_run(run)
-            if params.optimizer_parameters is not None:
-                run.optimizer_parameters = params.optimizer_parameters
-                stale_files += reset_run(run)
-            if params.optimizer is not None or params.optimizer_parameters is not None:
-                run.optimizer_parameters = _complete_optimizer_parameters(
-                    component_registry, run.optimizer_name, run.optimizer_parameters
-                )
             if params.goal_metric is not None:
                 run.goal_metric = params.goal_metric
             # `nested` is nullable, so None is also how the client asks to drop
