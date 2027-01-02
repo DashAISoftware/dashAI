@@ -7,6 +7,8 @@ from DashAI.back.types.categorical import Categorical
 from DashAI.back.types.dashai_data_type import DashAIDataType
 
 if TYPE_CHECKING:
+    import pandas as pd
+
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
 
 
@@ -87,6 +89,21 @@ class SklearnWrapper(BaseConverter, metaclass=ABCMeta):
         """
         raise NotImplementedError
 
+    def _input_frame(self, x: "DashAIDataset") -> "pd.DataFrame":
+        """Return the rows as the data frame that scikit-learn receives.
+
+        Parameters
+        ----------
+        x : DashAIDataset
+            The rows to fit or transform.
+
+        Returns
+        -------
+        pandas.DataFrame
+            The rows with every missing value as ``np.nan``.
+        """
+        return _normalize_missing(x.to_pandas())
+
     def fit(
         self, x: "DashAIDataset", y: Union["DashAIDataset", None] = None
     ) -> BaseConverter:
@@ -120,7 +137,7 @@ class SklearnWrapper(BaseConverter, metaclass=ABCMeta):
         """
         try:
             if hasattr(x, "to_pandas"):
-                x_pandas = _normalize_missing(x.to_pandas())
+                x_pandas = self._input_frame(x)
                 self._fit_input_cache = (x, x_pandas)
             else:
                 x_pandas = x
@@ -213,7 +230,7 @@ class SklearnWrapper(BaseConverter, metaclass=ABCMeta):
         if cached is not None and cached[0] is x:
             x_pandas = cached[1]
         elif hasattr(x, "to_pandas"):
-            x_pandas = _normalize_missing(x.to_pandas())
+            x_pandas = self._input_frame(x)
         else:
             x_pandas = x
         # Drop the reference now that it's been consumed (or wasn't a hit),
