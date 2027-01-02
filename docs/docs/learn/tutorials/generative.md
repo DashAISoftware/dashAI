@@ -1,142 +1,89 @@
 ---
-title: Generative AI
-sidebar_label: Generative AI
+title: Chat with a Model
+sidebar_label: Chat with a model
+description: Download a language model in dashAI, talk to it on your own computer and change how it answers.
 ---
 
-# Generative AI
+# Chat with a Model
 
-The Generative module lets you interact with generative AI models directly inside
-dashAI, without writing any code. You can generate text or images, adjust model
-parameters in real time, and track every configuration change in a session history.
+A **language model** writes text from what you ask it: it can draft a message, summarize or
+explain. In dashAI it runs on your own computer, so your conversation is not sent to the internet.
 
-:::note Hardware requirement
-Generative models are computationally intensive. A NVIDIA GPU with CUDA support
-is strongly recommended. Running these models on CPU is possible but significantly
-slower, and some larger models may fail to load due to memory constraints.
+:::note If you installed dashAI with pip
+Most of these models need an additional package. See
+[Language models in GGUF format](/discover/installation#language-models-in-gguf-format). The
+desktop installers already include it.
 :::
 
----
+## 1. Choose a model
 
-## Available Tasks
+1. In **Generative**, select **Model inference**.
+2. Look for a model in **Text to Text**. The example uses **Qwen2.5 1.5B Instruct**.
+3. If it is not on your computer, select the button with its size to download it. This is done only
+   once.
+4. Select the model and then **Next**.
 
-When you open the Generative module, you select a task type that determines which
-models are available:
+![List of generative models, with Qwen2.5 1.5B Instruct selected](/img/app/generative/en/chat-models.webp)
 
-| Task            | Description                                                                      |
-| --------------- | -------------------------------------------------------------------------------- |
-| **TextToText**  | Generate text from a text prompt. Includes LLMs such as Qwen, Llama, and others. |
-| **TextToImage** | Generate images from a text description using models like Stable Diffusion.      |
-| **ControlNet**  | Transform or modify an existing image guided by text and an input image.         |
+A larger model usually answers better, but it is slower and needs more memory. As a guide, you need
+at least as much free memory as the size of the model. Start with a small one, and try a larger one if
+its answers are not enough.
 
----
+## 2. Create the session and write
 
-## Step by Step Guide
+1. Write a name for the session, such as `Messages for customers`, and select **Create a session**.
+2. Write your message and press Enter. For example: _Write a friendly message of two sentences for a
+   customer who called support 4 times. Offer help._
 
-### 1. Select a Task
+![Conversation with the model, with its settings on the right](/img/app/generative/en/chat-answer.webp)
 
-Navigate to the **GENERATIVE** section in the top navigation bar.
-Click on the task type you want to use (e.g., **TextToText**).
+:::warning Check what it writes
+A language model can make things up and sound very sure. Check the names, dates and figures before
+using them.
+:::
 
-### 2. Select a Model
+## 3. Change how it answers
 
-A list of available models for the selected task is shown. Click on a model to select it.
+The panel on the right has the settings of the model. Change a value and select **Update**: it is
+used from the next message. These are the ones you will use most:
 
-### 3. Configure Model Parameters
+| Setting            | What it does                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------------- |
+| **Temperature**    | How varied the answers are. Close to 0 they are more predictable; close to 1, more creative             |
+| **Max tokens**     | The maximum length of the answer. A **token** is a piece of a word: 100 tokens are about 75 words       |
+| **Context window** | How much of the conversation the model can take into account                                            |
+| **Seed**           | With a fixed number, the same question and settings give the same answer. With -1, it changes each time |
+| **Device**         | Where the model runs. A graphics card (GPU) is usually faster than the processor (CPU)                  |
 
-Each model exposes a set of parameters that control its behavior. These appear in a
-panel on the right side of the screen. Common parameters include:
+To see what you have changed, select **Change history** at the top.
 
-| Parameter       | Description                                                                                                                                                                           |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Temperature** | Controls the randomness of the output. Lower values (e.g., 0.1) produce more deterministic, focused responses. Higher values (e.g., 1.0+) produce more varied and creative outputs.   |
-| **Max tokens**  | The maximum number of tokens (roughly words or word pieces) the model will generate in a single response.                                                                             |
-| **Top-p**       | Nucleus sampling, which limits generation to the smallest set of tokens whose cumulative probability exceeds this value. Works together with temperature to control output diversity. |
-| **Seed**        | A fixed random seed for reproducibility. Setting the same seed with the same parameters will produce the same output.                                                                 |
+![Change history, where the temperature went from 0.7 to 0.2](/img/app/generative/en/chat-history.webp)
 
-Parameters vary by model, and not all models expose all of the above. Each parameter has
-a **?** help icon that shows a description when hovered.
+You can also change the model without losing the conversation, in the selector at the top. This is
+useful to compare how two models answer.
 
-For image generation tasks, additional parameters are available such as:
+:::note Models that reason
+Some models, such as Qwen3, can think before answering. That text appears folded under
+**Reasoning**, and you can open it to read it.
+:::
 
-- **Width / Height**: output image dimensions. Both must be divisible by 8.
-- **Inference steps**: number of denoising steps. More steps generally produce
-  higher quality images but take longer.
-- **Guidance scale**: how closely the model follows the text prompt.
+## 4. Share the conversation
 
-### 4. Configure Session Parameters
+Select **Export session** at the top to save the session in a file. You choose whether to include the
+conversation. To open it on another computer with dashAI, use **Import session**, next to the **Sessions** title.
+The model is not included: it has to be downloaded on that computer.
 
-Before creating the session you can optionally set:
+## If something goes wrong
 
-- **Session name**: a label to identify this session in the session list.
-- **Session description**: an optional note about the purpose of this session.
+| Problem                                       | What to do                                                          |
+| --------------------------------------------- | ------------------------------------------------------------------- |
+| It says that `llama-cpp-python` is missing    | [Install it](/discover/installation#language-models-in-gguf-format) |
+| The model does not load or runs out of memory | Choose a smaller model or reduce **Context window**                 |
+| The answer is cut off                         | Increase **Max tokens**                                             |
+| It takes too long                             | Choose a smaller model or use the GPU in **Device**                 |
 
-Both fields are optional. If left empty, dashAI assigns a default name.
+## What to do next
 
-### 5. Create the Session
-
-Click **"Create a session"** to initialize the session. dashAI will load the
-selected model. This may take a moment, especially on first use when model
-weights need to be downloaded.
-
-Once the session is ready, the interaction interface opens.
-
-### 6. Interact with the Model
-
-The main area of the session is the interaction interface:
-
-- **TextToText**: an input field where you type a prompt and receive the model's
-  text response. Each exchange is shown as a conversation thread.
-- **TextToImage / ControlNet**: an input field for the text prompt and, where
-  applicable, an image upload area. The generated image is displayed inline.
-
-Submit your input and wait for the model to generate a response. Generation time
-depends on the model size, the parameter configuration, and your hardware.
-
-### 7. Adjust Parameters During the Session
-
-You can change any model parameter at any time during an active session using the
-parameter panel on the right. Changes take effect on the next generation, so you do
-not need to create a new session.
-
-### 8. View the Session History
-
-Click the **"History"** button to open a log of all parameter changes made during
-the session. Each entry shows:
-
-- The parameter that was changed.
-- The previous and new values.
-- The date and time of the change.
-
-This is useful for tracking what configuration produced a particular output and
-for reverting to a previous state.
-
-### 9. Access Previous Sessions
-
-All sessions you have created are listed on the left side of the Generative section,
-organized by task type. Click any session to reopen it and continue interacting with
-the model using the same configuration.
-
----
-
-## Tips
-
-- Start with default parameter values and adjust incrementally. Changing multiple
-  parameters at once makes it hard to understand which change affected the output.
-- For image generation, **width and height must be divisible by 8**. Values that
-  don't meet this requirement will cause an error.
-- Use a fixed **Seed** when experimenting with parameters. It lets you compare
-  outputs from different configurations while holding randomness constant.
-- If the model runs out of memory during generation, try reducing **Max tokens**
-  (for text) or **Width/Height** and **Inference steps** (for images).
-- Session history is particularly useful in a teaching context: it creates a
-  visible record of how parameter changes affect model behavior.
-
-## Troubleshooting
-
-| Symptom                                 | Likely cause                                   | Solution                                                                               |
-| --------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Generation fails immediately            | Insufficient GPU memory                        | Reduce image dimensions or max tokens; close other GPU intensive applications          |
-| Image dimensions error                  | Width or height not divisible by 8             | Adjust dimensions to the nearest multiple of 8 (e.g., 512, 768, 1024)                  |
-| Model takes very long to load           | First time use, model weights being downloaded | Wait for the download to complete; subsequent loads will be faster                     |
-| Output is always identical              | Seed is fixed and parameters haven't changed   | Change the seed or increase temperature to get varied outputs                          |
-| Error details are not visible in the UI | Error modal shows a generic message            | Open the browser developer console (F12) and check the console logs for the full error |
+- Ask questions about your documents with [RAG](/learn/tutorials/generative-rag).
+- [Generate images](/learn/tutorials/generative-images).
+- See every model and its settings in [Generative models](/components/generativemodels).

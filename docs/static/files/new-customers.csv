@@ -1,0 +1,41 @@
+age,city,plan,months,monthly_spend,support_calls
+29,Santiago,Basic,4,12.06,0
+52,Santiago,Standard,6,24.92,0
+23,Valparaíso,Standard,8,22.74,2
+57,Santiago,Basic,15,14.78,0
+54,Santiago,Basic,20,12.23,0
+60,Santiago,Standard,7,33.48,2
+51,Valparaíso,Standard,28,23.34,5
+35,Valparaíso,Basic,45,10.54,1
+41,Valparaíso,Basic,19,11.21,1
+29,Concepción,Standard,27,25.21,0
+70,Concepción,Standard,21,19.11,2
+49,Santiago,Standard,6,26.82,2
+64,Santiago,Basic,37,14.83,1
+21,Concepción,Standard,23,28.52,1
+38,Santiago,Basic,16,13.74,4
+48,Santiago,Basic,18,11.02,4
+46,Concepción,Basic,44,14.01,0
+34,Valparaíso,Basic,1,11.99,0
+29,Santiago,Basic,24,13.51,0
+59,Valparaíso,Premium,48,50.43,4
+63,Valparaíso,Premium,26,43.86,0
+23,Santiago,Standard,14,20.62,1
+20,La Serena,Basic,35,17.21,2
+33,La Serena,Basic,10,11.4,2
+27,Concepción,Basic,30,11.45,0
+41,Valparaíso,Basic,31,9.56,0
+43,Santiago,Premium,35,44.5,0
+25,Valparaíso,Standard,17,18.59,0
+54,La Serena,Standard,33,23.5,2
+68,Concepción,Standard,52,20.96,3
+53,La Serena,Basic,47,15.64,3
+32,Valparaíso,Basic,23,15.26,3
+43,Santiago,Basic,7,11.41,1
+59,Concepción,Basic,31,7.65,0
+44,Valparaíso,Standard,49,26.55,0
+41,Santiago,Standard,47,28.41,3
+30,Santiago,Basic,9,11.02,5
+29,La Serena,Standard,39,35.92,1
+28,Santiago,Standard,52,28.67,3
+32,Valparaíso,Basic,14,11.14,0

@@ -1,3 +1,22 @@
+import withDefaultColorsOf from "./plotlyDefaults";
+import { decomposeColor } from "@mui/material/styles";
+
+const solidColor = (color, background) => {
+  const [red, green, blue, alpha = 1] = decomposeColor(color).values;
+  const behind = decomposeColor(background).values;
+  const mixed = [red, green, blue].map((value, index) =>
+    Math.round(value * alpha + behind[index] * (1 - alpha)),
+  );
+  return `rgb(${mixed.join(", ")})`;
+};
+
+const withThemedAxes = (area, names, colors) => ({
+  ...area,
+  ...Object.fromEntries(
+    names.map((name) => [name, { ...area?.[name], ...colors }]),
+  ),
+});
+
 /**
  * Apply MUI theme colors to a Plotly layout object that comes from the backend.
  * Strips fixed width/height so the caller can define its own sizing.
@@ -12,15 +31,41 @@ function applyThemeToLayout(baseLayout, theme) {
   const gridColor = theme.palette.divider;
 
   // Strip backend-provided fixed dimensions so the caller's sizing takes over
-  const { width: _w, height: _h, ...rest } = baseLayout ?? {};
+  const { width: _w, height: _h, ...given } = baseLayout ?? {};
+  const rest = withDefaultColorsOf(theme, given);
 
   const axisOverride = {
     gridcolor: gridColor,
     zerolinecolor: gridColor,
   };
 
+  const sceneGridColor = solidColor(gridColor, bg);
+  const scenes = Object.keys(rest).filter((key) => /^scene\d*$/.test(key));
+  const ternaries = Object.keys(rest).filter((key) => /^ternary\d*$/.test(key));
+
   return {
     ...rest,
+    ...Object.fromEntries(
+      scenes.map((key) => [
+        key,
+        withThemedAxes(rest[key], ["xaxis", "yaxis", "zaxis"], {
+          backgroundcolor: bg,
+          color: textColor,
+          gridcolor: sceneGridColor,
+          zerolinecolor: sceneGridColor,
+        }),
+      ]),
+    ),
+    ...Object.fromEntries(
+      ternaries.map((key) => [
+        key,
+        withThemedAxes(
+          { ...rest[key], bgcolor: bg },
+          ["aaxis", "baxis", "caxis"],
+          { color: textColor, gridcolor: gridColor, linecolor: gridColor },
+        ),
+      ]),
+    ),
     paper_bgcolor: bg,
     plot_bgcolor: bg,
     font: {

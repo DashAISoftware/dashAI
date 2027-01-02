@@ -12,6 +12,7 @@ import {
 } from "../../models/session/InfoSheet";
 import { dialogSurfaceSx, iconTileSx } from "../../../styles/surfaces";
 import { formatDate as formatDateJs } from "../../../utils";
+import { hasScopeStep as hasScopeStepJs } from "../../../utils/columnEligibility";
 import type { ParamSchemas } from "../../../utils/paramDisplay";
 import { getColumnTypeLabel as getColumnTypeLabelJs } from "../../../utils/typesLists";
 import { kindLabel as kindLabelJs } from "../../documents/documentKinds";
@@ -31,6 +32,10 @@ const kindLabel = kindLabelJs as unknown as (
   t: TFunction,
   kind: string,
 ) => string;
+
+const hasScopeStep = hasScopeStepJs as unknown as (
+  metadata: { input_cardinality?: { exact?: number } } | undefined,
+) => boolean;
 
 interface ExplorerColumn {
   columnName?: string;
@@ -61,6 +66,7 @@ interface ExplorerInfoModalProps {
   explorerComponent: {
     display_name?: string;
     schema?: { properties?: ParamSchemas };
+    metadata?: { input_cardinality?: { exact?: number } };
   };
 }
 
@@ -194,6 +200,10 @@ export default function ExplorerInfoModal({
       : {};
   const properties = explorerComponent?.schema?.properties ?? {};
   const hasParameters = Object.keys(parameters).length > 0;
+  // An explorer that takes no scope, such as the scatter plot, names its
+  // columns in its parameters: an empty Columns section would only mislead.
+  const showColumns =
+    columns.length > 0 || hasScopeStep(explorerComponent?.metadata);
 
   return (
     <Dialog
@@ -237,14 +247,16 @@ export default function ExplorerInfoModal({
             ]}
           />
         )}
-        <Box>
-          <InfoHeading>{t("common:columns")}</InfoHeading>
-          {columns.length > 0 ? (
-            <ColumnList rows={columns} />
-          ) : (
-            <EmptyNote>{t("common:noItemsAvailable")}</EmptyNote>
-          )}
-        </Box>
+        {showColumns && (
+          <Box>
+            <InfoHeading>{t("common:columns")}</InfoHeading>
+            {columns.length > 0 ? (
+              <ColumnList rows={columns} />
+            ) : (
+              <EmptyNote>{t("common:noItemsAvailable")}</EmptyNote>
+            )}
+          </Box>
+        )}
         <Box>
           <InfoHeading>{t("common:parameters")}</InfoHeading>
           {hasParameters ? (

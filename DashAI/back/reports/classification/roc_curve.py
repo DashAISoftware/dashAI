@@ -5,6 +5,7 @@ from typing import List, Optional
 import numpy as np
 
 from DashAI.back.core.artifacts import Artifact, PlotlyArtifact
+from DashAI.back.core.chart_theme import NEUTRAL, series_color
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.reports.base_report import (
     BaseReport,
@@ -121,7 +122,7 @@ class RocCurve(BaseReport):
                 y=[0, 1],
                 mode="lines",
                 name="Chance",
-                line={"dash": "dash", "width": 1, "color": "#9e9e9e"},
+                line={"dash": "dash", "width": 1, "color": NEUTRAL},
                 hoverinfo="skip",
             )
         )
@@ -143,7 +144,7 @@ class RocCurve(BaseReport):
                     y=true_positive.tolist(),
                     mode="lines",
                     name=f"{names[class_index]} (AUC {area:.3f})",
-                    line={"width": 2},
+                    line={"width": 2, "color": series_color(len(figure.data) - 1)},
                 )
             )
 

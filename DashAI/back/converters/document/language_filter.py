@@ -175,6 +175,7 @@ class LanguageFilter(DocumentProcessingConverter, PretrainedTool, DocumentConver
         de="Sprachfilter",
         zh="语言过滤器",
     )
+    IMAGE_PREVIEW = "language_filter.png"
     DESCRIPTION = MultilingualString(
         en="Detects the language of each Text item and keeps the chosen ones.",
         es="Detecta el idioma de cada elemento de texto y conserva los elegidos.",

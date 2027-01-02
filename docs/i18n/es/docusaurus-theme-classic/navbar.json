@@ -1,6 +1,6 @@
 {
-  "navbar.title": {
-    "message": "dashAI",
+  "title": {
+    "message": "Docs",
     "description": "The title in the navbar"
   },
   "navbar.logo.alt": {
@@ -8,12 +8,11 @@
     "description": "The alt text of the navbar logo"
   },
   "item.label.Getting Started": { "message": "Comenzando" },
-  "item.label.Tutorials": { "message": "Tutoriales" },
+  "item.label.Guides": { "message": "Guías" },
   "item.label.Components": { "message": "Componentes" },
   "item.label.Plugin Development": { "message": "Plugins" },
-  "item.label.Discover": { "message": "Descubre" },
-  "item.label.Learn": { "message": "Aprende" },
-  "item.label.Deep Dive": { "message": "Profundiza" },
-  "item.label.Build": { "message": "Construye" },
+  "item.label.Introduction": { "message": "Introducción" },
+  "item.label.Architecture": { "message": "Arquitectura" },
+  "item.label.Development": { "message": "Desarrollo" },
   "item.label.GitHub": { "message": "GitHub" }
 }

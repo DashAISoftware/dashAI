@@ -97,6 +97,7 @@ dependencies = [
     "scikit-posthocs>=0.17.1",
     "skforecast==0.26.0",
     "keyring>=25.7.0",
+    "liac-arff>=2.5.0",
 ]
 
 [project.optional-dependencies]

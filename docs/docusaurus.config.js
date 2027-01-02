@@ -1,5 +1,6 @@
 // @ts-check
-const { themes: prismThemes } = require("prism-react-renderer");
+const prismThemes = require("./src/prismThemes");
+const darkImages = require("./src/remark/darkImages");
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -7,7 +8,7 @@ const config = {
   tagline: "Open-source ML platform for developers",
   favicon: "img/dashai-isotype.svg",
 
-  url: "https://DashAISoftware.github.io",
+  url: "https://docs.dash-ai.com",
   baseUrl: "/",
 
   organizationName: "DashAISoftware",
@@ -35,10 +36,14 @@ const config = {
           editUrl:
             "https://github.com/DashAISoftware/DashAI/tree/develop/docs/",
           routeBasePath: "/",
+          beforeDefaultRemarkPlugins: [darkImages],
         },
         blog: false,
         theme: {
-          customCss: require.resolve("./src/css/custom.css"),
+          customCss: [
+            require.resolve("./src/css/custom.css"),
+            require.resolve("./src/css/home.css"),
+          ],
         },
       }),
     ],
@@ -52,12 +57,44 @@ const config = {
         docsRouteBasePath: "/",
       },
     ],
+    // Keeps the links to pages that were moved or merged working. Only the
+    // production build creates these redirects.
+    [
+      "@docusaurus/plugin-client-redirects",
+      {
+        redirects: [
+          {
+            from: [
+              "/discover/features",
+              "/discover/use-cases",
+              "/discover/workbench",
+            ],
+            to: "/discover/overview",
+          },
+          { from: "/deep-dive/comparison", to: "/discover/comparison" },
+          {
+            from: "/learn/guides/datasets",
+            to: "/learn/tutorials/upload-dataset",
+          },
+          {
+            from: ["/learn/guides/models", "/learn/tutorials/Models/overview"],
+            to: "/learn/tutorials/Models/train",
+          },
+          {
+            from: "/learn/guides/generative",
+            to: "/learn/tutorials/generative",
+          },
+          { from: "/learn/guides/plugins", to: "/learn/tutorials/plugins" },
+        ],
+      },
+    ],
   ],
 
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
       navbar: {
+        title: "Docs",
         logo: {
           alt: "dashAI",
           src: "img/dashai-logo.svg",
@@ -68,28 +105,28 @@ const config = {
             type: "docSidebar",
             sidebarId: "discoverSidebar",
             position: "left",
-            label: "Discover",
+            label: "Introduction",
             className: "navbar-item--discover",
           },
           {
             type: "docSidebar",
             sidebarId: "learnSidebar",
             position: "left",
-            label: "Learn",
+            label: "Guides",
             className: "navbar-item--learn",
           },
           {
             type: "docSidebar",
             sidebarId: "deepDiveSidebar",
             position: "left",
-            label: "Deep Dive",
+            label: "Architecture",
             className: "navbar-item--deep-dive",
           },
           {
             type: "docSidebar",
             sidebarId: "buildSidebar",
             position: "left",
-            label: "Build",
+            label: "Development",
             className: "navbar-item--build",
           },
           {
@@ -112,8 +149,8 @@ const config = {
         ],
       },
       prism: {
-        theme: prismThemes.github,
-        darkTheme: prismThemes.dracula,
+        theme: prismThemes.light,
+        darkTheme: prismThemes.dark,
         additionalLanguages: ["python", "bash", "json"],
       },
       colorMode: {

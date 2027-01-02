@@ -1,148 +1,161 @@
 ---
 title: Key Concepts
-sidebar_label: Key Concepts
-sidebar_position: 2
+sidebar_label: Key concepts
+description: Short definitions of the words that dashAI uses, such as dataset, notebook, session, run and metric.
 ---
 
 # Key Concepts
 
-These are the core concepts you will encounter throughout dashAI. Each term corresponds to something you can see and interact with directly in the interface.
+Short definitions of the words you will see in dashAI, in the order in which they usually
+appear. You do not need to learn them first: come back when you find one you do not know.
 
----
+## Data
 
-## Dataset
+### Dataset {#dataset}
 
-A dataset is the collection of data you work with. It is typically a structured table (CSV, Excel, JSON). Every workflow in dashAI begins by loading a dataset into the **Datasets** module.
+The data you work with. It is usually a table, where each row is a case (a student, a sale)
+and each column is something you know about it (age, price). It can also hold text or images.
 
-Once loaded, a dataset is persistent: it stays in dashAI until you delete it, and it can be used across multiple notebooks and sessions.
+Every dataset stays in the **Data** module until you delete it, and you can use it in as many
+notebooks and sessions as you want.
 
-:::note
-dashAI provides dataloaders for common formats (CSV, Excel, JSON). You can [create custom dataloaders](/build/plugin-development/overview) to support additional data sources and install them via the **Plugins** module.
-:::
+### Column type {#column-type}
 
----
+What kind of values a column holds: **Integer**, **Float** (numbers with decimals),
+**Categorical** (a fixed set of options, such as `Yes` and `No`) or **Text**, among others.
+DashAI detects it when you upload the data, and you can correct it. The type decides which
+tools and models can use the column.
 
-## Notebook
+### Notebook {#notebook}
 
-A notebook is a nondestructive workspace attached to a dataset. It lets you apply a sequence of **Explorers** and **Converters** to a working copy of the data, while the original dataset remains unchanged.
+A space to explore and transform a **copy** of a dataset or a document. The original never
+changes. If you like the result, you save it as a new dataset.
 
-Each operation you add appears in the notebook timeline, so your transformation process is always visible and auditable. When the result is ready, you save it as a new dataset with **Save as New Dataset**.
+It is not a programming notebook such as Jupyter: here you add steps with a click.
 
----
+### Explorer {#explorer}
 
-## Explorer
+A tool that shows something about the data, such as a histogram or a correlation matrix. It
+does not change the data. See [all the explorers](/components/explorers).
 
-An explorer is a visualization or analysis tool in the notebook's **EXPLORE** tab. Explorers read the current state of the data and produce a result, such as a chart, a statistical table, or a heatmap, without modifying the data.
+### Converter {#converter}
 
-dashAI comes with explorers organized into five categories: Preview Inspection, Relationship Analysis, Statistical Analysis, Distribution Analysis, and Multidimensional Analysis.
+A tool that changes the data: it fills in missing values, turns categories into numbers,
+removes columns, and so on. Converters are applied in order, each one on the result of the
+previous one. See [all the converters](/components/converters).
 
-:::note
-You can also [develop custom explorers](/build/plugin-development/overview) and install additional ones through the **Plugins** module.
-:::
+## Models
 
----
+### Task {#task}
 
-## Converter
+The type of problem you want to solve, such as classifying or predicting a number. It decides
+which columns you need, which models you can use and how the results are measured. See the
+[seven tasks with an example of each](/discover/overview#what-you-can-do).
 
-A converter is a data transformation tool in the notebook's **CONVERT** tab. Converters modify the data by encoding categories, scaling numerical values, removing missing values, reducing dimensionality, and more. Each converter is applied to a specific set of columns and rows, and the effect is immediately visible in the dataset preview.
+### Session {#session}
 
-dashAI includes more than 30 converters organized into eight categories: Basic Preprocessing, Encoding, Scaling and Normalization, Dimensionality Reduction, Feature Selection, Polynomial & Kernel Methods, Resampling & Class Balancing, and Advanced Preprocessing.
+A group of models trained for the same task, with the same dataset, the same columns and the
+same split. Since everything else is equal, you can compare the models fairly.
 
-:::note
-You can [create custom converters](/build/plugin-development/overview) and install additional ones from the **Plugins** module.
-:::
+### Target and features {#target-and-features}
 
----
+The **target** is the column you want to predict. The **features** are the columns the model
+uses to do it. To predict the price of a house, the target is the price, and the features can
+be its size, its location and its age.
 
-## Task
+### Train, validation and test {#train-validation-and-test}
 
-A task defines the type of ML problem you want to solve. The task determines which models are available, which column types are valid as inputs and outputs, and which metrics are used to evaluate results.
+The three parts a dataset is divided into:
 
-dashAI's **Models** module supports four core tasks:
+- **Train**: the rows the model learns from.
+- **Validation**: rows used to compare options and adjust the model.
+- **Test**: rows that are kept aside until the end, to check how the model does with data it
+  has never seen.
 
-| Task                       | What it predicts                                        |
-| -------------------------- | ------------------------------------------------------- |
-| **Tabular Classification** | A category from structured table data                   |
-| **Regression**             | A continuous numerical value from structured table data |
-| **Text Classification**    | A category assigned to a text document                  |
-| **Translation**            | Text converted from one language to another             |
+A model that does very well on train and poorly on test memorized the examples instead of
+learning from them. This is called **overfitting**.
 
-The **Generative** module supports separate tasks for text and image generation. See [Generative AI](/learn/tutorials/generative) for details.
+### Evaluation strategy {#evaluation-strategy}
 
-:::note
-You can extend dashAI by [developing new tasks](/build/plugin-development/overview) and installing them via the **Plugins** module.
-:::
+How the rows are divided to measure the models. **Holdout** divides them once, into the three
+parts above. **Cross-validation** divides them several times and combines the results, so they
+depend less on luck, but it takes longer.
 
----
+### Model {#model}
 
-## Session
+A method that learns patterns from the data to make predictions, such as Logistic Regression
+or Random Forest. See [all the models](/components/models).
 
-A session is the central unit of work in the Models module. It ties together a dataset, a task, a column configuration (which columns are inputs, which is the target), and a data split strategy. All models you train for that problem live inside the same session, making it easy to compare them.
+### Run {#run}
 
-Sessions are grouped by task type in the left sidebar. You can have multiple sessions for the same dataset, for example to explore different input column combinations or split strategies.
+A model that you added to a session, with its own name and settings. You can add the same
+model several times with different settings and compare them.
 
----
+### Hyperparameter {#hyperparameter}
 
-## Model
+A setting of a model that you choose before training, such as the number of trees in a Random
+Forest. DashAI can also search for good values for you: that is **hyperparameter
+optimization**, which the app shortens to HPO.
 
-A model is a specific algorithm added to a session. Each model has its own name, hyperparameter configuration, and training status. You can add multiple models of the same or different types to the same session and train them independently or all at once with **Run All**.
+### Metric {#metric}
 
-dashAI includes a growing library of models powered by scikit-learn, Hugging Face, PyTorch, and TensorFlow.
+A number that sums up how good the predictions are. Each task has its own: for example,
+accuracy in classification, or the average error in regression. In some metrics higher is
+better and in others lower is better; an arrow next to the name shows which. See
+[all the metrics](/components/metrics).
 
-:::note
-You can [develop new model integrations](/build/plugin-development/overview) and discover additional models through the **Plugins** module.
-:::
+### Prediction {#prediction}
 
----
+The answer of a trained model for new data. You can predict for a whole dataset or for values
+that you type in by hand.
 
-## Training Status
+### Explainer {#explainer}
 
-Each model in a session has one of five statuses:
+A tool that helps you understand what a model bases its answers on. A **global** explainer
+looks at the model as a whole ("which columns matter most?"). A **local** one looks at a single
+prediction ("why did it give this answer for this student?").
 
-| Status          | Meaning                                    |
-| --------------- | ------------------------------------------ |
-| **Not Started** | The model has been added but never trained |
-| **Delivered**   | The models has been queued                 |
-| **Started**     | The training process has started           |
-| **Finished**    | Training completed successfully            |
-| **Error**       | Training failed; review parameters or data |
+### Report {#report}
 
----
+A chart or table that shows the results of a run in more detail than a metric. For example, a
+**confusion matrix** shows which categories the model mixes up. See
+[all the reports](/components/reports).
 
-## Metric
+## Generative AI
 
-Metrics measure how well a trained model performs on each data split. dashAI automatically calculates metrics appropriate for the type of task you are solving, allowing you to understand your model's effectiveness across different data splits.
+### Generative model {#generative-model}
 
-For **classification tasks**, you can review metrics like Accuracy (percentage of correct predictions), F1 (balance between precision and recall), Precision and Recall (true positives relative to total positives and total actual positives), or ROCAUC (model's ability to distinguish between classes). Additional metrics include LogLoss, HammingDistance, and CohenKappa for deeper analysis.
+A model that creates content, such as text or images, from an instruction. They come already
+trained: you download them and use them. Many are large and work better with a GPU.
 
-For **regression tasks**, metrics focus on prediction error: RMSE (root mean squared error) penalizes larger errors, while MAE (mean absolute error) provides an average error magnitude.
+### Generative task {#generative-task}
 
-For **translation tasks**, metrics include BLEU (similarity to reference translations) and TER (number of edits needed to match a reference).
+What a generative model does, such as answering with text or creating an image. You do not choose
+it separately: when you create a session, the models are grouped by task, and choosing the model is
+enough. See the [three generative tasks with an example of each](/discover/overview#what-you-can-do).
 
-:::note
-dashAI includes a core set of metrics appropriate for each task. If you need additional metrics for specialized use cases, you can [develop custom metrics](/build/plugin-development/overview) and add them via the **Plugins** module.
-:::
+### Generative session {#generative-session}
 
----
+A conversation with a generative model. It keeps the messages and the settings you used.
 
-## Prediction
+### RAG {#rag}
 
-A prediction is the output of a trained model applied to new data. dashAI supports two prediction modes: **Dataset Predictions** (run the model over an entire loaded dataset) and **Manual Predictions** (enter specific values row by row in the interface).
+Retrieval Augmented Generation. Before answering, the model looks for the relevant parts of
+the documents you gave it and bases its answer on them. It is used to ask questions about your
+own documents.
 
----
+## General
 
-## Explainer
+### Component {#component}
 
-An explainer is a tool for interpreting a trained model's behavior. **Global explainers** analyze model behavior across the full dataset (e.g., which features matter most overall). **Local explainers** analyze a specific prediction (e.g., why did the model produce this output for this particular record).
+Any piece that can be added to dashAI: a model, an explorer, a converter, a metric, and so on.
+The [Components](/components) section describes each one with its parameters.
 
-dashAI provides built in explainers including Kernel SHAP, Permutation Feature Importance, and Partial Dependence Plots.
+### Plugin {#plugin}
 
-:::note
-You can [create custom explainers](/build/plugin-development/overview) and install additional interpretability tools from the **Plugins** module.
-:::
+A package that adds components to dashAI. You install it from the **Plugins** module.
 
----
+### Job {#job}
 
-## Job
-
-Long running operations such as training a model, running an explorer, or generating a prediction are executed as background **jobs**. The Job Queue at the bottom right of the screen shows active and completed jobs so you can continue working while an operation runs.
+A task that takes time, such as training a model, and runs in the background while you keep
+working. You can follow it in the **Job queue**.

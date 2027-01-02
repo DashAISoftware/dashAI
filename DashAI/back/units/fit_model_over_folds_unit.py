@@ -9,6 +9,7 @@ from DashAI.back.core.enums.metrics import LevelEnum, SplitEnum
 from DashAI.back.core.schema_fields import BaseSchema
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.job.base_job import JobError, join_error_messages
+from DashAI.back.types.missing_values import naming_missing_columns
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
 from DashAI.back.units.fit_scope import (
@@ -199,7 +200,8 @@ class FitModelOverFoldsUnit(BaseUnit, ModelFitScopeMixin):
             model.x_data = x_fold
             model.y_data = y_fold
             self._fit_kept_model(model, x_fold, y_fold)
-            predictions = model.predict(x_fold["validation"])
+            with naming_missing_columns(x_fold["validation"]):
+                predictions = model.predict(x_fold["validation"])
             expected = model.prepare_output(y_fold["validation"], is_fit=False)
             score = self._goal_score(
                 metric, expected, predictions, f"the validation rows of fold {index}"

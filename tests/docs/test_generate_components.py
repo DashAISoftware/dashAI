@@ -487,3 +487,83 @@ def test_escape_table_cell_escapes_angle_brackets():
     from generate_components import _escape_table_cell
 
     assert _escape_table_cell("a < b > c") == "a &lt; b &gt; c"
+
+
+def test_escape_table_cell_leaves_code_alone_except_for_pipes():
+    from generate_components import _escape_table_cell
+
+    assert _escape_table_cell("{a} `{b} | <c>`") == "&#123;a&#125; `{b} \\| <c>`"
+
+
+# ------------------------------------------------------------------ #
+# _escape_mdx_text                                                    #
+# ------------------------------------------------------------------ #
+def test_escape_mdx_text_keeps_a_colon_from_starting_a_directive():
+    from generate_components import _escape_mdx_text
+
+    assert _escape_mdx_text("HH:MM[:SS]") == "HH&#58;MM[&#58;SS]"
+
+
+def test_escape_mdx_text_leaves_other_colons_and_code_alone():
+    from generate_components import _escape_mdx_text
+
+    text = "See https://dash-ai.com: at 10:30 ``[:o]``"
+    assert _escape_mdx_text(text) == text
+
+
+def test_escape_mdx_text_drops_sphinx_roles():
+    from generate_components import _escape_mdx_text
+
+    assert _escape_mdx_text("written by :meth:`save`.") == "written by `save`."
+
+
+def test_escape_mdx_text_escapes_braces_and_angles_only_outside_code():
+    from generate_components import _escape_mdx_text
+
+    text = 'A {ref} or <b>: ``{"name", "rows"}`` and `List<int>`.'
+    expected = 'A &#123;ref&#125; or &lt;b&gt;: ``{"name", "rows"}`` and `List<int>`.'
+    assert _escape_mdx_text(text) == expected
+
+
+def test_escape_mdx_text_escapes_after_an_unclosed_backtick():
+    from generate_components import _escape_mdx_text
+
+    # A code span cannot contain a blank line, so neither of these is code.
+    assert _escape_mdx_text("a ` {b}") == "a ` &#123;b&#125;"
+    assert _escape_mdx_text("a ` {b}\n\n{c} `") == (
+        "a ` &#123;b&#125;\n\n&#123;c&#125; `"
+    )
+
+
+def test_escape_mdx_text_keeps_code_in_one_line():
+    from generate_components import _escape_mdx_text
+
+    # MDX reads a line that starts with "{" as an expression, even in code.
+    assert _escape_mdx_text("is ``params:\n  {...}``.") == "is ``params: {...}``."
+
+
+def test_escape_mdx_text_turns_rst_links_into_markdown():
+    from generate_components import _escape_mdx_text
+
+    text = "a `Cross\nEncoder <https://sbert.net/a.html>`_ model"
+    assert _escape_mdx_text(text) == (
+        "a [Cross Encoder](https://sbert.net/a.html) model"
+    )
+
+
+def test_escape_mdx_text_turns_rst_literal_blocks_into_code():
+    from generate_components import _escape_mdx_text
+
+    text = "Use {a}::\n\n    # Note\n    x = {\n        1\n\n    }\n\nThen <b>."
+    assert _escape_mdx_text(text) == (
+        "Use &#123;a&#125;:\n\n```text\n# Note\nx = {\n    1\n\n}\n```\n\n"
+        "Then &lt;b&gt;."
+    )
+
+
+def test_escape_mdx_text_drops_a_literal_block_marker_on_its_own_line():
+    from generate_components import _escape_mdx_text
+
+    assert _escape_mdx_text("It is:\n\n::\n\n    a = b") == (
+        "It is:\n\n```text\na = b\n```"
+    )

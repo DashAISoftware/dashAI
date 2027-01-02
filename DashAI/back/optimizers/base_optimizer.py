@@ -10,6 +10,12 @@ from DashAI.back.core.artifacts import (
     GroupedArtifacts,
     PlotlyArtifact,
 )
+from DashAI.back.core.chart_theme import (
+    MAIN_COLORS,
+    SEQUENTIAL_SCALE,
+    SURFACE_SCALE,
+    TEXT,
+)
 from DashAI.back.core.utils import MultilingualString
 
 log = logging.getLogger(__name__)
@@ -162,7 +168,7 @@ class BaseOptimizer(ConfigObject, metaclass=ABCMeta):
                 y=y,
                 mode="markers",
                 name="Optimization History",
-                marker_color="blue",
+                marker_color=MAIN_COLORS[0],
                 marker_size=8,
             )
         )
@@ -176,7 +182,7 @@ class BaseOptimizer(ConfigObject, metaclass=ABCMeta):
                     if goal_metric["metadata"]["maximize"]
                     else "Current Min Value"
                 ),
-                line_color="red",
+                line_color=MAIN_COLORS[1],
                 line_width=2,
             )
         )
@@ -226,10 +232,8 @@ class BaseOptimizer(ConfigObject, metaclass=ABCMeta):
                         marker={
                             "size": 8,
                             "color": trial_numbers,
-                            "colorscale": "Blues",
-                            "colorbar": {"title": "Trial Number"},
-                            "showscale": True,
-                            "line": {"width": 0.2, "color": "black"},
+                            "coloraxis": "coloraxis",
+                            "line": {"width": 0.2, "color": TEXT},
                         },
                         name=param_name,
                     )
@@ -239,6 +243,10 @@ class BaseOptimizer(ConfigObject, metaclass=ABCMeta):
                 title=title,
                 xaxis_title=param_name,
                 yaxis_title=goal_metric["name"],
+                coloraxis={
+                    "colorscale": SEQUENTIAL_SCALE,
+                    "colorbar": {"title": "Trial Number"},
+                },
             )
             figures.append((param_name, PlotlyArtifact(payload=fig, title=title)))
 
@@ -295,7 +303,7 @@ class BaseOptimizer(ConfigObject, metaclass=ABCMeta):
                             x=x_values,
                             y=y_values,
                             z=z_values,
-                            colorscale="Blues",
+                            colorscale=SURFACE_SCALE,
                             colorbar={"title": goal_metric["name"]},
                             showscale=True,
                             name=name,
@@ -307,9 +315,9 @@ class BaseOptimizer(ConfigObject, metaclass=ABCMeta):
                             marker={
                                 "size": 8,
                                 "color": z_values,
-                                "colorscale": "Blues",
+                                "colorscale": SURFACE_SCALE,
                                 "showscale": False,
-                                "line": {"width": 0.2, "color": "black"},
+                                "line": {"width": 0.2, "color": TEXT},
                             },
                             name=f"{name} points",
                         ),

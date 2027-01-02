@@ -16,6 +16,10 @@ import plotlyStackedHeight from "../../utils/plotlyStackedHeight";
 import themeTableTraces from "../../utils/plotlyTableTheme";
 import TableArtifact from "./TableArtifact";
 
+const keepPageScroll = (event) => {
+  if (event.target.closest(".gl-container")) event.stopPropagation();
+};
+
 /**
  * Renders a single typed artifact ({type, payload, title}) returned by the
  * backend (explainer plots, explorer results). Supported types: "plotly"
@@ -23,9 +27,10 @@ import TableArtifact from "./TableArtifact";
  * highlight}), "image" (payload: {data, mime}) and "text" (payload: string).
  * Unknown types fall back to preformatted text so nothing is silently lost.
  * The optional height sets the plot height and caps image/table height; it
- * lets callers render larger (for example a fullscreen view).
+ * lets callers render larger (for example a fullscreen view). The wheel
+ * scrolls the page over a 3D plot unless wheelZoom is set.
  */
-function ArtifactRenderer({ artifact, height = 380 }) {
+function ArtifactRenderer({ artifact, height = 380, wheelZoom = false }) {
   const theme = useTheme();
   const { t } = useTranslation(["common"]);
 
@@ -135,7 +140,10 @@ function ArtifactRenderer({ artifact, height = 380 }) {
   };
 
   return (
-    <Box sx={{ width: "100%" }}>
+    <Box
+      sx={{ width: "100%" }}
+      onWheelCapture={wheelZoom ? undefined : keepPageScroll}
+    >
       {artifact.title && (
         <Typography variant="body1" sx={{ mb: 1 }}>
           {artifact.title}
@@ -158,4 +166,5 @@ ArtifactRenderer.propTypes = {
     overridden: PropTypes.bool,
   }).isRequired,
   height: PropTypes.number,
+  wheelZoom: PropTypes.bool,
 };

@@ -10,15 +10,19 @@ before it is stored.
 schema declares, so a stored run names every parameter it trains with.
 """
 
-from functools import lru_cache
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List
 
-from pydantic import TypeAdapter, ValidationError
-from typing_extensions import Annotated
+from pydantic import ValidationError
 
 from DashAI.back.core.schema_fields.base_schema import check_rules
 from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
 from DashAI.back.core.schema_fields.search_space import SearchSpace
+from DashAI.back.core.schema_fields.typed_values import (
+    field_adapter,
+    is_component_value,
+    nested_component,
+    unwrap_properties,
+)
 
 ENVELOPE_KEYS = ("fixed_value", "lower_bound", "upper_bound", "choices", "optimize")
 
@@ -63,20 +67,18 @@ def complete_parameters(
         **parameters,
     }
     for name, value in parameters.items():
-        if schema is None or name not in schema.model_fields:
+        if not is_component_value(schema, name, value):
             continue
-        if _nested_component(_unwrap_properties(value)) is None:
-            continue
-        if not _is_component_field(schema, name):
-            continue
-        completed[name] = _complete_nested(value, registry)
+        # A malformed selection is left for ``run_parameter_errors`` to name.
+        if nested_component(unwrap_properties(value)) is not None:
+            completed[name] = _complete_nested(value, registry)
     return completed
 
 
 def _complete_nested(value: Dict[str, Any], registry) -> Dict[str, Any]:
     """A nested component selection with its own parameters completed."""
     wrapped = value
-    value = _unwrap_properties(value)
+    value = unwrap_properties(value)
     params = value.get("params")
     if not isinstance(params, dict):
         params = {}
@@ -143,9 +145,15 @@ def _component_errors(
         if name not in schema.model_fields:
             continue
         path = f"{prefix}{name}"
-        value = _unwrap_properties(raw)
-        nested = _nested_component(value)
-        if nested is not None and _is_component_field(schema, name):
+        value = unwrap_properties(raw)
+        if is_component_value(schema, name, raw):
+            nested = nested_component(value)
+            if nested is None:
+                errors.append(
+                    f"{path}.params.comp: must be an object with the selected "
+                    "component and its params"
+                )
+                continue
             component_name, params = nested
             if not isinstance(component_name, str) or component_name not in registry:
                 errors.append(f"{path}: component {component_name!r} is not registered")
@@ -163,7 +171,7 @@ def _component_errors(
             else "value"
         )
         try:
-            validated = _field_adapter(schema, name, kind).validate_python(value)
+            validated = field_adapter(schema, name, kind).validate_python(value)
         except ValidationError as error:
             errors.extend(_messages(path, error, enveloped))
             continue
@@ -173,7 +181,7 @@ def _component_errors(
         if validated.optimize:
             continue
         try:
-            values[name] = _field_adapter(schema, name, "fixed").validate_python(
+            values[name] = field_adapter(schema, name, "fixed").validate_python(
                 validated.fixed_value
             )
         except ValidationError as error:
@@ -183,50 +191,6 @@ def _component_errors(
         targets = ", ".join(f"{prefix}{target}" for target in violation["targets"])
         errors.append(f"{targets}: {violation['message'].get('en')}")
     return errors
-
-
-def _unwrap_properties(value: Any) -> Any:
-    if isinstance(value, dict) and "properties" in value and len(value) == 1:
-        return value["properties"]
-    return value
-
-
-def _nested_component(value: Any) -> Optional[Tuple[Any, Dict[str, Any]]]:
-    if not isinstance(value, dict) or "component" not in value:
-        return None
-    params = value.get("params")
-    if not isinstance(params, dict):
-        params = {}
-    selected = params.get("comp", {})
-    if selected == {}:
-        return value["component"], params
-    if not isinstance(selected, dict):
-        return None, {}
-    selected_params = selected.get("params")
-    if not isinstance(selected_params, dict):
-        selected_params = {}
-    return selected.get("component"), selected_params
-
-
-@lru_cache(maxsize=None)
-def _is_component_field(schema, name: str) -> bool:
-    return "parent" in _field_adapter(schema, name, "value").json_schema()
-
-
-@lru_cache(maxsize=None)
-def _field_adapter(schema, name: str, kind: str) -> TypeAdapter:
-    field = schema.model_fields[name]
-    annotation = field.annotation
-    if field.metadata:
-        annotation = Annotated[(annotation, *field.metadata)]
-    inner = None
-    if isinstance(field.annotation, type) and issubclass(field.annotation, SearchSpace):
-        inner = field.annotation.__pydantic_generic_metadata__["args"][0]
-    if kind == "fixed":
-        return TypeAdapter(annotation if inner is None else inner)
-    if kind == "envelope" and inner is None:
-        return TypeAdapter(SearchSpace[annotation])
-    return TypeAdapter(annotation)
 
 
 def _messages(path: str, error: ValidationError, enveloped: bool) -> List[str]:

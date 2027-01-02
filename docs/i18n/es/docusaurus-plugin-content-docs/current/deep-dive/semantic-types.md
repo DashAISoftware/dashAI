@@ -73,22 +73,26 @@ Los tipos `DashAIValue` representan medidas continuas u ordenadas. `Categorical`
 
 ## Inferencia de Tipos
 
-Los tipos se asignan automáticamente cuando se carga un dataset. dashAI soporta dos métodos de inferencia, seleccionables al momento de la carga.
+Los tipos se asignan automáticamente cuando se carga un dataset. DashAI soporta dos métodos de inferencia, seleccionables al momento de la carga.
 
 ### Primario: `DashAIPtype`
 
 Usa el modelo de inferencia de tipos probabilístico **ptype**, que analiza los valores de cada columna para estimar el tipo semántico más probable. Salidas de ptype soportadas y sus mapeos en dashAI:
 
-| Salida ptype    | Tipo dashAI                                   |
-| --------------- | --------------------------------------------- |
-| `integer`       | `Integer` (`int64`)                           |
-| `float`         | `Float` (`float64`)                           |
-| `string`        | `Text` (`string`, UTF-8)                      |
-| `boolean`       | `Categorical` (`string`)                      |
-| `categorical`   | `Categorical` (`string`)                      |
-| `date-iso-8601` | `Text` (análisis de fechas aún no automático) |
-| `date-eu`       | `Text`                                        |
-| `float_comma`   | `Float` (coma decimal normalizada)            |
+| Salida ptype    | Tipo dashAI                                        |
+| --------------- | -------------------------------------------------- |
+| `integer`       | `Integer` (`int64`)                                |
+| `float`         | `Float` (`float64`)                                |
+| `string`        | `Text` (`string`, UTF-8)                           |
+| `boolean`       | `Categorical` (`string`)                           |
+| `categorical`   | `Categorical` (`string`)                           |
+| `date-iso-8601` | `Date` (formato detectado a partir de los valores) |
+| `date-eu`       | `Date` (día primero, formato detectado)            |
+| `date-non-std`  | `Text` (no se puede inferir un formato)            |
+| `time`          | `Text`                                             |
+| `float_comma`   | `Float` (coma decimal normalizada)                 |
+
+En las columnas de fecha, dashAI busca un formato que lea todos los valores de la columna. Si ninguno lo hace, la columna queda como `Text`.
 
 Después de la clasificación con ptype, cualquier columna cuyo conteo y proporción de valores únicos estén dentro de los umbrales configurables se promueve adicionalmente a `Categorical`, independientemente de la salida original de ptype.
 
@@ -174,7 +178,7 @@ Cada converter implementa `get_output_type(column_name)` para declarar el tipo s
 
 ### Codificación de Etiquetas
 
-Las tareas de clasificación requieren una columna de salida `Categorical`, pero la mayoría de los modelos de ML requieren objetivos numéricos. dashAI maneja esto automáticamente:
+Las tareas de clasificación requieren una columna de salida `Categorical`, pero la mayoría de los modelos de ML requieren objetivos numéricos. DashAI maneja esto automáticamente:
 
 1. **Antes del entrenamiento**: `categorical_label_encoder()` convierte cada columna de salida `Categorical` a `Integer` usando el mapa `str2int` del tipo `Categorical`. El mapeo se guarda para poder revertirlo.
 2. **Después de la predicción**: `process_predictions()` aplica el mapa inverso `int2str` para convertir las predicciones enteras de vuelta a sus etiquetas de cadena originales antes de mostrar los resultados o guardarlos en disco.

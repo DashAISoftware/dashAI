@@ -178,6 +178,7 @@ class TextCleaner(BasicPreprocessingConverter, TextValueConverter):
         de="Textbereinigung",
         zh="文本清理器",
     )
+    IMAGE_PREVIEW = "text_cleaner.png"
     DESCRIPTION = MultilingualString(
         en=(
             "Cleans text left by extraction: normalizes Unicode, rejoins "

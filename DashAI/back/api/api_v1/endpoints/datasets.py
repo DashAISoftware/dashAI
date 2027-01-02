@@ -30,6 +30,16 @@ from DashAI.back.api.api_v1.schemas.datasets_params import (
 from DashAI.back.api.utils import remove_run_files, run_file_paths
 from DashAI.back.dataloaders.classes.dataloader import require_data_kind
 from DashAI.back.dependencies.database.models import Dataset, Folder, ModelSession
+from DashAI.back.types.text_form import (
+    binary_preview,
+    binary_text,
+    compare_values,
+    frame_with_text_values,
+    has_text_form,
+    is_binary,
+    text_values,
+    with_text_values,
+)
 
 if TYPE_CHECKING:
     import pyarrow as pa
@@ -253,6 +263,10 @@ def _load_and_filter_table(
 ) -> tuple["pa.Table", int, bool]:
     """Load arrow file, apply filters and sorting.
 
+    Dates, times, durations and exact decimals are filtered and sorted by
+    their value and come back as text, since neither JSON nor CSV can hold
+    them without changing them.
+
     Returns (table, total, was_filtered).
     """
 
@@ -268,7 +282,8 @@ def _load_and_filter_table(
     with pa.OSFile(arrow_file_path, "rb") as source:
         reader = ipc.RecordBatchFileReader(source)
         batches = [reader.get_batch(i) for i in range(reader.num_record_batches)]
-        table = pa.Table.from_batches(batches)
+        table = pa.Table.from_batches(batches, schema=reader.schema)
+    stored = table
 
     filter_dict = None
     if filter_model:
@@ -306,43 +321,48 @@ def _load_and_filter_table(
                         return v
                     return v
 
-                if op == "equals" and val is not None:
-                    table = table.filter(pc.equal(table[col], cast_value(val)))
+                def compare(name, v, column=table[col]):
+                    if has_text_form(column.type):
+                        return compare_values(column, name, v)
+                    return getattr(pc, name)(column, cast_value(v))
+
+                def lower_text(col=col, column=table[col]):
+                    if has_text_form(column.type):
+                        column = text_values(column, stored[col])
+                    elif is_binary(column.type):
+                        column = pa.array(
+                            [binary_text(v) for v in column.to_pylist()],
+                            type=pa.string(),
+                        )
+                    elif not pa.types.is_string(column.type):
+                        column = pc.cast(column, pa.string())
+                    return pc.utf8_lower(column)
+
+                if op == "equals" and val is not None and is_binary(col_type):
+                    table = table.filter(
+                        pc.equal(lower_text(), str(val).strip().lower())
+                    )
+                elif op == "equals" and val is not None:
+                    table = table.filter(compare("equal", val))
                 elif op == "lessThan" and val is not None:
-                    table = table.filter(pc.less(table[col], cast_value(val)))
+                    table = table.filter(compare("less", val))
                 elif op == "lessThanOrEqualTo" and val is not None:
-                    table = table.filter(pc.less_equal(table[col], cast_value(val)))
+                    table = table.filter(compare("less_equal", val))
                 elif op == "greaterThan" and val is not None:
-                    table = table.filter(pc.greater(table[col], cast_value(val)))
+                    table = table.filter(compare("greater", val))
                 elif op == "greaterThanOrEqualTo" and val is not None:
-                    table = table.filter(pc.greater_equal(table[col], cast_value(val)))
+                    table = table.filter(compare("greater_equal", val))
                 elif op == "contains" and val is not None:
-                    if not pa.types.is_string(col_type):
-                        as_str = pc.utf8_lower(pc.cast(table[col], pa.string()))
-                    else:
-                        as_str = pc.utf8_lower(table[col])
-                    mask = pc.match_substring(as_str, str(val).lower())
+                    mask = pc.match_substring(lower_text(), str(val).lower())
                     table = table.filter(mask)
                 elif op == "doesNotContain" and val is not None:
-                    if not pa.types.is_string(col_type):
-                        as_str = pc.utf8_lower(pc.cast(table[col], pa.string()))
-                    else:
-                        as_str = pc.utf8_lower(table[col])
-                    mask = pc.invert(pc.match_substring(as_str, str(val).lower()))
+                    mask = pc.invert(pc.match_substring(lower_text(), str(val).lower()))
                     table = table.filter(mask)
                 elif op == "startsWith" and val is not None:
-                    if not pa.types.is_string(col_type):
-                        as_str = pc.utf8_lower(pc.cast(table[col], pa.string()))
-                    else:
-                        as_str = pc.utf8_lower(table[col])
-                    mask = pc.match_substring_regex(as_str, f"^{str(val).lower()}")
+                    mask = pc.starts_with(lower_text(), str(val).lower())
                     table = table.filter(mask)
                 elif op == "endsWith" and val is not None:
-                    if not pa.types.is_string(col_type):
-                        as_str = pc.utf8_lower(pc.cast(table[col], pa.string()))
-                    else:
-                        as_str = pc.utf8_lower(table[col])
-                    mask = pc.match_substring_regex(as_str, f"{str(val).lower()}$")
+                    mask = pc.ends_with(lower_text(), str(val).lower())
                     table = table.filter(mask)
                 elif op == "isEmpty":
                     if pa.types.is_string(col_type):
@@ -365,8 +385,13 @@ def _load_and_filter_table(
                         if isinstance(val, list)
                         else [v.strip() for v in str(val).split(",")]
                     )
-                    casted_values = [cast_value(v) for v in values]
-                    mask = pc.is_in(table[col], value_set=pa.array(casted_values))
+                    if has_text_form(col_type):
+                        mask = pa.array([False] * len(table), type=pa.bool_())
+                        for value in values:
+                            mask = pc.or_kleene(mask, compare("equal", value))
+                    else:
+                        casted_values = [cast_value(v) for v in values]
+                        mask = pc.is_in(table[col], value_set=pa.array(casted_values))
                     table = table.filter(mask)
                 elif (
                     op == "between"
@@ -376,12 +401,10 @@ def _load_and_filter_table(
                 ):
                     min_val, max_val = val
                     if min_val not in (None, ""):
-                        table = table.filter(
-                            pc.greater_equal(table[col], cast_value(min_val))
-                        )
+                        table = table.filter(compare("greater_equal", min_val))
                     if max_val not in (None, ""):
                         table = table.filter(
-                            pc.less_equal(table[col], cast_value(max_val))
+                            compare("less_equal", max_val, column=table[col])
                         )
 
     filtered = (
@@ -409,7 +432,123 @@ def _load_and_filter_table(
         except Exception:
             total = table.num_rows
 
-    return table, total, bool(filtered)
+    return with_text_values(table, stored), total, bool(filtered)
+
+
+def _read_rows(arrow_path: str, start: int, count: int) -> "pa.Table":
+    """Read some rows of a stored table without loading the rest.
+
+    Parameters
+    ----------
+    arrow_path : str
+        Path of the Arrow file.
+    start : int
+        Position of the first row, from 0.
+    count : int
+        How many rows to read at most.
+
+    Returns
+    -------
+    pa.Table
+        The rows, with dates, times, durations and exact decimals as text.
+        Only columns of those types are read whole, to write every page with
+        the same precision.
+    """
+    import pyarrow as pa
+    import pyarrow.ipc as ipc
+
+    with pa.OSFile(arrow_path, "rb") as source:
+        reader = ipc.open_file(source)
+        slices = []
+        batch_start = 0
+        for i in range(reader.num_record_batches):
+            if batch_start >= start + count:
+                break
+            batch = reader.get_batch(i)
+            first = max(0, start - batch_start)
+            last = min(batch.num_rows, start + count - batch_start)
+            if first < last:
+                slices.append(batch.slice(first, last - first))
+            batch_start += batch.num_rows
+        rows = pa.Table.from_batches(slices, schema=reader.schema)
+
+        as_text = [i for i, f in enumerate(rows.schema) if has_text_form(f.type)]
+        if not as_text:
+            return rows
+        options = ipc.IpcReadOptions(included_fields=as_text)
+        return with_text_values(rows, ipc.open_file(source, options=options).read_all())
+
+
+def _json_columns(table: "pa.Table") -> Dict[str, list]:
+    """Return the values of a table by column, ready for JSON.
+
+    Images become thumbnails, and bytes that are not an image are written as
+    hexadecimal text.
+
+    Parameters
+    ----------
+    table : pa.Table
+        Rows whose dates, times, durations and decimals are text already.
+
+    Returns
+    -------
+    dict of str to list
+        Column name to its values.
+    """
+    import pyarrow as pa
+
+    columns = {}
+    for field in table.schema:
+        values = table.column(field.name).to_pylist()
+        if pa.types.is_struct(field.type):
+            values = [
+                _image_bytes_to_thumbnail_data_uri(value["bytes"])
+                if isinstance(value, dict) and value.get("bytes")
+                else "[Image]"
+                for value in values
+            ]
+        elif is_binary(field.type):
+            values = [_binary_cell(value) for value in values]
+        columns[field.name] = values
+    return columns
+
+
+def _json_rows(table: "pa.Table") -> list:
+    """Return the rows of a table as JSON safe dicts.
+
+    Parameters
+    ----------
+    table : pa.Table
+        Rows whose dates, times, durations and decimals are text already.
+
+    Returns
+    -------
+    list of dict
+        Column name to value, one dict per row.
+    """
+    columns = _json_columns(table)
+    return [
+        {name: values[i] for name, values in columns.items()}
+        for i in range(table.num_rows)
+    ]
+
+
+def _binary_cell(value: Optional[bytes]) -> Optional[str]:
+    """Return the thumbnail of image bytes, or the start of any other bytes."""
+    if value and _looks_like_an_image(value):
+        return _image_bytes_to_thumbnail_data_uri(value)
+    return binary_preview(value)
+
+
+def _looks_like_an_image(value: bytes) -> bool:
+    """Check whether Pillow recognises the format of some bytes."""
+    from PIL import Image
+
+    try:
+        with Image.open(io.BytesIO(value)):
+            return True
+    except Exception:
+        return False
 
 
 # Server-side filtering and pagination
@@ -427,8 +566,6 @@ async def filter_dataset_file(
     pagination over the same filter+sort combination avoids re-reading
     and re-filtering the Arrow file.
     """
-    import pyarrow as pa
-
     cached = _filtered_table_cache.get(path, filter_model, sort_model)
     if cached is not None:
         table, total = cached
@@ -436,38 +573,7 @@ async def filter_dataset_file(
         table, total, _ = _load_and_filter_table(path, filter_model, sort_model)
         _filtered_table_cache.put(path, filter_model, sort_model, table, total)
 
-    start = page * page_size
-    paged_table = table.slice(start, page_size)
-
-    image_cols = {
-        col
-        for col in paged_table.schema.names
-        if pa.types.is_struct(paged_table.schema.field(col).type)
-        or pa.types.is_large_binary(paged_table.schema.field(col).type)
-        or pa.types.is_binary(paged_table.schema.field(col).type)
-    }
-
-    rows = []
-    for i in range(paged_table.num_rows):
-        row = {}
-        for col in paged_table.schema.names:
-            val = paged_table[col][i].as_py()
-            if col in image_cols:
-                if isinstance(val, dict):
-                    img_bytes = val.get("bytes", b"")
-                elif isinstance(val, bytes):
-                    img_bytes = val
-                else:
-                    img_bytes = b""
-                row[col] = (
-                    _image_bytes_to_thumbnail_data_uri(img_bytes)
-                    if img_bytes
-                    else "[Image]"
-                )
-            else:
-                row[col] = val
-        rows.append(row)
-
+    rows = _json_rows(table.slice(page * page_size, page_size))
     return JSONResponse(content={"rows": rows, "total": total})
 
 
@@ -610,6 +716,16 @@ async def get_dataset(
     return dataset
 
 
+def _sample_columns(arrow_path: str) -> Dict[str, list]:
+    """Return the first 10 values of each column of a stored table."""
+    rows = _read_rows(arrow_path, 0, 10)
+    sample = rows.to_pydict()
+    for field in rows.schema:
+        if is_binary(field.type):
+            sample[field.name] = [_binary_cell(v) for v in sample[field.name]]
+    return sample
+
+
 @router.get("/{dataset_id}/sample")
 @inject
 async def get_sample(
@@ -637,9 +753,6 @@ async def get_sample(
     """
     import os
 
-    import pyarrow as pa
-    import pyarrow.ipc as ipc
-
     from DashAI.back.core.enums.status import DatasetStatus
 
     with session_factory() as db:
@@ -659,12 +772,7 @@ async def get_sample(
 
             arrow_path = os.path.join(file_path, "dataset", "data.arrow")
 
-            with pa.OSFile(arrow_path, "rb") as source:
-                reader = ipc.open_file(source)
-                batch = reader.get_batch(0)
-                sample_size = min(10, batch.num_rows)
-                sample_batch = batch.slice(0, sample_size)
-                sample = sample_batch.to_pydict()
+            sample = _sample_columns(arrow_path)
 
         except exc.SQLAlchemyError as e:
             logger.exception(e)
@@ -706,9 +814,6 @@ async def get_sample_by_file(
     """
     import os
 
-    import pyarrow as pa
-    import pyarrow.ipc as ipc
-
     try:
         if not path:
             raise HTTPException(
@@ -718,12 +823,7 @@ async def get_sample_by_file(
 
         arrow_path = os.path.join(path, "dataset", "data.arrow")
 
-        with pa.OSFile(arrow_path, "rb") as source:
-            reader = ipc.open_file(source)
-            batch = reader.get_batch(0)
-            sample_size = min(10, batch.num_rows)
-            sample_batch = batch.slice(0, sample_size)
-            sample = sample_batch.to_pydict()
+        sample = _sample_columns(arrow_path)
 
     except exc.SQLAlchemyError as e:
         logger.exception(e)
@@ -1635,75 +1735,12 @@ async def get_dataset_file(
     JSONResponse
         A JSON response containing the dataset rows and total row count.
     """
-    import pyarrow as pa
-    import pyarrow.ipc as ipc
-
     from DashAI.back.dataloaders.classes.dashai_dataset import get_dataset_info
 
-    arrow_file_path = f"{path}/dataset/data.arrow"
-    rows = []
-
-    start = page * page_size
-    end = start + page_size
-    rows_collected = 0
-
-    with pa.OSFile(arrow_file_path, "rb") as source:
-        reader = ipc.RecordBatchFileReader(source)
-
-        current_index = 0
-        for i in range(reader.num_record_batches):
-            batch = reader.get_batch(i)
-            batch_start = current_index
-            batch_end = current_index + batch.num_rows
-            current_index = batch_end
-
-            # Skip batches before the page start
-            if batch_end <= start:
-                continue
-            if batch_start >= end:
-                break  # already got all needed rows
-
-            slice_start = max(0, start - batch_start)
-            slice_end = min(batch.num_rows, end - batch_start)
-            sliced_batch = batch.slice(slice_start, slice_end - slice_start)
-
-            image_cols = {
-                col
-                for col in sliced_batch.schema.names
-                if pa.types.is_struct(sliced_batch.schema.field(col).type)
-                or pa.types.is_large_binary(sliced_batch.schema.field(col).type)
-                or pa.types.is_binary(sliced_batch.schema.field(col).type)
-            }
-
-            for j in range(sliced_batch.num_rows):
-                row = {}
-                for col in sliced_batch.schema.names:
-                    val = sliced_batch[col][j].as_py()
-                    if col in image_cols:
-                        if isinstance(val, dict):
-                            img_bytes = val.get("bytes", b"")
-                        elif isinstance(val, bytes):
-                            img_bytes = val
-                        else:
-                            img_bytes = b""
-                        row[col] = (
-                            _image_bytes_to_thumbnail_data_uri(img_bytes)
-                            if img_bytes
-                            else "[Image]"
-                        )
-                    else:
-                        row[col] = val
-                rows.append(row)
-                rows_collected += 1
-                if rows_collected >= page_size:
-                    break
-
-            if rows_collected >= page_size:
-                break
-
+    table = _read_rows(f"{path}/dataset/data.arrow", page * page_size, page_size)
     total_rows = get_dataset_info(f"{path}/dataset")["total_rows"]
 
-    return JSONResponse(content={"rows": rows, "total": total_rows})
+    return JSONResponse(content={"rows": _json_rows(table), "total": total_rows})
 
 
 def _build_image_zip(table: "pa.Table") -> io.BytesIO:
@@ -1791,7 +1828,8 @@ async def _build_export_response(
     """Build a StreamingResponse for dataset export.
 
     For image datasets (struct columns), produces a ZIP in ImageFolder format:
-    ``<label>/<original_filename>``. For tabular datasets, produces a plain CSV.
+    ``<label>/<original_filename>``. For tabular datasets, produces a plain CSV,
+    where raw bytes are written as hexadecimal text.
 
     The CPU-bound work (ZIP/CSV construction) runs in a thread-pool executor so
     it does not block FastAPI's async event loop.
@@ -1827,18 +1865,18 @@ async def _build_export_response(
             headers=_attachment(f"{dataset_name}.zip"),
         )
     else:
-        drop_cols = [
-            col
-            for col in table.column_names
-            if pa.types.is_binary(table.schema.field(col).type)
-            or pa.types.is_large_binary(table.schema.field(col).type)
-        ]
-        if drop_cols:
-            table = table.drop(drop_cols)
 
         def _build_csv():
             output = io.BytesIO()
-            csv.write_csv(table, output)
+            written = table
+            for index, field in enumerate(table.schema):
+                if is_binary(field.type):
+                    text = pa.array(
+                        [binary_text(v) for v in table.column(index).to_pylist()],
+                        type=pa.string(),
+                    )
+                    written = written.set_column(index, field.name, text)
+            csv.write_csv(written, output)
             output.seek(0)
             return output
 
@@ -2155,9 +2193,9 @@ async def preview_with_types(
                         tmp_file_path, parsed_params
                     )
 
-            sample_df = loaded_dataset.head(100)
-
             table = pa.Table.from_pandas(loaded_dataset)
+            sample_df = frame_with_text_values(loaded_dataset, table).head(100)
+
             arrow_schema = arrow_to_dashai_schema(table)
 
             if native_types is not None:

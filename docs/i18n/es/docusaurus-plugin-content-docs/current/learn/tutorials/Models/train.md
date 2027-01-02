@@ -1,181 +1,144 @@
 ---
-title: Entrenar un Modelo
-sidebar_label: Entrenar un Modelo
+title: Entrenar modelos
+sidebar_label: Entrenar modelos
+description: Crea una sesión en dashAI, decide cómo evaluar los modelos, prepara las columnas y entrena varios modelos a la vez.
 ---
 
-# Entrenar un Modelo
+# Entrenar modelos
 
-Esta página te guía para crear una sesión, añadir modelos, configurar hiperparámetros y ejecutar el entrenamiento en dashAI.
+En esta guía entrenas tres modelos que intentan predecir qué clientes van a abandonar una
+empresa. Si nunca has entrenado un modelo en dashAI, haz antes los
+[primeros pasos](/discover/first-steps): son más cortos.
 
-## Requisitos Previos
+El ejemplo usa `clientes-limpio`, el dataset que guardaste en
+[Explorar y transformar datos](/learn/tutorials/notebook). Tiene 1200 clientes inventados, y la
+columna `abandono` dice quién se fue. Solo el 15% lo hizo.
 
-- Al menos un dataset cargado en dashAI.
-- El dataset debe tener columnas compatibles con la tarea que deseas ejecutar (p. ej., una columna de salida categórica para tareas de clasificación).
+## 1. Elige la tarea {#1-choose-the-task}
 
----
+1. En la barra izquierda, abre **Modelos**.
+2. Selecciona la tarjeta de lo que quieres hacer. Para el ejemplo, **Clasificación Tabular**.
 
-## Paso 1: Seleccionar una Tarea
+| Para                                                        | Selecciona                    |
+| ----------------------------------------------------------- | ----------------------------- |
+| Predecir una categoría a partir de una tabla                | **Clasificación Tabular**     |
+| Predecir un número a partir de una tabla                    | **Regresión**                 |
+| Asignar una categoría a un texto                            | **Clasificación de Texto**    |
+| Asignar una categoría a una imagen                          | **Clasificación de Imágenes** |
+| Traducir texto                                              | **Traducción**                |
+| Encontrar grupos de filas parecidas                         | **Agrupamiento**              |
+| Predecir los próximos valores de una serie, como las ventas | **Pronóstico**                |
 
-En la página principal del módulo de Modelos, haz clic en la tarea que coincida con tu problema. Cada tarjeta de tarea muestra una descripción para ayudarte a elegir la correcta.
+## 2. Elige cómo evaluar {#2-choose-how-to-evaluate}
 
-Si tienes una sesión existente, también puedes hacer clic directamente en ella en la barra lateral izquierda para saltarte este paso y retomar el trabajo.
+Un modelo se tiene que probar con filas que no vio mientras aprendía. Aquí decides cuáles.
 
----
+1. Escribe un **Nombre de la sesión** y elige el **Dataset**.
+2. A la derecha, en **Estrategia de evaluación**, selecciona **Validación Cruzada**.
+3. En **Tipo de Validación Cruzada**, elige **K-Fold Estratificado**.
+4. Activa **Aplicar preprocesamiento (avanzado)**. Lo usarás en el paso 3.
+5. Selecciona **Siguiente**.
 
-## Paso 2: Crear una Sesión
+![Primer paso de la sesión, con validación cruzada seleccionada y un dibujo de los cinco pliegues](/img/app/models/es/train-split.webp)
 
-Después de seleccionar una tarea, comienza un flujo de creación de sesión en dos pasos.
+- **Holdout** divide las filas una vez: unas para entrenar, otras para validar y otras para la
+  prueba final. Es rápido, y una buena opción cuando tienes muchas filas.
+- **Validación Cruzada** divide las filas en varios grupos, llamados **pliegues** (_folds_).
+  Cada modelo se entrena varias veces, y cada vez se usa un pliegue distinto para revisarlo.
+  Demora más, pero el resultado depende menos de la suerte.
 
-### 2a: Seleccionar Dataset y Nombrar la Sesión
+**Estratificado** significa que cada pliegue mantiene la misma proporción de clientes que se
+fueron. Es útil cuando una categoría tiene pocas filas, como en este caso.
 
-- Usa el desplegable **Select a dataset** para elegir entre tus datasets disponibles. Una vez seleccionado, una tarjeta resumen muestra el nombre del dataset, la fecha de creación, el conteo de filas y el conteo de columnas.
-- Ingresa un nombre en el campo **Session Name**. Se rellena previamente un nombre por defecto basado en el tipo de tarea (p. ej., `Session_Tabular Classification_1`), pero puedes cambiarlo por algo más descriptivo.
+En las dos estrategias se aparta un grupo de filas, el **conjunto de prueba**, que solo se usa
+al final. Las tareas de agrupar y de pronosticar tienen sus propias estrategias, que dashAI
+ofrece al elegirlas. Todas las formas de dividir las filas están en
+[Splitters](/components/splitters).
 
-Haz clic en **NEXT** para continuar.
+## 3. Prepara las columnas {#3-prepare-the-columns}
 
-### 2b: Preparar el Dataset
+El dataset tiene celdas vacías en `edad` y `gasto_mensual`, y muchos modelos no pueden trabajar
+con ellas. Las vas a rellenar con el promedio de cada columna.
 
-Este paso tiene dos partes: definir columnas y definir la división de datos.
+1. En **Objetivo**, revisa que esté `abandono`. Es la columna que se va a predecir.
+2. En **Características candidatas**, deja las otras seis y selecciona **Siguiente**.
+3. A la derecha, selecciona **Imputador Simple**.
+4. Selecciona las columnas `edad` y `gasto_mensual`, y luego **Siguiente**.
+5. Deja **Media de la columna** y selecciona **Crear convertidor**.
+6. Selecciona **Siguiente**, revisa las columnas y selecciona **Crear sesión**.
 
-**Columnas de Entrada y Salida**
+![Paso de preprocesamiento, con el Imputador Simple aplicado a edad y gasto_mensual](/img/app/models/es/train-preprocessing.webp)
 
-dashAI valida si el dataset seleccionado es compatible con la tarea elegida. Un banner en la parte superior del paso confirma la compatibilidad y muestra los tipos de columnas requeridos para entradas y salidas.
-
-- **Input Columns**: Selecciona las características que el modelo usará para aprender. Cada columna se muestra como una etiqueta con su insignia de tipo (Float, Integer, Categorical). Haz clic dentro del campo y selecciona columnas del desplegable. Elimina cualquier columna haciendo clic en la `×` de su etiqueta.
-- **Output Columns**: Selecciona la columna objetivo que el modelo predecirá. La salida debe coincidir con el tipo requerido por la tarea (p. ej., Categorical para tareas de clasificación).
-
-:::tip Requisitos de tipo de columna
-Cada tarea impone requisitos de tipo específicos. Para Clasificación Tabular, las entradas pueden ser Float, Integer o Categorical, mientras que la salida debe ser Categorical con cardinalidad 1. Si el banner de compatibilidad muestra una advertencia, revisa los tipos de columnas en el Explorador de Datasets antes de crear la sesión.
+:::info ¿Por qué aquí y no en un cuaderno?
+Aquí el promedio se calcula solo con las filas de entrenamiento. En un cuaderno también usaría
+las filas que prueban el modelo, y los resultados se verían mejor de lo que son.
 :::
 
-**División de Datos**
+Si tu dataset no necesita cambios, deja desactivado **Aplicar preprocesamiento**. Así la sesión
+tiene solo dos pasos.
 
-Define cómo dashAI divide el dataset en subconjuntos de entrenamiento, validación y prueba. Hay tres opciones disponibles:
+## 4. Agrega los modelos {#4-add-the-models}
 
-| Opción                          | Descripción                                                                                                                                             |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Use predefined splits**       | Usa divisiones train/validación/test ya definidas en el archivo del dataset. Solo disponible si el dataset fue cargado con estructura predividida.      |
-| **Random split by proportion**  | Asigna filas aleatoriamente a cada subconjunto según las proporciones que especifiques. El valor por defecto es Train: 0.6, Validation: 0.2, Test: 0.2. |
-| **Manual split by row indices** | Especifica manualmente los índices de fila de inicio y fin para cada subconjunto.                                                                       |
+El panel de la derecha muestra los modelos que funcionan con tu sesión.
 
-Al usar **Random split**, hay tres opciones adicionales disponibles:
+1. Selecciona **Clasificador Dummy** y luego **Agregar modelo**. Siempre da la respuesta más
+   común, así que cualquier modelo útil tiene que superarlo.
+2. Haz lo mismo con **Regresión Logística**, un modelo simple y rápido.
+3. Selecciona **Bosque Aleatorio** (_Random Forest_), que combina muchos árboles de decisión.
+   Todavía no lo agregues.
 
-| Opción       | Descripción                                                                                                                                                            |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Shuffle**  | Mezcla aleatoriamente las filas antes de dividir. Recomendado para evitar sesgo de orden en los datos. Habilitado por defecto.                                         |
-| **Stratify** | Asegura que cada división preserve las mismas proporciones de clases que el dataset completo. Útil para datasets desbalanceados.                                       |
-| **Seed**     | Una semilla aleatoria fija para reproducibilidad. El valor por defecto es `42`. Establece un valor específico para asegurar que siempre se produzca la misma división. |
+### Ajusta las opciones de un modelo {#adjust-the-options-of-a-model}
 
-Haz clic en **CREATE SESSION** para finalizar la configuración. La sesión se abre inmediatamente.
+Las opciones de un modelo se llaman **hiperparámetros**. Los valores que vienen puestos son un
+buen comienzo, pero en este caso ayudan dos cambios:
 
----
+1. En **Peso de clase**, elige **Ponderado por la frecuencia inversa de clase**. Así los
+   errores con los clientes que se fueron cuentan más, porque son pocos.
+2. En **Profundidad máxima**, activa **Optimizar**. En vez de usar un solo valor, dashAI
+   probará varios entre 2 y 10.
+3. Selecciona **Siguiente**.
 
-## Paso 3: Añadir Modelos
+![Opciones de Bosque Aleatorio, con Optimizar activado en Profundidad máxima y un peso de clase elegido](/img/app/models/es/train-model.webp)
 
-Una vez abierta la sesión, el área principal muestra el panel de **Comparación de Modelos** y el panel derecho lista los **Modelos Disponibles** para tu tarea.
+### Elige cómo optimizar {#choose-how-to-optimize}
 
-Para añadir un modelo:
+1. En **Métrica objetivo**, elige **Exactitud Balanceada**, que da la misma importancia a los
+   clientes que se fueron y a los que se quedaron.
+2. En **Optimizador**, elige **Optimizador Optuna**.
+3. Deja **Número de pruebas** en 10 y selecciona **Agregar modelo**.
 
-1. Haz clic en un modelo en el panel derecho. Al pasar el cursor aparece un popup de descripción. Léelo para entender qué hace el algoritmo antes de añadirlo.
-2. Hacer clic en el modelo abre el modal **Add Model to Session**.
+![Opciones del optimizador, con Exactitud Balanceada como objetivo y 10 pruebas](/img/app/models/es/train-optimizer.webp)
 
-### Configurar el Modelo
+DashAI entrenará el modelo con 10 valores distintos y se quedará con el mejor. Con más pruebas
+puede encontrar un valor mejor, pero demora más.
 
-El modal tiene un paso: **Configure Model**.
-
-- **Model Name**: Un nombre único para esta instancia del modelo dentro de la sesión. Rellenado previamente con un valor por defecto (p. ej., `SVC_1`). Cámbialo por algo significativo si planeas añadir múltiples instancias del mismo tipo de modelo.
-- **Model**: Muestra el tipo de algoritmo (solo lectura, establecido por tu selección).
-
-**Hiperparámetros**
-
-Debajo del nombre, cada hiperparámetro configurable se lista con su valor actual y un icono de ayuda **?**. Los parámetros varían según el modelo. Por ejemplo:
-
-- Un SVM (SVC) tiene parámetros como `C`, `coef0`, `degree`, `gamma`, `kernel`, `max_iter`, `shrinking`, `tolerance`.
-- Un Decision Tree tiene `max_depth`, `min_samples_split`, `criterion` y otros.
-- Un KNN tiene `n_neighbors`, `weights`, `metric` y otros.
-
-**Optimización de Hiperparámetros**
-
-Cada hiperparámetro numérico tiene un interruptor: **Optimize hyperparameter [nombre]**. Cuando está habilitado, dashAI buscará automáticamente el mejor valor para ese parámetro durante el entrenamiento en lugar de usar el valor fijo que ingresaste. Puedes habilitar la optimización para cualquier combinación de parámetros.
-
-Haz clic en **ADD MODEL** para añadirlo a la sesión. Haz clic en **CANCEL** para descartar.
-
-Puedes añadir tantos modelos como necesites, incluyendo múltiples instancias del mismo algoritmo con diferentes configuraciones. Cada uno aparece como una fila independiente en la tabla de comparación.
-
----
-
-## Paso 4: Entrenar Modelos
-
-Una vez añadidos los modelos, aparecen en dos lugares:
-
-**Tabla de Comparación (arriba)**
-
-Una tabla resumen que muestra todos los modelos en la sesión con columnas:
-
-- **Model Name**: el nombre que asignaste.
-- **Model**: el tipo de algoritmo.
-- **Actions**: tres botones por fila: ▶ ejecutar, 👁 ver detalles, 🗑 eliminar.
-
-**Tarjetas de Modelo (debajo de la tabla)**
-
-Cada modelo tiene una tarjeta expandible que muestra su nombre, algoritmo, insignia de estado actual y botones de acción:
-
-| Botón                  | Descripción                                                                                    |
-| ---------------------- | ---------------------------------------------------------------------------------------------- |
-| **EDIT**               | Reabre el modal de configuración para cambiar el nombre del modelo o los hiperparámetros.      |
-| **TRAIN**              | Inicia el entrenamiento de este modelo. Cambia a **RE-TRAIN** después de la primera ejecución. |
-| **Insignia de estado** | Muestra el estado actual: **Not Started**, **Finalizado** o **Error**.                         |
-| 🗑                      | Elimina el modelo de la sesión.                                                                |
-
-**Para entrenar un modelo individual:** haz clic en **TRAIN** en su tarjeta.
-
-**Para entrenar todos los modelos a la vez:** haz clic en **RUN ALL** en la parte superior derecha del encabezado de la tabla de comparación. Esto pone en cola todos los modelos no entrenados para ejecución secuencial.
-
-El entrenamiento se ejecuta como un trabajo en segundo plano, por lo que puedes monitorear el progreso en la **Job Queue** en la parte inferior derecha de la pantalla.
-
----
-
-## Paso 5: Revisar Resultados
-
-Después de que el entrenamiento se completa, cada tarjeta de modelo muestra una insignia **Finalizado** y se expande para mostrar cuatro pestañas:
-
-### LIVE METRICS
-
-Muestra las métricas de rendimiento del modelo organizadas en tres subpestañas: **TRAINING**, **VALIDATION** y **TEST**.
-
-Un desplegable **Metrics** te permite seleccionar qué métrica mostrar. Las métricas disponibles dependen de la tarea. Para clasificación incluyen Accuracy, F1, Precision, Recall, ROCAUC, LogLoss, HammingDistance, CohenKappa. Para regresión incluyen RMSE, MAE y otras.
-
-:::note
-Las métricas solo están disponibles después de que el entrenamiento está completo. Si un modelo muestra "No metrics available for this view", aún no ha sido entrenado.
+:::note Validación Cruzada anidada
+Si **Validación Cruzada anidada** está desactivada, los mismos pliegues eligen el valor y miden
+el modelo, así que su resultado de validación puede ser un poco optimista. Al activarla se
+separan las dos cosas, a cambio de muchos más entrenamientos.
 :::
 
-### EXPLAINABILITY
+## 5. Entrena {#5-train}
 
-Muestra los explicadores globales y locales adjuntos a este modelo. Consulta la página [Explicabilidad](/learn/tutorials/Models/explainability) para más detalles.
+Selecciona **Ejecutar todo**. Para entrenar solo uno, usa el botón **▶** de su tarjeta.
 
-### PREDICTIONS
+La marca junto a cada modelo se pone verde cuando termina. Mientras tanto puedes seguir usando
+dashAI: el avance está en la **Cola de trabajos**, en la barra izquierda.
 
-Muestra las predicciones de dataset y las predicciones manuales generadas desde este modelo. Consulta la página [Predicciones](/learn/tutorials/Models/predictions) para más detalles.
+Para cambiar un modelo entrenado, selecciona el lápiz de su tarjeta. Al entrenarlo de nuevo, los
+resultados nuevos reemplazan a los anteriores y se borran sus predicciones, explicadores y
+reportes. Para conservar las dos versiones, agrega el modelo otra vez con otras opciones.
 
-### HYPERPARAMETERS
+## Si algo no funciona {#if-something-goes-wrong}
 
-Muestra los valores exactos de hiperparámetros usados en la última ejecución de entrenamiento. Útil para verificar qué valores fueron seleccionados cuando la optimización de hiperparámetros estaba habilitada.
+| Problema                              | Qué hacer                                                                                 |
+| ------------------------------------- | ----------------------------------------------------------------------------------------- |
+| No se puede seleccionar **Siguiente** | Revisa que la sesión tenga nombre, dataset y columna objetivo                             |
+| Las columnas no calzan con la tarea   | Cambia el [tipo de la columna](/learn/tutorials/upload-dataset), por ejemplo a Categórica |
+| El modelo termina con error           | Abre la **Cola de trabajos** para leer el motivo. Las celdas vacías son uno común         |
+| Un modelo tiene un ícono de descarga  | Hay que descargarlo una vez antes de usarlo. Selecciónalo para empezar                    |
 
----
+## Qué hacer después {#what-to-do-next}
 
-## Consejos
-
-- Añade un **Dummy Classifier** (o modelo de referencia equivalente para tu tarea) junto a tus modelos principales. Te da una referencia de rendimiento para comparar: cualquier modelo que no supere al dummy necesita más ajustes.
-- Habilita **Stratify** al trabajar con datasets desbalanceados para asegurar que cada división tenga una muestra representativa de todas las clases.
-- Usa una **Seed** fija al comparar múltiples modelos para asegurar que todos entrenen y evalúen exactamente con la misma división de datos.
-- Puedes añadir múltiples instancias del mismo tipo de modelo con diferentes configuraciones de hiperparámetros para explorar cómo los parámetros afectan el rendimiento.
-
-## Solución de Problemas
-
-| Síntoma                                                        | Causa probable                                                    | Solución                                                                                        |
-| -------------------------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| El banner de compatibilidad muestra una advertencia            | Los tipos de columnas no coinciden con los requisitos de la tarea | Revisa los tipos de columnas en el Explorador de Datasets y vuelve a cargar si es necesario     |
-| El botón NEXT no está activo en la configuración de sesión     | Los campos requeridos están vacíos                                | Asegúrate de que se seleccionó un dataset y se ingresó un nombre de sesión                      |
-| El modelo muestra insignia **Error** después del entrenamiento | Valores de hiperparámetros inválidos o problema con los datos     | Haz clic en **EDIT** para revisar los parámetros, o revisa la Job Queue para detalles del error |
-| No hay métricas disponibles después del entrenamiento          | Modelo entrenado con datos incompatibles                          | Revisa la selección de columnas de entrada/salida y vuelve a entrenar                           |
-| RUN ALL no es visible                                          | No se han añadido modelos todavía                                 | Añade al menos un modelo antes de usar RUN ALL                                                  |
+- [Evalúa y compara los modelos](/learn/tutorials/Models/comparison) que acabas de entrenar.
+- Mira todas las opciones de cada modelo en [Componentes](/components/models).

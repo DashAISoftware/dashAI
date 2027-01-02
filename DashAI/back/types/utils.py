@@ -1,5 +1,6 @@
 import json
-from typing import Any, Dict, Final, List
+import re
+from typing import Any, Dict, Final, List, Optional
 
 from DashAI.back.types.categorical import Categorical
 from DashAI.back.types.dashai_data_type import DashAIDataType
@@ -63,6 +64,19 @@ def _get_dtype_arrow_map() -> Dict[str, Any]:
         "binary": pa.binary(),
         "large_binary": pa.large_binary(),
     }
+
+
+_UNIT_DTYPE: Final = re.compile(
+    r"^(time32|time64|timestamp|duration)[\[(](s|ms|us|ns)(?:, ?tz=(.+?))?[\])]$"
+)
+_DECIMAL_DTYPE: Final = re.compile(r"^(decimal128|decimal256)\((\d+), ?(-?\d+)\)$")
+_ARROW_NAMES: Final[Dict[str, str]] = {
+    "date32[day]": "date32",
+    "date64[ms]": "date64",
+    "halffloat": "float16",
+    "float": "float32",
+    "double": "float64",
+}
 
 
 PTYPE_TO_DASHAI = {
@@ -153,8 +167,67 @@ def arrow_to_dashai_schema(arrow_tbl):
 
 
 def to_arrow_types(dashai_type) -> Any:
-    """Convert a DashAI type to an Arrow type lazily."""
-    return _get_dtype_arrow_map().get(dashai_type)
+    """Convert a DashAI dtype to an Arrow type lazily.
+
+    Reads both the names of the dtype map, such as ``"time32(s)"``, and the
+    ones Arrow itself writes, such as ``"time32[s]"``,
+    ``"timestamp[us, tz=UTC]"`` or ``"decimal128(12, 2)"``.
+
+    Parameters
+    ----------
+    dashai_type : str or None
+        The dtype name.
+
+    Returns
+    -------
+    pyarrow.DataType or None
+        The Arrow type, or None when the name is not the one of a type.
+    """
+    import pyarrow as pa
+
+    if not isinstance(dashai_type, str):
+        return None
+    name = _ARROW_NAMES.get(dashai_type, dashai_type)
+    known = _get_dtype_arrow_map().get(name)
+    if known is not None:
+        return known
+
+    try:
+        match = _UNIT_DTYPE.match(name)
+        if match is not None:
+            kind, unit, zone = match.groups()
+            if zone is None:
+                return getattr(pa, kind)(unit)
+            return pa.timestamp(unit, zone) if kind == "timestamp" else None
+        match = _DECIMAL_DTYPE.match(name)
+        if match is not None:
+            kind, precision, scale = match.groups()
+            return getattr(pa, kind)(int(precision), int(scale))
+    except ValueError:
+        return None
+    return None
+
+
+def is_native_temporal(arrow_type: Any) -> bool:
+    """Check whether an Arrow type is a date, a time or a timestamp.
+
+    Parameters
+    ----------
+    arrow_type : pyarrow.DataType or None
+        The type to check.
+
+    Returns
+    -------
+    bool
+        True when values of the type are dates or times, not text.
+    """
+    import pyarrow as pa
+
+    return arrow_type is not None and (
+        pa.types.is_date(arrow_type)
+        or pa.types.is_time(arrow_type)
+        or pa.types.is_timestamp(arrow_type)
+    )
 
 
 def save_types_in_arrow_metadata(pa_table: Any, datatypes: Dict[str, Dict]) -> Any:
@@ -187,6 +260,50 @@ def save_types_in_arrow_metadata(pa_table: Any, datatypes: Dict[str, Dict]) -> A
     return pa_table.replace_schema_metadata(new_metadata)
 
 
+def _restore_type(info: Dict[str, Any], stored_type: Any) -> Optional[DashAIDataType]:
+    """Rebuild the type of one column from what the metadata says of it.
+
+    Parameters
+    ----------
+    info : dict
+        The dict the type wrote with ``to_string``.
+    stored_type : pyarrow.DataType or None
+        The Arrow type of the column in the same table, used when the dtype
+        in ``info`` cannot be read.
+
+    Returns
+    -------
+    DashAIDataType or None
+        The type, or None when neither source names one.
+    """
+    import pyarrow as pa
+
+    _type = info.get("type")
+    if _type == "Categorical":
+        return Categorical(
+            values=info.get("categories", []),
+            encoding=info.get("encoding"),
+            converted=info.get("converted", False),
+            dtype=info.get("dtype", "string"),
+            encoder=info.get("encoder", "one_hot"),
+        )
+    if _type == "Image":
+        from DashAI.back.types.dashai_image import DashAIImage
+
+        return DashAIImage(dtype=info.get("dtype", "struct"))
+
+    arrow_type = to_arrow_types(info.get("dtype")) or stored_type
+    stored_as_text = not is_native_temporal(arrow_type)
+    if _type in ("Date", "Time", "Timestamp") and stored_as_text:
+        _format = info.get("format")
+        if _type == "Date":
+            return Date(arrow_type=pa.string(), format=_format or DEFAULT_DATE_FORMAT)
+        rebuilt = Time if _type == "Time" else Timestamp
+        return rebuilt(arrow_type=pa.string(), format=_format)
+
+    return None if arrow_type is None else arrow_to_dashai_types(arrow_type)
+
+
 def get_types_from_arrow_metadata(
     pa_table: Any,
 ) -> Dict[str, DashAIDataType]:
@@ -210,55 +327,17 @@ def get_types_from_arrow_metadata(
     """
     from pyarrow.lib import Schema
 
-    if isinstance(pa_table, Schema):
-        metadata = pa_table.metadata or {}
-    else:
-        metadata = pa_table.schema.metadata or {}
+    schema = pa_table if isinstance(pa_table, Schema) else pa_table.schema
+    metadata = schema.metadata or {}
     types_serialized = metadata.get(b"dashai_types", b"{}").decode("utf-8")
 
-    try:
-        types = json.loads(types_serialized)
-        dashai_types = {}
-        for column, info in types.items():
-            _type = info.get("type")
-            if _type == "Categorical":
-                cats = info.get("categories", [])
-                converted = info.get("converted", False)
-                encoding = info.get("encoding", None)
-                dtype = info.get("dtype", "string")
-                encoder = info.get("encoder", "one_hot")
-                dashai_types[column] = Categorical(
-                    values=cats,
-                    encoding=encoding,
-                    converted=converted,
-                    dtype=dtype,
-                    encoder=encoder,
-                )
-            elif _type == "Image":
-                from DashAI.back.types.dashai_image import DashAIImage
-
-                dtype = info.get("dtype", "struct")
-                dashai_types[column] = DashAIImage(dtype=dtype)
-            elif _type == "Date":
-                # A Date column is text plus a strptime format, so its stored
-                # dtype is "string" and the layout lives in "format". Routing
-                # it through the dtype map below would rebuild it as Text and
-                # drop the format, which is exactly the bug this branch fixes.
-                import pyarrow as pa  # local import
-
-                dashai_types[column] = Date(
-                    arrow_type=pa.string(),
-                    format=info.get("format", DEFAULT_DATE_FORMAT),
-                )
-            else:
-                dtype = info.get("dtype")
-                dtype_map = _get_dtype_arrow_map()
-                dashai_types[column] = arrow_to_dashai_types(dtype_map[dtype])
-    except KeyError as e:
-        # If the key is not found, we can log it or handle it as needed
-        print(f"KeyError: dtype {e} not found in dtype_arrow_map")
-        dashai_types = {}
-
+    dashai_types = {}
+    for column, info in json.loads(types_serialized).items():
+        index = schema.get_field_index(column)
+        stored_type = schema.field(index).type if index >= 0 else None
+        restored = _restore_type(info, stored_type)
+        if restored is not None:
+            dashai_types[column] = restored
     return dashai_types
 
 

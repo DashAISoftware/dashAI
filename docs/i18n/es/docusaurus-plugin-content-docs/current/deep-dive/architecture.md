@@ -3,22 +3,27 @@ title: Arquitectura
 sidebar_label: Arquitectura
 ---
 
-dashAI es una plataforma modular y extensible para flujos de trabajo de aprendizaje automático. Provee una interfaz web para entrenar modelos, explorar datasets, explicar predicciones y más. Este documento describe el funcionamiento interno de dashAI.
+import ClientServerDiagram from "@site/src/components/diagrams/ClientServerDiagram";
+
+Como plataforma modular y extensible para flujos de trabajo de aprendizaje automático, dashAI provee una interfaz web para entrenar modelos, explorar datasets, explicar predicciones y más. Este documento describe su funcionamiento interno.
 
 ## Visión General
 
-dashAI sigue una arquitectura cliente servidor con tres procesos de ejecución principales:
+La arquitectura de dashAI es cliente servidor, con tres procesos de ejecución principales:
 
 1. **Backend FastAPI**: sirve la API REST en el puerto 8000. En producción también sirve la SPA compilada de React en `/app/`.
 2. **Consumidor Huey**: un trabajador en segundo plano que procesa tareas de larga duración (entrenamiento, exploración, predicción, etc.).
 3. **Frontend React**: una aplicación de página única que se comunica con el backend a través de la API REST. En desarrollo se ejecuta de forma separada en el puerto 3000 (`yarn start`); en producción se compila y es servida por FastAPI.
 
+<ClientServerDiagram />
+
 El punto de entrada es `DashAI/__main__.py`, que usa Typer como CLI. Al iniciar:
 
 1. Resuelve la ruta de datos local (por defecto `~/.DashAI`).
-2. Inicia el consumidor Huey. En desarrollo (instalación normal de Python) este es un **subproceso** externo; en modo empaquetado (PyInstaller) se ejecuta como un **hilo** interno al proceso.
-3. Inicia el servidor FastAPI mediante Uvicorn.
-4. Opcionalmente abre un navegador o una ventana PyWebView.
+2. Aplica las migraciones pendientes de la base de datos, para que el consumidor nunca lea un esquema desactualizado.
+3. Inicia el consumidor Huey. En desarrollo (instalación normal de Python) este es un **subproceso** externo; en modo empaquetado (PyInstaller o AppImage) se ejecuta como un **hilo** interno al proceso.
+4. Inicia el servidor FastAPI mediante Uvicorn.
+5. Opcionalmente abre un navegador o una ventana PyWebView.
 
 La inyección de dependencias es gestionada por **Kink**. El contenedor DI (`back/container.py`) conecta el motor de base de datos, la fábrica de sesiones, el registro de componentes y la cola de trabajos para que los endpoints de la API los reciban automáticamente.
 

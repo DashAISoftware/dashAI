@@ -16,6 +16,7 @@ if TYPE_CHECKING:
 def categorical_label_encoder(
     dataset: "DashAIDataset",
     columns: list = None,
+    missing_value: Optional[int] = None,
 ) -> Tuple["DashAIDataset", Dict[str, Dict[str, int]]]:
     """Convert categorical columns from the DashAIDataset to label encoded integers.
 
@@ -27,6 +28,10 @@ def categorical_label_encoder(
     columns : list, optional
         If given, only encode categorical columns whose names are in this list.
         Other categorical columns pass through unchanged.
+    missing_value : int, optional
+        The code of a missing value, stored in the encoding under ``None`` so
+        that applying it later gives the same one. By default there is none
+        and a missing value raises: one in the target is not a class.
 
     Returns
     -------
@@ -53,7 +58,9 @@ def categorical_label_encoder(
 
             # Need to check everything later, predictions and model reuse.
             if not _type.converted:
-                values = [_type.str2int(x.as_py()) for x in array]
+                if missing_value is not None:
+                    encodings[col][None] = missing_value
+                values = [encodings[col][x.as_py()] for x in array]
                 new_columns[col] = pa.array(values, type=pa.int64())
             else:
                 new_columns[col] = array

@@ -1,150 +1,64 @@
 ---
-title: Predictions
-sidebar_label: Predictions
+title: Make Predictions
+sidebar_label: Make predictions
+description: Use a trained model in dashAI to get answers for new data, from a file or by writing the values yourself.
 ---
 
-# Predictions
+# Make Predictions
 
-Once a model has been trained, you can use it to generate predictions on new data.
-dashAI supports two prediction modes: **Dataset Predictions** and **Manual Predictions**.
-Both are accessed from the **PREDICTIONS** tab inside each model card.
+Once a model is trained, you can ask it about data it has never seen. In this guide you use
+the Random Forest of [Train models](/learn/tutorials/Models/train) to find out which new
+customers may leave.
 
----
+There are two ways:
 
-## Accessing Predictions
+- **From a dataset**, when you have many rows in a file.
+- **By hand**, when you want to try one or a few cases.
 
-1. Open a session from the left sidebar.
-2. Expand a model card that has a **Finalizado** status.
-3. Click the **PREDICTIONS** tab.
+## Predict with a dataset
 
-The tab is divided into two sections:
+The example uses <Download file="new-customers.csv" />: 40 made up customers with the same
+columns as the training data, but without `left`, which is what you want to know.
 
-| Section                 | Description                                                              |
-| ----------------------- | ------------------------------------------------------------------------ |
-| **Dataset Predictions** | Run the model against an entire dataset loaded in dashAI.                |
-| **Manual Predictions**  | Enter one or more rows of data manually and get an immediate prediction. |
+1. [Load the file](/learn/tutorials/upload-dataset) in **Data**, like any other dataset.
+2. In **Models**, open your session and select the model.
+3. Open the **Predictions** tab and select **Add new prediction**.
+4. Choose `new-customers` and select **Run prediction**.
 
-Each section shows a count badge with the number of predictions already created,
-and a button to add a new one.
+![Predictions for the new customers, with the answer of the model in the last column](/img/app/models/en/use-dataset.webp)
 
----
+The last column, marked as **Prediction**, is the answer of the model. To save the whole table
+as a CSV file, use the download button of the prediction.
 
-## Dataset Predictions
-
-Use this mode when you want to apply the model to a full dataset, for example
-to generate predictions for a test set or a new batch of records.
-
-### Creating a Dataset Prediction
-
-Click **NEW DATASET PREDICTION** to open the **Create New Prediction** modal.
-The modal has two steps.
-
-**Step 1: Configure Input**
-
-- **Select a dataset**: Choose from the datasets available in dashAI. The dropdown
-  shows the dataset name and row count (e.g., `Dataset_1 (45000 Rows)`).
-- Once a dataset is selected, a **Prediction Information** panel shows:
-  - **Input Columns**: the feature columns the model expects, shown as tags.
-  - **Target Column**: the column the model will predict, highlighted in teal.
-- A preview table shows the first rows of the selected dataset so you can verify
-  it has the right structure before proceeding.
-
-Click **NEXT** to continue.
-
-**Step 2: Confirm**
-
-A summary card shows the prediction configuration:
-
-- **Model**: the algorithm type.
-- **Run**: the specific model instance name.
-- **Input Type**: `Dataset`.
-- **Dataset**: the dataset selected in Step 1.
-
-Review the summary and click **SEND** to queue the prediction job.
-Click **BACK** to return to Step 1, or **CANCEL** to discard.
-
-### Prediction Result
-
-Once complete, the prediction appears as a card under **Dataset Predictions** with:
-
-- **Prediction #N**: sequential number.
-- **Timestamp**: date and time the prediction was run.
-- **Dataset name**: the source dataset used.
-- **Finalizado** badge when processing is complete.
-- A **preview table** showing the first 100 rows of results.
-- A note: _"Preview of first 100 rows. Download the CSV for complete results."_
-- A **download** button (↓) to export the full results as a CSV file.
-- A **delete** button (🗑) to remove the prediction.
-
-:::tip
-The preview shows 100 rows. Always download the full CSV when working with
-large datasets to access all prediction results.
+:::note My dataset is not in the list
+The list only shows the datasets that have all the columns the model learned from, with the
+same names. If yours is missing, check the names of its columns.
 :::
 
----
+You do not have to prepare the data as you did in the session. If you added preprocessing,
+such as filling the empty cells, dashAI applies it for you.
 
-## Manual Predictions
+## Predict by hand
 
-Use this mode when you want to test the model on specific, hand crafted input values.
-For example, you can understand how the model responds to a particular combination of features,
-or demonstrate the model's behavior in a classroom or presentation context.
+1. In the **Predictions** tab, open **Manual predictions**.
+2. Select **Add row**. The row comes with example values.
+3. Change the values. Try a customer with 4 months, a Basic plan and 4 support calls.
+4. Select **Run prediction**.
 
-### Creating a Manual Prediction
+![One customer written by hand, with the prediction Yes](/img/app/models/en/use-manual.webp)
 
-Click **NEW MANUAL PREDICTION** to open the **Create New Prediction** modal.
+You can add several rows and change one value in each, to see when the answer changes.
 
-**Step 1: Configure Input (Manual Data Entry)**
+## How much to trust the answer
 
-The modal shows a table with one row per prediction instance.
-Each column corresponds to an input feature the model expects.
+A prediction is not a certainty. This model finds about 6 of every 10 customers who leave, and
+it also raises false alarms, as you saw in
+[Evaluate and compare models](/learn/tutorials/Models/comparison).
 
-- **Categorical columns** appear as dropdowns with the valid category values.
-- **Numerical columns** appear as editable text fields.
+It also only knows cases like the ones it was trained with. If the new data is very different,
+for example customers from another country, its answers may be wrong.
 
-Fill in the values for each column in the row.
+## What to do next
 
-Click **Add Row** (the `+` button) to add additional rows if you want to predict
-multiple instances at once.
-
-Click **NEXT** to continue.
-
-**Step 2: Confirm**
-
-A summary card shows:
-
-- **Model**: the algorithm type.
-- **Run**: the specific model instance name.
-- **Input Type**: `Manual Input`.
-- **Manual Rows**: the number of rows you entered.
-
-Click **SEND** to submit. Click **BACK** to return and edit the data.
-
-### Prediction Result
-
-The result appears under **Manual Predictions** with the same structure as
-dataset predictions: a numbered card with a timestamp, **Finalizado** badge,
-and a preview table showing the input values alongside the predicted output.
-
-A download button (↓) and delete button (🗑) are available on each result card.
-
----
-
-## Tips
-
-- For **Dataset Predictions**, the selected dataset must have the same input columns
-  (same names and types) as the dataset the model was trained on. If column names
-  differ, the prediction will fail.
-- Use **Manual Predictions** to quickly validate that the model's behavior makes
-  intuitive sense on specific examples before running it on a full dataset.
-- You can create multiple predictions from the same trained model. Each is stored
-  independently and can be downloaded separately.
-- Predictions persist in the session even after you close and reopen dashAI.
-
-## Troubleshooting
-
-| Symptom                                   | Likely cause                                            | Solution                                                                         |
-| ----------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| PREDICTIONS tab is empty or disabled      | Model has not been trained                              | Train the model first; the tab activates after a successful run                  |
-| Dataset prediction fails                  | Column mismatch between training and prediction dataset | Ensure the prediction dataset has the same input columns as the training dataset |
-| Manual prediction form is missing columns | Model configuration has changed since training          | Reopen the model and verify the input columns in the session setup               |
-| Download button produces an empty file    | Prediction job did not complete successfully            | Check the Job Queue for errors and rerun the prediction                          |
+- [Find out why the model gave that answer](/learn/tutorials/Models/explainability).
+- [Use the model from Python](/learn/tutorials/Models/export), without opening dashAI.

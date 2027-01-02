@@ -5,7 +5,7 @@ sidebar_label: Sistema de Trabajos
 
 ## Cola de Trabajos
 
-La **Cola de Trabajos** maneja la ejecución asíncrona de tareas de larga duración. dashAI usa **Huey**, una cola de tareas Python ligera, respaldada por una base de datos SQLite.
+La **Cola de Trabajos** maneja la ejecución asíncrona de tareas de larga duración. DashAI usa **Huey**, una cola de tareas Python ligera, respaldada por una base de datos SQLite.
 
 ### Arquitectura
 
@@ -19,8 +19,9 @@ La **Cola de Trabajos** maneja la ejecución asíncrona de tareas de larga durac
 ### Cómo Funciona la Cola
 
 1. Un endpoint de la API llama a `job_queue.put(job)`, que encola el trabajo y devuelve un ID de trabajo de inmediato.
-2. El hilo consumidor de Huey (iniciado al arrancar la aplicación) recoge el trabajo y llama a `job.run()`.
-3. El ciclo de vida del trabajo se rastrea mediante señales de Huey y una tabla `task_copy`:
+2. El consumidor de Huey recoge el trabajo. Al iniciarse, dashAI lanza el consumidor como un proceso aparte; en las versiones de escritorio se ejecuta como un hilo del proceso principal.
+3. El consumidor ejecuta el trabajo en un **proceso worker persistente**. El worker mantiene los modelos cargados entre trabajos (listados en la tabla `LoadedModel`), y cancelar un trabajo en ejecución lo termina. Los trabajos con `ISOLATED = False` se ejecutan dentro del consumidor.
+4. El ciclo de vida del trabajo se rastrea mediante señales de Huey y una tabla `task_copy`:
 
    | Señal              | Actualización de estado |
    | ------------------ | ----------------------- |
@@ -29,19 +30,23 @@ La **Cola de Trabajos** maneja la ejecución asíncrona de tareas de larga durac
    | `SIGNAL_COMPLETE`  | `finished`              |
    | `SIGNAL_ERROR`     | `error`                 |
 
-4. El frontend consulta `GET /api/v1/job/status/{job_id}` para rastrear el progreso.
+   Un trabajo cancelado termina como `cancelled`, o `killed` si hubo que terminar su worker. La tabla también guarda el progreso de cada trabajo, que los trabajos informan mientras se ejecutan.
 
-### Métodos Clave
+5. El frontend consulta `GET /api/v1/job/changes` cada segundo para seguir el progreso.
 
-| Método              | Descripción                                     |
-| ------------------- | ----------------------------------------------- |
-| `put(job)`          | Encolar un trabajo, devuelve el ID del trabajo  |
-| `get(job_id)`       | Obtener el estado y metadatos del trabajo       |
-| `peek()`            | Ver el siguiente trabajo sin sacarlo de la cola |
-| `is_empty()`        | Verificar si la cola tiene trabajos pendientes  |
-| `async_get(job_id)` | Versión asíncrona de get                        |
+### Métodos Principales
 
-El backend SQLite usa el modo Write-Ahead Logging (WAL) para un acceso concurrente seguro entre el proceso de la API y el consumidor Huey.
+| Método                 | Descripción                                     |
+| ---------------------- | ----------------------------------------------- |
+| `put(job)`             | Encola un trabajo y devuelve su ID              |
+| `get(job_id)`          | Obtiene el estado y los metadatos del trabajo   |
+| `peek()`               | Ve el siguiente trabajo sin sacarlo de la cola  |
+| `is_empty()`           | Verifica si la cola tiene trabajos pendientes   |
+| `to_list()`            | Lista los trabajos de la cola                   |
+| `cancel(job_id)`       | Cancela un trabajo encolado o en ejecución      |
+| `report_progress(...)` | Registra el progreso de un trabajo en ejecución |
+
+El backend SQLite usa el modo Write-Ahead Logging (WAL) para un acceso concurrente seguro entre el proceso de la API y el consumidor de Huey.
 
 ---
 
@@ -54,6 +59,7 @@ Un **Trabajo** encapsula una unidad de trabajo en segundo plano. Todos los traba
 ```python
 class BaseJob(metaclass=ABCMeta):
     TYPE = "Job"
+    ISOLATED = True
 
     @abstractmethod
     def run(self) -> None: ...
@@ -70,14 +76,25 @@ class BaseJob(metaclass=ABCMeta):
 
 ### Tipos de Trabajos
 
-| Clase de trabajo | Propósito                                                   |
-| ---------------- | ----------------------------------------------------------- |
-| `ModelJob`       | Entrenar un modelo y calcular métricas                      |
-| `ExplorerJob`    | Ejecutar una exploración/visualización de datos             |
-| `ExplainerJob`   | Generar explicaciones del modelo (SHAP, etc.)               |
-| `PredictJob`     | Ejecutar predicciones sobre nuevos datos                    |
-| `ConverterJob`   | Aplicar transformaciones de datos al dataset de un Notebook |
-| `GenerativeJob`  | Manejar interacciones con modelos generativos               |
-| `DatasetJob`     | Cargar y procesar datasets                                  |
+El frontend puede encolar estos trabajos mediante `POST /api/v1/job/`:
+
+| Clase de trabajo | Propósito                                                       |
+| ---------------- | --------------------------------------------------------------- |
+| `DatasetJob`     | Cargar un archivo subido como dataset                           |
+| `DocumentJob`    | Procesar un documento (PDF, DOCX, texto) y guardar el resultado |
+| `DatafileJob`    | Descargar un archivo de una fuente externa (Data Hub)           |
+| `ExplorerJob`    | Ejecutar una exploración/visualización de datos                 |
+| `ConverterJob`   | Aplicar transformaciones de datos a la copia de un Notebook     |
+| `ModelJob`       | Entrenar un modelo y calcular métricas                          |
+| `PredictJob`     | Ejecutar predicciones sobre nuevos datos                        |
+| `ExplainerJob`   | Generar explicaciones del modelo (SHAP, etc.)                   |
+| `ReportJob`      | Calcular un reporte de evaluación de una ejecución              |
+| `GenerativeJob`  | Ejecutar un modelo generativo                                   |
+
+dashAI también usa trabajos internos: `PreprocessingJob` (ajusta el preprocesamiento de una sesión de modelos antes del entrenamiento), `RAGJob` y `RAGIndexJob` (sesiones RAG y su índice), `ComponentDownloadJob` (descarga los archivos que necesita un componente), `SyncComponentsJob` (registra en el consumidor los plugins recién instalados) y `UpdateDownloadJob` (descarga una nueva versión de dashAI).
 
 Cada tipo de trabajo gestiona sus propias transiciones de estado en la base de datos y el manejo de errores. Cuando un trabajo falla, registra el mensaje de error en la base de datos y actualiza el estado de la entidad correspondiente a `ERROR`.
+
+### Unidades
+
+Muchos trabajos se componen de **unidades**, pasos pequeños y reutilizables que heredan de `BaseUnit` (`back/units/`). Cada unidad declara las claves de contexto que necesita (`REQUIRES`) y las que produce (`PROVIDES`), y las unidades se pasan resultados a través de un `ExecutionContext` compartido. Por ejemplo, `ModelJob` ejecuta `LoadDatasetUnit`, `BuildModelUnit`, `FitModelUnit` y `EvaluateModelUnit`, entre otras. El trabajo mantiene las transacciones de base de datos, las transiciones de estado y el reporte de progreso.

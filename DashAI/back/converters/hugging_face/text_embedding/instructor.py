@@ -79,6 +79,7 @@ class InstructorLargeEmbedding(InstructorTextEmbedding):
     DOWNLOAD_SIZE_BYTES = 1346259440
     HF_IGNORE_PATTERNS = list(HFDownloadableMixin.HF_IGNORE_PATTERNS)
     DISPLAY_NAME = same_label("instructor-large")
+    IMAGE_PREVIEW = "instructor_large.png"
     DESCRIPTION = MultilingualString(
         en="English model steered by an instruction that describes the task.",
         es="Modelo inglés guiado por una instrucción que describe la tarea.",

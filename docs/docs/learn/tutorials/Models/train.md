@@ -1,227 +1,142 @@
 ---
-title: Train a Model
-sidebar_label: Train a Model
+title: Train Models
+sidebar_label: Train models
+description: Create a session in dashAI, decide how to evaluate the models, prepare the columns, and train several models at once.
 ---
 
-# Train a Model
+# Train Models
 
-This page walks you through creating a session, adding models, configuring
-hyperparameters, and running training in dashAI.
+In this guide you train three models that try to predict which customers will leave a
+company. If you have never trained a model in dashAI, do the
+[first steps](/discover/first-steps) before: they are shorter.
 
-## Prerequisites
+The example uses `customers-clean`, the dataset you saved in
+[Explore and transform data](/learn/tutorials/notebook). It has 1,200 made up customers, and
+the column `left` says who left. Only 15% of them did.
 
-- At least one dataset uploaded to dashAI.
-- The dataset must have columns compatible with the task you want to run
-  (e.g., a categorical output column for classification tasks).
+## 1. Choose the task
 
----
+1. In the left bar, open **Models**.
+2. Select the card of what you want to do. For the example, **Tabular Classification**.
 
-## Step 1: Select a Task
+| To                                                 | Select                     |
+| -------------------------------------------------- | -------------------------- |
+| Predict a category from a table                    | **Tabular Classification** |
+| Predict a number from a table                      | **Regression**             |
+| Assign a category to a text                        | **Text Classification**    |
+| Assign a category to an image                      | **Image Classification**   |
+| Translate text                                     | **Translation**            |
+| Find groups of similar rows                        | **Clustering**             |
+| Predict the next values of a series, such as sales | **Forecasting**            |
 
-In the Models module landing page, click on the task that matches your problem.
-Each task card shows a description to help you choose the right one.
+## 2. Choose how to evaluate
 
-If you have an existing session, you can also click it directly in the left sidebar
-to skip this step and resume working.
+A model has to be tested with rows it did not see while learning. Here you decide which ones.
 
----
+1. Write a **Session name** and choose the **Dataset**.
+2. On the right, in **Evaluation strategy**, select **Cross-Validation**.
+3. In **Cross-validation type**, choose **Stratified K-Fold**.
+4. Turn on **Apply preprocessing (advanced)**. You will use it in step 3.
+5. Select **Next**.
 
-## Step 2: Create a Session
+![First step of the session, with cross-validation selected and a drawing of the five folds](/img/app/models/en/train-split.webp)
 
-After selecting a task, a two step session creation flow begins.
+- **Holdout** divides the rows once: some to train, some for validation and some for the
+  final test. It is fast, and a good choice when you have many rows.
+- **Cross-Validation** divides the rows into several groups, called **folds**. Each model is
+  trained several times, and each time a different fold is used to check it. It takes longer,
+  but the result depends less on luck.
 
-### 2a: Select Dataset and Name the Session
+**Stratified** means that every fold keeps the same share of customers who left. It is
+useful when one category has few rows, as in this case.
 
-- Use the **Select a dataset** dropdown to choose from your available datasets.
-  Once selected, a summary card shows the dataset name, creation date, row count,
-  and column count.
-- Enter a name in the **Session Name** field. A default name is prefilled
-  based on the task type (e.g., `Session_Tabular Classification_1`), but you
-  can change it to something more descriptive.
+In both strategies some rows are set aside as a **test set**, which is only used at the end.
+Clustering and forecasting have their own strategies, which dashAI offers when you choose
+those tasks. All the ways to divide the rows are in [Splitters](/components/splitters).
 
-Click **NEXT** to continue.
+## 3. Prepare the columns
 
-### 2b: Prepare the Dataset
+The dataset has empty cells in `age` and `monthly_spend`, and many models cannot work with
+them. You are going to fill them with the average of each column.
 
-This step has two parts: defining columns and defining the data split.
+1. In **Target**, check that `left` is selected. It is the column to predict.
+2. In **Candidate Features**, leave the other six and select **Next**.
+3. On the right, select **Simple Imputer**.
+4. Select the columns `age` and `monthly_spend`, and then **Next**.
+5. Leave **Column mean** and select **Create converter**.
+6. Select **Next**, check the columns and select **Create session**.
 
-**Input and Output Columns**
+![Preprocessing step, with Simple Imputer applied to age and monthly_spend](/img/app/models/en/train-preprocessing.webp)
 
-dashAI validates whether the selected dataset is compatible with the chosen task.
-A banner at the top of the step confirms compatibility and shows the required column
-types for inputs and outputs.
-
-- **Input Columns**: Select the features the model will use to learn. Each column
-  is shown as a tag with its type badge (Float, Integer, Categorical). Click inside
-  the field and select columns from the dropdown. Remove any column by clicking the
-  `×` on its tag.
-- **Output Columns**: Select the target column the model will predict. The output
-  must match the type required by the task (e.g., Categorical for classification tasks).
-
-:::tip Column type requirements
-Each task enforces specific type requirements. For Tabular Classification, inputs
-can be Float, Integer, or Categorical, while the output must be Categorical with
-cardinality 1. If the compatibility banner shows a warning, review your column types
-in the Dataset Explorer before creating the session.
+:::info Why here and not in a notebook?
+Here the average is calculated only with the training rows. In a notebook it would also use
+the rows that test the model, and the results would look better than they are.
 :::
 
-**Data Split**
+If your dataset does not need changes, leave **Apply preprocessing** off. The session then
+has only two steps.
 
-Define how dashAI divides the dataset into training, validation, and test subsets.
-Three options are available:
+## 4. Add the models
 
-| Option                          | Description                                                                                                                                |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Use predefined splits**       | Uses train/validation/test splits already defined in the dataset file. Only available if the dataset was uploaded with presplit structure. |
-| **Random split by proportion**  | Randomly assigns rows to each subset according to the proportions you specify. Default is Train: 0.6, Validation: 0.2, Test: 0.2.          |
-| **Manual split by row indices** | Manually specify the start and end row indices for each subset.                                                                            |
+The panel on the right lists the models that work with your session.
 
-When using **Random split**, three additional options are available:
+1. Select **Dummy Classifier** and then **Add model**. It always gives the most common
+   answer, so any useful model has to do better.
+2. Do the same with **Logistic Regression**, a simple and fast model.
+3. Select **Random Forest**, which combines many decision trees. Do not add it yet.
 
-| Option       | Description                                                                                                                     |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| **Shuffle**  | Randomly shuffles the rows before splitting. Recommended to avoid ordering bias in the data. Enabled by default.                |
-| **Stratify** | Ensures each split preserves the same class proportions as the full dataset. Useful for imbalanced datasets.                    |
-| **Seed**     | A fixed random seed for reproducibility. Default is `42`. Set a specific value to ensure the same split is produced every time. |
+### Adjust the options of a model
 
-Click **CREATE SESSION** to finish setup. The session opens immediately.
+The options of a model are called **hyperparameters**. The default values are a good start,
+but in this case two changes help:
 
----
+1. In **Class weight**, choose **Weighted by inverse class frequency**. Mistakes with the
+   customers who left will count more, because there are few of them.
+2. In **Max depth**, turn on **Optimize**. Instead of using one value, dashAI will try
+   several between 2 and 10.
+3. Select **Next**.
 
-## Step 3: Add Models
+![Options of Random Forest, with Optimize turned on in Max depth and a class weight selected](/img/app/models/en/train-model.webp)
 
-Once the session is open, the main area shows the **Model Comparison** panel and the
-right panel lists the **Available Models** for your task.
+### Choose how to optimize
 
-To add a model:
+1. In **Goal metric**, choose **Balanced Accuracy**, which gives the same importance to the
+   customers who left and to those who stayed.
+2. In **Optimizer**, choose **Optuna Optimizer**.
+3. Leave **Number of trials** at 10 and select **Add model**.
 
-1. Click on a model in the right panel. A description popup appears on hover. Read
-   it to understand what the algorithm does before adding it.
-2. Clicking the model opens the **Add Model to Session** modal.
+![Optimizer options, with Balanced Accuracy as the goal and 10 trials](/img/app/models/en/train-optimizer.webp)
 
-### Configure the Model
+DashAI will train the model with 10 different values and keep the best one. More trials can
+find a better value, but take longer.
 
-The modal has one step: **Configure Model**.
-
-- **Model Name**: A unique name for this model instance within the session.
-  Prefilled with a default (e.g., `SVC_1`). Change it to something meaningful
-  if you plan to add multiple instances of the same model type.
-- **Model**: Shows the algorithm type (read only, set by your selection).
-
-**Hyperparameters**
-
-Below the name, each configurable hyperparameter is listed with its current value
-and a **?** help icon. Parameters vary by model. For example:
-
-- An SVM (SVC) has parameters like `C`, `coef0`, `degree`, `gamma`, `kernel`,
-  `max_iter`, `shrinking`, `tolerance`.
-- A Decision Tree has `max_depth`, `min_samples_split`, `criterion`, and others.
-- A KNN has `n_neighbors`, `weights`, `metric`, and others.
-
-**Hyperparameter Optimization**
-
-Each numeric hyperparameter has a toggle: **Optimize hyperparameter [name]**.
-When enabled, dashAI will automatically search for the best value for that parameter
-during training instead of using the fixed value you entered. You can enable
-optimization for any combination of parameters.
-
-Click **ADD MODEL** to add it to the session. Click **CANCEL** to discard.
-
-You can add as many models as needed, including multiple instances of the same
-algorithm with different configurations. Each appears as an independent row in the
-comparison table.
-
----
-
-## Step 4: Train Models
-
-Once models are added, they appear in two places:
-
-**Comparison Table (top)**
-
-A summary table showing all models in the session with columns:
-
-- **Model Name**: the name you assigned.
-- **Model**: the algorithm type.
-- **Actions**: three buttons per row: ▶ run, 👁 view details, 🗑 delete.
-
-**Model Cards (below the table)**
-
-Each model has an expandable card showing its name, algorithm, current status badge,
-and action buttons:
-
-| Button           | Description                                                                         |
-| ---------------- | ----------------------------------------------------------------------------------- |
-| **EDIT**         | Reopens the configuration modal to change the model name or hyperparameters.        |
-| **TRAIN**        | Starts training this model. Changes to **RE-TRAIN** after the first run.            |
-| **Status badge** | Shows the current state: **Not Started**, **Finalizado** (completed), or **Error**. |
-| 🗑                | Deletes the model from the session.                                                 |
-
-**To train a single model:** click **TRAIN** on its card.
-
-**To train all models at once:** click **RUN ALL** in the top right of the comparison
-table header. This queues all untrained models for sequential execution.
-
-Training runs as a background job, so you can monitor progress in the **Job Queue**
-at the bottom right of the screen.
-
----
-
-## Step 5: Review Results
-
-After training completes, each model card shows a **Finalizado** badge and expands
-to show four tabs:
-
-### LIVE METRICS
-
-Shows the model's performance metrics organized into three subtabs:
-**TRAINING**, **VALIDATION**, and **TEST**.
-
-A **Metrics** dropdown lets you select which metric to display. Available metrics
-depend on the task. For classification they include Accuracy, F1, Precision,
-Recall, ROCAUC, LogLoss, HammingDistance, CohenKappa. For regression they include
-RMSE, MAE, and others.
-
-:::note
-Metrics are only available after training is complete. If a model shows
-"No metrics available for this view", it has not been trained yet.
+:::note Nested cross-validation
+With **Nested cross-validation** off, the same folds choose the value and measure the model,
+so its validation result can be a little optimistic. Turning it on separates both things, at
+the cost of many more trainings.
 :::
 
-### EXPLAINABILITY
+## 5. Train
 
-Shows global and local explainers attached to this model. See the
-[Explainability](/learn/tutorials/Models/explainability) page for details.
+Select **Run all**. To train only one, use the **▶** button on its card.
 
-### PREDICTIONS
+The mark next to each model turns green when it finishes. You can keep using dashAI in the
+meantime: the progress is in the **Job queue**, in the left bar.
 
-Shows dataset predictions and manual predictions generated from this model. See the
-[Predictions](/learn/tutorials/Models/predictions) page for details.
+To change a trained model, select the pencil on its card. When you train it again, the new
+results replace the old ones, and its predictions, explainers and reports are deleted. To
+keep both versions, add the model again with other options.
 
-### HYPERPARAMETERS
+## If something goes wrong
 
-Shows the exact hyperparameter values used in the last training run. Useful for
-verifying which values were selected when hyperparameter optimization was enabled.
+| Problem                           | What to do                                                                                   |
+| --------------------------------- | -------------------------------------------------------------------------------------------- |
+| **Next** cannot be selected       | Check that the session has a name, a dataset and a target column                             |
+| The columns do not match the task | Change the [type of the column](/learn/tutorials/upload-dataset), for example to Categorical |
+| The model ends with an error      | Open the **Job queue** to read the reason. Empty cells are a common one                      |
+| A model has a download icon       | It has to be downloaded once before using it. Select it to start                             |
 
----
+## What to do next
 
-## Tips
-
-- Add a **Dummy Classifier** (or equivalent baseline model for your task) alongside
-  your main models. It gives you a performance baseline to compare against:
-  any model that doesn't beat the dummy needs more tuning.
-- Enable **Stratify** when working with imbalanced datasets to ensure each split
-  has a representative sample of all classes.
-- Use a fixed **Seed** when comparing multiple models to ensure they all train and
-  evaluate on exactly the same data split.
-- You can add multiple instances of the same model type with different hyperparameter
-  configurations to explore how parameters affect performance.
-
-## Troubleshooting
-
-| Symptom                                    | Likely cause                                | Solution                                                                      |
-| ------------------------------------------ | ------------------------------------------- | ----------------------------------------------------------------------------- |
-| Compatibility banner shows a warning       | Column types don't match task requirements  | Check column types in the Dataset Explorer and reupload if needed             |
-| NEXT button is not active in session setup | Required fields are empty                   | Ensure a dataset is selected and a session name is entered                    |
-| Model shows **Error** badge after training | Invalid hyperparameter values or data issue | Click **EDIT** to review parameters, or check the Job Queue for error details |
-| No metrics available after training        | Model trained on incompatible data          | Review input/output column selection and retrain                              |
-| RUN ALL is not visible                     | No models have been added yet               | Add at least one model before using RUN ALL                                   |
+- [Evaluate and compare the models](/learn/tutorials/Models/comparison) you just trained.
+- See all the options of each model in [Components](/components/models).

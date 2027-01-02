@@ -1,72 +1,52 @@
 ---
-title: Share a session
+title: Share a Session
 sidebar_label: Share a session
+description: Save a whole dashAI session in one file, with its data and models, so another person can open it.
 ---
 
-# Share a session
+# Share a Session
 
-A whole model session can leave dashAI as a single `.dashai` file and be
-imported in another dashAI, or in the same one. Use it to hand out a session
-to a class, pass your work to a teammate, move sessions to another computer,
-or let someone retrain your experiment and compare.
+You can save a whole session in a `.dashai` file and open it on another computer with dashAI. It is useful to
+send your work to a colleague, hand out an exercise to a class or move to another computer.
 
-## Export
+## Export the session
 
-In the left panel, open the menu (**...**) of a session and choose
-**Export**. The dialog lets you:
+1. In **Models**, find the session in the panel on the left.
+2. Open its **⋯** menu and select **Export**.
+3. Choose the models you want to include.
+4. Leave **Include trained models** on, or turn it off to send only the configuration. The file
+   will be smaller, but the other person will have to train the models.
+5. Select **Export**.
 
-- **Choose the runs** to include. All of them are selected; runs still
-  training cannot be exported until they finish.
-- **Include trained models**, checked by default. Uncheck it to export only
-  the configuration, without trained models: the dataset and the settings of
-  the session and its runs. The file is smaller, and whoever imports it trains
-  the models again.
+![Window to export a session, with its three models selected](/img/app/models/en/share-export.webp)
 
-Finished runs travel with their model and metrics. Runs that failed or were
-never trained travel without a model and arrive untrained.
+| The file includes                         | It does not include |
+| ----------------------------------------- | ------------------- |
+| The dataset and how its rows were divided | The predictions     |
+| The columns, preprocessing and evaluation | The explainers      |
+| The models you chose, with their results  | The reports         |
 
-## Import
-
-Next to the **Sessions** title in the left panel, click the import button,
-read the warning and choose the `.dashai` file. dashAI creates a new session
-with its own copy of the dataset and opens it. From there you can predict,
-retrain and add models as in any other session.
-
-Importing never changes what you already have. If a session or dataset with
-the same name exists, the new one gets a number, such as `iris (2)`.
-
-## What the file contains
-
-- The dataset, including its train, validation and test split.
-- The session configuration: task, columns, preprocessing and evaluation
-  settings.
-- Each chosen run's configuration and, when included, its trained model,
-  metrics and the fitted preprocessing.
-
-Explanations, predictions and reports are not included yet; generate them
-again after importing.
-
-## Compatibility
-
-- A file from a newer dashAI is refused: update dashAI to open it.
-- If the session uses a plugin you do not have, the import is refused and the
-  message says which one to install.
-- If your library versions differ from the ones used to export, the session
-  is imported with a warning. If a model then fails, use **Retrain**: the
-  configuration is always in the file.
-- If a model must be downloaded (for example a HuggingFace translator) and
-  you do not have it, dashAI tells you after importing. A trained run still
-  predicts from its own copy, and you only need the download to retrain it. A
-  run that arrives untrained needs it before training, and the notice offers a
-  **Download** button.
-
-:::warning
-A session file contains Python objects, and using its models runs code.
-Import only sessions from people you trust.
+:::warning Private data
+The file always includes the dataset. Do not share a session with private data.
 :::
 
-:::note
-The file always includes the dataset, and some models (for example KNN) also
-keep training rows inside them. Do not share a session trained on private
-data.
-:::
+## Import a session
+
+1. In **Models**, next to the **Sessions** title on the left, select **Import session**.
+2. Read the warning and select **I trust it, choose file**.
+3. Choose the `.dashai` file.
+
+DashAI creates a new session, with its own copy of the dataset, and opens it. You can predict,
+train and add models as in any other. Nothing you already had is changed: if a name is repeated,
+the new one gets a number.
+
+Using the models of a session runs code, so only import files from people you trust.
+
+## If something goes wrong
+
+| Problem                                       | What to do                                                              |
+| --------------------------------------------- | ----------------------------------------------------------------------- |
+| The file comes from a newer version           | Update dashAI                                                           |
+| It uses a plugin you do not have              | Install the plugin that the message names, and import again             |
+| A model fails after importing                 | Select **Retrain**. It can happen if your libraries have other versions |
+| DashAI says that a model has to be downloaded | Select **Download**. You need it to train that model again              |

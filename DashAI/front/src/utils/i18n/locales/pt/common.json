@@ -357,7 +357,7 @@
   "fieldType": {
     "string": "Texto",
     "integer": "Inteiro",
-    "number": "Flutuante",
+    "number": "Decimal",
     "array": "Lista"
   },
   "listSeparator": ", ",

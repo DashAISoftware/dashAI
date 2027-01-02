@@ -6,6 +6,7 @@ from DashAI.back.core.artifacts import (
     GroupedArtifacts,
     PlotlyArtifact,
 )
+from DashAI.back.core.chart_theme import signed_colors
 from DashAI.back.core.schema_fields import (
     BaseSchema,
     int_field,
@@ -280,16 +281,12 @@ class LimeText(BaseLocalExplainer):
 
             words = [pair[0] for pair in word_weights]
             weights = [pair[1] for pair in word_weights]
-            colors = [
-                "rgb(231,63,116)" if value >= 0 else "rgb(47,138,196)"
-                for value in weights
-            ]
             fig = go.Figure(
                 go.Bar(
                     x=weights,
                     y=words,
                     orientation="h",
-                    marker={"color": colors},
+                    marker={"color": signed_colors(weights)},
                     text=weights,
                     textposition="auto",
                 )

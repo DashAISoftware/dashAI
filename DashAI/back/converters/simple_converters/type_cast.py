@@ -14,6 +14,7 @@ from DashAI.back.preprocessing.structure_types import (
 )
 from DashAI.back.types.categorical import Categorical
 from DashAI.back.types.dashai_data_type import DashAIDataType
+from DashAI.back.types.type_labels import type_label
 from DashAI.back.types.value_types import Float, Integer, Text
 
 if TYPE_CHECKING:
@@ -329,7 +330,8 @@ class TypeCast(BasicPreprocessingConverter, BaseConverter):
             if not is_valid:
                 full_message = (
                     f"Column '{col}' cannot be converted from "
-                    f"'{current_type_str}' to '{self.new_type}': {message}"
+                    f"'{type_label(current_type_str)}' to "
+                    f"'{type_label(self.new_type)}': {message}"
                 )
                 if self.on_error == "raise":
                     raise ValueError(full_message)
@@ -429,7 +431,8 @@ class TypeCast(BasicPreprocessingConverter, BaseConverter):
                 if not is_valid:
                     full_message = (
                         f"Column '{col}' cannot be converted from "
-                        f"'{current_type_str}' to '{self.new_type}': {message}"
+                        f"'{type_label(current_type_str)}' to "
+                        f"'{type_label(self.new_type)}': {message}"
                     )
                     if self.on_error == "raise":
                         raise ValueError(full_message)

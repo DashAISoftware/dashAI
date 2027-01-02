@@ -1,114 +1,92 @@
 ---
-title: Explainability
-sidebar_label: Explainability
+title: Explain a Model
+sidebar_label: Explain a model
+description: Find out which columns a dashAI model relies on, and why it gave one specific answer.
 ---
 
-# Explainability
+# Explain a Model
 
-The Explainability tab lets you attach explainers to a trained model to understand
-how it makes decisions. dashAI supports two types of explainers: **Global Explainers**
-and **Local Explainers**.
+A model gives answers, but not reasons. **Explainers** help you find them. They are useful to
+detect mistakes, to learn from your data, and to justify a decision to other people.
 
----
+There are two kinds:
 
-## Accessing Explainability
+| Explainer  | Question it answers                                 |
+| ---------- | --------------------------------------------------- |
+| **Global** | What does the model look at in general?             |
+| **Local**  | Why did it give this answer for this specific case? |
 
-1. Open a session from the left sidebar.
-2. Expand a model card that has a **Finalizado** status.
-3. Click the **EXPLAINABILITY** tab.
+The example uses the Random Forest of [Train models](/learn/tutorials/Models/train).
 
-The tab is divided into two panels side by side:
+## See what matters to the model
 
-| Panel                 | Description                                                                                                               |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Global Explainers** | Analyze the model's behavior across the entire dataset: which features matter most overall.                               |
-| **Local Explainers**  | Analyze the model's behavior on individual predictions: why did the model produce a specific output for a specific input. |
+1. In **Models**, open your session and select the model.
+2. Open the **Explainability** tab.
+3. On the right, select **Permutation Feature Importance**.
+4. In **Scoring metric**, choose **balanced_accuracy** and select **Save**.
 
-Each panel shows a count badge of explainers already created, and a button to add a new one.
+![Importance of each column, with support_calls in first place](/img/app/models/en/explain-global.webp)
 
----
+This explainer shuffles the values of one column and checks how much worse the model gets. If
+it gets much worse, the column was important.
 
-## Global Explainers
+In the example, `support_calls` is the one that matters most: the model pays attention to how
+many times each customer called. The text under the chart sums up the result.
 
-Global explainers answer the question: _"What does the model rely on in general?"_
+The thin line on each bar shows how much the result changed between repetitions. If it touches
+zero, that column may not matter at all.
 
-They produce results like feature importance rankings or SHAP summary plots that
-describe the model's overall decision making patterns across the training or test data.
+:::tip A column that matters too much
+If one column has almost all the importance, check that it does not give away the answer. For
+example, a cancellation date only exists for the customers who already left.
+:::
 
-### Adding a Global Explainer
+## Understand one answer
 
-Click **+ NEW GLOBAL EXPLAINER** to open the explainer configuration flow.
+Now you will find out why the model thinks that one customer will leave.
 
-The flow follows the same two step pattern used throughout dashAI:
+1. On the right, in **Local explainers**, select **Kernel SHAP**.
+2. Open **Enter manually** and write the values of the customer. In the example, 4 months, a Basic
+   plan and 4 support calls.
+3. Select **Next**, leave the options as they are and select **Save**.
 
-**Step 1: Configure Scope**
+![Explanation of one customer, with one bar for each column](/img/app/models/en/explain-local.webp)
 
-Select which columns the explainer will analyze. The column selector table shows
-the index, name, value type, and data type of each column. Select the columns you
-want to include in the explanation.
+The chart starts from the average answer of the model and adds the effect of each column:
 
-Some explainers require a minimum number of columns. The counter at the top of
-the table shows how many are selected and the minimum required.
+- The **red** bars push towards **Yes**, that is, that the customer leaves.
+- The **blue** bars push towards **No**.
+- The longer the bar, the greater its effect.
 
-**Step 2: Configure Parameters**
+For this customer the model answers **Yes** with a probability of 0.76. The main reasons are the
+4 support calls and the few months as a customer.
 
-Each explainer has its own parameters. These vary by algorithm. Common options
-include the number of samples to use, background dataset settings, and output
-format preferences. Each parameter has a **?** help icon with a description.
+To explain several rows at once, use **From dataset** in step 2. It can take a while if there are
+many.
 
-Click **CREATE EXPLAINER** to run it and add the result to the tab.
+:::warning An explanation is not a cause
+Explainers say what the model looks at, not what happens in the real world. That support calls
+matter does not mean that answering fewer calls will keep the customers.
+:::
 
----
+## Which explainer to use
 
-## Local Explainers
+| To know                                                | Use                                  | Works with             |
+| ------------------------------------------------------ | ------------------------------------ | ---------------------- |
+| Which columns matter most                              | **Permutation Feature Importance**   | Tables                 |
+| How the answer changes when one column goes up or down | **Partial Dependence**               | Tables                 |
+| How much each column added to one answer               | **Kernel SHAP**                      | Tables                 |
+| Why it chose one category and not another              | **Contrastive SHAP**                 | Tables, classification |
+| What similar case got a different answer               | **Nearest Counterfactual**           | Tables, classification |
+| What would have to change to get a different answer    | **DiCE Counterfactuals**             | Tables, classification |
+| Which words mattered                                   | **LIME (text)**, **Token Ablation**  | Texts                  |
+| Which parts of the image mattered                      | **Occlusion Saliency**, **Grad-CAM** | Images                 |
 
-Local explainers answer the question: _"Why did the model predict this specific output
-for this specific instance?"_
+The panel only shows the ones that work with your model. The options of each one are in
+[Global explainers](/components/globalexplainers) and
+[Local explainers](/components/localexplainers).
 
-They produce instance level explanations. For example, they show which features
-pushed the prediction toward a particular class for a single row of data.
+## What to do next
 
-### Adding a Local Explainer
-
-Click **+ NEW LOCAL EXPLAINER** to open the explainer configuration flow.
-
-The configuration follows the same two step pattern as global explainers, with
-scope selection (columns) and parameter configuration.
-
-Some local explainers additionally require you to select a specific prediction
-or row to explain. This varies by the explainer type.
-
----
-
-## Explainer Results
-
-Once created, each explainer appears as a result card in its panel with:
-
-- The explainer name and type.
-- A **Finalizado** badge when complete.
-- The explanation output rendered inline (chart, table, or visualization depending
-  on the explainer type).
-- An **Edit** button to modify scope or parameters and rerun.
-- A **Delete** button to remove the explainer.
-
----
-
-## Tips
-
-- Run a **Global Explainer** first to get an overview of feature importance.
-  This helps identify which input columns matter most and which may be redundant.
-- Use **Local Explainers** when a specific prediction seems unexpected. They help
-  trace which features drove an unusual result.
-- Explainability tools are available per model, so you can run the same explainer
-  on multiple models in the same session to compare how different algorithms
-  use the same features.
-- The **EXPLAINABILITY** tab badge shows a count of created explainers, making
-  it easy to track which models have been analyzed.
-
-## Troubleshooting
-
-| Symptom                            | Likely cause                                         | Solution                                                             |
-| ---------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------- |
-| EXPLAINABILITY tab is inactive     | Model has not been trained                           | Train the model first before adding explainers                       |
-| Explainer creation fails           | Incompatible column types for the selected explainer | Review the explainer's column type requirements and adjust the scope |
-| No results rendered after creation | Processing error                                     | Check the Job Queue for error details and retry                      |
+- [Use the model from Python](/learn/tutorials/Models/export).
+- [Share the session](/learn/tutorials/Models/share-session) with another person.

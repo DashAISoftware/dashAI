@@ -40,6 +40,35 @@ def _degree(value: Any) -> Any:
     return value
 
 
+#: Integer fields that were a fraction of the samples, by model. A run stored
+#: then keeps its fraction, which scikit-learn still takes.
+_FORMER_FRACTIONS = {"GradientBoostingR": ("min_samples_split",)}
+
+
+def is_former_fraction(model_name: str, key: str, upper_bound: Any) -> bool:
+    """Whether a stored search is over a fraction the field no longer takes.
+
+    Parameters
+    ----------
+    model_name : str
+        The model the searched parameter belongs to.
+    key : str
+        The parameter's name.
+    upper_bound : Any
+        Where the stored interval ends. A fraction never went above 1.
+
+    Returns
+    -------
+    bool
+        True for an interval of fractions on one of those fields.
+    """
+    return (
+        key in _FORMER_FRACTIONS.get(model_name, ())
+        and isinstance(upper_bound, (int, float))
+        and upper_bound <= 1
+    )
+
+
 _NORMALIZERS = {
     "DecisionTreeClassifier": ("min_samples_split", _min_samples_split),
     "SVC": ("degree", _degree),

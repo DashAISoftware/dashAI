@@ -301,6 +301,7 @@ class DateRangeConverter(BasicPreprocessingConverter, BaseConverter):
         de="Datumsbereich",
         zh="日期范围",
     )
+    IMAGE_PREVIEW = "date_range.png"
 
     metadata = {"input_cardinality": {"exact": 0}}
 

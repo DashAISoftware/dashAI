@@ -15,6 +15,7 @@ from DashAI.back.metrics.undefined_metric import (
     UndefinedMetricError,
     describe_undefined,
 )
+from DashAI.back.types.missing_values import naming_missing_columns
 
 if TYPE_CHECKING:
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
@@ -363,7 +364,8 @@ class BaseModel(ConfigObject, metaclass=ABCMeta):
             return None
 
         # Make predictions and transform outputs
-        y_pred = self.predict(x_data)
+        with naming_missing_columns(x_data):
+            y_pred = self.predict(x_data)
         y_transformed = self.prepare_output(y_data, is_fit=False)
 
         # Calculate metric scores

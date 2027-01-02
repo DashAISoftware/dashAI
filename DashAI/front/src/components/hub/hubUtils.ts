@@ -57,11 +57,6 @@ export function downloadMarkState(status: DatafileStatus): StatusMarkState {
   return "done";
 }
 
-export function licenseFromTags(tags?: string[] | null): string | null {
-  const tag = (tags ?? []).find((item) => /^license:./i.test(item));
-  return tag ? tag.slice("license:".length) : null;
-}
-
 export const hubDatasetPath = (sourceName: string, datasetId: string) =>
   `${hubSourcePath(sourceName)}/details/${encodeURIComponent(datasetId)}`;
 
