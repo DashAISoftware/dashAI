@@ -6,6 +6,7 @@ from DashAI.back.core.enums.metrics import LevelEnum, SplitEnum
 from DashAI.back.core.schema_fields import BaseSchema
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.job.base_job import JobError, join_error_messages
+from DashAI.back.types.missing_values import naming_missing_columns
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
 from DashAI.back.units.fit_scope import (
@@ -175,7 +176,8 @@ class FitModelUnit(BaseUnit, ModelFitScopeMixin):
         for name in self.config.get("trial_splits", TRIAL_SPLITS):
             model.calculate_metrics(split=SplitEnum[name], level=LevelEnum.TRIAL)
 
-        predictions = model.predict(x["validation"])
+        with naming_missing_columns(x["validation"]):
+            predictions = model.predict(x["validation"])
         expected = model.prepare_output(y["validation"], is_fit=False)
         return self._goal_score(
             metric, expected, predictions, "the validation partition"

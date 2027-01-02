@@ -12,6 +12,15 @@ if TYPE_CHECKING:
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
 
 
+def _date_type(date_format: str) -> str:
+    """Return the DashAI type of a date attribute from its strptime format."""
+    has_date = any(field in date_format for field in ("%Y", "%y", "%m", "%d"))
+    has_time = any(field in date_format for field in ("%H", "%M", "%S"))
+    if has_date and has_time:
+        return "Timestamp"
+    return "Date" if has_date else "Time"
+
+
 class ARFFDataloaderSchema(BaseSchema):
     """Schema for ARFFDataLoader hyperparameters.
 
@@ -22,8 +31,8 @@ class ARFFDataloaderSchema(BaseSchema):
 class ARFFDataLoader(BaseDataLoader):
     """Data loader that ingests tabular data from ARFF files into DashAI datasets.
 
-    Reads Weka ARFF files using scipy, decodes nominal attributes from bytes
-    to UTF-8 strings, and converts the result into DashAI datasets. Handles
+    Reads Weka ARFF files, dense or sparse, with numeric, nominal, string and
+    date attributes, and converts the result into DashAI datasets. Handles
     multifile uploads via ZIP archives containing train/test/val split folders.
     """
 
@@ -33,15 +42,13 @@ class ARFFDataLoader(BaseDataLoader):
     SUPPORTS_NATIVE_TYPES: bool = True
     NATIVE_TYPE_MAPPING: Dict[str, Dict[str, Any]] = {
         "numeric": {"type": "Float", "dtype": "float64"},
-        "real": {"type": "Float", "dtype": "float64"},
-        "integer": {"type": "Integer", "dtype": "int64"},
         "nominal": {
             "type": "Categorical",
             "dtype": "string",
             "encoder": "one_hot",
         },
         "string": {"type": "Text", "dtype": "string", "encoding": "utf-8"},
-        "date": {"type": "Text", "dtype": "string", "encoding": "utf-8"},
+        "date": {"type": "Timestamp", "dtype": "string"},
     }
 
     DESCRIPTION: str = MultilingualString(
@@ -81,56 +88,52 @@ class ARFFDataLoader(BaseDataLoader):
         zh="ARFF",
     )
 
-    def _load_arff_raw(self, filepath: str):
-        """Read raw scipy ARFF ``(data, meta)`` tuple.
+    def _read_arff(self, filepath: str, n_rows: int | None = None):
+        """Read an ARFF file with the attributes its header declares.
 
-        Centralises the scipy call so the metadata object (discarded by
-        ``_read_arff_file``) is available to ``extract_native_types``.
+        Parameters
+        ----------
+        filepath : str
+            Path to the ARFF file.
+        n_rows : int | None
+            Maximum rows to read, or None for all.
+
+        Returns
+        -------
+        tuple of (pandas.DataFrame, list of ArffAttribute)
+            The rows and the declared attributes.
 
         Raises
         ------
         datasets.builder.DatasetGenerationError
-            If the file cannot be parsed as valid ARFF.
+            If the file cannot be read, with the reason.
         """
         from datasets.builder import DatasetGenerationError
-        from scipy.io import arff
+
+        from DashAI.back.dataloaders.classes.arff_reader import read_arff
 
         try:
-            return arff.loadarff(filepath)
+            return read_arff(filepath, n_rows)
         except Exception as e:
-            raise DatasetGenerationError from e
+            raise DatasetGenerationError(str(e)) from e
 
-    def _read_arff_file(self, filepath: str):
+    def _read_arff_file(self, filepath: str, n_rows: int | None = None):
         """Read an ARFF file and return a pandas DataFrame.
 
         Parameters
         ----------
         filepath : str
             Path to the ARFF file.
+        n_rows : int | None
+            Maximum rows to read, or None for all.
 
         Returns
         -------
         pd.DataFrame
-            DataFrame with nominal columns decoded from bytes to UTF-8.
-
-        Raises
-        ------
-        datasets.builder.DatasetGenerationError
-            If the file cannot be parsed as valid ARFF.
+            Numeric attributes as float64, every other one as text, with
+            missing values as null.
         """
-        import pandas as pd
-
-        data, _ = self._load_arff_raw(filepath)
-        arff_df = pd.DataFrame(data)
-        for col in arff_df.columns:
-            if arff_df[col].dtype == object:
-                arff_df[col] = arff_df[col].str.decode("utf-8")
-        return arff_df
-
-    @staticmethod
-    def _decode_if_bytes(value: Any) -> Any:
-        """Return ``value`` UTF-8 decoded if it is bytes, otherwise unchanged."""
-        return value.decode("utf-8") if isinstance(value, bytes) else value
+        return self._read_arff(filepath, n_rows)[0]
 
     def extract_native_types(
         self,
@@ -139,9 +142,8 @@ class ARFFDataLoader(BaseDataLoader):
     ) -> Dict[str, Dict[str, Any]]:
         """Build the DashAI column-type map from the ARFF header itself.
 
-        Reads the scipy metadata object and converts each declared attribute
-        kind (``numeric``, ``integer``, ``real``, ``nominal``, ``string``,
-        ``date``) into the same dict shape used by
+        Converts each declared attribute kind (``numeric``, ``nominal``,
+        ``string``, ``date``) into the same dict shape used by
         ``DashAIPtype.infer_types``. For ``nominal`` attributes the
         category list comes straight from the ARFF header (e.g.
         ``@attribute color {red, green, blue}``), no statistical guess.
@@ -158,29 +160,25 @@ class ARFFDataLoader(BaseDataLoader):
         Dict[str, Dict[str, Any]]
             Column name -> DashAI type dict.
         """
-        _, meta = self._load_arff_raw(filepath_or_buffer)
+        _, attributes = self._read_arff(filepath_or_buffer, n_rows=0)
 
         native_types: Dict[str, Dict[str, Any]] = {}
-        for col_name in meta.names():
-            kind, values = meta[col_name]
-            kind_key = kind.lower() if isinstance(kind, str) else "string"
-
-            if kind_key in self.NATIVE_TYPE_MAPPING:
-                info = self.NATIVE_TYPE_MAPPING[kind_key].copy()
-            else:
-                info = {"type": "Text", "dtype": "string"}
-
-            if kind_key == "nominal" and values is not None:
-                info["categories"] = [self._decode_if_bytes(v) for v in values]
+        for attribute in attributes:
+            info = self.NATIVE_TYPE_MAPPING[attribute.kind].copy()
+            if attribute.kind == "nominal":
+                info["categories"] = attribute.categories
+            elif attribute.kind == "date":
+                info["type"] = _date_type(attribute.date_format)
+                info["dtype"] = attribute.date_format
 
             info["inference_reason"] = {
                 "source": "arff_metadata",
-                "native_type": kind_key,
-                "final_type": info.get("type"),
-                "is_categorical": kind_key == "nominal",
+                "native_type": attribute.kind,
+                "final_type": info["type"],
+                "is_categorical": attribute.kind == "nominal",
             }
 
-            native_types[col_name] = info
+            native_types[attribute.name] = info
 
         return native_types
 
@@ -217,9 +215,7 @@ class ARFFDataLoader(BaseDataLoader):
         prepared_path = self.prepare_files(filepath_or_buffer, temp_path)
 
         if prepared_path[1] == "file":
-            arff_df = self._read_arff_file(prepared_path[0])
-            if n_sample is not None:
-                arff_df = arff_df.head(n_sample)
+            arff_df = self._read_arff_file(prepared_path[0], n_sample)
             dataset_dict = DatasetDict(
                 {"train": Dataset.from_pandas(arff_df, preserve_index=False)}
             )
@@ -274,5 +270,4 @@ class ARFFDataLoader(BaseDataLoader):
         pd.DataFrame
             Preview DataFrame.
         """
-        arff_df = self._read_arff_file(filepath_or_buffer)
-        return arff_df.head(n_rows)
+        return self._read_arff_file(filepath_or_buffer, n_rows)
