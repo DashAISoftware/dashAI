@@ -5,12 +5,13 @@ import SelectInput from "./SelectInput";
 import TextInput from "./TextInput";
 import { useSchemaColumns } from "../../../contexts/SchemaColumnsContext";
 import { getColumnTypeLabel } from "../../../utils/typesLists";
+import { columnFitsField } from "../../../utils/columnEligibility";
 
 /**
  * A parameter whose value is a column of the dataset, declared in the schema
  * with `x-dashai-column`. A select over the columns of the dataset that the
- * field accepts: of an allowed type, and outside the scope unless the field's
- * scope is `any`. An optional column may be cleared, which submits null.
+ * field accepts: of an allowed type, not of a refused dtype, and outside the
+ * scope unless the field's scope is `any`. An optional column may be cleared, which submits null.
  *
  * Without a `SchemaColumnsProvider` around the form, or when the provider does
  * not know the columns, there are no columns to offer, and the field is a text
@@ -18,7 +19,7 @@ import { getColumnTypeLabel } from "../../../utils/typesLists";
  * select waits, disabled.
  *
  * @param {object} column the field's declaration: `allowed_types`,
- *   `required` and `scope`
+ *   `non_allowed_dtypes`, `required` and `scope`
  */
 function ColumnInput({
   name,
@@ -36,11 +37,10 @@ function ColumnInput({
 
   const options = useMemo(() => {
     if (context?.columns == null) return [];
-    const allowed = column.allowed_types ?? [];
     const scope = new Set(context.scopeColumnNames);
     return context.columns.filter(
       (candidate) =>
-        (allowed.length === 0 || allowed.includes(candidate.valueType)) &&
+        columnFitsField(candidate, column) &&
         (column.scope === "any" || !scope.has(candidate.columnName)),
     );
   }, [context, column]);
@@ -117,6 +117,7 @@ ColumnInput.propTypes = {
   description: PropTypes.string,
   column: PropTypes.shape({
     allowed_types: PropTypes.arrayOf(PropTypes.string),
+    non_allowed_dtypes: PropTypes.arrayOf(PropTypes.string),
     required: PropTypes.bool,
     scope: PropTypes.oneOf(["outside", "any"]),
   }).isRequired,

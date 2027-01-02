@@ -83,10 +83,15 @@ def _check_column_fields(
             "the exploration again to choose it."
         )
     types = getattr(dataset, "types", None) or {}
-    columns_spec = {
-        name: {"type": types[name].to_string().get("type") if name in types else ""}
-        for name in dataset.column_names
-    }
+    columns_spec = {}
+    for name in dataset.column_names:
+        spec = types[name].to_string() if name in types else {}
+        # The dtype as get_columns_spec reports it: the format when the type
+        # has one, such as a date's, and the storage dtype otherwise.
+        columns_spec[name] = {
+            "type": spec.get("type", ""),
+            "dtype": spec.get("format") or spec.get("dtype") or "",
+        }
     problems = find_column_problems(explorer_class.SCHEMA, parameters, columns_spec)
     if problems:
         problem = problems[0]

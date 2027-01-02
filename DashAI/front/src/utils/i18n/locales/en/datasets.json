@@ -97,6 +97,7 @@
     "noDatasetDataAvailable": "No dataset data available",
     "noDatasetFileAvailable": "No dataset file available",
     "notebookNameEmpty": "Notebook name cannot be empty",
+    "noColumnForField": "No column of this dataset fits “{{field}}”.",
     "noValidColumnsForExplorer": "No valid columns available for this explorer.",
     "noValidColumnsWithDtypesMentioned": "This dataset does not have any columns with the required types ({{dtypes}}).",
     "processConverterError": "Failed to process converter",

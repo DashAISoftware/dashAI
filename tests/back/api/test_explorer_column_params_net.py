@@ -173,12 +173,17 @@ def _figure(client, explorer_id) -> dict:
 # The six explorers with a colour column
 # --------------------------------------------------------------------------- #
 
+#: The scatter plot's axes. They were its two selected columns, the first on
+#: x, and became its column fields ``x_column`` and ``y_column``: the
+#: scatter plot takes no scope since, and its pins draw the same figure.
+SCATTER_AXES = {"x_column": "SepalLengthCm", "y_column": "SepalWidthCm"}
+
 #: (explorer, its colour parameter, scope, other parameters)
 COLOR_EXPLORERS = {
     "ScatterPlotExplorer": (
         "color_column",
-        ["SepalLengthCm", "SepalWidthCm"],
-        {"symbol_column": None, "size_column": None},
+        [],
+        {**SCATTER_AXES, "symbol_column": None, "size_column": None},
     ),
     "ScatterMatrixExplorer": (
         "color_column",
@@ -225,7 +230,8 @@ COLOR_BY = {
 
 #: A colour column that is also selected, for the explorers whose scope can
 #: hold one: the first scope column, except for the parallel categories,
-#: whose categorical scope cannot colour its lines.
+#: whose categorical scope cannot colour its lines. For the scatter plot, a
+#: column that is also on an axis.
 COLOR_IN_SCOPE = {
     "ScatterPlotExplorer": "SepalWidthCm",
     "ScatterMatrixExplorer": "PetalWidthCm",
@@ -330,9 +336,11 @@ def test_the_parallel_plots_fail_on_a_colour_that_is_not_a_number(
     client, notebook, exploration_type
 ):
     """Their lines only take numbers. Plotly used to refuse a text colour
-    ("Invalid element"); now the colour field takes only numeric columns, so a
-    saved exploration with one fails before plotly runs, and the API refuses
-    to create it. Changed on purpose when the colour became a column field."""
+    ("Invalid element"); now the colour field takes only columns of numbers,
+    numeric or categorical, so a saved exploration with a text one fails before
+    plotly runs, and the API refuses to create it. Changed on purpose when the
+    colour became a column field; a categorical column of numbers is accepted
+    since, see ``test_numeric_categorical_columns.py``."""
     param, scope, others = COLOR_EXPLORERS[exploration_type]
     explorer_id = _create(
         client, notebook, exploration_type, scope, {**others, param: "Species"}
@@ -340,8 +348,8 @@ def test_the_parallel_plots_fail_on_a_colour_that_is_not_a_number(
     with pytest.raises(JobError) as raised:
         ExplorerJob(explorer_id=explorer_id).run()
     assert str(raised.value).startswith(
-        "The column 'Species' of parameter 'color_column' is Categorical, and "
-        "the parameter takes a column of type Float, Integer."
+        "The column 'Species' of parameter 'color_column' is stored as "
+        "'string', which the parameter does not take."
     )
     assert _status(client, explorer_id) == ExplorerStatus.ERROR
 
@@ -423,13 +431,13 @@ def test_class_overlap_without_its_class_column_fails(client, notebook):
 #: drawn with. The other column parameters of the explorer are left unset.
 OTHER_PARAMS = {
     ("ScatterPlotExplorer", "symbol_column"): (
-        ["SepalLengthCm", "SepalWidthCm"],
-        {"color_column": None, "size_column": None},
+        [],
+        {**SCATTER_AXES, "color_column": None, "size_column": None},
         "Species",
     ),
     ("ScatterPlotExplorer", "size_column"): (
-        ["SepalLengthCm", "SepalWidthCm"],
-        {"color_column": None, "symbol_column": None},
+        [],
+        {**SCATTER_AXES, "color_column": None, "symbol_column": None},
         "PetalLengthCm",
     ),
     ("ScatterMatrixExplorer", "symbol_column"): (
@@ -471,7 +479,8 @@ OTHER_PARAMS = {
 }
 
 #: A column of the scope for the parameter, for the explorers whose scope has a
-#: fixed size: the column then plays its role and is drawn as selected.
+#: fixed size: the column then plays its role and is drawn as selected. For
+#: the scatter plot, a column that is also on an axis.
 OTHER_IN_SCOPE = {
     ("ScatterPlotExplorer", "symbol_column"): "SepalWidthCm",
     ("ScatterPlotExplorer", "size_column"): "SepalWidthCm",
@@ -602,9 +611,9 @@ def test_a_column_not_selected_is_no_longer_drawn(client, notebook, case):
 def test_the_scatter_plot_fails_on_a_size_that_is_not_a_number(client, notebook):
     """Plotly sizes points only by numbers. It used to fail in plotly ("Error
     launching the exploration ScatterPlotExplorer."); now the size field takes
-    only numeric columns, so a saved exploration with one fails before plotly
-    runs, and the API refuses to create it. Changed on purpose when the size
-    became a column field."""
+    only columns of numbers, numeric or categorical, so a saved exploration
+    with a text one fails before plotly runs, and the API refuses to create
+    it. Changed on purpose when the size became a column field."""
     case = ("ScatterPlotExplorer", "size_column")
     scope, others, _ = OTHER_PARAMS[case]
     explorer_id = _create(
@@ -613,8 +622,8 @@ def test_the_scatter_plot_fails_on_a_size_that_is_not_a_number(client, notebook)
     with pytest.raises(JobError) as raised:
         ExplorerJob(explorer_id=explorer_id).run()
     assert str(raised.value).startswith(
-        "The column 'Species' of parameter 'size_column' is Categorical, and the "
-        "parameter takes a column of type Float, Integer."
+        "The column 'Species' of parameter 'size_column' is stored as 'string', "
+        "which the parameter does not take."
     )
     assert _status(client, explorer_id) == ExplorerStatus.ERROR
 
@@ -624,7 +633,7 @@ def test_the_scatter_plot_fails_on_a_size_that_is_not_a_number(client, notebook)
             "notebook_id": notebook["id"],
             "exploration_type": case[0],
             "columns": [{"columnName": name} for name in scope],
-            "parameters": {"size_column": "Species"},
+            "parameters": {**others, "size_column": "Species"},
         },
     )
     assert response.status_code == 400

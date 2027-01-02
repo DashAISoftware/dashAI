@@ -64,11 +64,13 @@ def test_the_json_schema_carries_the_declaration():
 
     assert properties["labels"][COLUMN_KEY] == {
         "allowed_types": ["Integer", "Categorical"],
+        "non_allowed_dtypes": [],
         "required": True,
         "scope": "outside",
     }
     assert properties["color"][COLUMN_KEY] == {
         "allowed_types": [],
+        "non_allowed_dtypes": [],
         "required": False,
         "scope": "any",
     }
@@ -145,6 +147,58 @@ def test_a_column_of_a_type_not_allowed_is_a_problem():
     assert problems == [
         "The column 'name' of parameter 'size' is Text, and the parameter takes "
         "a column of type Float, Integer"
+    ]
+
+
+class AxisSchema(BaseSchema):
+    axis: schema_field(
+        column_field(
+            allowed_types=(Float, Categorical), non_allowed_dtypes=("string", "")
+        ),
+        None,
+        description="An axis.",
+    )  # type: ignore
+
+
+AXIS_COLUMNS = {
+    "x": {"type": "Float", "dtype": "float64"},
+    "coded": {"type": "Categorical", "dtype": "int64"},
+    "species": {"type": "Categorical", "dtype": "string"},
+    "unnamed": {"type": "Categorical", "dtype": None},
+    "untyped": {"type": "Categorical"},
+}
+
+
+def test_the_json_schema_carries_the_refused_dtypes():
+    properties = AxisSchema.model_json_schema()["properties"]
+
+    assert properties["axis"][COLUMN_KEY]["non_allowed_dtypes"] == ["string", ""]
+
+
+@pytest.mark.parametrize("column", ["x", "coded"])
+def test_a_column_of_an_allowed_dtype_is_fine(column):
+    assert column_problems(AxisSchema, {"axis": column}, AXIS_COLUMNS) == []
+
+
+def test_a_column_of_a_refused_dtype_is_a_problem():
+    problems = find_column_problems(AxisSchema, {"axis": "species"}, AXIS_COLUMNS)
+
+    assert [(problem.field, problem.kind) for problem in problems] == [
+        ("axis", "dtype")
+    ]
+    assert problems[0].message == (
+        "The column 'species' of parameter 'axis' is stored as 'string', which "
+        "the parameter does not take"
+    )
+
+
+@pytest.mark.parametrize("column", ["unnamed", "untyped"])
+def test_a_column_without_a_dtype_reads_as_the_empty_dtype(column):
+    problems = column_problems(AxisSchema, {"axis": column}, AXIS_COLUMNS)
+
+    assert problems == [
+        f"The column {column!r} of parameter 'axis' is stored as an unnamed "
+        "dtype, which the parameter does not take"
     ]
 
 
