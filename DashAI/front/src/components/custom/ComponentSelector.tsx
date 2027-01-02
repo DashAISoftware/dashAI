@@ -16,7 +16,6 @@ import {
 import { alpha, useTheme } from "@mui/material/styles";
 import SearchIcon from "@mui/icons-material/Search";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import KeyIcon from "@mui/icons-material/VpnKeyOutlined";
 import { useTranslation } from "react-i18next";
 import {
@@ -67,7 +66,7 @@ export default function ComponentSelector({
   onDownloadChange = null,
 }: ComponentSelectorProps) {
   const theme = useTheme();
-  const { radius, motion, dash } = theme.layout;
+  const { radius, motion } = theme.layout;
   const { t } = useTranslation(["custom", "credentials", "common"]);
   const { statuses, loaded } = useCredentialStatuses();
   const [search, setSearch] = useState("");
@@ -151,6 +150,7 @@ export default function ComponentSelector({
       optionalPlatforms,
     } = getComponentCredentialState(component, statuses, loaded);
     const requiresDownload = Boolean(component.metadata?.requires_download);
+    const showCredentials = locked || optionalCredentials.length > 0;
     const notReady = locked || (requiresDownload && !component.downloaded);
     const tourTarget =
       tourDataFor &&
@@ -175,7 +175,6 @@ export default function ComponentSelector({
           }
         }}
         sx={{
-          position: "relative",
           display: "flex",
           alignItems: "center",
           gap: 3,
@@ -185,25 +184,14 @@ export default function ComponentSelector({
           py: 2,
           cursor: "pointer",
           bgcolor: isSelected
-            ? alpha(theme.palette.primary.main, 0.07)
+            ? alpha(theme.palette.primary.main, 0.2)
             : "background.paper",
           borderTop: `1px solid ${theme.palette.divider}`,
           "&:first-of-type": { borderTop: "none" },
           transition: `background-color ${motion.fast} ${motion.easing}`,
-          "&::before": {
-            content: '""',
-            position: "absolute",
-            left: 0,
-            top: 8,
-            bottom: 8,
-            width: 3,
-            borderRadius: "0 2px 2px 0",
-            bgcolor: isSelected ? "primary.main" : "transparent",
-            transform: `skewY(${dash.slope})`,
-          },
           "&:hover": {
             bgcolor: isSelected
-              ? alpha(theme.palette.primary.main, 0.1)
+              ? alpha(theme.palette.primary.main, 0.2)
               : theme.palette.action.hover,
           },
           "&:focus-visible": {
@@ -230,13 +218,14 @@ export default function ComponentSelector({
             {icon}
           </Box>
         )}
-        <Box sx={{ flex: 1, minWidth: 0, opacity: notReady ? 0.6 : 1 }}>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography
             variant="subtitle1"
             noWrap
             sx={{
               fontWeight: 600,
               color: isSelected ? "primary.main" : "text.primary",
+              opacity: notReady && !isSelected ? 0.6 : 1,
             }}
           >
             {getLabel(component)}
@@ -245,62 +234,63 @@ export default function ComponentSelector({
             variant="subtitle2"
             noWrap
             title={getDescription(component)}
-            sx={{ mt: 0.25, color: "text.secondary" }}
+            sx={{
+              mt: 0.25,
+              color: "text.secondary",
+              opacity: notReady ? 0.6 : 1,
+            }}
           >
             {getDescription(component, t("custom:noDescriptionAvailable"))}
           </Typography>
         </Box>
-        <Stack
-          direction="row"
-          spacing={1}
-          alignItems="center"
-          sx={{ flexShrink: 0 }}
-        >
-          {requiresDownload && (
-            <Box
-              onClick={(event) => event.stopPropagation()}
-              sx={{ display: "inline-flex" }}
-            >
-              <ComponentDownloadControl
-                component={component}
-                onStatusChange={(isDownloaded) =>
-                  onDownloadChange?.(component, isDownloaded)
-                }
-              />
-            </Box>
-          )}
-          {(locked || optionalCredentials.length > 0) && (
-            <Tooltip
-              title={
-                locked
-                  ? t("credentials:requiredTooltip", {
-                      platform: requiredPlatforms,
-                    })
-                  : t("credentials:optionalTooltip", {
-                      platform: optionalPlatforms,
-                    })
-              }
-            >
-              <IconButton
-                size="small"
-                color={locked ? "warning" : "default"}
-                aria-label={t("credentials:manage")}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  setCredentialFocus(credentialToFocus(component));
-                  setCredentialsOpen(true);
-                }}
+        {(requiresDownload || showCredentials) && (
+          <Stack
+            direction="row"
+            spacing={1}
+            alignItems="center"
+            sx={{ flexShrink: 0 }}
+          >
+            {requiresDownload && (
+              <Box
+                onClick={(event) => event.stopPropagation()}
+                sx={{ display: "inline-flex" }}
               >
-                <KeyIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
-          )}
-          <CheckCircleIcon
-            fontSize="small"
-            color="primary"
-            sx={{ visibility: isSelected ? "visible" : "hidden" }}
-          />
-        </Stack>
+                <ComponentDownloadControl
+                  component={component}
+                  onStatusChange={(isDownloaded) =>
+                    onDownloadChange?.(component, isDownloaded)
+                  }
+                />
+              </Box>
+            )}
+            {showCredentials && (
+              <Tooltip
+                title={
+                  locked
+                    ? t("credentials:requiredTooltip", {
+                        platform: requiredPlatforms,
+                      })
+                    : t("credentials:optionalTooltip", {
+                        platform: optionalPlatforms,
+                      })
+                }
+              >
+                <IconButton
+                  size="small"
+                  color={locked ? "warning" : "default"}
+                  aria-label={t("credentials:manage")}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setCredentialFocus(credentialToFocus(component));
+                    setCredentialsOpen(true);
+                  }}
+                >
+                  <KeyIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            )}
+          </Stack>
+        )}
       </Box>
     );
   };
