@@ -3,7 +3,7 @@
 import logging
 import os
 import re
-from typing import Any, Final
+from typing import Any, Dict, Final
 
 import httpx
 
@@ -14,10 +14,24 @@ from DashAI.back.dataset_sources.base_dataset_source import (
     SearchPage,
 )
 from DashAI.back.dataset_sources.public_file import save_public_file
+from DashAI.back.updates.installation import get_installed_version
 
 log = logging.getLogger(__name__)
 
 _ZENODO_API = "https://zenodo.org/api"
+_WEB_PAGE = "https://dash-ai.com"
+
+
+def _headers() -> Dict[str, str]:
+    """Build the headers that name the application, as Zenodo asks for.
+
+    Returns
+    -------
+    Dict[str, str]
+        The user agent, with the version of dashAI and its web page.
+    """
+    version = get_installed_version() or "unknown"
+    return {"User-Agent": f"dashAI/{version} (+{_WEB_PAGE})"}
 
 
 def _escape_lucene_phrase(s: str) -> str:
@@ -99,6 +113,8 @@ class ZenodoDatasetSource(BaseDatasetSource):
     """Dataset source that fetches public datasets from Zenodo.
 
     Uses the Zenodo REST API, with no authentication required for public records.
+    Zenodo refuses the default user agent of the HTTP library, so every request
+    says which application makes it.
     Pagination is page-based; the cursor encodes the current page number as a
     string.
     """
@@ -191,6 +207,11 @@ class ZenodoDatasetSource(BaseDatasetSource):
         -------
         SearchPage
             Matching datasets and cursor for the next page (or ``None``).
+
+        Raises
+        ------
+        ConnectionError
+            If Zenodo cannot be reached or refuses the search.
         """
         try:
             page = int(cursor) if cursor else 1
@@ -214,11 +235,13 @@ class ZenodoDatasetSource(BaseDatasetSource):
             resp = httpx.get(
                 f"{_ZENODO_API}/records",
                 params=params,
+                headers=_headers(),
                 timeout=15,
             )
             if resp.status_code != 200:
-                log.warning("Zenodo API returned %s", resp.status_code)
-                return SearchPage()
+                raise ConnectionError(
+                    f"Zenodo answered with the code {resp.status_code}."
+                )
 
             data = resp.json()
             hits = data.get("hits", {}).get("hits", [])
@@ -242,9 +265,8 @@ class ZenodoDatasetSource(BaseDatasetSource):
             has_next = "next" in data.get("links", {})
             next_cursor = str(page + 1) if has_next else None
             return SearchPage(entries=entries, next_cursor=next_cursor)
-        except Exception:
-            log.exception("Error searching Zenodo datasets")
-            return SearchPage()
+        except httpx.HTTPError as error:
+            raise ConnectionError(f"Zenodo could not be reached: {error}") from error
 
     def get_info(self, dataset_id: str) -> DatasetEntry | None:
         """Return full metadata for a single Zenodo record.
@@ -260,7 +282,7 @@ class ZenodoDatasetSource(BaseDatasetSource):
             Full metadata entry, or None on error.
         """
         try:
-            resp = httpx.get(_record_url(dataset_id), timeout=15)
+            resp = httpx.get(_record_url(dataset_id), headers=_headers(), timeout=15)
             resp.raise_for_status()
             record = resp.json()
             metadata = record.get("metadata", {})
@@ -300,7 +322,9 @@ class ZenodoDatasetSource(BaseDatasetSource):
             If ``dataset_id`` is not a record number, the record has no
             downloadable files, or one of them does not have a plain name.
         """
-        files_resp = httpx.get(f"{_record_url(dataset_id)}/files", timeout=15)
+        files_resp = httpx.get(
+            f"{_record_url(dataset_id)}/files", headers=_headers(), timeout=15
+        )
         files_resp.raise_for_status()
         files = files_resp.json().get("entries", [])
 
@@ -319,7 +343,7 @@ class ZenodoDatasetSource(BaseDatasetSource):
             downloads.append((download_url, _file_path(temp_path, filename)))
 
         for download_url, out_path in downloads:
-            save_public_file(download_url, out_path)
+            save_public_file(download_url, out_path, headers=_headers())
             log.debug("Downloaded %s", out_path)
 
         return temp_path

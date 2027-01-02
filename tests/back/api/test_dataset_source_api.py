@@ -63,6 +63,8 @@ class MockDatasetSource(BaseDatasetSource):
     def search(self, query, limit=20, cursor=None, **filters):
         if query == "error":
             return SearchPage()
+        if query == "refused":
+            raise ConnectionError("The source refused the search.")
         return SearchPage(
             entries=[
                 DatasetEntry(
@@ -152,6 +154,12 @@ def test_search_empty_result(client: TestClient):
     assert response.status_code == 200
     data = response.json()
     assert data["results"] == []
+
+
+def test_search_that_fails_tells_the_reason(client: TestClient):
+    response = client.get("/api/v1/dataset-source/MockDatasetSource/search?q=refused")
+    assert response.status_code == 502
+    assert response.json()["detail"] == "The source refused the search."
 
 
 def test_search_unknown_source(client: TestClient):
