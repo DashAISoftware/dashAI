@@ -289,7 +289,9 @@ class NumericExpansion(FeatureEngineeringConverter, BaseConverter):
                         result = values**2
                     else:  # sqrt
                         result = np.where(values >= 0, np.sqrt(values), np.nan)
-                    new_columns[new_col_name] = pa.array(result, type=pa.float64())
+                    new_columns[new_col_name] = pa.array(
+                        result, type=pa.float64(), from_pandas=True
+                    )
                 new_types[new_col_name] = output_type
 
         return modify_table(x, new_columns, types=new_types)
