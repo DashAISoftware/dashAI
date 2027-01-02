@@ -115,7 +115,7 @@ class KNeighborsClassifier(
     SCHEMA = KNeighborsClassifierSchema
     DISPLAY_NAME: str = MultilingualString(
         en="K-Nearest Neighbors (KNN)",
-        es="K Vecinos más Cercanos (KNN)",
+        es="K Vecinos Más Cercanos (KNN)",
         pt="Classificador K-Vizinhos",
         de="K-Nächste-Nachbarn (KNN)",
         zh="K 近邻分类器（KNN）",

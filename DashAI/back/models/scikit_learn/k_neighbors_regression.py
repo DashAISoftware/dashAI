@@ -25,7 +25,7 @@ class KNeighborsRegressionSchema(BaseSchema):
         low=1,
         high=50,
         description=MultilingualString(
-            en="Number of neighbours to use for the prediction.",
+            en="Number of neighbors to use for the prediction.",
             es="Número de vecinos a usar para la predicción.",
             pt="Número de vizinhos a usar para a previsão.",
             de="Anzahl der Nachbarn für die Vorhersage.",
@@ -135,7 +135,7 @@ class KNeighborsRegressionSchema(BaseSchema):
         enum_field(enum=["minkowski", "euclidean", "manhattan", "chebyshev"]),
         fixed="minkowski",
         description=MultilingualString(
-            en="Distance metric to use for the neighbour search.",
+            en="Distance metric to use for the neighbor search.",
             es="Métrica de distancia para la búsqueda de vecinos.",
             pt="Métrica de distância para a busca de vizinhos.",
             de="Distanzmetrik für die Nachbarsuche.",
@@ -165,14 +165,14 @@ class KNeighborsRegression(RegressionModel, SklearnLikeRegressor, _KNeighborsReg
 
     SCHEMA = KNeighborsRegressionSchema
     DISPLAY_NAME: str = MultilingualString(
-        en="K-Nearest Neighbours Regression",
+        en="K-Nearest Neighbors Regression",
         es="Regresión K Vecinos Más Cercanos",
         pt="Regressor K-Vizinhos",
         de="K-Nächste-Nachbarn-Regression",
         zh="K 近邻回归",
     )
     DESCRIPTION: str = MultilingualString(
-        en="Nonparametric regression that predicts by averaging nearest neighbours.",
+        en="Nonparametric regression that predicts by averaging nearest neighbors.",
         es=(
             "Regresión no paramétrica que predice promediando los vecinos más cercanos."
         ),
