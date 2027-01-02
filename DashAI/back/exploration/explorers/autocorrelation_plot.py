@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING, Any, Dict, List
 
 from DashAI.back.core.artifacts import Artifact, PlotlyArtifact
+from DashAI.back.core.chart_theme import NEUTRAL
 from DashAI.back.core.schema_fields import (
     enum_field,
     float_field,
@@ -386,7 +387,7 @@ class AutocorrelationExplorer(StatisticalExplorer):
                     x=lags,
                     y=upper,
                     mode="lines",
-                    line={"dash": "dot", "color": "rgba(120, 120, 120, 0.8)"},
+                    line={"dash": "dot", "color": NEUTRAL},
                     name=f"{int(self.confidence * 100)}% band",
                     showlegend=row == 1,
                 ),
@@ -398,7 +399,7 @@ class AutocorrelationExplorer(StatisticalExplorer):
                     x=lags,
                     y=lower,
                     mode="lines",
-                    line={"dash": "dot", "color": "rgba(120, 120, 120, 0.8)"},
+                    line={"dash": "dot", "color": NEUTRAL},
                     showlegend=False,
                 ),
                 row=row,

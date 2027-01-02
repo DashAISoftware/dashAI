@@ -14,6 +14,7 @@ from typing import Any, List
 
 import pandas as pd
 
+from DashAI.back.core.chart_theme import NEUTRAL, series_color
 from DashAI.back.core.schema_fields import column_field, schema_field
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.exploration.base_explorer import BaseExplorerSchema
@@ -21,19 +22,7 @@ from DashAI.back.types.categorical import Categorical
 from DashAI.back.types.value_types import Integer
 
 NOISE_LABEL = "Noise"
-NOISE_COLOR = "#AAAAAA"
-CLUSTER_COLORS = [
-    "#4472C4",
-    "#ED7D31",
-    "#A9D18E",
-    "#E00000",
-    "#7030A0",
-    "#00B0F0",
-    "#FFC000",
-    "#70AD47",
-    "#FF7F50",
-    "#9DC3E6",
-]
+NOISE_COLOR = NEUTRAL
 
 
 class ClusterLabelsSchema(BaseExplorerSchema):
@@ -188,9 +177,9 @@ def cluster_color(position: int) -> str:
     Returns
     -------
     str
-        A colour of the palette, which repeats after ten clusters.
+        A colour of the palette of the charts.
     """
-    return CLUSTER_COLORS[position % len(CLUSTER_COLORS)]
+    return series_color(position)
 
 
 def cluster_means(

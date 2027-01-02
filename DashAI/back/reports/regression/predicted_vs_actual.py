@@ -3,6 +3,7 @@
 from typing import List, Optional
 
 from DashAI.back.core.artifacts import Artifact, PlotlyArtifact
+from DashAI.back.core.chart_theme import MAIN_COLORS, NEUTRAL
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.reports.base_report import BaseReport
 
@@ -95,7 +96,7 @@ class PredictedVsActual(BaseReport):
                 y=[low, high],
                 mode="lines",
                 name="Perfect prediction",
-                line={"dash": "dash", "width": 1, "color": "#9e9e9e"},
+                line={"dash": "dash", "width": 1, "color": NEUTRAL},
                 hoverinfo="skip",
             )
         )
@@ -105,7 +106,7 @@ class PredictedVsActual(BaseReport):
                 y=predictions.tolist(),
                 mode="markers",
                 name="Predictions",
-                marker={"size": 6, "opacity": 0.7, "color": "#42a5f5"},
+                marker={"size": 6, "opacity": 0.7, "color": MAIN_COLORS[0]},
             )
         )
         figure.update_layout(

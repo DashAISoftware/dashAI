@@ -3,15 +3,20 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, List
 
 from DashAI.back.core.artifacts import PlotlyArtifact
+from DashAI.back.core.chart_theme import SURFACE, TEXT
 from DashAI.back.core.schema_fields import enum_field, schema_field
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
 from DashAI.back.exploration.clustering_explorer import ClusteringExplorer
 from DashAI.back.exploration.clustering_labels import (
+    NOISE_COLOR,
+    NOISE_LABEL,
     ClusterLabelsSchema,
+    cluster_color,
     cluster_means,
     label_names,
     labelled_rows,
+    ordered_names,
 )
 from DashAI.back.types.value_types import Float, Integer
 
@@ -210,13 +215,17 @@ class ClusteringScatterExplorer(ClusteringExplorer):
             {x_label: coords[:, 0], y_label: coords[:, 1], "Cluster": cluster_labels}
         )
 
+        clusters = [c for c in ordered_names(cluster_labels) if c != NOISE_LABEL]
+        colors = {c: cluster_color(i) for i, c in enumerate(clusters)}
+        colors[NOISE_LABEL] = NOISE_COLOR
+
         fig = px.scatter(
             plot_df,
             x=x_label,
             y=y_label,
             color="Cluster",
             title=f"Cluster Scatter ({self.reduction_method.upper()})",
-            color_discrete_sequence=px.colors.qualitative.Set1,
+            color_discrete_map=colors,
         )
 
         # Overlay the cluster means only when PCA is used (t-SNE has no
@@ -238,8 +247,8 @@ class ClusteringScatterExplorer(ClusteringExplorer):
                         marker={
                             "symbol": "x",
                             "size": 14,
-                            "color": "black",
-                            "line": {"width": 2},
+                            "color": TEXT,
+                            "line": {"width": 2, "color": SURFACE},
                         },
                         name=f"Cluster mean {name}",
                         showlegend=True,
