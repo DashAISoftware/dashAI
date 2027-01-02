@@ -2,7 +2,6 @@
 
 import logging
 import tempfile
-from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict
 from urllib.parse import unquote
 
@@ -15,6 +14,8 @@ from DashAI.back.dataloaders.classes.dataloader import (
     DataKindMismatchError,
     require_data_kind,
 )
+from DashAI.back.job.base_job import JobError
+from DashAI.back.units.datafile_source import resolve_source_file
 
 if TYPE_CHECKING:
     from DashAI.back.dependencies.registry import ComponentRegistry
@@ -217,24 +218,19 @@ async def preview_dataset_with_params(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Hub download not ready or not found.",
             )
-        if body.selected_file:
-            file_path = str(Path(hub_row.local_path) / body.selected_file)
-        else:
-            base_path = Path(hub_row.local_path)
-            files = sorted(
-                str(p)
-                for p in base_path.rglob("*")
-                if p.is_file()
-                and not any(
-                    part.startswith(".") for part in p.relative_to(base_path).parts
-                )
-            )
-            if not files:
-                raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND,
-                    detail="No files found in hub download directory.",
-                )
-            file_path = files[0]
+        try:
+            # The import job picks the file the same way, so a name from the
+            # request cannot reach a file outside the download here either.
+            file_path = resolve_source_file(hub_row.local_path, body.selected_file)
+        except JobError as e:
+            raise HTTPException(
+                status_code=(
+                    status.HTTP_400_BAD_REQUEST
+                    if body.selected_file
+                    else status.HTTP_404_NOT_FOUND
+                ),
+                detail=str(e),
+            ) from e
         dataloader_name = body.dataloader
         if not dataloader_name:
             raise HTTPException(
