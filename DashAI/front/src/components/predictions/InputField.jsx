@@ -127,7 +127,10 @@ function InputField({
     if (isInteger) return <input type="number" step={1} {...shared} />;
     return (
       <span className="decimal-field">
-        <DecimalInput {...shared} />
+        <DecimalInput
+          {...shared}
+          style={{ ...shared.style, paddingRight: 24 }}
+        />
       </span>
     );
   }

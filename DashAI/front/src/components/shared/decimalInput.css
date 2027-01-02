@@ -1,3 +1,7 @@
+input:has(+ .decimal-steps) {
+  padding-right: 24px;
+}
+
 .decimal-steps {
   position: absolute;
   top: 50%;

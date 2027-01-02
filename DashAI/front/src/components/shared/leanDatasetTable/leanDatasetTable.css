@@ -247,6 +247,14 @@
   width: 100%;
 }
 
+.lean-filter-number--half .lean-filter-input {
+  padding-right: 6px;
+}
+
+.lean-filter-number--half .decimal-steps {
+  display: none;
+}
+
 .lean-filter-input:focus {
   border-color: rgba(100, 150, 255, 0.7);
 }
