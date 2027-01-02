@@ -20,6 +20,7 @@ import {
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
+import DecimalInput from "../../../shared/DecimalInput";
 import DebouncedColorPicker from "./DebouncedColorPicker";
 import { useTranslation } from "react-i18next";
 
@@ -306,10 +307,10 @@ export default function ColorscaleSelector({
 
                       <TextField
                         label={t("datasets:label.position")}
-                        type="number"
                         variant="outlined"
                         size="small"
                         slotProps={{
+                          input: { inputComponent: DecimalInput },
                           htmlInput: {
                             step: 0.1,
                             min: 0,
