@@ -31,9 +31,9 @@ NEW_TYPE_LABELS = {
         zh="整数",
     ),
     "Float": MultilingualString(
-        en="Decimal number",
-        es="Número decimal",
-        pt="Número decimal",
+        en="Decimal",
+        es="Decimal",
+        pt="Decimal",
         de="Dezimalzahl",
         zh="小数",
     ),
@@ -46,10 +46,10 @@ NEW_TYPE_LABELS = {
     ),
     "Categorical": MultilingualString(
         en="Categorical",
-        es="Categórico",
-        pt="Categórico",
+        es="Categórica",
+        pt="Categórica",
         de="Kategorisch",
-        zh="类别型",
+        zh="分类",
     ),
 }
 ON_ERROR_LABELS = {
@@ -155,22 +155,22 @@ class TypeCast(BasicPreprocessingConverter, BaseConverter):
     LEARNS_FROM_DATA = False
     DESCRIPTION = MultilingualString(
         en=(
-            "Changes the type of the selected columns (“Integer”, “Decimal "
-            "number”, “Text” or “Categorical”), using the same validation used "
+            "Changes the type of the selected columns (“Integer”, “Decimal”, "
+            "“Text” or “Categorical”), using the same validation used "
             "in the dataset upload preview. Columns that cannot be safely "
             "converted are either reported as an error or skipped, depending "
             "on “When conversion fails”."
         ),
         es=(
-            "Cambia el tipo de las columnas seleccionadas (“Entero”, “Número "
-            "decimal”, “Texto” o “Categórico”), usando la misma validación "
+            "Cambia el tipo de las columnas seleccionadas (“Entero”, “Decimal”, "
+            "“Texto” o “Categórica”), usando la misma validación "
             "empleada en la vista previa de carga del dataset. Las columnas "
             "que no pueden convertirse de forma segura se reportan como error "
             "o se omiten, según “Si la conversión falla”."
         ),
         pt=(
-            "Altera o tipo das colunas selecionadas (“Inteiro”, “Número "
-            "decimal”, “Texto” ou “Categórico”), usando a mesma validação "
+            "Altera o tipo das colunas selecionadas (“Inteiro”, “Decimal”, "
+            "“Texto” ou “Categórica”), usando a mesma validação "
             "empregada na pré-visualização de upload do dataset. Colunas que "
             "não podem ser convertidas com segurança são reportadas como erro "
             "ou ignoradas, dependendo de “Se a conversão falhar”."
@@ -184,7 +184,7 @@ class TypeCast(BasicPreprocessingConverter, BaseConverter):
             "gemeldet oder übersprungen."
         ),
         zh="使用与数据集上传预览相同的验证规则，更改所选列的类型（“整数”、"
-        "“小数”、“文本”或“类别型”）。无法安全转换的列将根据“转换失败时”"
+        "“小数”、“文本”或“分类”）。无法安全转换的列将根据“转换失败时”"
         "报告为错误或被跳过。",
     )
     SHORT_DESCRIPTION = MultilingualString(
