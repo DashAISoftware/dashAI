@@ -1,0 +1,39 @@
+.decimal-steps {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: flex;
+  flex-direction: column;
+  transform: translateY(-50%);
+  opacity: 0;
+}
+
+input:hover + .decimal-steps,
+input:focus + .decimal-steps,
+.decimal-steps:hover {
+  opacity: 1;
+}
+
+input:disabled + .decimal-steps {
+  display: none;
+}
+
+.decimal-steps > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 11px;
+  cursor: default;
+  opacity: 0.6;
+}
+
+.decimal-steps > span:hover {
+  opacity: 1;
+}
+
+.decimal-field {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+}
