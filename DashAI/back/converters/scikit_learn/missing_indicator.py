@@ -43,8 +43,8 @@ class MissingIndicator(
     new binary column is appended to the output. The indicator column contains
     1 where the original value was missing and 0 otherwise.
 
-    This converter is typically stacked onto an imputer (via the imputer's
-    ``add_indicator=True`` option, or explicitly in a pipeline) so that the
+    Apply it before an imputer: once the missing values are filled, every
+    indicator is 0. It is typically combined with one so that the
     model can distinguish between "value was imputed" and "value was genuinely
     observed". Preserving missingness patterns can improve downstream model
     accuracy when data is not missing completely at random (MCAR). Output
@@ -60,11 +60,26 @@ class MissingIndicator(
     SCHEMA = MissingIndicatorSchema
     COLUMN_OPERATION = "add"
     DESCRIPTION = MultilingualString(
-        en="Binary indicators for missing values.",
-        es="Indicadores binarios para valores faltantes.",
-        pt="Indicadores binários para valores ausentes.",
-        de="Binäre Indikatoren für fehlende Werte.",
-        zh="缺失值的二进制指示器。",
+        en=(
+            "Binary indicators for missing values. Use it before an imputer or a "
+            "remover of missing values, since without missing values every "
+            "indicator is 0."
+        ),
+        es=(
+            "Indicadores binarios para valores faltantes. Úselo antes de imputar o "
+            "eliminar los valores faltantes, ya que sin ellos todos los "
+            "indicadores son 0."
+        ),
+        pt=(
+            "Indicadores binários para valores ausentes. Use antes de imputar ou "
+            "remover os valores ausentes, pois sem eles todos os indicadores são 0."
+        ),
+        de=(
+            "Binäre Indikatoren für fehlende Werte. Vor dem Imputieren oder "
+            "Entfernen fehlender Werte verwenden, denn ohne fehlende Werte ist "
+            "jeder Indikator 0."
+        ),
+        zh="缺失值的二进制指示器。请在填补或删除缺失值之前使用，因为没有缺失值时所有指示器均为0。",
     )
     DISPLAY_NAME = MultilingualString(
         en="Missing Indicator",
