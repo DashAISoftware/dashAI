@@ -12,6 +12,7 @@ from DashAI.back.dataset_sources.base_dataset_source import (
     BaseDatasetSource,
     DatasetEntry,
     SearchPage,
+    shorten_description,
 )
 from DashAI.back.dataset_sources.public_file import save_public_file
 from DashAI.back.updates.installation import get_installed_version
@@ -254,11 +255,15 @@ class ZenodoDatasetSource(BaseDatasetSource):
                     DatasetEntry(
                         id=str(record["id"]),
                         name=metadata.get("title", ""),
-                        description=_strip_html(metadata.get("description", "") or ""),
+                        description=shorten_description(
+                            _strip_html(metadata.get("description", "") or "")
+                        ),
                         tags=metadata.get("keywords", []) or [],
                         size_bytes=size_bytes,
                         url=record.get("links", {}).get("self_html", ""),
                         source=self.__class__.__name__,
+                        license=(metadata.get("license") or {}).get("id"),
+                        version=metadata.get("version") or None,
                     )
                 )
 
@@ -296,6 +301,8 @@ class ZenodoDatasetSource(BaseDatasetSource):
                 size_bytes=size_bytes,
                 url=record.get("links", {}).get("self_html", ""),
                 source=self.__class__.__name__,
+                license=(metadata.get("license") or {}).get("id"),
+                version=metadata.get("version") or None,
             )
         except Exception:
             log.debug("Could not fetch info for Zenodo record %s", dataset_id)

@@ -109,6 +109,11 @@ async def search_datasets(
                 "size_bytes": e.size_bytes,
                 "url": e.url,
                 "source": e.source,
+                "rows": e.rows,
+                "columns": e.columns,
+                "classes": e.classes,
+                "license": e.license,
+                "version": e.version,
             }
             for e in page.entries
         ],
@@ -148,6 +153,8 @@ async def get_dataset_info(
         "description": entry.description,
         "tags": entry.tags,
         "size_bytes": entry.size_bytes,
+        "license": entry.license,
+        "version": entry.version,
     }
 
 

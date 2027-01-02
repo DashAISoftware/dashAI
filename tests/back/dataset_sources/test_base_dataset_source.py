@@ -2,12 +2,18 @@
 
 from unittest.mock import MagicMock, patch
 
+import httpx
+import pandas as pd
 import pytest
+from huggingface_hub.utils import HfHubHTTPError
 
+from DashAI.back.dataset_sources import huggingface_dataset_source
 from DashAI.back.dataset_sources.base_dataset_source import (
+    SHORT_DESCRIPTION_LENGTH,
     BaseDatasetSource,
     DatasetEntry,
     SearchPage,
+    shorten_description,
 )
 from DashAI.back.dataset_sources.huggingface_dataset_source import (
     HuggingFaceDatasetSource,
@@ -88,6 +94,26 @@ def test_concrete_source_download_dataset_returns_path():
     assert path == "/tmp/file.csv"
 
 
+def test_a_source_without_get_info_still_works():
+    assert ConcreteSource().get_info("test/dataset") is None
+
+
+@pytest.mark.parametrize("text", [None, "", " \n\t "])
+def test_shorten_description_without_text(text):
+    assert shorten_description(text) == ""
+
+
+def test_shorten_description_keeps_a_short_text_in_one_line():
+    assert shorten_description("\n\tIris\n\n flowers ") == "Iris flowers"
+
+
+@pytest.mark.parametrize("text", ["word " * 200, "\u6570" * 900, "a " + "b" * 900])
+def test_shorten_description_cuts_a_long_text(text):
+    short = shorten_description(text)
+    assert SHORT_DESCRIPTION_LENGTH // 2 < len(short) <= SHORT_DESCRIPTION_LENGTH
+    assert short.endswith("\u2026")
+
+
 def test_incomplete_subclass_cannot_be_instantiated():
     from abc import ABC
 
@@ -102,112 +128,96 @@ def test_hf_source_has_correct_type():
     assert HuggingFaceDatasetSource.TYPE == "DatasetSource"
 
 
-def _hf_item(item_id, description="", tags=None):
-    item = MagicMock()
-    item.id = item_id
-    item.description = description
-    item.tags = list(tags or [])
-    return item
+@pytest.fixture(name="hub")
+def _hub(monkeypatch):
+    """Answer as HuggingFace Hub, with an error for what has no answer."""
+    answers, asked = {}, []
+
+    def _get(path, params=None):
+        asked.append((path, params))
+        request = httpx.Request("GET", f"https://huggingface.co{path}")
+        if path not in answers:
+            raise HfHubHTTPError("no", response=httpx.Response(404, request=request))
+        return httpx.Response(200, request=request, **answers[path])
+
+    monkeypatch.setattr(huggingface_dataset_source, "_get", _get)
+    return answers, asked
 
 
-def test_hf_search_returns_dataset_entries():
-    item = _hf_item(
-        "stanfordnlp/imdb",
-        description="IMDB movie review sentiment",
-        tags=["text-classification"],
-    )
+def test_hf_search_returns_dataset_entries(hub):
+    item = {
+        "id": "stanfordnlp/imdb",
+        "description": "IMDB movie review sentiment",
+        "tags": ["text-classification"],
+        "mainSize": 83455823,
+    }
+    hub[0]["/api/datasets"] = {"json": [item, {"id": "owner/bare"}]}
+    page = HuggingFaceDatasetSource().search("imdb", limit=5)
 
-    with patch("huggingface_hub.HfApi") as MockApi:
-        MockApi.return_value.list_datasets.return_value = iter([item])
-        source = HuggingFaceDatasetSource()
-        page = source.search("imdb", limit=5)
-
-    assert isinstance(page, SearchPage)
-    assert len(page.entries) == 1
-    assert page.entries[0].id == "stanfordnlp/imdb"
+    assert [entry.id for entry in page.entries] == ["stanfordnlp/imdb", "owner/bare"]
+    assert page.entries[0].name == "imdb"
+    assert page.entries[0].description == "IMDB movie review sentiment"
+    assert page.entries[0].tags == ["text-classification"]
+    assert page.entries[0].size_bytes == 83455823
     assert page.entries[0].source == "HuggingFaceDatasetSource"
     assert page.entries[0].url == "https://huggingface.co/datasets/stanfordnlp/imdb"
-    assert page.entries[0].size_bytes is None
+    assert page.entries[1].description == ""
+    assert page.entries[1].size_bytes is None
     assert page.next_cursor is None
 
 
-def test_hf_get_info_returns_size_bytes():
-    mock_item = MagicMock()
-    mock_item.description = "IMDB movie review sentiment"
-    mock_item.tags = ["text-classification"]
-    mock_item.used_storage = 83455823
+def test_hf_search_passes_the_cursor_that_the_hub_gave(hub):
+    link = '<https://huggingface.co/api/datasets?limit=3&cursor=ab%3D%3D>; rel="next"'
+    hub[0]["/api/datasets"] = {"json": [], "headers": {"link": link}}
+    source = HuggingFaceDatasetSource()
+    page = source.search("repo", limit=3, tags=["a", "b"])
+    source.search("repo", limit=3, cursor=page.next_cursor)
 
-    with patch("huggingface_hub.HfApi") as MockApi:
-        MockApi.return_value.dataset_info.return_value = mock_item
-        source = HuggingFaceDatasetSource()
-        entry = source.get_info("stanfordnlp/imdb")
-
-    assert entry is not None
-    assert entry.id == "stanfordnlp/imdb"
-    assert entry.size_bytes == 83455823
+    assert page.next_cursor == "ab=="
+    assert "cursor" not in hub[1][0][1]
+    assert hub[1][0][1]["search"] == "repo"
+    assert hub[1][0][1]["filter"] == ["a", "b"]
+    assert hub[1][1][1]["cursor"] == "ab=="
 
 
-def test_hf_get_info_returns_none_on_error():
-    with patch("huggingface_hub.HfApi") as MockApi:
-        MockApi.return_value.dataset_info.side_effect = Exception("not found")
-        source = HuggingFaceDatasetSource()
-        entry = source.get_info("owner/repo")
-
-    assert entry is None
-
-
-def test_hf_get_info_size_none_when_used_storage_absent():
-    mock_item = MagicMock()
-    mock_item.description = ""
-    mock_item.tags = []
-    mock_item.used_storage = None
-
-    with patch("huggingface_hub.HfApi") as MockApi:
-        MockApi.return_value.dataset_info.return_value = mock_item
-        source = HuggingFaceDatasetSource()
-        entry = source.get_info("owner/repo")
-
-    assert entry is not None
-    assert entry.size_bytes is None
-
-
-def test_hf_search_uses_cursor_as_offset():
-    """cursor encodes a numeric offset; results past the offset are returned."""
-    items = [_hf_item(f"owner/repo{i}") for i in range(8)]
-
-    with patch("huggingface_hub.HfApi") as MockApi:
-        MockApi.return_value.list_datasets.return_value = iter(items)
-        source = HuggingFaceDatasetSource()
-        page = source.search("repo", limit=3, cursor="2")
-
-    assert [e.id for e in page.entries] == [
-        "owner/repo2",
-        "owner/repo3",
-        "owner/repo4",
-    ]
-    assert page.next_cursor == "5"
-
-
-def test_hf_search_next_cursor_none_when_partial_page():
-    item = _hf_item("owner/repo")
-
-    with patch("huggingface_hub.HfApi") as MockApi:
-        MockApi.return_value.list_datasets.return_value = iter([item])
-        source = HuggingFaceDatasetSource()
-        page = source.search("repo", limit=5)
-
-    assert page.entries[0].size_bytes is None
-    assert page.next_cursor is None
-
-
-def test_hf_search_handles_api_error():
-    with patch("huggingface_hub.HfApi") as MockApi:
-        MockApi.return_value.list_datasets.side_effect = Exception("boom")
-        source = HuggingFaceDatasetSource()
-        page = source.search("anything")
+def test_hf_search_handles_api_error(hub):
+    page = HuggingFaceDatasetSource().search("anything")
 
     assert page.entries == []
     assert page.next_cursor is None
+
+
+def test_hf_get_info_returns_the_card_without_its_metadata(hub):
+    card = "---\r\nlicense: mit\r\n---\r\n# IMDB\r\n\r\nReviews\r\n\r\n---\r\nEnd"
+    hub[0]["/datasets/stanfordnlp/imdb/raw/main/README.md"] = {"text": card}
+    entry = HuggingFaceDatasetSource().get_info("stanfordnlp/imdb")
+
+    assert entry.id == "stanfordnlp/imdb"
+    assert entry.description == "# IMDB\n\nReviews\n\n---\nEnd"
+
+
+@pytest.mark.parametrize("card", [None, "---\nlicense: mit\n---\n"])
+def test_hf_get_info_without_a_card_uses_what_the_hub_says(hub, card):
+    if card is not None:
+        hub[0]["/datasets/owner/repo/raw/main/README.md"] = {"text": card}
+    item = MagicMock(description="Short", tags=["nlp"], used_storage=7)
+    with patch("huggingface_hub.HfApi") as api:
+        api.return_value.dataset_info.return_value = item
+        entry = HuggingFaceDatasetSource().get_info("owner/repo")
+
+    assert (entry.description, entry.tags, entry.size_bytes) == ("Short", ["nlp"], 7)
+
+
+def test_hf_get_info_returns_none_on_error(hub):
+    with patch("huggingface_hub.HfApi") as api:
+        api.return_value.dataset_info.side_effect = Exception("not found")
+        assert HuggingFaceDatasetSource().get_info("owner/repo") is None
+
+
+@pytest.mark.parametrize("name", ["../../api/whoami-v2", "a/b/c", "owner/repo?x=1"])
+def test_hf_get_info_only_asks_for_the_name_of_a_dataset(hub, name):
+    assert HuggingFaceDatasetSource().get_info(name) is None
+    assert hub[1] == []
 
 
 def test_openml_source_has_correct_type():
@@ -223,15 +233,9 @@ def _openml_list_result(rows):
 def test_openml_search_returns_dataset_entries():
     list_result = _openml_list_result([{"did": 61, "name": "iris"}])
 
-    with (
-        patch(
-            "DashAI.back.dataset_sources.openml_dataset_source.openml.datasets.list_datasets",
-            return_value=list_result,
-        ),
-        patch(
-            "DashAI.back.dataset_sources.openml_dataset_source._fetch_dataset_meta",
-            return_value=("Iris flower dataset.", ("study_14", "uci")),
-        ),
+    with patch(
+        "DashAI.back.dataset_sources.openml_dataset_source.openml.datasets.list_datasets",
+        return_value=list_result,
     ):
         source = OpenMLDatasetSource()
         page = source.search("iris", limit=5)
@@ -241,11 +245,40 @@ def test_openml_search_returns_dataset_entries():
     assert page.entries[0].id == "61"
     assert page.entries[0].name == "iris"
     assert page.entries[0].size_bytes is None
-    assert page.entries[0].description == "Iris flower dataset."
-    assert page.entries[0].tags == ["study_14", "uci"]
+    assert page.entries[0].description == ""
+    assert page.entries[0].tags == []
     assert page.entries[0].source == "OpenMLDatasetSource"
     assert page.entries[0].url == "https://www.openml.org/d/61"
     assert page.next_cursor is None
+
+
+def _openml_sizes(rows):
+    with patch(
+        "DashAI.back.dataset_sources.openml_dataset_source.openml.datasets.list_datasets",
+        return_value=pd.DataFrame(rows),
+    ):
+        entries = OpenMLDatasetSource().search("", limit=5).entries
+    return [(entry.rows, entry.columns, entry.classes) for entry in entries]
+
+
+def test_openml_search_leaves_out_the_sizes_that_openml_does_not_send():
+    sizes = {"NumberOfInstances": 345, "NumberOfFeatures": 7}
+    rows = [
+        {"did": 61, "name": "iris", **sizes, "NumberOfClasses": 3},
+        {"did": 8, "name": "liver", **sizes, "NumberOfClasses": 0},
+        {"did": 471, "name": "draft", **sizes},
+        {"did": 1594, "name": "news20"},
+    ]
+    assert _openml_sizes(rows) == [
+        (345, 7, 3),
+        (345, 7, None),
+        (345, 7, None),
+        (None, None, None),
+    ]
+
+
+def test_openml_search_works_when_no_dataset_has_sizes():
+    assert _openml_sizes([{"did": 1594, "name": "news20"}]) == [(None, None, None)]
 
 
 def test_openml_search_empty_query_omits_data_name():
@@ -284,15 +317,9 @@ def test_openml_search_next_cursor_set_when_full_page():
     rows = [{"did": i, "name": f"ds{i}"} for i in range(6)]  # limit+1 sentinel
     list_result = _openml_list_result(rows)
 
-    with (
-        patch(
-            "DashAI.back.dataset_sources.openml_dataset_source.openml.datasets.list_datasets",
-            return_value=list_result,
-        ),
-        patch(
-            "DashAI.back.dataset_sources.openml_dataset_source._fetch_dataset_meta",
-            return_value=("", ()),
-        ),
+    with patch(
+        "DashAI.back.dataset_sources.openml_dataset_source.openml.datasets.list_datasets",
+        return_value=list_result,
     ):
         source = OpenMLDatasetSource()
         page = source.search("x", limit=5)
@@ -305,15 +332,9 @@ def test_openml_search_next_cursor_none_when_partial_page():
     """next_cursor is null when fewer results than limit are returned."""
     list_result = _openml_list_result([{"did": 1, "name": "only"}])
 
-    with (
-        patch(
-            "DashAI.back.dataset_sources.openml_dataset_source.openml.datasets.list_datasets",
-            return_value=list_result,
-        ),
-        patch(
-            "DashAI.back.dataset_sources.openml_dataset_source._fetch_dataset_meta",
-            return_value=("", ()),
-        ),
+    with patch(
+        "DashAI.back.dataset_sources.openml_dataset_source.openml.datasets.list_datasets",
+        return_value=list_result,
     ):
         source = OpenMLDatasetSource()
         page = source.search("x", limit=5)
@@ -331,6 +352,35 @@ def test_openml_search_handles_api_error():
 
     assert page.entries == []
     assert page.next_cursor is None
+
+
+@pytest.mark.parametrize(
+    ("tag", "tags"),
+    [(None, []), ("uci", ["uci"]), (["study_14", "uci"], ["study_14", "uci"])],
+)
+def test_openml_get_info_returns_description_and_tags(tag, tags):
+    dataset = MagicMock(description="Iris flower dataset.", tag=tag)
+    dataset.name = "iris"
+    with patch(
+        "DashAI.back.dataset_sources.openml_dataset_source.openml.datasets.get_dataset",
+        return_value=dataset,
+    ) as get_dataset:
+        entry = OpenMLDatasetSource().get_info("61")
+
+    assert get_dataset.call_args.args == (61,)
+    assert get_dataset.call_args.kwargs["download_data"] is False
+    assert entry.id == "61"
+    assert entry.name == "iris"
+    assert entry.description == "Iris flower dataset."
+    assert entry.tags == tags
+
+
+def test_openml_get_info_returns_none_on_error():
+    with patch(
+        "DashAI.back.dataset_sources.openml_dataset_source.openml.datasets.get_dataset",
+        side_effect=Exception("boom"),
+    ):
+        assert OpenMLDatasetSource().get_info("61") is None
 
 
 def test_openml_download_dataset_returns_file(tmp_path):

@@ -1,22 +1,15 @@
-import type { AnchorHTMLAttributes } from "react";
 import { Box, CircularProgress, Tooltip, Typography } from "@mui/material";
-import {
-  alpha,
-  useTheme,
-  type SxProps,
-  type Theme,
-} from "@mui/material/styles";
+import { useTheme, type SxProps, type Theme } from "@mui/material/styles";
 import VerifiedIcon from "@mui/icons-material/Verified";
 import ExtensionRoundedIcon from "@mui/icons-material/ExtensionRounded";
 import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
 import UpgradeRoundedIcon from "@mui/icons-material/UpgradeRounded";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
-import Markdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import { useTranslation } from "react-i18next";
 import BackCrumb from "../../../components/shared/BackCrumb";
 import TagChipList from "../../../components/shared/TagChip";
 import LoadingText from "../../../components/shared/LoadingText";
+import MarkdownText from "../../../components/shared/MarkdownText";
 import FactLine from "../../../components/models/session/FactLine";
 import { dashButtonSx } from "../../../styles/dashButton";
 import { iconTileSx as iconTileSxJs } from "../../../styles/surfaces";
@@ -35,101 +28,6 @@ const iconTileSx = iconTileSxJs as unknown as (
   tone: string,
   size?: number,
 ) => SxProps<Theme>;
-
-const markdownComponents = {
-  a: ({
-    children,
-    href,
-    node: _node,
-    ...props
-  }: AnchorHTMLAttributes<HTMLAnchorElement> & { node?: unknown }) =>
-    href && /^https?:\/\//i.test(href) ? (
-      <a {...props} href={href} target="_blank" rel="noopener noreferrer">
-        {children}
-      </a>
-    ) : (
-      <a {...props} href={href}>
-        {children}
-      </a>
-    ),
-};
-
-function readmeSx(theme: Theme): SxProps<Theme> {
-  const border = `1px solid ${theme.palette.ui.borderMed}`;
-  return {
-    fontSize: "subtitle1.fontSize",
-    lineHeight: 1.65,
-    color: "text.primary",
-    overflowWrap: "break-word",
-    "& > :first-of-type": { mt: 0 },
-    "& h1": { ...theme.typography.h2, mt: 5, mb: 2 },
-    "& h2": { fontSize: "h5.fontSize", fontWeight: 700, mt: 5, mb: 2 },
-    "& h3, & h4, & h5, & h6": {
-      fontSize: "h6.fontSize",
-      fontWeight: 600,
-      mt: 4,
-      mb: 1.5,
-    },
-    "& p": { my: 2 },
-    "& ul, & ol": { pl: 5, my: 2 },
-    "& li": { my: 0.5 },
-    "& a": { color: "primary.main" },
-    "& img": { maxWidth: "100%", verticalAlign: "middle" },
-    "& code": {
-      fontFamily: "fontFamilyMono",
-      fontSize: "subtitle2.fontSize",
-      px: 0.75,
-      py: 0.25,
-      borderRadius: "4px",
-      bgcolor: "background.box",
-    },
-    "& pre": {
-      fontFamily: "fontFamilyMono",
-      fontSize: "subtitle2.fontSize",
-      p: 3,
-      my: 3,
-      overflowX: "auto",
-      border,
-      borderRadius: `${theme.layout.radius.surface}px`,
-      bgcolor: "background.box",
-      "& code": { p: 0, bgcolor: "transparent" },
-    },
-    "& blockquote": {
-      m: 0,
-      my: 3,
-      pl: 3,
-      color: "text.secondary",
-      borderLeft: `3px solid ${alpha(theme.palette.primary.main, 0.5)}`,
-    },
-    "& hr": { border: "none", borderTop: border, my: 4 },
-    "& table": {
-      width: "100%",
-      my: 3,
-      borderCollapse: "separate",
-      borderSpacing: 0,
-      border,
-      borderRadius: `${theme.layout.radius.surface}px`,
-      overflow: "hidden",
-      fontSize: "subtitle2.fontSize",
-    },
-    "& th": {
-      ...theme.typography.sectionLabel,
-      textAlign: "left",
-      color: "text.secondary",
-      bgcolor: "background.box",
-      px: 3,
-      py: 2,
-      borderBottom: border,
-    },
-    "& td": {
-      px: 3,
-      py: 2,
-      verticalAlign: "top",
-      borderTop: `1px solid ${theme.palette.divider}`,
-    },
-    "& tr:nth-of-type(1) td": { borderTop: "none" },
-  };
-}
 
 interface PluginDetailViewProps {
   plugin: IPlugin;
@@ -303,14 +201,7 @@ export default function PluginDetailView({
       <Box component="section" sx={{ mt: 6 }}>
         {plugin.description ? (
           markdown ? (
-            <Box sx={readmeSx(theme)}>
-              <Markdown
-                remarkPlugins={[remarkGfm]}
-                components={markdownComponents}
-              >
-                {plugin.description}
-              </Markdown>
-            </Box>
+            <MarkdownText text={plugin.description} />
           ) : (
             <Typography
               variant="subtitle2"
