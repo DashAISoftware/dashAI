@@ -20,8 +20,11 @@ function IntegerInput({
   error = undefined,
   disabled = false,
 }) {
+  // Number, not parseInt: parseInt("1.5") is 1, so a fractional entry was
+  // silently stored as a different number. Kept as typed, the form's integer
+  // check reports it instead.
   const handleChange = (inputValue) => {
-    const newValue = inputValue === "" ? null : parseInt(inputValue);
+    const newValue = inputValue === "" ? null : Number(inputValue);
     onChange(newValue);
   };
 

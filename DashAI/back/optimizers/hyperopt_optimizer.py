@@ -5,7 +5,11 @@ from DashAI.back.core.schema_fields import (
     schema_field,
 )
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.optimizers.base_optimizer import BaseOptimizer
+from DashAI.back.optimizers.base_optimizer import (
+    RANDOM_SAMPLER_LABEL,
+    TPE_SAMPLER_LABEL,
+    BaseOptimizer,
+)
 
 
 class HyperOptSchema(BaseSchema):
@@ -33,31 +37,39 @@ class HyperOptSchema(BaseSchema):
         ),
     )  # type: ignore
     sampler: schema_field(
-        enum_field(enum=["tpe", "rand"]),
+        enum_field(
+            enum=["tpe", "rand"],
+            labels={"tpe": TPE_SAMPLER_LABEL, "rand": RANDOM_SAMPLER_LABEL},
+        ),
         placeholder="tpe",
         description=MultilingualString(
             en=(
                 "The sampler algorithm to use for hyperparameter optimization. "
-                "Must be 'tpe' (Tree-structured Parzen Estimator) or 'rand' (Random)."
+                "“TPE (Bayesian optimization)” models which values "
+                "performed well so far; “Random” draws values at random."
             ),
             es=(
                 "El algoritmo de muestreo a usar para la optimización de "
-                "hiperparámetros. Debe ser 'tpe' (Tree-structured Parzen Estimator) "
-                "o 'rand' (Aleatorio)."
+                "hiperparámetros. “TPE (optimización bayesiana)” modela qué valores "
+                "han funcionado mejor hasta ahora; "
+                "“Aleatorio” elige valores al azar."
             ),
             pt=(
                 "O algoritmo de amostragem a usar para a otimização de "
-                "hiperparâmetros. Deve ser 'tpe' (Tree-structured Parzen Estimator) "
-                "ou 'rand' (Aleatório)."
+                "hiperparâmetros. “TPE (otimização bayesiana)” modela quais valores "
+                "funcionaram melhor até agora; "
+                "“Aleatório” escolhe valores ao acaso."
             ),
             de=(
                 "Der Abtastalgorithmus für die Hyperparameteroptimierung. "
-                "Muss 'tpe' (Tree-structured Parzen Estimator) oder 'rand' (Zufällig) "
-                "sein."
+                "“TPE (Bayes'sche Optimierung)” modelliert, welche "
+                "Werte bisher gut abgeschnitten haben; “Zufällig” wählt Werte "
+                "zufällig."
             ),
             zh=(
                 "用于超参数优化的采样算法。"
-                "必须为 'tpe'（树形结构 Parzen 估计器）或 'rand'（随机）。"
+                "“TPE（贝叶斯优化）”根据迄今表现较好的取值建模；"
+                "“随机”随机选取取值。"
             ),
         ),
         alias=MultilingualString(

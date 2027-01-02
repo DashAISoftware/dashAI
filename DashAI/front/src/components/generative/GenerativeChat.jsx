@@ -67,6 +67,7 @@ const STOP_POLL_INTERVAL_MS = 300;
 const STOP_POLL_CAP_MS = 35000;
 import DashButton from "../shared/DashButton";
 import { DEVICE_KEY, deviceLabel, propertyLabel } from "./generativeTypes";
+import { noneText, optionLabel } from "../../utils/paramDisplay";
 import ChatHistoryEvent from "./ChatHistoryEvent";
 
 const VIRTUALIZE_AFTER = 60;
@@ -219,7 +220,11 @@ export default function GenerativeChat({
   const requestedComponentsRef = useRef(new Set());
   const [credentialsDialogOpen, setCredentialsDialogOpen] = useState(false);
   const { enqueueSnackbar } = useSnackbar();
-  const { t, i18n } = useTranslation(["generative", "credentials"]);
+  const { t, i18n } = useTranslation([
+    "generative",
+    "credentials",
+    "configurableObject",
+  ]);
   const dateLocale = getDateLocale(i18n.language);
   const pollingProcessIdsRef = useRef(new Set());
   const virtuosoRef = useRef(null);
@@ -723,7 +728,11 @@ export default function GenerativeChat({
               value !== ""
             )
               return deviceLabel(value, property);
-            return formatHistoryValue(value, change.parameter);
+            return (
+              optionLabel(property, value) ??
+              (formatHistoryValue(value, change.parameter) ||
+                noneText(property, t))
+            );
           };
           return {
             key: change.parameter,
@@ -816,9 +825,11 @@ export default function GenerativeChat({
     nestedComponentNames[name] ||
     name;
 
-  const formatNestedValue = (value) => {
+  const formatNestedValue = (value, property) => {
+    const named = optionLabel(property, value);
+    if (named !== undefined) return named;
     if (value === null || value === undefined || value === "")
-      return t("common:none");
+      return noneText(property, t);
     if (typeof value === "boolean")
       return t(value ? "common:on" : "common:off");
     if (isComponentValue(value)) return componentLabel(value.component);
@@ -838,7 +849,15 @@ export default function GenerativeChat({
     return String(value);
   };
 
-  const nestedChangeRows = (oldValue, newValue, key, label, depth, owner) => {
+  const nestedChangeRows = (
+    oldValue,
+    newValue,
+    key,
+    label,
+    depth,
+    owner,
+    property,
+  ) => {
     if (sameValue(oldValue, newValue)) return [];
     if (
       isComponentValue(oldValue) &&
@@ -858,6 +877,7 @@ export default function GenerativeChat({
           propertyLabel(param, properties[param]),
           depth + 1,
           depth > 0 ? componentLabel(newValue.component) : null,
+          properties[param],
         ),
       );
     }
@@ -900,7 +920,10 @@ export default function GenerativeChat({
     const [from, to] =
       isMultilineText(oldValue) || isMultilineText(newValue)
         ? changedLines(oldValue, newValue)
-        : [formatNestedValue(oldValue), formatNestedValue(newValue)];
+        : [
+            formatNestedValue(oldValue, property),
+            formatNestedValue(newValue, property),
+          ];
     return [
       {
         key,

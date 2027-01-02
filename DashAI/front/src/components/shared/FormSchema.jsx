@@ -56,6 +56,7 @@ function FormSchema({
     >
       <FormSchemaParameterContainer showBorder={showBorder}>
         <FormSchemaRenderFields
+          component={model}
           modelSchema={modelSchema}
           formik={formik}
           autoSave={autoSave}

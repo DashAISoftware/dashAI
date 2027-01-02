@@ -6,6 +6,7 @@ import {
   useCredentialStatuses as useCredentialStatusesJs,
 } from "../../credentials/credentialStatus";
 import { useModelDownloadGate as useModelDownloadGateJs } from "../model/ComponentDownloadControl";
+import type { ParamSchemas } from "../../../utils/paramDisplay";
 import DeleteConfirmationModalView from "../../threeSectionLayout/DeleteConfirmationModal";
 import RunEditDialogView from "../RunEditDialog";
 import {
@@ -53,7 +54,7 @@ export interface SessionModel {
   optional_credentials?: string[];
   credentials_satisfied?: boolean;
   downloaded?: boolean;
-  schema?: { properties?: Record<string, { title?: string }> };
+  schema?: { properties?: ParamSchemas };
   [key: string]: unknown;
 }
 

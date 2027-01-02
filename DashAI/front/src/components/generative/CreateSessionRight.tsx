@@ -39,6 +39,7 @@ export default function CreateSessionRight() {
       ) : (
         <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", pb: 6 }}>
           <ParamsFields
+            component={selectedModel?.name}
             properties={processedProperties}
             formik={formik as unknown as FormikProps<Record<string, unknown>>}
           />

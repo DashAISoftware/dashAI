@@ -2,13 +2,28 @@
 
 import logging
 from abc import ABCMeta, abstractmethod
-from typing import Final, Tuple, final
+from typing import Dict, Final, Tuple, final
 
 from DashAI.back.config_object import ConfigObject
 from DashAI.back.core.schema_fields import BaseSchema
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.units.context import ExecutionContext
 
 logger = logging.getLogger(__name__)
+
+#: Names of the dataset splits a unit's split selector offers, shared by every
+#: unit that lets the user choose which splits to fit, score or evaluate on.
+SPLIT_LABELS: Dict[str, MultilingualString] = {
+    "TRAIN": MultilingualString(
+        en="Training", es="Entrenamiento", pt="Treinamento", de="Training", zh="训练集"
+    ),
+    "VALIDATION": MultilingualString(
+        en="Validation", es="Validación", pt="Validação", de="Validierung", zh="验证集"
+    ),
+    "TEST": MultilingualString(
+        en="Test", es="Prueba", pt="Teste", de="Test", zh="测试集"
+    ),
+}
 
 
 class BaseUnit(ConfigObject, metaclass=ABCMeta):

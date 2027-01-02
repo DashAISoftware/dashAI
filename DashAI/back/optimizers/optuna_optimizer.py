@@ -8,7 +8,11 @@ from DashAI.back.core.schema_fields import (
     schema_field,
 )
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.optimizers.base_optimizer import BaseOptimizer
+from DashAI.back.optimizers.base_optimizer import (
+    RANDOM_SAMPLER_LABEL,
+    TPE_SAMPLER_LABEL,
+    BaseOptimizer,
+)
 
 if TYPE_CHECKING:
     import optuna
@@ -51,7 +55,39 @@ class OptunaSchema(BaseSchema):
                 "NSGAIISampler",
                 "QMCSampler",
                 "RandomSampler",
-            ]
+            ],
+            labels={
+                "TPESampler": TPE_SAMPLER_LABEL,
+                "CmaEsSampler": MultilingualString(
+                    en="CMA-ES (evolution strategy)",
+                    es="CMA-ES (estrategia evolutiva)",
+                    pt="CMA-ES (estratégia evolutiva)",
+                    de="CMA-ES (Evolutionsstrategie)",
+                    zh="CMA-ES（进化策略）",
+                ),
+                "GPSampler": MultilingualString(
+                    en="Gaussian process",
+                    es="Proceso gaussiano",
+                    pt="Processo gaussiano",
+                    de="Gaußprozess",
+                    zh="高斯过程",
+                ),
+                "NSGAIISampler": MultilingualString(
+                    en="NSGA-II (genetic algorithm)",
+                    es="NSGA-II (algoritmo genético)",
+                    pt="NSGA-II (algoritmo genético)",
+                    de="NSGA-II (genetischer Algorithmus)",
+                    zh="NSGA-II（遗传算法）",
+                ),
+                "QMCSampler": MultilingualString(
+                    en="Quasirandom sequence",
+                    es="Secuencia cuasialeatoria",
+                    pt="Sequência quase aleatória",
+                    de="Quasizufallsfolge",
+                    zh="拟随机序列",
+                ),
+                "RandomSampler": RANDOM_SAMPLER_LABEL,
+            },
         ),
         placeholder="TPESampler",
         description=MultilingualString(
@@ -88,31 +124,51 @@ class OptunaSchema(BaseSchema):
         ),
     )  # type: ignore
     pruner: schema_field(
-        enum_field(enum=["MedianPruner", "None"]),
+        enum_field(
+            enum=["MedianPruner", "None"],
+            labels={
+                "MedianPruner": MultilingualString(
+                    en="Median",
+                    es="Mediana",
+                    pt="Mediana",
+                    de="Median",
+                    zh="中位数",
+                ),
+                "None": MultilingualString(
+                    en="No pruning",
+                    es="Sin poda",
+                    pt="Sem poda",
+                    de="Kein Pruning",
+                    zh="不剪枝",
+                ),
+            },
+        ),
         placeholder="None",
         description=MultilingualString(
             en=(
                 "The pruner to use for early stopping of unpromising trials. "
-                "'MedianPruner' stops trials below the median. 'None' disables pruning."
+                "“Median” stops trials below the median of earlier trials; "
+                "“No pruning” lets every trial finish."
             ),
             es=(
                 "El podador a usar para detener tempranamente pruebas poco "
-                "prometedoras. 'MedianPruner' detiene pruebas bajo la mediana. "
-                "'None' desactiva la poda."
+                "prometedoras. “Mediana” detiene las pruebas bajo la mediana de "
+                "las pruebas anteriores; “Sin poda” deja terminar todas las pruebas."
             ),
             pt=(
                 "O podador a usar para parada antecipada de tentativas pouco "
-                "promissoras. 'MedianPruner' para tentativas abaixo da mediana. "
-                "'None' desativa a poda."
+                "promissoras. “Mediana” para as tentativas abaixo da mediana das "
+                "tentativas anteriores; “Sem poda” deixa todas as tentativas "
+                "terminarem."
             ),
             de=(
                 "Der Pruner für den vorzeitigen Abbruch aussichtsloser Versuche. "
-                "'MedianPruner' stoppt Versuche unterhalb des Mittelwerts. "
-                "'None' deaktiviert das Pruning."
+                "“Median” stoppt Versuche unterhalb des Medians früherer Versuche; "
+                "“Kein Pruning” lässt jeden Versuch zu Ende laufen."
             ),
             zh=(
                 "用于提前停止无希望试验的剪枝器。"
-                "'MedianPruner' 停止低于中位数的试验。'None' 禁用剪枝。"
+                "“中位数”停止低于先前试验中位数的试验；“不剪枝”让每个试验运行完毕。"
             ),
         ),
         alias=MultilingualString(

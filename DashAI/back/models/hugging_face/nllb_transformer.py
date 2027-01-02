@@ -43,7 +43,7 @@ class NllbTransformerSchema(OpusMtEnESTransformerSchema):
         description=MultilingualString(
             en=(
                 "Source language code for NLLB tokenizer (e.g. spa_Latn for Spanish, "
-                "eng_Latn for English). It uses BCP-47 language tags in the format"
+                "eng_Latn for English). It uses BCP-47 language tags in the format "
                 "[Examples](https://dl-translate.readthedocs.io/en/latest/available_lang"
                 "uages/#nllb-200)"
             ),
@@ -62,8 +62,9 @@ class NllbTransformerSchema(OpusMtEnESTransformerSchema):
                 "uages/#nllb-200)"
             ),
             de=(
-                "Quellsprachcode für den NLLB-Tokenisierer (z.B. spa_Latn für Spanisch,"
-                "eng_Latn für Englisch). Verwendet BCP-47-Sprach-Tags im Format "
+                "Quellsprachcode für den NLLB-Tokenisierer (z.B. spa_Latn für "
+                "Spanisch, eng_Latn für Englisch). Verwendet BCP-47-Sprach-Tags im "
+                "Format "
                 "[Beispiele](https://dl-translate.readthedocs.io/en/latest/available_lan"
                 "guages/#nllb-200)"
             ),

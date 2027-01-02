@@ -30,25 +30,28 @@ class GradientBoostingClassifierSchema(BaseSchema):
         fixed="log_loss",
         description=MultilingualString(
             en=(
-                "The loss function to be optimized. 'log_loss' refers to binomial and "
-                "multinomial deviance; 'exponential' is equivalent to AdaBoost."
+                "The loss function to be optimized. “Log loss” refers to binomial and "
+                "multinomial deviance; “Exponential (AdaBoost)” is equivalent to "
+                "AdaBoost."
             ),
             es=(
-                "La función de pérdida a optimizar. 'log_loss' refiere a la desviación "
-                "binomial y multinomial; 'exponential' es equivalente a AdaBoost."
+                "La función de pérdida a optimizar. “Pérdida logarítmica” refiere a la "
+                "desviación binomial y multinomial; “Exponencial (AdaBoost)” es "
+                "equivalente a AdaBoost."
             ),
             pt=(
-                "A função de perda a ser otimizada. 'log_loss' refere-se ao desvio "
-                "binomial e multinomial; 'exponential' é equivalente ao AdaBoost."
+                "A função de perda a ser otimizada. “Perda logarítmica” refere-se ao "
+                "desvio binomial e multinomial; “Exponencial (AdaBoost)” é equivalente "
+                "ao AdaBoost."
             ),
             de=(
-                "Die zu optimierende Verlustfunktion. 'log_loss' bezieht sich auf "
-                "binomiale und "
-                "multinomiale Abweichung; 'exponential' ist äquivalent zu AdaBoost."
+                "Die zu optimierende Verlustfunktion. “Log Loss” bezieht sich auf "
+                "binomiale und multinomiale Abweichung; “Exponentiell (AdaBoost)” ist "
+                "äquivalent zu AdaBoost."
             ),
             zh=(
-                "待优化的损失函数。'log_loss' 指二项和多项偏差；"
-                "'exponential' 等价于 AdaBoost。"
+                "待优化的损失函数。“对数损失”指二项和多项偏差；"
+                "“指数 (AdaBoost)”等价于 AdaBoost。"
             ),
         ),
         alias=MultilingualString(
@@ -206,26 +209,27 @@ class GradientBoostingClassifierSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "The seed of the pseudorandom number generator. Pass an int for "
-                "reproducible output, or None to not set a specific seed."
+                "The seed of the pseudorandom number generator. Enter a whole number "
+                "for reproducible output; when not specified, no fixed seed is set."
             ),
             es=(
-                "La semilla del generador de números pseudoaleatorios. Pase un int "
-                "para salida reproducible, o None para no fijar una semilla."
+                "La semilla del generador de números pseudoaleatorios. Indique un "
+                "número entero para obtener resultados reproducibles; si no se indica, "
+                "no se fija ninguna semilla."
             ),
             pt=(
-                "A semente do gerador de números pseudoaleatórios. Passe um int para "
-                "saída reproduzível, ou None para não definir uma semente específica."
+                "A semente do gerador de números pseudoaleatórios. Indique um número "
+                "inteiro para obter resultados reproduzíveis; se não for indicado, "
+                "nenhuma semente fixa é definida."
             ),
             de=(
-                "Der Seed des Pseudozufallszahlengenerators. Übergeben Sie eine ganze "
-                "Zahl für "
-                "reproduzierbare Ausgaben oder None, um keinen bestimmten Seed "
-                "festzulegen."
+                "Der Startwert des Pseudozufallszahlengenerators. Geben Sie eine ganze "
+                "Zahl für reproduzierbare Ausgaben an; wenn nicht angegeben, wird kein "
+                "fester Startwert gesetzt."
             ),
             zh=(
-                "伪随机数生成器的种子。传入整数以获得可复现的输出，"
-                "或传入 None 不设置特定种子。"
+                "伪随机数生成器的种子。输入整数以获得可复现的输出；"
+                "未指定时不设置固定种子。"
             ),
         ),
         alias=MultilingualString(

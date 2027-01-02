@@ -26,36 +26,55 @@ class ClusterDistributionSchema(ClusterLabelsSchema):
     """Schema for ClusterDistributionExplorer."""
 
     plot_type: schema_field(
-        enum_field(["violin", "box"]),
+        enum_field(
+            ["violin", "box"],
+            labels={
+                "violin": MultilingualString(
+                    en="Violin plot",
+                    es="Gráfico de violín",
+                    pt="Gráfico de violino",
+                    de="Violinendiagramm",
+                    zh="小提琴图",
+                ),
+                "box": MultilingualString(
+                    en="Box plot",
+                    es="Diagrama de caja",
+                    pt="Diagrama de caixa",
+                    de="Boxplot",
+                    zh="箱线图",
+                ),
+            },
+        ),
         "violin",
         description=MultilingualString(
             en=(
                 "Type of plot used to display feature distributions within each "
-                "cluster. 'violin' shows the full probability density shape "
-                "alongside a box plot; 'box' shows quartiles, median, and outliers"
-                " only."
+                "cluster. “Violin plot” shows the full probability density shape "
+                "alongside a box plot; “Box plot” shows quartiles, median, and "
+                "outliers only."
             ),
             es=(
                 "Tipo de gráfico usado para mostrar las distribuciones de "
-                "características dentro de cada clúster. 'violin' muestra la forma "
-                "completa de densidad de probabilidad junto con un diagrama de caja;"
-                " 'box' muestra cuartiles, mediana y valores atípicos únicamente."
+                "características dentro de cada clúster. “Gráfico de violín” muestra "
+                "la forma completa de densidad de probabilidad junto con un diagrama "
+                "de caja; “Diagrama de caja” muestra cuartiles, mediana y valores "
+                "atípicos únicamente."
             ),
             pt=(
                 "Tipo de gráfico usado para exibir distribuições de características "
-                "dentro de cada cluster. 'violin' mostra a forma completa da "
-                "densidade de probabilidade junto com um diagrama de caixa; 'box' "
-                "mostra quartis, mediana e outliers apenas."
+                "dentro de cada cluster. “Gráfico de violino” mostra a forma completa "
+                "da densidade de probabilidade junto com um diagrama de caixa; "
+                "“Diagrama de caixa” mostra quartis, mediana e outliers apenas."
             ),
             de=(
-                "Diagrammtyp zur Darstellung der Merkmalsverteilungen innerhalb "
-                "jedes Clusters. 'violin' zeigt die vollständige "
-                "Wahrscheinlichkeitsdichteform neben einem Boxplot; 'box' zeigt "
+                "Diagrammtyp zur Darstellung der Merkmalsverteilungen innerhalb jedes "
+                "Clusters. “Violinendiagramm” zeigt die vollständige "
+                "Wahrscheinlichkeitsdichteform neben einem Boxplot; “Boxplot” zeigt "
                 "nur Quartile, Median und Ausreißer."
             ),
             zh=(
-                "用于显示每个聚类内特征分布的图表类型。'violin'（小提琴图）在箱线图旁"
-                "展示完整的概率密度形状；'box'（箱线图）仅展示四分位数、中位数和异常值。"
+                "用于显示每个聚类内特征分布的图表类型。“小提琴图”在箱线图旁展示完整的概"
+                "率密度形状；“箱线图”仅展示四分位数、中位数和异常值。"
             ),
         ),
         alias=MultilingualString(

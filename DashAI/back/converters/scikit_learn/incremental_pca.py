@@ -47,22 +47,23 @@ class IncrementalPCASchema(BaseSchema):
         False,
         description=MultilingualString(
             en=(
-                "When True the components_ are scaled to ensure uncorrelated "
+                "When enabled, the components are scaled to ensure uncorrelated "
                 "outputs with unit variances."
             ),
             es=(
-                "Cuando es True las componentes se escalan para asegurar salidas "
+                "Cuando está activado, las componentes se escalan para asegurar "
+                "salidas "
                 "no correlacionadas con varianzas unitarias."
             ),
             pt=(
-                "Quando True, os componentes são escalonados para garantir saídas "
+                "Quando ativado, os componentes são escalonados para garantir saídas "
                 "não correlacionadas com variâncias unitárias."
             ),
             de=(
-                "Wenn True werden die Komponenten skaliert, um unkorrellierte "
+                "Wenn aktiviert, werden die Komponenten skaliert, um unkorrelierte "
                 "Ausgaben mit Einheitsvarianz zu gewährleisten."
             ),
-            zh="为 True 时，缩放成分以确保输出不相关且方差为 1。",
+            zh="启用时，缩放成分以确保输出不相关且方差为 1。",
         ),
         alias=MultilingualString(
             en="Whiten",

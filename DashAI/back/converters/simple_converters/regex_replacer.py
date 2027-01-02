@@ -29,38 +29,75 @@ PRESETS = {
     "Phone numbers": r"(?<!\w)\+?\d[\d ().-]{6,}\d(?!\w)",
     "Numbers": r"(?<!\w)\d+(?:[.,]\d+)*(?!\w)",
 }
+PRESET_LABELS = {
+    CUSTOM: MultilingualString(
+        en="Custom pattern",
+        es="Patrón personalizado",
+        pt="Padrão personalizado",
+        de="Eigenes Muster",
+        zh="自定义模式",
+    ),
+    "Email addresses": MultilingualString(
+        en="Email addresses",
+        es="Correos electrónicos",
+        pt="Endereços de email",
+        de="E-Mail-Adressen",
+        zh="电子邮件地址",
+    ),
+    "URLs": MultilingualString(
+        en="URLs",
+        es="URLs",
+        pt="URLs",
+        de="URLs",
+        zh="网址",
+    ),
+    "Phone numbers": MultilingualString(
+        en="Phone numbers",
+        es="Números de teléfono",
+        pt="Números de telefone",
+        de="Telefonnummern",
+        zh="电话号码",
+    ),
+    "Numbers": MultilingualString(
+        en="Numbers",
+        es="Números",
+        pt="Números",
+        de="Zahlen",
+        zh="数字",
+    ),
+}
 
 
 class RegexReplacerSchema(BaseSchema):
     """Schema for the regex replacer."""
 
     preset: schema_field(
-        enum_field([CUSTOM, *PRESETS]),
+        enum_field([CUSTOM, *PRESETS], labels=PRESET_LABELS),
         CUSTOM,
         description=MultilingualString(
             en=(
                 "What to find. Pick a preset to redact emails, URLs, phone "
-                "numbers or numbers, or 'Custom pattern' to use your own "
+                "numbers or numbers, or “Custom pattern” to use your own "
                 "regular expression."
             ),
             es=(
                 "Qué buscar. Elige un preajuste para ocultar correos, URLs, "
-                "teléfonos o números, o 'Custom pattern' para usar tu propia "
+                "teléfonos o números, o “Patrón personalizado” para usar tu propia "
                 "expresión regular."
             ),
             pt=(
                 "O que procurar. Escolha uma predefinição para ocultar emails, "
-                "URLs, telefones ou números, ou 'Custom pattern' para usar sua "
+                "URLs, telefones ou números, ou “Padrão personalizado” para usar sua "
                 "própria expressão regular."
             ),
             de=(
                 "Was gesucht wird. Eine Vorgabe schwärzt E-Mails, URLs, "
-                "Telefonnummern oder Zahlen; 'Custom pattern' nutzt einen "
+                "Telefonnummern oder Zahlen; “Eigenes Muster” nutzt einen "
                 "eigenen regulären Ausdruck."
             ),
             zh=(
-                "要查找的内容。选择预设以隐藏邮箱、URL、电话号码或数字，或选择 'Custom "
-                "pattern' 使用自定义正则表达式。"
+                "要查找的内容。选择预设以隐藏邮箱、URL、电话号码或数字，"
+                "或选择“自定义模式”使用自定义正则表达式。"
             ),
         ),
         alias=MultilingualString(
@@ -76,22 +113,22 @@ class RegexReplacerSchema(BaseSchema):
         None,
         description=MultilingualString(
             en=(
-                "Regular expression (Python syntax) used with 'Custom pattern'. "
+                "Regular expression (Python syntax) used with “Custom pattern”. "
                 "Ignored for the presets."
             ),
             es=(
-                "Expresión regular (sintaxis de Python) usada con 'Custom "
-                "pattern'. Se ignora en los preajustes."
+                "Expresión regular (sintaxis de Python) usada con “Patrón "
+                "personalizado”. Se ignora en los preajustes."
             ),
             pt=(
-                "Expressão regular (sintaxe Python) usada com 'Custom pattern'. "
+                "Expressão regular (sintaxe Python) usada com “Padrão personalizado”. "
                 "Ignorada nas predefinições."
             ),
             de=(
-                "Regulärer Ausdruck (Python Syntax) für 'Custom pattern'. Bei "
+                "Regulärer Ausdruck (Python Syntax) für “Eigenes Muster”. Bei "
                 "den Vorgaben ignoriert."
             ),
-            zh="与 'Custom pattern' 一起使用的正则表达式（Python 语法）。预设时忽略。",
+            zh="与“自定义模式”一起使用的正则表达式（Python 语法）。预设时忽略。",
         ),
         alias=MultilingualString(
             en="Pattern",

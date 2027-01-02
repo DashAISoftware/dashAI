@@ -202,25 +202,25 @@ class TorchvisionImageClassifierSchema(BaseSchema):
         placeholder=True,
         description=MultilingualString(
             en=(
-                "If True, loads weights pretrained on ImageNet. "
+                "When enabled, loads weights pretrained on ImageNet. "
                 "Recommended when your dataset is small or similar to natural images."
             ),
             es=(
-                "Si es True, carga pesos preentrenados en ImageNet. "
+                "Cuando está activado, carga pesos preentrenados en ImageNet. "
                 "Recomendado cuando el dataset es pequeño o similar "
                 "a imágenes naturales."
             ),
             pt=(
-                "Se True, carrega pesos pré-treinados no ImageNet. "
+                "Quando ativado, carrega pesos pré-treinados no ImageNet. "
                 "Recomendado quando o conjunto de dados é pequeno ou similar "
                 "a imagens naturais."
             ),
             de=(
-                "Falls True, werden auf ImageNet vortrainierte Gewichte geladen. "
+                "Wenn aktiviert, werden auf ImageNet vortrainierte Gewichte geladen. "
                 "Empfohlen bei kleinen Datensätzen oder ähnlichen Bilddaten."
             ),
             zh=(
-                "若为 True，加载 ImageNet 预训练权重。"
+                "启用时，加载 ImageNet 预训练权重。"
                 "数据集较小或与自然图像相似时推荐使用。"
             ),
         ),
@@ -238,23 +238,23 @@ class TorchvisionImageClassifierSchema(BaseSchema):
         placeholder=False,
         description=MultilingualString(
             en=(
-                "If True, freezes the convolutional backbone and only trains "
+                "When enabled, freezes the convolutional backbone and only trains "
                 "the classifier head. Useful for very small datasets."
             ),
             es=(
-                "Si es True, congela el backbone convolucional y solo entrena "
-                "el clasificador final. Útil para datasets muy pequeños."
+                "Cuando está activado, congela el backbone convolucional y solo "
+                "entrena el clasificador final. Útil para datasets muy pequeños."
             ),
             pt=(
-                "Se True, congela o backbone convolucional e treina apenas "
+                "Quando ativado, congela o backbone convolucional e treina apenas "
                 "o classificador final. Útil para conjuntos de dados muito pequenos."
             ),
             de=(
-                "Falls True, wird das konvolutionale Backbone eingefroren und nur "
+                "Wenn aktiviert, wird das konvolutionale Backbone eingefroren und nur "
                 "der Klassifikationskopf trainiert. Nützlich bei sehr kleinen "
                 "Datensätzen."
             ),
-            zh="若为 True，冻结卷积主干，仅训练分类头。适用于数据集非常小的情况。",
+            zh="启用时，冻结卷积主干，仅训练分类头。适用于数据集非常小的情况。",
         ),
         alias=MultilingualString(
             en="Freeze backbone",

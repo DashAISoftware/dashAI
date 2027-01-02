@@ -31,7 +31,25 @@ class PermutationFeatureImportanceSchema(BaseSchema):
     """
 
     scoring: schema_field(
-        enum_field(enum=["accuracy", "balanced_accuracy"]),
+        enum_field(
+            enum=["accuracy", "balanced_accuracy"],
+            labels={
+                "accuracy": MultilingualString(
+                    en="Accuracy",
+                    es="Exactitud",
+                    pt="Acurácia",
+                    de="Genauigkeit",
+                    zh="准确率",
+                ),
+                "balanced_accuracy": MultilingualString(
+                    en="Balanced accuracy",
+                    es="Exactitud balanceada",
+                    pt="Acurácia balanceada",
+                    de="Balancierte Genauigkeit",
+                    zh="平衡准确率",
+                ),
+            },
+        ),
         placeholder="accuracy",
         description=MultilingualString(
             en=(

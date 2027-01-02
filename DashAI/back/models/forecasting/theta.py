@@ -42,34 +42,34 @@ class ThetaSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Whether to remove a repeating pattern before forecasting and "
-                "put it back after. 'add' when the swing is about the same "
-                "size each cycle, 'mul' when it grows with the level (needs "
-                "positive values), 'none' for a series with no season."
+                "put it back after. “Additive” when the swing is about the same "
+                "size each cycle, “Multiplicative” when it grows with the level (needs "
+                "positive values), “None” for a series with no season."
             ),
             es=(
-                "Si se quita un patrón que se repite antes de pronosticar y se "
-                "vuelve a poner después. 'add' cuando la oscilación tiene un "
-                "tamaño similar en cada ciclo, 'mul' cuando crece con el nivel "
-                "(requiere valores positivos), 'none' para una serie sin "
+                "Si se quita un patrón que se repite antes de pronosticar y se vuelve "
+                "a poner después. “Aditivo” cuando la oscilación tiene un tamaño "
+                "similar en cada ciclo, “Multiplicativo” cuando crece con el nivel "
+                "(requiere valores positivos), “Ninguno” para una serie sin "
                 "estacionalidad."
             ),
             pt=(
                 "Se um padrão que se repete é removido antes da previsão e "
-                "recolocado depois. 'add' quando a oscilação tem tamanho "
-                "semelhante em cada ciclo, 'mul' quando cresce com o nível "
-                "(requer valores positivos), 'none' para uma série sem "
+                "recolocado depois. “Aditivo” quando a oscilação tem tamanho "
+                "semelhante em cada ciclo, “Multiplicativo” quando cresce com o nível "
+                "(requer valores positivos), “Nenhum” para uma série sem "
                 "sazonalidade."
             ),
             de=(
                 "Ob ein wiederkehrendes Muster vor der Prognose entfernt und "
-                "danach wieder hinzugefügt wird. 'add', wenn der Ausschlag pro "
-                "Zyklus etwa gleich groß ist, 'mul', wenn er mit dem Niveau "
-                "wächst (erfordert positive Werte), 'none' für eine Reihe "
+                "danach wieder hinzugefügt wird. “Additiv”, wenn der Ausschlag pro "
+                "Zyklus etwa gleich groß ist, “Multiplikativ”, wenn er mit dem Niveau "
+                "wächst (erfordert positive Werte), “Keine” für eine Reihe "
                 "ohne Saison."
             ),
             zh=(
-                "是否在预测前去除重复模式并在预测后加回。'add' 表示每个周期"
-                "波动幅度相近，'mul' 表示波动随水平增长（需要正值），'none' "
+                "是否在预测前去除重复模式并在预测后加回。“加法”表示每个周期"
+                "波动幅度相近，“乘法”表示波动随水平增长（需要正值），“无”"
                 "表示没有季节性的序列。"
             ),
         ),

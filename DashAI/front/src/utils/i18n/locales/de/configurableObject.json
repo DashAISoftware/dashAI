@@ -24,16 +24,17 @@
   "lowerBound": "Untere Grenze des Suchraums",
   "mustBeGreaterThan": "{{field}} muss größer als {{limit}} sein",
   "mustBeLessThan": "{{field}} muss kleiner als {{limit}} sein",
-  "noColumn": "Keine Spalte",
   "noColumnAvailable": "Keine Spalte des Datensatzes passt zu diesem Parameter",
   "optimize": "Hyperparameter {{name}} optimieren",
   "optionFalse": "Falsch",
-  "optionNone": "Keine",
   "optionTrue": "Wahr",
   "removeItem": "Element entfernen",
   "searchedOptions": "Zu durchsuchende Optionen",
   "textItemEscapes": "Schreiben Sie \\n für einen Zeilenumbruch, \\t für einen Tabulator und \\\\ für einen Backslash.",
   "upperBound": "Obere Grenze des Suchraums",
   "searchRange": "Suchbereich",
-  "rangeTo": "bis"
+  "rangeTo": "bis",
+  "setValue": "Wert festlegen",
+  "noValue": "Nicht angeben",
+  "notSpecified": "Nicht angegeben"
 }

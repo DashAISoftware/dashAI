@@ -148,7 +148,28 @@ class TfIdfLogRegTextClassificationModelSchema(BaseSchema):
         ),
     )  # type: ignore
     solver: schema_field(
-        enum_field(["lbfgs", "liblinear", "saga"]),
+        enum_field(
+            ["lbfgs", "liblinear", "saga"],
+            labels={
+                "lbfgs": MultilingualString(
+                    en="L-BFGS", es="L-BFGS", pt="L-BFGS", de="L-BFGS", zh="L-BFGS"
+                ),
+                "liblinear": MultilingualString(
+                    en="liblinear (small datasets)",
+                    es="liblinear (datos pequeños)",
+                    pt="liblinear (dados pequenos)",
+                    de="liblinear (kleine Datensätze)",
+                    zh="liblinear（小型数据集）",
+                ),
+                "saga": MultilingualString(
+                    en="SAGA (large datasets)",
+                    es="SAGA (datos grandes)",
+                    pt="SAGA (dados grandes)",
+                    de="SAGA (große Datensätze)",
+                    zh="SAGA（大型数据集）",
+                ),
+            },
+        ),
         placeholder="lbfgs",
         description=MultilingualString(
             en="Optimization algorithm for logistic regression.",
@@ -166,25 +187,27 @@ class TfIdfLogRegTextClassificationModelSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "The seed of the pseudorandom number generator. Pass an int for "
-                "reproducible output, or None to not set a specific seed."
+                "The seed of the pseudorandom number generator. Enter a whole number "
+                "for reproducible output; when not specified, no fixed seed is set."
             ),
             es=(
-                "La semilla del generador de números pseudoaleatorios. Pase un int "
-                "para salida reproducible, o None para no fijar una semilla."
+                "La semilla del generador de números pseudoaleatorios. Indique un "
+                "número entero para obtener resultados reproducibles; si no se indica, "
+                "no se fija ninguna semilla."
             ),
             pt=(
-                "A semente do gerador de números pseudoaleatórios. Passe um int para "
-                "saída reproduzível, ou None para não definir uma semente específica."
+                "A semente do gerador de números pseudoaleatórios. Indique um número "
+                "inteiro para obter resultados reproduzíveis; se não for indicado, "
+                "nenhuma semente fixa é definida."
             ),
             de=(
-                "Der Startwert des Pseudozufallszahlengenerators. Übergeben Sie eine "
-                "ganze Zahl für reproduzierbare Ausgaben oder None für keinen "
-                "bestimmten Startwert."
+                "Der Startwert des Pseudozufallszahlengenerators. Geben Sie eine ganze "
+                "Zahl für reproduzierbare Ausgaben an; wenn nicht angegeben, wird kein "
+                "fester Startwert gesetzt."
             ),
             zh=(
-                "伪随机数生成器的种子。传入整数可获得可复现的输出，"
-                "传入 None 则不设置特定种子。"
+                "伪随机数生成器的种子。输入整数以获得可复现的输出；"
+                "未指定时不设置固定种子。"
             ),
         ),
         alias=MultilingualString(

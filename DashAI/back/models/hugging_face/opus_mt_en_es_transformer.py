@@ -143,20 +143,23 @@ class OpusMtEnESTransformerSchema(BaseSchema):
         none_type(int_field(ge=1)),
         placeholder=1,
         description=MultilingualString(
-            en=("Log train metrics every N epochs. None disables per-epoch logging."),
+            en=(
+                "Log train metrics every N epochs. Leaving it unspecified disables "
+                "per-epoch logging."
+            ),
             es=(
                 "Registrar métricas de entrenamiento cada N épocas. "
-                "None desactiva el registro por época."
+                "Si no se indica, se desactiva el registro por época."
             ),
             pt=(
                 "Registrar métricas de treinamento a cada N épocas. "
-                "None desativa o registro por época."
+                "Se não for indicado, o registro por época é desativado."
             ),
             de=(
-                "Trainingsmetriken alle N Epochen protokollieren. "
-                "None deaktiviert die epochenweise Protokollierung."
+                "Trainingsmetriken alle N Epochen protokollieren. Wenn nicht "
+                "angegeben, ist die epochenweise Protokollierung deaktiviert."
             ),
-            zh=("每 N 个轮次记录一次训练指标。None 禁用按轮次记录。"),
+            zh=("每 N 个轮次记录一次训练指标。未指定时，不按轮次记录。"),
         ),
         alias=MultilingualString(
             en="Log train every N epochs",
@@ -170,20 +173,23 @@ class OpusMtEnESTransformerSchema(BaseSchema):
         none_type(int_field(ge=1)),
         placeholder=None,
         description=MultilingualString(
-            en=("Log train metrics every N steps. None disables per-step logging."),
+            en=(
+                "Log train metrics every N steps. Leaving it unspecified disables "
+                "per-step logging."
+            ),
             es=(
                 "Registrar métricas de entrenamiento cada N pasos. "
-                "None desactiva el registro por paso."
+                "Si no se indica, se desactiva el registro por paso."
             ),
             pt=(
                 "Registrar métricas de treinamento a cada N passos. "
-                "None desativa o registro por passo."
+                "Se não for indicado, o registro por passo é desativado."
             ),
             de=(
-                "Trainingsmetriken alle N Schritte protokollieren. "
-                "None deaktiviert die schrittweise Protokollierung."
+                "Trainingsmetriken alle N Schritte protokollieren. Wenn nicht "
+                "angegeben, ist die schrittweise Protokollierung deaktiviert."
             ),
-            zh=("每 N 个步骤记录一次训练指标。None 禁用按步骤记录。"),
+            zh=("每 N 个步骤记录一次训练指标。未指定时，不按步骤记录。"),
         ),
         alias=MultilingualString(
             en="Log train every N steps",
@@ -199,21 +205,21 @@ class OpusMtEnESTransformerSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Log validation metrics every N epochs. "
-                "None disables per-epoch logging."
+                "Leaving it unspecified disables per-epoch logging."
             ),
             es=(
                 "Registrar métricas de validación cada N épocas. "
-                "None desactiva el registro por época."
+                "Si no se indica, se desactiva el registro por época."
             ),
             pt=(
                 "Registrar métricas de validação a cada N épocas. "
-                "None desativa o registro por época."
+                "Se não for indicado, o registro por época é desativado."
             ),
             de=(
-                "Validierungsmetriken alle N Epochen protokollieren. "
-                "None deaktiviert die epochenweise Protokollierung."
+                "Validierungsmetriken alle N Epochen protokollieren. Wenn nicht "
+                "angegeben, ist die epochenweise Protokollierung deaktiviert."
             ),
-            zh=("每 N 个轮次记录一次验证指标。None 禁用按轮次记录。"),
+            zh=("每 N 个轮次记录一次验证指标。未指定时，不按轮次记录。"),
         ),
         alias=MultilingualString(
             en="Log validation every N epochs",
@@ -228,21 +234,22 @@ class OpusMtEnESTransformerSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "Log validation metrics every N steps. None disables per-step logging."
+                "Log validation metrics every N steps. Leaving it unspecified disables "
+                "per-step logging."
             ),
             es=(
                 "Registrar métricas de validación cada N pasos. "
-                "None desactiva el registro por paso."
+                "Si no se indica, se desactiva el registro por paso."
             ),
             pt=(
                 "Registrar métricas de validação a cada N passos. "
-                "None desativa o registro por passo."
+                "Se não for indicado, o registro por passo é desativado."
             ),
             de=(
-                "Validierungsmetriken alle N Schritte protokollieren. "
-                "None deaktiviert die schrittweise Protokollierung."
+                "Validierungsmetriken alle N Schritte protokollieren. Wenn nicht "
+                "angegeben, ist die schrittweise Protokollierung deaktiviert."
             ),
-            zh=("每 N 个步骤记录一次验证指标。None 禁用按步骤记录。"),
+            zh=("每 N 个步骤记录一次验证指标。未指定时，不按步骤记录。"),
         ),
         alias=MultilingualString(
             en="Log validation every N steps",

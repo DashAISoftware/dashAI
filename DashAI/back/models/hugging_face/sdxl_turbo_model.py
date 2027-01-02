@@ -41,35 +41,33 @@ class SDXLTurboSchema(BaseSchema):
             placeholder="",
             description=MultilingualString(
                 en=(
-                    "Text describing what to exclude from the generated image. "
-                    "Note: SDXL Turbo uses distillation training and "
-                    "guidance_scale=0, so negative prompts have minimal effect. "
-                    "Leave empty for best results."
+                    "Text describing what to exclude from the generated image. Note: "
+                    "SDXL Turbo uses distillation training and runs without "
+                    "classifier-free guidance, so negative prompts have minimal "
+                    "effect. Leave empty for best results."
                 ),
                 es=(
                     "Texto que describe qué excluir de la imagen generada. "
-                    "Nota: SDXL Turbo usa entrenamiento por destilación y "
-                    "guidance_scale=0, por lo que los prompts negativos tienen "
+                    "Nota: SDXL Turbo usa entrenamiento por destilación y no usa guía "
+                    "libre de clasificador, por lo que los prompts negativos tienen "
                     "efecto mínimo. "
                     "Dejar vacío para mejores resultados."
                 ),
                 pt=(
-                    "Texto descrevendo o que excluir da imagem gerada. "
-                    "Nota: SDXL Turbo usa treinamento por destilação e "
-                    "guidance_scale=0, portanto os prompts negativos têm "
-                    "efeito mínimo. "
-                    "Deixe vazio para melhores resultados."
+                    "Texto descrevendo o que excluir da imagem gerada. Nota: SDXL "
+                    "Turbo usa treinamento por destilação e não usa orientação livre "
+                    "de classificador, portanto os prompts negativos têm efeito "
+                    "mínimo. Deixe vazio para melhores resultados."
                 ),
                 de=(
                     "Text, der beschreibt, was aus dem generierten Bild ausgeschlossen "
                     "werden soll. Hinweis: SDXL Turbo verwendet Destillationstraining "
-                    "und guidance_scale=0, daher haben negative Prompts minimale "
-                    "Wirkung. "
-                    "Leer lassen für beste Ergebnisse."
+                    "und läuft ohne Classifier-Free Guidance, daher haben negative "
+                    "Prompts minimale Wirkung. Leer lassen für beste Ergebnisse."
                 ),
                 zh=(
                     "描述要从生成图像中排除的内容的文本。"
-                    "注意：SDXL Turbo 使用蒸馏训练且 guidance_scale=0，"
+                    "注意：SDXL Turbo 使用蒸馏训练且不使用无分类器引导，"
                     "因此负向提示效果极小。"
                     "留空以获得最佳结果。"
                 ),
@@ -354,7 +352,7 @@ class SDXLTurboModel(HFPretrainedDownloadMixin, TextToImageGenerationTaskModel):
             "Adversarial Diffusion Distillation (ADD). It produces photorealistic "
             "images at 512x512 px resolution up to 30x faster than standard SDXL. "
             "Ideal for interactive and real time applications. Note: does not use "
-            "classifier free guidance (guidance_scale=0 internally). Model available "
+            "classifier free guidance. Model available "
             "at https://huggingface.co/stabilityai/sdxl-turbo."
         ),
         es=(
@@ -364,7 +362,7 @@ class SDXLTurboModel(HFPretrainedDownloadMixin, TextToImageGenerationTaskModel):
             "usando Destilación de Difusión Adversarial (ADD). Produce imágenes "
             "fotorrealistas a 512x512 px hasta 30x más rápido que el SDXL estándar. "
             "Ideal para aplicaciones interactivas y en tiempo real. Nota: no usa guía "
-            "libre de clasificador (guidance_scale=0 internamente). Modelo "
+            "libre de clasificador. Modelo "
             "disponible en "
             "https://huggingface.co/stabilityai/sdxl-turbo."
         ),
@@ -375,7 +373,7 @@ class SDXLTurboModel(HFPretrainedDownloadMixin, TextToImageGenerationTaskModel):
             "usando Destilação por Difusão Adversarial (ADD). Produz imagens "
             "fotorrealistas a 512x512 px até 30x mais rápido que o SDXL padrão. "
             "Ideal para aplicações interativas e em tempo real. Nota: não usa "
-            "orientação livre de classificador (guidance_scale=0 internamente). "
+            "orientação livre de classificador. "
             "Modelo disponível em "
             "https://huggingface.co/stabilityai/sdxl-turbo."
         ),
@@ -387,7 +385,7 @@ class SDXLTurboModel(HFPretrainedDownloadMixin, TextToImageGenerationTaskModel):
             "fotorealistische Bilder bei 512x512 px bis zu 30x schneller als "
             "Standard-SDXL. "
             "Ideal für interaktive und Echtzeitanwendungen. Hinweis: verwendet keine "
-            "classifier-free guidance (guidance_scale=0 intern). Modell verfügbar unter"
+            "Classifier-Free Guidance. Modell verfügbar unter "
             "https://huggingface.co/stabilityai/sdxl-turbo."
         ),
         zh=(

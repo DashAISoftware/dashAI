@@ -8,13 +8,30 @@ from DashAI.back.core.schema_fields import (
     enum_field,
     float_field,
     int_field,
+    labeled,
     none_type,
     schema_field,
     union_type,
 )
 from DashAI.back.core.schema_fields.base_schema import BaseSchema
+from DashAI.back.core.schema_fields.union_labels import ALL_FEATURES
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.types.value_types import Float, Integer
+
+PARAM_DECIMAL = MultilingualString(
+    en="Decimal value (p-value threshold or percentile)",
+    es="Valor decimal (umbral de p-valor o percentil)",
+    pt="Valor decimal (limiar de p-valor ou percentil)",
+    de="Dezimalwert (p-Wert-Schwelle oder Perzentil)",
+    zh="小数（p 值阈值或百分位）",
+)
+PARAM_WHOLE = MultilingualString(
+    en="Whole number (percentile or number of features)",
+    es="Número entero (percentil o número de características)",
+    pt="Número inteiro (percentil ou número de características)",
+    de="Ganze Zahl (Perzentil oder Anzahl der Merkmale)",
+    zh="整数（百分位或特征数）",
+)
 
 
 class GenericUnivariateSelectSchema(BaseSchema):
@@ -46,7 +63,11 @@ class GenericUnivariateSelectSchema(BaseSchema):
     )  # type: ignore
     param: schema_field(
         none_type(
-            union_type(enum_field(["all"]), union_type(float_field(), int_field()))
+            union_type(
+                enum_field(["all"], labels={"all": ALL_FEATURES}),
+                labeled(float_field(), PARAM_DECIMAL),
+                labeled(int_field(), PARAM_WHOLE),
+            )
         ),
         1e-5,
         description=MultilingualString(

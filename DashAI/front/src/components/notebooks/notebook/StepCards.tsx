@@ -29,9 +29,8 @@ import {
   InfoGrid,
   InfoHeading,
   ParamGrid,
-  formatParamValue,
 } from "../../models/session/InfoSheet";
-import { fieldTitle as fieldTitleJs } from "../../../utils/schema";
+import type { ParamSchemas } from "../../../utils/paramDisplay";
 import type { SpecCellData } from "../../shared/SpecSheet";
 import { getJobDetails, getJobs } from "../../../api/job";
 import ExplorerInfoModal from "../explorer/ExplorerInfoModal";
@@ -68,11 +67,6 @@ import {
 const describeItemScope = describeItemScopeJs as unknown as (
   t: unknown,
   column: unknown,
-) => string;
-
-const fieldTitle = fieldTitleJs as unknown as (
-  title: string | undefined,
-  key: string,
 ) => string;
 
 const MIN_PLOT_HEIGHT = 160;
@@ -134,7 +128,7 @@ function useSeenOnce(
 interface ComponentInfo {
   display_name?: string;
   description?: string;
-  schema?: { properties?: Record<string, { title?: string }> };
+  schema?: { properties?: ParamSchemas };
   [key: string]: unknown;
 }
 
@@ -718,13 +712,8 @@ export const ConverterCard = memo(function ConverterCard({
               <InfoHeading>{t("common:parameters")}</InfoHeading>
               <ParamGrid
                 params={params}
+                properties={properties}
                 minCellWidth={160}
-                label={(key) => fieldTitle(properties[key]?.title, key)}
-                shown={(_, value) =>
-                  value === null || value === undefined
-                    ? t("common:none")
-                    : formatParamValue(value)
-                }
               />
             </Box>
           )}

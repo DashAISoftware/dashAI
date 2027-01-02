@@ -34,6 +34,35 @@ TARGET_LANG_TOKENS = {
     "Galician": "glg",
 }
 
+#: What the target language dropdown shows, in each interface language.
+TARGET_LANG_LABELS = {
+    "Portuguese": MultilingualString(
+        en="Portuguese",
+        es="Portugués",
+        pt="Português",
+        de="Portugiesisch",
+        zh="葡萄牙语",
+    ),
+    "Spanish": MultilingualString(
+        en="Spanish", es="Español", pt="Espanhol", de="Spanisch", zh="西班牙语"
+    ),
+    "French": MultilingualString(
+        en="French", es="Francés", pt="Francês", de="Französisch", zh="法语"
+    ),
+    "Italian": MultilingualString(
+        en="Italian", es="Italiano", pt="Italiano", de="Italienisch", zh="意大利语"
+    ),
+    "Romanian": MultilingualString(
+        en="Romanian", es="Rumano", pt="Romeno", de="Rumänisch", zh="罗马尼亚语"
+    ),
+    "Catalan": MultilingualString(
+        en="Catalan", es="Catalán", pt="Catalão", de="Katalanisch", zh="加泰罗尼亚语"
+    ),
+    "Galician": MultilingualString(
+        en="Galician", es="Gallego", pt="Galego", de="Galicisch", zh="加利西亚语"
+    ),
+}
+
 
 class OpusMtEnRoaTransformerSchema(OpusMtEnESTransformerSchema):
     """Schema for the English to Romance Opus-MT model.
@@ -43,7 +72,7 @@ class OpusMtEnRoaTransformerSchema(OpusMtEnESTransformerSchema):
     """
 
     target_language: schema_field(
-        enum_field(enum=list(TARGET_LANG_TOKENS)),
+        enum_field(enum=list(TARGET_LANG_TOKENS), labels=TARGET_LANG_LABELS),
         placeholder="French",
         description=MultilingualString(
             en="Romance language to translate the English input into.",
@@ -93,31 +122,31 @@ class OpusMtEnRoaTransformer(OpusMtTransformerMixin):
         en=(
             "Pretrained transformer for English to Romance translation "
             "(Portuguese, Spanish, French, Italian, Romanian, Catalan, "
-            "Galician), selected via the target language parameter. Download "
+            "Galician), selected via the “Target language” parameter. Download "
             "its weights from Hugging Face before use (internet required)."
         ),
         es=(
             "Transformer preentrenado para traducción del inglés a lenguas "
             "romances (portugués, español, francés, italiano, rumano, catalán, "
-            "gallego), seleccionadas con el parámetro de idioma de destino. "
+            "gallego), seleccionadas con el parámetro “Idioma de destino”. "
             "Descarga sus pesos de Hugging Face antes de usarlo (requiere internet)."
         ),
         pt=(
             "Transformer pré-treinado para tradução do inglês para línguas "
             "românicas (português, espanhol, francês, italiano, romeno, catalão, "
-            "galego), selecionadas pelo parâmetro de idioma de destino. Baixe "
+            "galego), selecionadas pelo parâmetro “Idioma de destino”. Baixe "
             "seus pesos do Hugging Face antes de usar (requer internet)."
         ),
         de=(
             "Vortrainierter Transformer für die Übersetzung von Englisch in "
             "romanische Sprachen (Portugiesisch, Spanisch, Französisch, "
             "Italienisch, Rumänisch, Katalanisch, Galicisch), ausgewählt über "
-            "den Zielsprachenparameter. Lädt die Gewichte vor der Nutzung von "
+            "den Parameter “Zielsprache”. Lädt die Gewichte vor der Nutzung von "
             "Hugging Face herunter (Internet erforderlich)."
         ),
         zh=(
             "用于英语到罗曼语翻译的预训练 Transformer（葡萄牙语、西班牙语、法语、"
-            "意大利语、罗马尼亚语、加泰罗尼亚语、加利西亚语），通过目标语言参数选择。"
+            "意大利语、罗马尼亚语、加泰罗尼亚语、加利西亚语），通过“目标语言”参数选择。"
             "使用前需从 Hugging Face 下载权重（需要网络）。"
         ),
     )

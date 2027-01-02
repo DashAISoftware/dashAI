@@ -34,34 +34,55 @@ class PixArtSigmaSchema(BaseSchema):
     """
 
     checkpoint: schema_field(
-        enum_field(enum=["1024", "512"]),
+        enum_field(
+            enum=["1024", "512"],
+            labels={
+                "1024": MultilingualString(
+                    en="1024 px (best quality)",
+                    es="1024 px (mejor calidad)",
+                    pt="1024 px (melhor qualidade)",
+                    de="1024 px (beste Qualität)",
+                    zh="1024 像素（最佳质量）",
+                ),
+                "512": MultilingualString(
+                    en="512 px (faster)",
+                    es="512 px (más rápido)",
+                    pt="512 px (mais rápido)",
+                    de="512 px (schneller)",
+                    zh="512 像素（更快）",
+                ),
+            },
+        ),
         placeholder="1024",
         description=MultilingualString(
             en=(
-                "Which PixArt-Sigma checkpoint to use: '1024' for best quality "
-                "at 1024x1024 px, or '512' for a faster, lighter model at "
-                "512x512 px. Both checkpoints are downloaded together."
+                "Which PixArt-Sigma checkpoint to use: “1024 px (best quality)” "
+                "for best quality at 1024x1024 px, or “512 px (faster)” for a "
+                "faster, lighter model at 512x512 px. Both checkpoints are "
+                "downloaded together."
             ),
             es=(
-                "Qué checkpoint de PixArt-Sigma usar: '1024' para mejor calidad "
-                "a 1024x1024 px, o '512' para un modelo más rápido y ligero a "
-                "512x512 px. Ambos checkpoints se descargan juntos."
+                "Qué checkpoint de PixArt-Sigma usar: “1024 px (mejor calidad)” "
+                "para mejor calidad a 1024x1024 px, o “512 px (más rápido)” para "
+                "un modelo más rápido y ligero a 512x512 px. Ambos checkpoints se "
+                "descargan juntos."
             ),
             pt=(
-                "Qual checkpoint do PixArt-Sigma usar: '1024' para melhor "
-                "qualidade a 1024x1024 px, ou '512' para um modelo mais rápido "
-                "e leve a 512x512 px. Ambos os checkpoints são baixados juntos."
+                "Qual checkpoint do PixArt-Sigma usar: “1024 px (melhor "
+                "qualidade)” para melhor qualidade a 1024x1024 px, ou “512 px "
+                "(mais rápido)” para um modelo mais rápido e leve a 512x512 px. "
+                "Ambos os checkpoints são baixados juntos."
             ),
             de=(
-                "Welcher PixArt-Sigma-Checkpoint verwendet wird: '1024' für "
-                "beste Qualität bei 1024x1024 px oder '512' für ein schnelleres, "
-                "leichteres Modell bei 512x512 px. Beide Checkpoints werden "
-                "zusammen heruntergeladen."
+                "Welcher PixArt-Sigma-Checkpoint verwendet wird: “1024 px (beste "
+                "Qualität)” für beste Qualität bei 1024x1024 px oder “512 px "
+                "(schneller)” für ein schnelleres, leichteres Modell bei 512x512 "
+                "px. Beide Checkpoints werden zusammen heruntergeladen."
             ),
             zh=(
-                "使用哪个 PixArt-Sigma 检查点：'1024' 表示 1024x1024 "
-                "像素的最佳质量，'512' 表示 512x512 像素更快更轻量的模型。"
-                "两个检查点会一起下载。"
+                "使用哪个 PixArt-Sigma 检查点：“1024 像素（最佳质量）”表示 "
+                "1024x1024 像素的最佳质量，“512 像素（更快）”表示 512x512 "
+                "像素更快更轻量的模型。两个检查点会一起下载。"
             ),
         ),
         alias=MultilingualString(
@@ -97,9 +118,9 @@ class PixArtSigmaSchema(BaseSchema):
                 ),
                 de=(
                     "Text, der beschreibt, was aus dem generierten Bild ausgeschlossen "
-                    "werden soll. Häufige Werte: 'unscharf, geringe Qualität, verzerrt,"
-                    "Wasserzeichen'. Leer lassen, um die negative Konditionierung zu "
-                    "überspringen."
+                    "werden soll. Häufige Werte: 'unscharf, geringe Qualität, "
+                    "verzerrt, Wasserzeichen'. Leer lassen, um die negative "
+                    "Konditionierung zu überspringen."
                 ),
                 zh=(
                     "描述要从生成图像中排除的内容的文本。"

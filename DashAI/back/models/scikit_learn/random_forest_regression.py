@@ -6,10 +6,15 @@ from DashAI.back.core.schema_fields import (
     enum_field,
     float_field,
     int_field,
+    labeled,
     none_type,
     schema_field,
     search_space,
     union_type,
+)
+from DashAI.back.core.schema_fields.union_labels import (
+    ALL_FEATURES,
+    FRACTION_OF_FEATURES,
 )
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.regression_model import RegressionModel
@@ -68,11 +73,23 @@ class RandomForestRegressionSchema(BaseSchema):
         low=1,
         high=32,
         description=MultilingualString(
-            en="The maximum depth of the tree.",
-            es="La profundidad máxima del árbol.",
-            pt="A profundidade máxima da árvore.",
-            de="Die maximale Tiefe des Baums.",
-            zh="树的最大深度。",
+            en=(
+                "The maximum depth of each tree. When not specified, the depth is not "
+                "limited."
+            ),
+            es=(
+                "La profundidad máxima de cada árbol. Si no se indica, la profundidad "
+                "no tiene límite."
+            ),
+            pt=(
+                "A profundidade máxima de cada árvore. Se não for indicada, a "
+                "profundidade não tem limite."
+            ),
+            de=(
+                "Die maximale Tiefe jedes Baums. Wenn nicht angegeben, ist die Tiefe "
+                "nicht begrenzt."
+            ),
+            zh=("每棵树的最大深度。未指定时，深度不受限制。"),
         ),
         alias=MultilingualString(
             en="Max depth",
@@ -169,9 +186,10 @@ class RandomForestRegressionSchema(BaseSchema):
         # is str-typed and could never validate it.
         none_type(
             union_type(
-                float_field(gt=0.0, le=1.0),
+                labeled(float_field(gt=0.0, le=1.0), FRACTION_OF_FEATURES),
                 enum_field(enum=["sqrt", "log2"]),
-            )
+            ),
+            none_label=ALL_FEATURES,
         ),
         fixed=1.0,
         description=MultilingualString(
@@ -203,24 +221,28 @@ class RandomForestRegressionSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Maximum number of leaf nodes per tree. Trees grow by expanding the "
-                "best nodes first until they reach this limit."
+                "best nodes first until they reach this limit. When not specified, "
+                "the number of leaf nodes is unlimited."
             ),
             es=(
                 "Número máximo de nodos hoja por árbol. Los árboles crecen "
-                "expandiendo primero los mejores nodos hasta llegar a este límite."
+                "expandiendo primero los mejores nodos hasta llegar a este límite. "
+                "Si no se indica, el número de nodos hoja no tiene límite."
             ),
             pt=(
                 "Número máximo de nós folha por árvore. As árvores crescem "
-                "expandindo primeiro os melhores nós até atingir esse limite."
+                "expandindo primeiro os melhores nós até atingir esse limite. Se não "
+                "for indicado, o número de nós folha é ilimitado."
             ),
             de=(
                 "Maximale Anzahl der Blattknoten pro Baum. Die Bäume wachsen, indem "
                 "zuerst die besten Knoten erweitert werden, bis diese Grenze "
-                "erreicht ist."
+                "erreicht ist. Wenn nicht angegeben, ist die Anzahl der Blattknoten "
+                "unbegrenzt."
             ),
             zh=(
                 "每棵树的最大叶节点数。树按最优优先的方式生长，"
-                "先扩展最好的节点，直到达到此上限。"
+                "先扩展最好的节点，直到达到此上限。未指定时，叶节点数不受限制。"
             ),
         ),
         alias=MultilingualString(
@@ -364,22 +386,22 @@ class RandomForestRegressionSchema(BaseSchema):
         placeholder=False,
         description=MultilingualString(
             en=(
-                "When set to True, reuse the solution of the previous "
-                "call to fit and add more estimators to the ensemble."
+                "When enabled, reuse the solution of the previous training run and add "
+                "more estimators to the ensemble."
             ),
             es=(
-                "Cuando se establece en True, reutiliza la solución de la llamada "
-                "anterior a fit y agrega más estimadores al conjunto."
+                "Cuando está activado, reutiliza la solución del entrenamiento "
+                "anterior y agrega más estimadores al conjunto."
             ),
             pt=(
-                "Quando definido como True, reutiliza a solução da chamada anterior "
-                "a fit e adiciona mais estimadores ao conjunto."
+                "Quando ativado, reutiliza a solução do treinamento anterior e "
+                "adiciona mais estimadores ao conjunto."
             ),
             de=(
-                "Wenn True, wird die Lösung des vorherigen Aufrufs wiederverwendet "
-                "und dem Ensemble weitere Schätzer hinzugefügt."
+                "Wenn aktiviert, wird die Lösung des vorherigen Trainings "
+                "wiederverwendet und dem Ensemble weitere Schätzer hinzugefügt."
             ),
-            zh="设为True时，复用上次fit的解并向集成中添加更多估计器。",
+            zh="启用时，复用上次训练的解并向集成中添加更多估计器。",
         ),
         alias=MultilingualString(
             en="Warm start",
@@ -417,22 +439,22 @@ class RandomForestRegressionSchema(BaseSchema):
         high=1.0,
         description=MultilingualString(
             en=(
-                "If bootstrap is True, the number of samples to draw from "
-                "X to train each base estimator."
+                "When “Bootstrap” is enabled, the number of samples to draw from X to "
+                "train each base estimator."
             ),
             es=(
-                "Si bootstrap es True, el número de muestras a tomar de "
-                "X para entrenar cada estimador base."
+                "Cuando “Bootstrap” está activado, el número de muestras a tomar de X "
+                "para entrenar cada estimador base."
             ),
             pt=(
-                "Se bootstrap é True, o número de amostras a extrair de "
-                "X para treinar cada estimador base."
+                "Quando “Bootstrap” está ativado, o número de amostras a extrair de X "
+                "para treinar cada estimador base."
             ),
             de=(
-                "Wenn Bootstrap True ist, die Anzahl der aus X zu ziehenden Proben "
-                "zum Trainieren jedes Basisschätzers."
+                "Wenn “Bootstrap” aktiviert ist, die Anzahl der aus X zu ziehenden "
+                "Proben zum Trainieren jedes Basisschätzers."
             ),
-            zh="若bootstrap为True，从X中抽取用于训练每个基估计器的样本数。",
+            zh="启用“自助法”时，从X中抽取用于训练每个基估计器的样本数。",
         ),
         alias=MultilingualString(
             en="Max samples",

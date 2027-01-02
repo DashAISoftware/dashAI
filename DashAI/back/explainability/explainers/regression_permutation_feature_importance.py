@@ -22,7 +22,32 @@ class RegressionPermutationFeatureImportanceSchema(BaseSchema):
     """
 
     scoring: schema_field(
-        enum_field(enum=["r2", "neg_mean_squared_error", "neg_mean_absolute_error"]),
+        enum_field(
+            enum=["r2", "neg_mean_squared_error", "neg_mean_absolute_error"],
+            labels={
+                "r2": MultilingualString(
+                    en="R² (coefficient of determination)",
+                    es="R² (coeficiente de determinación)",
+                    pt="R² (coeficiente de determinação)",
+                    zh="R²（决定系数）",
+                    de="R² (Bestimmtheitsmaß)",
+                ),
+                "neg_mean_squared_error": MultilingualString(
+                    en="Mean squared error",
+                    es="Error cuadrático medio",
+                    pt="Erro quadrático médio",
+                    zh="均方误差",
+                    de="Mittlerer quadratischer Fehler",
+                ),
+                "neg_mean_absolute_error": MultilingualString(
+                    en="Mean absolute error",
+                    es="Error absoluto medio",
+                    pt="Erro absoluto médio",
+                    zh="平均绝对误差",
+                    de="Mittlerer absoluter Fehler",
+                ),
+            },
+        ),
         placeholder="r2",
         description=MultilingualString(
             en=(

@@ -100,7 +100,7 @@ def test_an_index_past_the_last_column_fails(client, notebook):
         ExplorerJob(explorer_id=explorer_id).run()
 
     assert str(raised.value) == (
-        f"Parameter 'target_column' of exploration ClassOverlapExplorer points "
+        f"“Class column” of exploration ClassOverlapExplorer points "
         f"at column {len(COLUMNS)}, and the notebook's dataset has "
         f"{len(COLUMNS)} columns. Create the exploration again to choose the "
         "column."
@@ -115,7 +115,7 @@ def test_a_column_no_longer_in_the_dataset_fails(client, notebook):
         ExplorerJob(explorer_id=explorer_id).run()
 
     assert str(raised.value) == (
-        "The column 'Genus' of parameter 'target_column' is not a column of the "
+        "The column 'Genus' of “Class column” is not a column of the "
         "dataset. Create the exploration again with a column the dataset has."
     )
 
@@ -196,7 +196,7 @@ def test_an_empty_class_column_fails_with_its_own_message(client, notebook):
     # Not the message of an exploration created before its explorer asked for
     # the column: this one had a class column, left empty.
     assert str(raised.value) == (
-        "Parameter 'target_column' of exploration ClassOverlapExplorer names no "
+        "“Class column” of exploration ClassOverlapExplorer names no "
         "column, and the explorer requires one. Create the exploration again to "
         "choose it."
     )

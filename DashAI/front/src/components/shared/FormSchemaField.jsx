@@ -55,6 +55,7 @@ function FormSchemaField({
       <ColumnInput
         {...commonProps}
         column={paramJsonSchema["x-dashai-column"]}
+        noneLabel={paramJsonSchema["x-none-label"]}
       />
     );
   }

@@ -62,7 +62,7 @@ def negative_prompt_field(placeholder: str) -> Any:
                     "Leer lassen, um die negative Konditionierung zu überspringen."
                 ),
                 zh=(
-                    "描述生成图像中应排除内容的文本，例如“低质量、模糊、失真”。"
+                    "描述生成图像中应排除内容的文本，例如 '低质量、模糊、失真'。"
                     "留空则跳过负面条件引导。"
                 ),
             ),

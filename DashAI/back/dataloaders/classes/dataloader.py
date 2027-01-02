@@ -9,6 +9,35 @@ from DashAI.back.core.utils import MultilingualString
 
 logger = logging.getLogger(__name__)
 
+#: Names of the character encodings a text-based loader offers, shared by
+#: every loader whose ``encoding`` field lists the same options.
+ENCODING_LABELS: Dict[str, MultilingualString] = {
+    "utf-8": MultilingualString(
+        en="UTF-8", es="UTF-8", pt="UTF-8", de="UTF-8", zh="UTF-8"
+    ),
+    "latin1": MultilingualString(
+        en="Latin-1 (Western European)",
+        es="Latin-1 (Europa occidental)",
+        pt="Latin-1 (Europa ocidental)",
+        de="Latin-1 (westeuropäisch)",
+        zh="Latin-1（西欧）",
+    ),
+    "cp1252": MultilingualString(
+        en="Windows-1252 (Western European)",
+        es="Windows-1252 (Europa occidental)",
+        pt="Windows-1252 (Europa ocidental)",
+        de="Windows-1252 (westeuropäisch)",
+        zh="Windows-1252（西欧）",
+    ),
+    "iso-8859-1": MultilingualString(
+        en="ISO-8859-1",
+        es="ISO-8859-1",
+        pt="ISO-8859-1",
+        de="ISO-8859-1",
+        zh="ISO-8859-1",
+    ),
+}
+
 if TYPE_CHECKING:
     from pandas import DataFrame
 

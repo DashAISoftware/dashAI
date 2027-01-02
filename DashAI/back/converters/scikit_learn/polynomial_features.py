@@ -54,22 +54,24 @@ class PolynomialFeaturesSchema(BaseSchema):
         False,
         description=MultilingualString(
             en=(
-                "If True, only interaction features are produced: features that "
-                "are products of at most degree distinct input features."
+                "When enabled, only interaction features are produced: features that "
+                "are products of at most “Degree” distinct input features."
             ),
             es=(
-                "Si es True, solo se producen características de interacción: "
-                "productos de hasta 'degree' características de entrada distintas."
+                "Cuando está activado, solo se producen características de "
+                "interacción: productos de hasta “Grado” características de "
+                "entrada distintas."
             ),
             pt=(
-                "Se True, somente características de interação são produzidas: "
-                "produtos de até 'degree' características de entrada distintas."
+                "Quando ativado, somente características de interação são "
+                "produzidas: produtos de até “Grau” características de entrada "
+                "distintas."
             ),
             de=(
-                "Wenn True, werden nur Interaktionsmerkmale erzeugt: Produkte von "
-                "höchstens 'degree' verschiedenen Eingangsmerkmalen."
+                "Wenn aktiviert, werden nur Interaktionsmerkmale erzeugt: Produkte "
+                "von höchstens “Grad” verschiedenen Eingangsmerkmalen."
             ),
-            zh="如果为 True，则只生成交叉特征：至多为 degree 个不同输入特征的乘积。",
+            zh="启用时只生成交叉特征：至多为“次数”个不同输入特征的乘积。",
         ),
         alias=MultilingualString(
             en="Interaction only",
@@ -84,22 +86,22 @@ class PolynomialFeaturesSchema(BaseSchema):
         True,
         description=MultilingualString(
             en=(
-                "If True (default), then include a bias column (a column of ones "
+                "When enabled (default), includes a bias column (a column of ones "
                 "that act as an intercept term)."
             ),
             es=(
-                "Si es True (por defecto), incluye una columna de sesgo (columna "
-                "de unos que actúa como término independiente)."
+                "Cuando está activado (por defecto), incluye una columna de sesgo "
+                "(columna de unos que actúa como término independiente)."
             ),
             pt=(
-                "Se True (padrão), inclui uma coluna de viés (coluna de uns que "
+                "Quando ativado (padrão), inclui uma coluna de viés (coluna de uns que "
                 "atua como termo de intercepto)."
             ),
             de=(
-                "Wenn True (Standard), wird eine Bias-Spalte einbezogen "
+                "Wenn aktiviert (Standard), wird eine Bias-Spalte einbezogen "
                 "(eine Spalte aus Einsen, die als Achsenabschnitt wirkt)."
             ),
-            zh="如果为 True（默认），则包含偏置列（全 1 列，用作截距项）。",
+            zh="启用时（默认）包含偏置列（全 1 列，用作截距项）。",
         ),
         alias=MultilingualString(
             en="Include bias",
@@ -114,24 +116,29 @@ class PolynomialFeaturesSchema(BaseSchema):
         "C",
         description=MultilingualString(
             en=(
-                "Order of output array in the dense case. 'F' order is faster "
-                "to compute, but may slow down subsequent estimators."
+                "Order of output array in the dense case. “Column-major order "
+                "(Fortran)” is faster to compute, but may slow down subsequent "
+                "estimators."
             ),
             es=(
-                "Orden del arreglo de salida en el caso denso. El orden 'F' es "
-                "más rápido de calcular, pero puede ralentizar estimadores "
-                "posteriores."
+                "Orden del arreglo de salida en el caso denso. “Orden por "
+                "columnas (Fortran)” es más rápido de calcular, pero puede "
+                "ralentizar estimadores posteriores."
             ),
             pt=(
-                "Ordem do array de saída no caso denso. A ordem 'F' é mais "
-                "rápida de calcular, mas pode lentificar estimadores posteriores."
+                "Ordem do array de saída no caso denso. “Ordem por colunas "
+                "(Fortran)” é mais rápida de calcular, mas pode lentificar "
+                "estimadores posteriores."
             ),
             de=(
-                "Reihenfolge des Ausgabe-Arrays im dichten Fall. Reihenfolge 'F' "
-                "ist schneller zu berechnen, kann aber nachfolgende Schätzer "
-                "verlangsamen."
+                "Reihenfolge des Ausgabe-Arrays im dichten Fall. “Spaltenweise "
+                "Anordnung (Fortran)” ist schneller zu berechnen, kann aber "
+                "nachfolgende Schätzer verlangsamen."
             ),
-            zh="稠密情况下输出数组的存储顺序。'F' 顺序计算更快，但可能减慢后续估计器。",
+            zh=(
+                "稠密情况下输出数组的存储顺序。“列优先顺序 (Fortran)”计算更快，但可能减"
+                "慢后续估计器。"
+            ),
         ),
         alias=MultilingualString(
             en="Memory order",

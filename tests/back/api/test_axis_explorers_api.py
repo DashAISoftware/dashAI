@@ -19,9 +19,9 @@ from DashAI.back.job.explorer_job import ExplorerJob
 #: Each explorer, its axes as the old scope took them, and the parameter the
 #: first of them is now.
 OLD_SHAPE = {
-    "ScatterPlotExplorer": (["SepalLengthCm", "SepalWidthCm"], "x_column"),
-    "DensityHeatmapExplorer": (["SepalLengthCm", "SepalWidthCm"], "x_column"),
-    "BoxPlotExplorer": (["SepalLengthCm"], "value_column"),
+    "ScatterPlotExplorer": (["SepalLengthCm", "SepalWidthCm"], "X axis"),
+    "DensityHeatmapExplorer": (["SepalLengthCm", "SepalWidthCm"], "X axis"),
+    "BoxPlotExplorer": (["SepalLengthCm"], "Values"),
 }
 
 #: The parameters of each explorer other than its axes, which the API
@@ -77,7 +77,7 @@ def test_the_old_shape_is_refused_for_its_missing_axis(client, notebook, explore
     response = _post(client, notebook, explorer, columns, {})
 
     assert response.status_code == 400, response.text
-    assert response.json()["detail"] == f"Parameter '{first_axis}' requires a column"
+    assert response.json()["detail"] == f"“{first_axis}” requires a column"
 
 
 @pytest.mark.parametrize("explorer", list(AXES))
@@ -102,7 +102,7 @@ def test_a_missing_axis_is_refused(client, notebook, explorer):
     response = _post(client, notebook, explorer, [], {"x_column": "SepalLengthCm"})
 
     assert response.status_code == 400, response.text
-    assert response.json()["detail"] == "Parameter 'y_column' requires a column"
+    assert response.json()["detail"] == "“Y axis” requires a column"
 
 
 def test_the_scatter_plot_refuses_an_axis_stored_as_text(client, notebook):
@@ -116,7 +116,7 @@ def test_the_scatter_plot_refuses_an_axis_stored_as_text(client, notebook):
 
     assert response.status_code == 400, response.text
     assert response.json()["detail"] == (
-        "The column 'Species' of parameter 'x_column' is stored as 'string', which "
+        "The column 'Species' of “X axis” is stored as 'string', which "
         "the parameter does not take"
     )
 
@@ -151,7 +151,7 @@ def test_a_scatter_axis_a_converter_cast_to_text_fails_when_it_runs_again(
         ExplorerJob(explorer_id=explorer_id).run()
 
     assert str(raised.value) == (
-        "The column 'SepalWidthCm' of parameter 'y_column' is stored as 'string', "
+        "The column 'SepalWidthCm' of “Y axis” is stored as 'string', "
         "which the parameter does not take."
     )
     with client.app.container["session_factory"]() as db:

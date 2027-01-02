@@ -7,13 +7,23 @@ from DashAI.back.converters.sklearn_wrapper import SklearnWrapper
 from DashAI.back.core.schema_fields import (
     enum_field,
     int_field,
+    labeled,
     schema_field,
     union_type,
 )
 from DashAI.back.core.schema_fields.base_schema import BaseSchema
+from DashAI.back.core.schema_fields.union_labels import ALL_FEATURES
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.preprocessing.structure_types import StateItem, known_width
 from DashAI.back.types.value_types import Float, Integer
+
+NUMBER_OF_FEATURES = MultilingualString(
+    en="Number of features",
+    es="Número de características",
+    pt="Número de características",
+    de="Anzahl der Merkmale",
+    zh="特征数量",
+)
 
 
 class SelectKBestSchema(BaseSchema):
@@ -24,7 +34,10 @@ class SelectKBestSchema(BaseSchema):
     """
 
     k: schema_field(
-        union_type(enum_field(["all"]), int_field(ge=1)),
+        union_type(
+            enum_field(["all"], labels={"all": ALL_FEATURES}),
+            labeled(int_field(ge=1), NUMBER_OF_FEATURES),
+        ),
         10,
         description=MultilingualString(
             en="Number of top features to select.",

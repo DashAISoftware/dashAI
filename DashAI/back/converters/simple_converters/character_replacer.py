@@ -45,22 +45,22 @@ class CharacterReplacerSchema(BaseSchema):
         None,
         description=MultilingualString(
             en=(
-                "The character or substring to replace with. If null, "
-                "'char_to_replace' will be removed."
+                "The character or substring to replace with. When not specified, "
+                "the “Character to replace” is removed."
             ),
             es=(
-                "El carácter o subcadena con el que reemplazar. Si es nulo, "
-                "se eliminará 'char_to_replace'."
+                "El carácter o subcadena con el que reemplazar. Si no se indica, "
+                "se elimina el “Carácter a reemplazar”."
             ),
             pt=(
-                "O caractere ou substring com o qual substituir. Se nulo, "
-                "'char_to_replace' será removido."
+                "O caractere ou substring com o qual substituir. Se não for "
+                "indicado, o “Caractere a substituir” é removido."
             ),
             de=(
-                "Das Ersatzzeichen oder die Ersatzteilzeichenkette. Wenn null, "
-                "wird 'char_to_replace' entfernt."
+                "Das Ersatzzeichen oder die Ersatzteilzeichenkette. Wenn nicht "
+                "angegeben, wird der Text aus “Zu ersetzendes Zeichen” entfernt."
             ),
-            zh="用于替换的字符或子字符串。如果为空，则删除'char_to_replace'。",
+            zh="用于替换的字符或子字符串。未指定时删除“要替换的字符”。",
         ),
         alias=MultilingualString(
             en="Replacement character",
@@ -138,9 +138,7 @@ class CharacterReplacer(BasicPreprocessingConverter, BaseConverter):
         """
         super().__init__()
         if not isinstance(char_to_replace, str) or not char_to_replace:
-            raise ValueError(
-                "'char_to_replace' must be a string with at least one character."
-            )
+            raise ValueError("'Character to replace' must have at least one character.")
 
         self.char_to_replace = char_to_replace
         if replacement_char is None or not isinstance(replacement_char, str):

@@ -31,21 +31,21 @@ class LassoRegressionSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Regularisation strength. Larger values specify stronger "
-                "regularisation. alpha=0 is equivalent to OLS."
+                "regularisation. An “Alpha” of 0 is equivalent to OLS."
             ),
             es=(
                 "Fuerza de regularización. Valores más grandes especifican "
-                "regularización más fuerte. alpha=0 es equivalente a MCO."
+                "regularización más fuerte. Un “Alfa” de 0 es equivalente a MCO."
             ),
             pt=(
-                "Força de regularização. Valores maiores especificam "
-                "regularização mais forte. alpha=0 é equivalente a MQO."
+                "Força de regularização. Valores maiores especificam regularização "
+                "mais forte. Um “Alfa” de 0 é equivalente a MQO."
             ),
             de=(
                 "Regularisierungsstärke. Größere Werte bedeuten stärkere "
-                "Regularisierung. alpha=0 entspricht OLS."
+                "Regularisierung. Ein “Alpha” von 0 entspricht OLS."
             ),
-            zh="正则化强度。值越大正则化越强。alpha=0 等价于 OLS。",
+            zh="正则化强度。值越大正则化越强。“Alpha”为 0 时等价于 OLS。",
         ),
         alias=MultilingualString(
             en="Alpha", es="Alfa", pt="Alfa", de="Alpha", zh="Alpha"
@@ -57,23 +57,22 @@ class LassoRegressionSchema(BaseSchema):
         fixed=True,
         description=MultilingualString(
             en=(
-                "Whether to calculate the intercept for this model. If False, "
-                "the data is expected to be already centred."
+                "Whether to calculate the intercept for this model. When disabled, the "
+                "data is expected to be already centred."
             ),
             es=(
-                "Si se calcula el intercepto para este modelo. Si es False, "
-                "se espera que los datos ya estén centrados."
+                "Si se calcula el intercepto para este modelo. Cuando está "
+                "desactivado, se espera que los datos ya estén centrados."
             ),
             pt=(
-                "Se o intercepto deve ser calculado para este modelo. Se False, "
-                "espera-se que os dados já estejam centrados."
+                "Se o intercepto deve ser calculado para este modelo. Quando "
+                "desativado, espera-se que os dados já estejam centrados."
             ),
             de=(
-                "Ob der Achsenabschnitt für dieses Modell berechnet werden soll. Bei "
-                "False "
-                "wird erwartet, dass die Daten bereits zentriert sind."
+                "Ob der Achsenabschnitt für dieses Modell berechnet werden soll. Wenn "
+                "deaktiviert, wird erwartet, dass die Daten bereits zentriert sind."
             ),
-            zh="是否为模型计算截距。若为 False，则数据应已居中。",
+            zh="是否为该模型计算截距。禁用时，数据应已中心化。",
         ),
         alias=MultilingualString(
             en="Fit intercept",
@@ -127,26 +126,27 @@ class LassoRegressionSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "The seed of the pseudorandom number generator. Pass an int for "
-                "reproducible output, or None to not set a specific seed."
+                "The seed of the pseudorandom number generator. Enter a whole number "
+                "for reproducible output; when not specified, no fixed seed is set."
             ),
             es=(
-                "La semilla del generador de números pseudoaleatorios. Pase un int "
-                "para salida reproducible, o None para no fijar una semilla."
+                "La semilla del generador de números pseudoaleatorios. Indique un "
+                "número entero para obtener resultados reproducibles; si no se indica, "
+                "no se fija ninguna semilla."
             ),
             pt=(
-                "A semente do gerador de números pseudoaleatórios. Passe um int para "
-                "saída reproduzível, ou None para não definir uma semente específica."
+                "A semente do gerador de números pseudoaleatórios. Indique um número "
+                "inteiro para obter resultados reproduzíveis; se não for indicado, "
+                "nenhuma semente fixa é definida."
             ),
             de=(
-                "Der Seed des Pseudozufallszahlengenerators. Übergeben Sie eine ganze "
-                "Zahl für "
-                "reproduzierbare Ausgaben oder None, um keinen bestimmten Seed "
-                "festzulegen."
+                "Der Startwert des Pseudozufallszahlengenerators. Geben Sie eine ganze "
+                "Zahl für reproduzierbare Ausgaben an; wenn nicht angegeben, wird kein "
+                "fester Startwert gesetzt."
             ),
             zh=(
-                "伪随机数生成器的种子。传入整数以获得可复现的输出，"
-                "传入 None 则不设置特定种子。"
+                "伪随机数生成器的种子。输入整数以获得可复现的输出；"
+                "未指定时不设置固定种子。"
             ),
         ),
         alias=MultilingualString(
