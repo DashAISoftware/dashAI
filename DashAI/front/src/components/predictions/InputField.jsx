@@ -1,6 +1,7 @@
 import React from "react";
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
+import DecimalInput from "../shared/DecimalInput";
 import {
   MIN_INPUT_WIDTH,
   CHAR_WIDTH_PX,
@@ -109,23 +110,25 @@ function InputField({
     dtype?.startsWith("int")
   ) {
     const isInteger = effectiveType === "Integer" || dtype?.startsWith("int");
+    const shared = {
+      value: value ?? "",
+      placeholder: String(placeholder ?? ""),
+      onChange: (e) => {
+        const v =
+          e.target.value === ""
+            ? ""
+            : isInteger
+              ? parseInt(e.target.value, 10)
+              : parseFloat(e.target.value);
+        handleChange(rowIndex, col, v);
+      },
+      style: { ...inputStyle, width: computeWidth(value, placeholder) },
+    };
+    if (isInteger) return <input type="number" step={1} {...shared} />;
     return (
-      <input
-        type="number"
-        step={isInteger ? 1 : "any"}
-        value={value ?? ""}
-        placeholder={String(placeholder ?? "")}
-        onChange={(e) => {
-          const v =
-            e.target.value === ""
-              ? ""
-              : isInteger
-                ? parseInt(e.target.value, 10)
-                : parseFloat(e.target.value);
-          handleChange(rowIndex, col, v);
-        }}
-        style={{ ...inputStyle, width: computeWidth(value, placeholder) }}
-      />
+      <span className="decimal-field">
+        <DecimalInput {...shared} />
+      </span>
     );
   }
 
