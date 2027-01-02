@@ -410,7 +410,7 @@ def find_column_problems(
                 ColumnProblem(
                     name,
                     "dtype",
-                    f"The column {column!r} of parameter '{name}' is stored as "
+                    f"The column {column!r} of “{title}” is stored as "
                     f"{shown}, which the parameter does not take",
                 )
             )
