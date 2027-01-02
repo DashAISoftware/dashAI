@@ -486,10 +486,14 @@ export default function ManualPredictionsTable({
     });
   }, [loadingSession, draftEntries.length, isRunning, onStateChange]);
 
-  const extendedColumnTypes = useMemo(
-    () => (Object.keys(columnTypes).length > 0 ? columnTypes : inputTypes),
-    [columnTypes, inputTypes],
-  );
+  const extendedColumnTypes = useMemo(() => {
+    if (Object.keys(columnTypes).length > 0) return columnTypes;
+    return Object.fromEntries(
+      [...inputColumns, targetColumn]
+        .filter((column) => column in inputTypes)
+        .map((column) => [column, inputTypes[column]]),
+    );
+  }, [columnTypes, inputTypes, inputColumns, targetColumn]);
 
   const editableRows = useMemo(() => {
     // A pending entry keeps rendering here (instead of being removed) until
