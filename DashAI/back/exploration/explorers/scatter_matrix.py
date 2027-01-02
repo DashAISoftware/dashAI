@@ -1,3 +1,4 @@
+import re
 from typing import TYPE_CHECKING, Any, Dict, List
 
 from DashAI.back.core.artifacts import Artifact, PlotlyArtifact
@@ -19,6 +20,18 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
+
+LINE_LENGTH = 12
+
+
+def _in_lines(name: str) -> str:
+    """Break a column name after its separators, for a narrow axis."""
+    lines = [""]
+    for part in re.findall(r"[^_\-\s]*[_\-\s]*", name):
+        if lines[-1] and len(lines[-1]) + len(part.rstrip()) > LINE_LENGTH:
+            lines.append("")
+        lines[-1] += part
+    return "<br>".join(line.strip() for line in lines)
 
 
 class ScatterMatrixSchema(BaseExplorerSchema):
@@ -100,9 +113,9 @@ class ScatterMatrixExplorer(RelationshipExplorer):
 
     Generates a grid of scatter plots (also known as a SPLOM, short for Scatter
     PLOt Matrix) where each cell shows the relationship between one pair of numeric
-    columns. The diagonal cells can optionally show the distribution of a single
-    variable. Colour and symbol encodings can be mapped to a grouping column to
-    reveal class separation or cluster structure across all feature pairs at once.
+    columns. The diagonal cells show each column against itself. Colour and symbol
+    encodings can be mapped to a grouping column to reveal class separation
+    or cluster structure across all feature pairs at once.
 
     This explorer is the standard first step for discovering linear and nonlinear
     pairwise correlations in tabular datasets before applying feature selection or
@@ -119,24 +132,25 @@ class ScatterMatrixExplorer(RelationshipExplorer):
     DESCRIPTION = MultilingualString(
         en=(
             "Returns a scatter matrix for selected columns. Multiple scatter plots "
-            "are generated for each pair, with histograms on the diagonal."
+            "are generated for each pair. The diagonal shows each column against "
+            "itself."
         ),
         es=(
             "Devuelve una matriz de dispersión para columnas seleccionadas. Se "
-            "generan gráficos de dispersión por cada par, con histogramas en la "
-            "diagonal."
+            "generan gráficos de dispersión por cada par. La diagonal muestra cada "
+            "columna contra sí misma."
         ),
         pt=(
             "Retorna uma matriz de dispersão para colunas selecionadas. São "
-            "gerados gráficos de dispersão para cada par, com histogramas na "
-            "diagonal."
+            "gerados gráficos de dispersão para cada par. A diagonal mostra cada "
+            "coluna contra ela mesma."
         ),
         de=(
             "Gibt eine Streudiagramm-Matrix für ausgewählte Spalten zurück. Für "
-            "jedes Paar werden Streudiagramme erzeugt, mit Histogrammen auf der "
-            "Diagonale."
+            "jedes Paar werden Streudiagramme erzeugt. Die Diagonale zeigt jede "
+            "Spalte gegen sich selbst."
         ),
-        zh=("返回所选列的散点矩阵。为每对列生成散点图，对角线为直方图。"),
+        zh=("返回所选列的散点矩阵。为每对列生成散点图，对角线显示每列与其自身的关系。"),
     )
     IMAGE_PREVIEW = "scatter_matrix.png"
 
@@ -175,8 +189,9 @@ class ScatterMatrixExplorer(RelationshipExplorer):
     def launch_exploration(self, dataset: "DashAIDataset", explorer_info: Explorer):
         """Generate a Plotly scatter matrix for N selected columns.
 
-        Produces pairwise scatter plots for all selected columns, with
-        histograms on the diagonal.
+        Produces pairwise scatter plots for all selected columns, with each
+        column against itself on the diagonal. The names on the vertical axes
+        are broken into lines, so each one fits beside its own row.
 
         Parameters
         ----------
@@ -206,6 +221,9 @@ class ScatterMatrixExplorer(RelationshipExplorer):
             symbol=symbolColumn,
             title=f"Scatter Matrix of {len(dimensions)} columns",
         )
+        for position, name in enumerate(dimensions, start=1):
+            axis = f"yaxis{position if position > 1 else ''}"
+            fig.update_layout({axis: {"title": {"text": _in_lines(name)}}})
 
         if explorer_info.name is not None and explorer_info.name != "":
             fig.update_layout(title=f"{explorer_info.name}")

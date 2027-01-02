@@ -83,24 +83,27 @@ class ParallelCategoriesExplorer(MultidimensionalExplorer):
     DESCRIPTION = MultilingualString(
         en=(
             "Visualizes high dimensional categorical data. Each vertical line is "
-            "a category level and connections show combinations across columns."
+            "a column, its blocks are the categories, and connections show "
+            "combinations across columns."
         ),
         es=(
             "Visualiza datos categóricos de alta dimensión. Cada línea vertical "
-            "es un nivel de categoría y las conexiones muestran combinaciones "
-            "entre columnas."
+            "es una columna, sus bloques son las categorías y las conexiones "
+            "muestran combinaciones entre columnas."
         ),
         pt=(
             "Visualiza dados categóricos de alta dimensão. Cada linha vertical "
-            "é um nível de categoria e as conexões mostram combinações "
-            "entre colunas."
+            "é uma coluna, seus blocos são as categorias e as conexões mostram "
+            "combinações entre colunas."
         ),
         de=(
             "Visualisiert hochdimensionale kategorische Daten. Jede vertikale "
-            "Linie ist eine Kategorienstufe und Verbindungen zeigen Kombinationen "
-            "über Spalten hinweg."
+            "Linie ist eine Spalte, ihre Blöcke sind die Kategorien, und "
+            "Verbindungen zeigen Kombinationen über Spalten hinweg."
         ),
-        zh=("可视化高维类别数据。每条垂直线是一个类别级别，连接线显示列间的组合关系。"),
+        zh=(
+            "可视化高维类别数据。每条垂直线是一列，其方块是类别，连接线显示列间的组合关系。"
+        ),
     )
     IMAGE_PREVIEW = "parallel_categories.png"
 
