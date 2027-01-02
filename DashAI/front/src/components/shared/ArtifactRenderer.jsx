@@ -10,8 +10,10 @@ import {
   themeHeatmapLayout,
   themeHeatmapTraces,
 } from "../../styles/heatmapDesign";
+import { parcatsHoverSx } from "../../styles/parcatsHover";
 import withClearLegend from "../../utils/plotlyLegendRoom";
 import { applyThemeToLayout } from "../../utils/plotlyTheme";
+import withClearParcoordsTicks from "../../utils/plotlyParcoordsTicks";
 import plotlyStackedHeight from "../../utils/plotlyStackedHeight";
 import themeTableTraces from "../../utils/plotlyTableTheme";
 import TableArtifact from "./TableArtifact";
@@ -65,11 +67,13 @@ function ArtifactRenderer({ artifact, height = 380, wheelZoom = false }) {
 
   const themedData = useMemo(() => {
     if (!parsedFigure) return [];
-    if (artifact.overridden) return parsedFigure.data;
-    return themeHeatmapTraces(
-      themeTableTraces(parsedFigure.data, theme),
-      theme,
+    const data = withClearParcoordsTicks(
+      parsedFigure.data,
+      (artifact.overridden && parsedFigure.layout?.paper_bgcolor) ||
+        theme.palette.background.paper,
     );
+    if (artifact.overridden) return data;
+    return themeHeatmapTraces(themeTableTraces(data, theme), theme);
   }, [parsedFigure, theme, artifact.overridden]);
 
   const highlightedCells = useMemo(() => {
@@ -141,7 +145,7 @@ function ArtifactRenderer({ artifact, height = 380, wheelZoom = false }) {
 
   return (
     <Box
-      sx={{ width: "100%" }}
+      sx={[{ width: "100%" }, parcatsHoverSx(theme)]}
       onWheelCapture={wheelZoom ? undefined : keepPageScroll}
     >
       {artifact.title && (

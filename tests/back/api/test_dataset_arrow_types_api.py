@@ -294,3 +294,9 @@ def test_a_model_session_names_the_type_it_does_not_accept(client, save):
     )
 
     assert "Timestamp is not an allowed type for input columns." in response.text
+
+
+def test_a_column_with_nan_and_infinity_opens(client, save):
+    dataset_id = save(pa.float64(), [float("nan"), float("inf"), float("-inf")])
+
+    _assert_opens(client, dataset_id, "Float", [None, "inf", "-inf"])

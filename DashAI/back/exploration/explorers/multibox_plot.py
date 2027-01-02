@@ -252,7 +252,11 @@ class MultiColumnBoxPlotExplorer(MultidimensionalExplorer):
             )
 
         fig.update_layout(
-            title=f"Boxplot of {len(cols)} columns",
+            title=(
+                f"Boxplot of {len(cols)} columns"
+                if len(cols) > 1
+                else f"Boxplot of {cols[0]}"
+            ),
             xaxis_title=None if self.horizontal else self.group_column,
             yaxis_title=self.group_column if self.horizontal else None,
             boxmode="group",

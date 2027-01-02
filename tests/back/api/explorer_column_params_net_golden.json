@@ -11672,7 +11672,7 @@
     "tracegroupgap": 0
    },
    "title": {
-    "text": "Parallel Cordinates Plot of 3 columns"
+    "text": "Parallel Coordinates Plot of 3 columns"
    }
   }
  },
@@ -12186,7 +12186,7 @@
     "tracegroupgap": 0
    },
    "title": {
-    "text": "Parallel Cordinates Plot of 2 columns"
+    "text": "Parallel Coordinates Plot of 2 columns"
    }
   }
  },
@@ -12700,7 +12700,7 @@
     "tracegroupgap": 0
    },
    "title": {
-    "text": "Parallel Cordinates Plot of 2 columns"
+    "text": "Parallel Coordinates Plot of 2 columns"
    }
   }
  },
@@ -13038,7 +13038,7 @@
     "tracegroupgap": 0
    },
    "title": {
-    "text": "Parallel Cordinates Plot of 2 columns"
+    "text": "Parallel Coordinates Plot of 2 columns"
    }
   }
  },
@@ -13964,6 +13964,31 @@
    },
    "title": {
     "text": "Scatter Matrix of 5 columns"
+   },
+   "yaxis": {
+    "title": {
+     "text": "SepalLengthCm<br>"
+    }
+   },
+   "yaxis2": {
+    "title": {
+     "text": "SepalWidthCm"
+    }
+   },
+   "yaxis3": {
+    "title": {
+     "text": "PetalLengthCm<br>"
+    }
+   },
+   "yaxis4": {
+    "title": {
+     "text": "PetalWidthCm"
+    }
+   },
+   "yaxis5": {
+    "title": {
+     "text": "Species"
+    }
    }
   }
  },
@@ -14715,6 +14740,26 @@
    },
    "title": {
     "text": "Scatter Matrix of 4 columns"
+   },
+   "yaxis": {
+    "title": {
+     "text": "SepalLengthCm<br>"
+    }
+   },
+   "yaxis2": {
+    "title": {
+     "text": "SepalWidthCm"
+    }
+   },
+   "yaxis3": {
+    "title": {
+     "text": "PetalLengthCm<br>"
+    }
+   },
+   "yaxis4": {
+    "title": {
+     "text": "PetalWidthCm"
+    }
    }
   }
  },
@@ -15546,6 +15591,26 @@
    },
    "title": {
     "text": "Scatter Matrix of 4 columns"
+   },
+   "yaxis": {
+    "title": {
+     "text": "SepalLengthCm<br>"
+    }
+   },
+   "yaxis2": {
+    "title": {
+     "text": "SepalWidthCm"
+    }
+   },
+   "yaxis3": {
+    "title": {
+     "text": "PetalLengthCm<br>"
+    }
+   },
+   "yaxis4": {
+    "title": {
+     "text": "PetalWidthCm"
+    }
    }
   }
  },
@@ -16204,6 +16269,26 @@
    },
    "title": {
     "text": "Scatter Matrix of 4 columns"
+   },
+   "yaxis": {
+    "title": {
+     "text": "SepalLengthCm<br>"
+    }
+   },
+   "yaxis2": {
+    "title": {
+     "text": "SepalWidthCm"
+    }
+   },
+   "yaxis3": {
+    "title": {
+     "text": "PetalLengthCm<br>"
+    }
+   },
+   "yaxis4": {
+    "title": {
+     "text": "PetalWidthCm"
+    }
    }
   }
  },
@@ -17129,6 +17214,31 @@
    },
    "title": {
     "text": "Scatter Matrix of 5 columns"
+   },
+   "yaxis": {
+    "title": {
+     "text": "SepalLengthCm<br>"
+    }
+   },
+   "yaxis2": {
+    "title": {
+     "text": "SepalWidthCm"
+    }
+   },
+   "yaxis3": {
+    "title": {
+     "text": "PetalLengthCm<br>"
+    }
+   },
+   "yaxis4": {
+    "title": {
+     "text": "PetalWidthCm"
+    }
+   },
+   "yaxis5": {
+    "title": {
+     "text": "Species"
+    }
    }
   }
  },
@@ -17880,6 +17990,26 @@
    },
    "title": {
     "text": "Scatter Matrix of 4 columns"
+   },
+   "yaxis": {
+    "title": {
+     "text": "SepalLengthCm<br>"
+    }
+   },
+   "yaxis2": {
+    "title": {
+     "text": "SepalWidthCm"
+    }
+   },
+   "yaxis3": {
+    "title": {
+     "text": "PetalLengthCm<br>"
+    }
+   },
+   "yaxis4": {
+    "title": {
+     "text": "PetalWidthCm"
+    }
    }
   }
  },

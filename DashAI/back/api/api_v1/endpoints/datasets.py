@@ -3,13 +3,14 @@ import hashlib
 import io
 import json
 import logging
+import math
 import os
 import time
 import zipfile
 from collections import OrderedDict
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Dict, Literal, Optional
+from typing import TYPE_CHECKING, Any, Dict, Literal, Optional, Union
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile, status
@@ -483,7 +484,8 @@ def _json_columns(table: "pa.Table") -> Dict[str, list]:
     """Return the values of a table by column, ready for JSON.
 
     Images become thumbnails, and bytes that are not an image are written as
-    hexadecimal text.
+    hexadecimal text. JSON has no NaN and no infinity, so a NaN is a missing
+    value and an infinity is text.
 
     Parameters
     ----------
@@ -509,6 +511,8 @@ def _json_columns(table: "pa.Table") -> Dict[str, list]:
             ]
         elif is_binary(field.type):
             values = [_binary_cell(value) for value in values]
+        elif pa.types.is_floating(field.type):
+            values = [_number_cell(value) for value in values]
         columns[field.name] = values
     return columns
 
@@ -538,6 +542,13 @@ def _binary_cell(value: Optional[bytes]) -> Optional[str]:
     if value and _looks_like_an_image(value):
         return _image_bytes_to_thumbnail_data_uri(value)
     return binary_preview(value)
+
+
+def _number_cell(value: Optional[float]) -> Union[float, str, None]:
+    """Return a decimal as JSON can write it: NaN as null, infinity as text."""
+    if value is None or math.isfinite(value):
+        return value
+    return None if math.isnan(value) else str(value)
 
 
 def _looks_like_an_image(value: bytes) -> bool:
@@ -718,11 +729,15 @@ async def get_dataset(
 
 def _sample_columns(arrow_path: str) -> Dict[str, list]:
     """Return the first 10 values of each column of a stored table."""
+    from pyarrow.types import is_floating
+
     rows = _read_rows(arrow_path, 0, 10)
     sample = rows.to_pydict()
     for field in rows.schema:
         if is_binary(field.type):
             sample[field.name] = [_binary_cell(v) for v in sample[field.name]]
+        elif is_floating(field.type):
+            sample[field.name] = [_number_cell(v) for v in sample[field.name]]
     return sample
 
 

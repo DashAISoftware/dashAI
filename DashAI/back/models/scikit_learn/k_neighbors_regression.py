@@ -12,7 +12,7 @@ from DashAI.back.models.scikit_learn.sklearn_like_regressor import SklearnLikeRe
 
 
 class KNeighborsRegressionSchema(BaseSchema):
-    """Schema that configures the K-Nearest Neighbours Regressor.
+    """Schema that configures the K-Nearest Neighbors Regressor.
 
     KNeighborsRegressor predicts the target by averaging the targets of the
     ``n_neighbors`` nearest training samples. The underlying implementation is
@@ -25,7 +25,7 @@ class KNeighborsRegressionSchema(BaseSchema):
         low=1,
         high=50,
         description=MultilingualString(
-            en="Number of neighbours to use for the prediction.",
+            en="Number of neighbors to use for the prediction.",
             es="Número de vecinos a usar para la predicción.",
             pt="Número de vizinhos a usar para a previsão.",
             de="Anzahl der Nachbarn für die Vorhersage.",
@@ -45,8 +45,8 @@ class KNeighborsRegressionSchema(BaseSchema):
         fixed="uniform",
         description=MultilingualString(
             en=(
-                "Weight function used in prediction. “Every neighbour counts the same” "
-                "weights all neighbours equally; “Closer neighbours count more” "
+                "Weight function used in prediction. “Every neighbor counts the same” "
+                "weights all neighbors equally; “Closer neighbors count more” "
                 "weights by inverse distance."
             ),
             es=(
@@ -79,7 +79,7 @@ class KNeighborsRegressionSchema(BaseSchema):
         fixed="auto",
         description=MultilingualString(
             en=(
-                "Algorithm used to compute nearest neighbours. “Chosen from the data” "
+                "Algorithm used to compute nearest neighbors. “Chosen from the data” "
                 "selects the best one based on the training data."
             ),
             es=(
@@ -141,7 +141,7 @@ class KNeighborsRegressionSchema(BaseSchema):
         enum_field(enum=["minkowski", "euclidean", "manhattan", "chebyshev"]),
         fixed="minkowski",
         description=MultilingualString(
-            en="Distance metric to use for the neighbour search.",
+            en="Distance metric to use for the neighbor search.",
             es="Métrica de distancia para la búsqueda de vecinos.",
             pt="Métrica de distância para a busca de vizinhos.",
             de="Distanzmetrik für die Nachbarsuche.",
@@ -154,7 +154,7 @@ class KNeighborsRegressionSchema(BaseSchema):
 
 
 class KNeighborsRegression(RegressionModel, SklearnLikeRegressor, _KNeighborsRegressor):
-    """K-Nearest Neighbours regressor that averages the targets of nearest samples.
+    """K-Nearest Neighbors regressor that averages the targets of nearest samples.
 
     KNeighborsRegressor predicts the target value by computing the (weighted)
     mean of the ``n_neighbors`` closest training points. It is a non-parametric
@@ -171,14 +171,14 @@ class KNeighborsRegression(RegressionModel, SklearnLikeRegressor, _KNeighborsReg
 
     SCHEMA = KNeighborsRegressionSchema
     DISPLAY_NAME: str = MultilingualString(
-        en="K-Nearest Neighbours Regression",
+        en="K-Nearest Neighbors Regression",
         es="Regresión K Vecinos Más Cercanos",
         pt="Regressor K-Vizinhos",
         de="K-Nächste-Nachbarn-Regression",
         zh="K 近邻回归",
     )
     DESCRIPTION: str = MultilingualString(
-        en="Nonparametric regression that predicts by averaging nearest neighbours.",
+        en="Nonparametric regression that predicts by averaging nearest neighbors.",
         es=(
             "Regresión no paramétrica que predice promediando los vecinos más cercanos."
         ),

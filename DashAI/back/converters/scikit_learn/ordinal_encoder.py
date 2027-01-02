@@ -1,3 +1,5 @@
+from typing import TYPE_CHECKING, Union
+
 from sklearn.preprocessing import OrdinalEncoder as OrdinalEncoderOperation
 
 from DashAI.back.api.utils import cast_string_to_type
@@ -5,6 +7,11 @@ from DashAI.back.converters.category.encoding import EncodingConverter
 from DashAI.back.converters.drop_source_columns import (
     AddColumnsConverterSchema,
     split_converter_params,
+)
+from DashAI.back.converters.scikit_learn.category_order import (
+    AUTO,
+    custom_orders,
+    sorted_categories,
 )
 from DashAI.back.converters.sklearn_wrapper import SklearnWrapper
 from DashAI.back.core.schema_fields import (
@@ -27,6 +34,11 @@ from DashAI.back.core.utils import MultilingualString
 from DashAI.back.types.categorical import Categorical
 from DashAI.back.types.dashai_data_type import DashAIDataType
 from DashAI.back.types.value_types import Integer
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+    from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
 
 INTEGER_CODE = MultilingualString(
     en="Integer code",
@@ -56,13 +68,47 @@ class OrdinalEncoderSchema(AddColumnsConverterSchema):
 
     categories: schema_field(
         string_field(),
-        "auto",
+        AUTO,
         description=MultilingualString(
-            en="Categories (unique values) per feature.",
-            es="Categorías (valores únicos) por característica.",
-            pt="Categorias (valores únicos) por característica.",
-            de="Kategorien (eindeutige Werte) pro Merkmal.",
-            zh="每个特征的类别（唯一值）。",
+            en=(
+                "The order of the categories. Write auto for the alphabetical "
+                "order, or all the categories from the lowest to the highest, "
+                "separated by commas: light, medium, heavy. For several columns, "
+                "name each one and separate them with semicolons: size: small, "
+                "large; weight: light, heavy. A column without a name here takes "
+                "the alphabetical order."
+            ),
+            es=(
+                "El orden de las categorías. Escriba auto para el orden "
+                "alfabético, o todas las categorías de la más baja a la más alta, "
+                "separadas por comas: liviano, medio, pesado. Para varias "
+                "columnas, nombre cada una y sepárelas con punto y coma: tamaño: "
+                "chico, grande; peso: liviano, pesado. Una columna que no se "
+                "nombra aquí toma el orden alfabético."
+            ),
+            pt=(
+                "A ordem das categorias. Escreva auto para a ordem alfabética, ou "
+                "todas as categorias da mais baixa à mais alta, separadas por "
+                "vírgulas: leve, médio, pesado. Para várias colunas, indique o "
+                "nome de cada uma e separe com ponto e vírgula: tamanho: pequeno, "
+                "grande; peso: leve, pesado. Uma coluna sem nome aqui usa a ordem "
+                "alfabética."
+            ),
+            de=(
+                "Die Reihenfolge der Kategorien. Schreiben Sie auto für die "
+                "alphabetische Reihenfolge oder alle Kategorien von der niedrigsten "
+                "zur höchsten, durch Kommas getrennt: leicht, mittel, schwer. Bei "
+                "mehreren Spalten nennen Sie jede Spalte und trennen sie mit "
+                "Semikolons: Größe: klein, groß; Gewicht: leicht, schwer. Eine "
+                "Spalte, die hier nicht genannt wird, erhält die alphabetische "
+                "Reihenfolge."
+            ),
+            zh=(
+                "类别的顺序。填写 auto 表示按字母顺序，或从低到高写出所有类别，"
+                "用英文逗号分隔：light, medium, heavy。有多列时，写出每列的名称，"
+                "并用英文分号分隔：size: small, large; weight: light, heavy。"
+                "此处未写出的列按字母顺序排列。"
+            ),
         ),
         alias=MultilingualString(
             en="Categories",
@@ -202,8 +248,13 @@ class OrdinalEncoder(EncodingConverter, SklearnWrapper, OrdinalEncoderOperation)
     For each input feature column every unique category value is mapped to a
     contiguous integer starting at 0. Given categories ``["cold", "warm",
     "hot"]`` sorted alphabetically the default mapping would be
-    ``cold -> 0``, ``hot -> 1``, ``warm -> 2``; a custom category list can
-    be supplied to impose a domain-specific order.
+    ``cold -> 0``, ``hot -> 1``, ``warm -> 2``. To impose another order, write
+    it in ``categories`` from the lowest to the highest, as in
+    ``cold, warm, hot``. With several columns, name each one:
+    ``water: cold, warm, hot; size: small, large``. A column that is not named
+    keeps the alphabetical order, and an order without a name applies to every
+    column. Double quotes protect a category that contains a comma, a colon or
+    a semicolon.
 
     Unlike ``OneHotEncoder``, ordinal encoding produces a single output
     column per input column and implicitly encodes a numerical order between
@@ -294,6 +345,58 @@ class OrdinalEncoder(EncodingConverter, SklearnWrapper, OrdinalEncoderOperation)
         kwargs["min_frequency"] = self.min_frequency
 
         super().__init__(**kwargs)
+
+    def fit(
+        self, x: "DashAIDataset", y: Union["DashAIDataset", None] = None
+    ) -> "OrdinalEncoder":
+        """Learn the code of each category, in the order of the user if any.
+
+        Parameters
+        ----------
+        x : DashAIDataset
+            The columns to encode.
+        y : DashAIDataset, optional
+            Ignored. Defaults to None.
+
+        Returns
+        -------
+        OrdinalEncoder
+            The fitted converter instance (self).
+
+        Raises
+        ------
+        ValueError
+            If the order of the user does not fit the columns.
+        """
+        written = self.categories
+        if not isinstance(written, str):
+            return super().fit(x, y)
+
+        frame = super()._input_frame(x)
+        orders = custom_orders(written, frame)
+        self._ordered_columns = list(orders)
+        if not orders:
+            self.categories = AUTO
+        else:
+            self.categories = [
+                [*orders.get(name, sorted_categories(frame[name]))]
+                + [float("nan")] * bool(frame[name].isna().any())
+                for name in frame.columns
+            ]
+        try:
+            return super().fit(x, y)
+        finally:
+            self.categories = written
+
+    def _input_frame(self, x: "DashAIDataset") -> "pd.DataFrame":
+        """Return the columns to encode, as scikit-learn can order them.
+
+        scikit-learn takes a custom order of numbers only if it is ascending,
+        unless the column holds objects.
+        """
+        frame = super()._input_frame(x)
+        ordered = getattr(self, "_ordered_columns", [])
+        return frame.astype({name: object for name in ordered if name in frame})
 
     def get_output_type(self, column_name: str = None) -> DashAIDataType:
         """Return the DashAI data type produced by this converter for a column.

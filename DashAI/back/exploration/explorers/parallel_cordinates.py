@@ -165,7 +165,7 @@ class ParallelCordinatesExplorer(MultidimensionalExplorer):
             _df,
             dimensions=columns,
             color=self.color_column,
-            title=(f"Parallel Cordinates Plot of {len(columns)} columns"),
+            title=(f"Parallel Coordinates Plot of {len(columns)} columns"),
         )
 
         if explorer_info.name is not None and explorer_info.name != "":

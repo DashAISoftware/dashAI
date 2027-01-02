@@ -1,7 +1,10 @@
 const ROW_HEIGHT = 300;
+const MATRIX_ROW_HEIGHT = 170;
 const MAX_HEIGHT = 1200;
 
 interface PlotlyTrace {
+  type?: string;
+  dimensions?: unknown[];
   domain?: { y?: number[] };
 }
 
@@ -29,6 +32,10 @@ export default function plotlyStackedHeight(payload: unknown): number | null {
   const figure = parseFigure(payload);
   if (!figure) return null;
   const layout = figure.layout ?? {};
+  const matrix = figure.data?.find((trace) => trace?.type === "splom");
+  if (matrix?.dimensions) {
+    return Math.min(matrix.dimensions.length * MATRIX_ROW_HEIGHT, MAX_HEIGHT);
+  }
   const rows = new Set<string>();
   Object.entries(layout).forEach(([key, value]) => {
     if (/^yaxis\d*$/.test(key)) {

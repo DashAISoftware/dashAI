@@ -494,7 +494,7 @@ class DateFeaturesConverter(FeatureEngineeringConverter, BaseConverter):
                 for part, function in (("sin", np.sin), ("cos", np.cos)):
                     cyclical_name = f"{name}_{part}"
                     new_columns[cyclical_name] = pa.array(
-                        function(angles), type=pa.float64()
+                        function(angles), type=pa.float64(), from_pandas=True
                     )
                     new_types[cyclical_name] = self._output_types[cyclical_name]
 

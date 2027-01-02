@@ -14,6 +14,8 @@ import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import withClearLegend from "../../../../utils/plotlyLegendRoom";
 import { buildAxisResetUpdate } from "../../../../utils/plotlyAxes";
 import { buildPlotMargin } from "../../../../utils/plotlyMargin";
+import withClearParcoordsTicks from "../../../../utils/plotlyParcoordsTicks";
+import { parcatsHoverSx } from "../../../../styles/parcatsHover";
 
 const MIN_WIDTH = 300;
 const MIN_HEIGHT_MINIMALIST = 200;
@@ -141,6 +143,11 @@ function PlotlyJsonVisualizer({
   const themeBg = theme.palette.background.paper;
   const themeText = theme.palette.text.primary;
   const themeGrid = theme.palette.divider;
+
+  const plotTraces = withClearParcoordsTicks(
+    plotData.data,
+    plotData.layout?.paper_bgcolor || themeBg,
+  );
 
   const plotConfig = {
     responsive: true,
@@ -300,28 +307,31 @@ function PlotlyJsonVisualizer({
   return (
     <React.Fragment>
       <Box
-        sx={{
-          position: "relative",
-          width: "100%",
-          minWidth: MIN_WIDTH,
-          minHeight: fillHeight
-            ? 0
-            : minimalist
-              ? MIN_HEIGHT_MINIMALIST
-              : MIN_HEIGHT_NORMAL,
-          height: minimalist || fillHeight ? "100%" : "auto",
-          overflow: "hidden",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
+        sx={[
+          {
+            position: "relative",
+            width: "100%",
+            minWidth: MIN_WIDTH,
+            minHeight: fillHeight
+              ? 0
+              : minimalist
+                ? MIN_HEIGHT_MINIMALIST
+                : MIN_HEIGHT_NORMAL,
+            height: minimalist || fillHeight ? "100%" : "auto",
+            overflow: "hidden",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+          },
+          parcatsHoverSx(theme),
+        ]}
       >
         {renderToolbar({ plotRefProp: plotRef, compact: minimalist })}
         {!expanded ? (
           <Plot
             ref={plotRef}
             id="plotly-graph"
-            data={plotData.data}
+            data={plotTraces}
             layout={plotLayout}
             revision={revisionRef.current}
             style={{
@@ -347,14 +357,19 @@ function PlotlyJsonVisualizer({
               },
             }}
           >
-            <Box sx={{ position: "relative", width: "100%", height: "100%" }}>
+            <Box
+              sx={[
+                { position: "relative", width: "100%", height: "100%" },
+                parcatsHoverSx(theme),
+              ]}
+            >
               {renderToolbar({
                 plotRefProp: fullscreenPlotRef,
                 showFullscreenExit: true,
               })}
               <Plot
                 ref={fullscreenPlotRef}
-                data={plotData.data}
+                data={plotTraces}
                 layout={{
                   ...plotData.layout,
                   paper_bgcolor: plotData.layout?.paper_bgcolor || themeBg,

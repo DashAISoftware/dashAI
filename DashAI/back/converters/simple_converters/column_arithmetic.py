@@ -213,8 +213,8 @@ class ColumnArithmetic(FeatureEngineeringConverter, BaseConverter):
     selection: with two columns the operation is
     ``<first column> <op> <second column>`` in dataset order, which can be
     reversed with ``swap_operands`` (relevant for ``subtract`` and
-    ``divide``). Division by zero yields ``NaN`` instead of raising an
-    error.
+    ``divide``). A missing operand and a division by zero give a missing
+    result.
 
     The original columns are left untouched; the result is appended as a new
     column named ``output_column_name``, or, if not provided,
@@ -566,7 +566,7 @@ class ColumnArithmetic(FeatureEngineeringConverter, BaseConverter):
                 else:  # divide
                     result = np.where(b != 0, a / b, np.nan)
 
-            result = pa.array(result, type=pa.float64())
+            result = pa.array(result, type=pa.float64(), from_pandas=True)
 
         new_types = dict(x.types)
         new_types[self._result_column_name] = self.get_output_type()

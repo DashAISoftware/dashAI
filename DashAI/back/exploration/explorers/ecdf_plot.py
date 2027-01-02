@@ -193,21 +193,25 @@ class ECDFPlotExplorer(DistributionExplorer):
     DESCRIPTION = MultilingualString(
         en=(
             "Nonparametric plot showing the proportion or count of "
-            "observations below each unique value."
+            "observations at or below each unique value. Missing values are not "
+            "counted."
         ),
         es=(
             "Gráfico no paramétrico que muestra la proporción o el conteo de "
-            "observaciones por debajo de cada valor único."
+            "observaciones menores o iguales a cada valor único. Los valores "
+            "faltantes no se cuentan."
         ),
         pt=(
             "Gráfico não paramétrico que mostra a proporção ou a contagem de "
-            "observações abaixo de cada valor único."
+            "observações menores ou iguais a cada valor único. Os valores "
+            "ausentes não são contados."
         ),
         de=(
             "Nichtparametrisches Diagramm, das den Anteil oder die Anzahl der "
-            "Beobachtungen unterhalb jedes eindeutigen Wertes zeigt."
+            "Beobachtungen zeigt, die höchstens so groß wie jeder eindeutige Wert "
+            "sind. Fehlende Werte werden nicht gezählt."
         ),
-        zh="非参数图，显示每个唯一值以下的观测比例或计数。",
+        zh="非参数图，显示小于或等于每个唯一值的观测比例或计数。缺失值不计入。",
     )
     IMAGE_PREVIEW = "ecdf_plot.png"
 
@@ -247,7 +251,9 @@ class ECDFPlotExplorer(DistributionExplorer):
 
         With one column, the ECDF is plotted for that column. With multiple columns,
         each column is rendered as a separate ECDF trace. Optional color coding,
-        column facets, and row facets are applied when configured.
+        column facets, and row facets are applied when configured. A row without
+        a value in a column is not an observation of that column, so the curve
+        leaves it out and ends at the whole.
 
         Parameters
         ----------
@@ -268,10 +274,33 @@ class ECDFPlotExplorer(DistributionExplorer):
         _df = dataset.to_pandas()
         columns = [col["columnName"] for col in explorer_info.columns]
 
+        groups = list(
+            dict.fromkeys(
+                name
+                for name in (self.color_column, self.facet_col, self.facet_row)
+                if name is not None
+            )
+        )
+        color = self.color_column
+        if len(columns) == 1:
+            value = columns[0]
+            observed = _df.dropna(subset=[value])
+        else:
+            variable, value = (
+                f"_{name}" if name in groups else name for name in ("variable", "value")
+            )
+            color = color or variable
+            observed = _df.melt(
+                id_vars=groups,
+                value_vars=[name for name in columns if name not in groups] or columns,
+                var_name=variable,
+                value_name=value,
+            ).dropna(subset=[value])
+
         fig = px.ecdf(
-            _df,
-            x=columns[0] if len(columns) == 1 else columns,
-            color=self.color_column,
+            observed,
+            x=value,
+            color=color,
             facet_col=self.facet_col,
             facet_row=self.facet_row,
             ecdfnorm=(
