@@ -58,8 +58,8 @@ class KNeighborsClassifierSchema(BaseSchema):
         fixed="uniform",
         description=MultilingualString(
             en=(
-                "Weight function used in prediction: “Every neighbour counts the same” "
-                "or “Closer neighbours count more”."
+                "Weight function used in prediction: “Every neighbor counts the same” "
+                "or “Closer neighbors count more”."
             ),
             es=(
                 "Función de pesos usada en la predicción: “Todos los vecinos pesan "
@@ -84,7 +84,7 @@ class KNeighborsClassifierSchema(BaseSchema):
         fixed="auto",
         description=MultilingualString(
             en=(
-                "Algorithm used to compute the nearest neighbours: “Chosen from the "
+                "Algorithm used to compute the nearest neighbors: “Chosen from the "
                 "data”, “Ball tree”, “k-d tree” or “Brute force”."
             ),
             es=(
@@ -117,18 +117,18 @@ class KNeighborsClassifierSchema(BaseSchema):
 class KNeighborsClassifier(
     TabularClassificationModel, SklearnLikeClassifier, _KNeighborsClassifier
 ):
-    """K-nearest neighbours classifier that predicts
-    the majority class among neighbours.
+    """K-nearest neighbors classifier that predicts
+    the majority class among neighbors.
 
     KNN is a lazy, instance-based learning algorithm: no explicit model is fitted
     during training. At prediction time the algorithm finds the ``k`` nearest training
     points (by Euclidean or another distance metric) and returns the majority class.
-    When ``weights="distance"`` closer neighbours have a proportionally larger
+    When ``weights="distance"`` closer neighbors have a proportionally larger
     influence on the prediction.
 
-    Key hyperparameters are ``n_neighbors`` (the number of neighbours ``k``),
+    Key hyperparameters are ``n_neighbors`` (the number of neighbors ``k``),
     ``weights`` (uniform or distance-weighted voting), and ``algorithm`` (data
-    structure used for neighbour lookup: ball tree, kd-tree, or brute force). The
+    structure used for neighbor lookup: ball tree, kd-tree, or brute force). The
     implementation wraps scikit-learn's ``KNeighborsClassifier``.
 
     References

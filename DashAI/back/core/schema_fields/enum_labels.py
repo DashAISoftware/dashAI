@@ -102,14 +102,14 @@ SHARED_ENUM_LABELS: Dict[Tuple[str, ...], Dict[str, MultilingualString]] = {
     # -- nearest neighbours ------------------------------------------------ #
     ("uniform", "distance"): {
         "uniform": _m(
-            "Every neighbour counts the same",
+            "Every neighbor counts the same",
             "Todos los vecinos pesan igual",
             "Todos os vizinhos pesam igual",
             "Alle Nachbarn zählen gleich",
             "所有邻居权重相同",
         ),
         "distance": _m(
-            "Closer neighbours count more",
+            "Closer neighbors count more",
             "Los vecinos más cercanos pesan más",
             "Vizinhos mais próximos pesam mais",
             "Nähere Nachbarn zählen mehr",

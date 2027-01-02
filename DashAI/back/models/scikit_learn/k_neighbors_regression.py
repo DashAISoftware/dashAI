@@ -12,7 +12,7 @@ from DashAI.back.models.scikit_learn.sklearn_like_regressor import SklearnLikeRe
 
 
 class KNeighborsRegressionSchema(BaseSchema):
-    """Schema that configures the K-Nearest Neighbours Regressor.
+    """Schema that configures the K-Nearest Neighbors Regressor.
 
     KNeighborsRegressor predicts the target by averaging the targets of the
     ``n_neighbors`` nearest training samples. The underlying implementation is
@@ -45,8 +45,8 @@ class KNeighborsRegressionSchema(BaseSchema):
         fixed="uniform",
         description=MultilingualString(
             en=(
-                "Weight function used in prediction. “Every neighbour counts the same” "
-                "weights all neighbours equally; “Closer neighbours count more” "
+                "Weight function used in prediction. “Every neighbor counts the same” "
+                "weights all neighbors equally; “Closer neighbors count more” "
                 "weights by inverse distance."
             ),
             es=(
@@ -79,7 +79,7 @@ class KNeighborsRegressionSchema(BaseSchema):
         fixed="auto",
         description=MultilingualString(
             en=(
-                "Algorithm used to compute nearest neighbours. “Chosen from the data” "
+                "Algorithm used to compute nearest neighbors. “Chosen from the data” "
                 "selects the best one based on the training data."
             ),
             es=(
@@ -154,7 +154,7 @@ class KNeighborsRegressionSchema(BaseSchema):
 
 
 class KNeighborsRegression(RegressionModel, SklearnLikeRegressor, _KNeighborsRegressor):
-    """K-Nearest Neighbours regressor that averages the targets of nearest samples.
+    """K-Nearest Neighbors regressor that averages the targets of nearest samples.
 
     KNeighborsRegressor predicts the target value by computing the (weighted)
     mean of the ``n_neighbors`` closest training points. It is a non-parametric
