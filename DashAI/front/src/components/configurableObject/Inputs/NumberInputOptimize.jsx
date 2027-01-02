@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 import FormInputWrapper from "./FormInputWrapper";
 import SearchRangeFields from "./SearchRangeFields";
 import { FormControl, FormControlLabel, Switch } from "@mui/material";
+import DecimalInput from "../../shared/DecimalInput";
 import InputWithDebounce from "../../shared/InputWithDebounce";
 import { useTranslation } from "react-i18next";
 
@@ -95,8 +96,6 @@ function OptimizeNumberInput({
   };
 
   const canOptimize = placeholder?.optimize !== undefined;
-  const slotProps =
-    inputAttributes !== undefined ? { htmlInput: inputAttributes } : undefined;
 
   return (
     <FormInputWrapper name={name} description={description}>
@@ -124,6 +123,7 @@ function OptimizeNumberInput({
           lowerError={lowerError}
           upperError={upperError}
           htmlInput={inputAttributes}
+          decimal
         />
       ) : (
         <InputWithDebounce
@@ -135,8 +135,10 @@ function OptimizeNumberInput({
           onChange={handleChangeFixed}
           error={fixedError !== null}
           helperText={fixedError}
-          type="number"
-          slotProps={slotProps}
+          slotProps={{
+            input: { inputComponent: DecimalInput },
+            htmlInput: inputAttributes,
+          }}
         />
       )}
     </FormInputWrapper>

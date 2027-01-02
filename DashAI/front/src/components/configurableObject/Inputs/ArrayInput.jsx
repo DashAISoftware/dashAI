@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import DashButton from "../../shared/DashButton";
 import InputWithDebounce from "../../shared/InputWithDebounce";
 import useDebounce from "../../../hooks/useDebounce";
+import DecimalInput from "../../shared/DecimalInput";
 import { numberInputAttributes } from "../../../utils/numberStep";
 import {
   escapeText,
@@ -155,7 +156,7 @@ function ItemRow({
         value={text}
         onChange={(event) => setText(event.target.value)}
         onBlur={() => commit(text)}
-        type={kind === "number" ? "number" : "text"}
+        type="text"
         autoComplete="off"
         disabled={disabled}
         error={Boolean(error)}
@@ -170,7 +171,10 @@ function ItemRow({
             : {}
         }
         slotProps={{
-          input: { endAdornment },
+          input:
+            kind === "number"
+              ? { inputComponent: DecimalInput }
+              : { endAdornment },
           htmlInput: {
             "aria-label": label,
             ...(kind === "number" ? numberInputAttributes(itemSchema) : {}),

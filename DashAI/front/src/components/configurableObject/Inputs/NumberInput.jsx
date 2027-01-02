@@ -1,6 +1,7 @@
 import React from "react";
 import PropTypes from "prop-types";
 import FormInputWrapper from "./FormInputWrapper";
+import DecimalInput from "../../shared/DecimalInput";
 import InputWithDebounce from "../../shared/InputWithDebounce";
 /**
  * This component renders a form field that accepts input for both integer and float numbers.
@@ -39,15 +40,13 @@ function NumberInput({
         name={name}
         value={value !== null ? value : ""}
         onChange={handleChange}
-        type="number"
         error={error !== undefined}
         helperText={error}
         disabled={disabled}
-        slotProps={
-          inputAttributes !== undefined
-            ? { htmlInput: inputAttributes }
-            : undefined
-        }
+        slotProps={{
+          input: { inputComponent: DecimalInput },
+          htmlInput: inputAttributes,
+        }}
       />
     </FormInputWrapper>
   );
