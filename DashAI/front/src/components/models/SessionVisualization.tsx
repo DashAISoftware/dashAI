@@ -23,7 +23,10 @@ import {
   useStrategyKind as useStrategyKindJs,
   useStrategyMetadata as useStrategyMetadataJs,
 } from "../../hooks/useStrategyKind";
-import { STRATEGY_KINDS } from "../../utils/splitsPayload";
+import {
+  hasValidationPartition as hasValidationPartitionJs,
+  STRATEGY_KINDS,
+} from "../../utils/splitsPayload";
 import StatisticalTestTableView from "./StatisticalTestTable";
 import EmptyStateMark from "../shared/logo/EmptyStateMark";
 import { logoPatternSx } from "../shared/logo/logoPatternSx";
@@ -104,6 +107,9 @@ interface TourContextShape {
 const useStrategyKind = useStrategyKindJs as unknown as (
   strategy?: string | null,
 ) => string | null;
+const hasValidationPartition = hasValidationPartitionJs as unknown as (
+  session: unknown,
+) => boolean;
 const useStrategyMetadata = useStrategyMetadataJs as unknown as (
   strategy?: string | null,
 ) => { result_views?: string[] } | null;
@@ -362,8 +368,12 @@ export default function SessionVisualization() {
             values != null && Object.keys(values as object).length > 0,
         ),
       );
-    return (["train", "validation", "test"] as const).filter(hasMetrics);
-  }, [runs]);
+    return (["train", "validation", "test"] as const).filter(
+      (split) =>
+        hasMetrics(split) &&
+        (split !== "validation" || hasValidationPartition(session)),
+    );
+  }, [runs, session]);
 
   const effectiveSplit: Split =
     availableSplits.length === 0 ||

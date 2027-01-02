@@ -130,6 +130,23 @@ export const defaultSplitterOf = (strategy, splitters) => {
   );
 };
 
+const parseSplits = (splits) => {
+  if (typeof splits !== "string") return splits ?? null;
+  try {
+    return JSON.parse(splits);
+  } catch {
+    return null;
+  }
+};
+
+export const hasValidationPartition = (session) => {
+  if (!session) return true;
+  if ((session.validation_metrics ?? []).length === 0) return false;
+  const splits = parseSplits(session.splits);
+  const indexes = splits?.splitted_indexes?.val_indexes ?? splits?.validation;
+  return Array.isArray(indexes) ? indexes.length > 0 : indexes !== 0;
+};
+
 /**
  * The metric lists of a new session, one per partition.
  *
