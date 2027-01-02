@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Box, Link, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
@@ -9,16 +9,17 @@ import { SpecStatus } from "../shared/SpecSheet";
 import TagChipList from "../shared/TagChip";
 import DashButton from "../shared/DashButton";
 import LoadingText from "../shared/LoadingText";
+import MarkdownText from "../shared/MarkdownText";
 import { InfoGrid, InfoHeading } from "../models/session/InfoSheet";
-import type { Datafile, DatasetEntry } from "../../api/hub";
+import type { Datafile, DatasetEntry, DatasetInfo } from "../../api/hub";
 import HubDownloadStatus from "./HubDownloadStatus";
-import type { HubDatasetInfo } from "./useHubDatasetInfo";
-import { formatBytes, licenseFromTags } from "./hubUtils";
+import { withHubDatasetInfo } from "./useHubDatasetInfo";
+import { formatBytes } from "./hubUtils";
 
 interface HubDatasetRightBarProps {
   dataset: DatasetEntry | null;
   sourceLabel: string;
-  info: HubDatasetInfo | null;
+  info: DatasetInfo | null;
   infoLoading: boolean;
   download: Datafile | null;
   activeTags: string[];
@@ -26,21 +27,53 @@ interface HubDatasetRightBarProps {
   onOpen?: () => void;
 }
 
+const COLLAPSED_HEIGHT = 260;
+
 export function HubDetailText({ text }: { text: string }) {
+  const { t } = useTranslation(["hub"]);
+  const [expanded, setExpanded] = useState(false);
+  const [long, setLong] = useState(false);
+  const content = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const element = content.current;
+    if (!element) return undefined;
+    const observer = new ResizeObserver(() =>
+      setLong(element.offsetHeight > COLLAPSED_HEIGHT),
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <Typography
-      variant="subtitle2"
-      sx={{
-        color: "text.secondary",
-        whiteSpace: "pre-line",
-        overflowWrap: "anywhere",
-      }}
-    >
-      {text
-        .replace(/[ \t]+/g, " ")
-        .replace(/\n\s*\n\s*/g, "\n\n")
-        .trim()}
-    </Typography>
+    <>
+      <Box
+        sx={{
+          overflow: "hidden",
+          maxHeight: expanded ? "none" : COLLAPSED_HEIGHT,
+          maskImage:
+            long && !expanded
+              ? "linear-gradient(to bottom, black 75%, transparent)"
+              : "none",
+        }}
+      >
+        <Box ref={content} sx={{ display: "flow-root" }}>
+          <MarkdownText external compact text={text} />
+        </Box>
+      </Box>
+      {long && (
+        <Link
+          component="button"
+          type="button"
+          underline="hover"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((value) => !value)}
+          sx={{ mt: 1, fontSize: "subtitle2.fontSize", fontWeight: 500 }}
+        >
+          {expanded ? t("hub:showLess") : t("hub:showMore")}
+        </Link>
+      )}
+    </>
   );
 }
 
@@ -113,11 +146,15 @@ export default function HubDatasetRightBar({
 
   if (!dataset) return <HubRightBarShell empty />;
 
-  const description = info?.description || dataset.description;
-  const tags = info?.tags ?? dataset.tags ?? [];
-  const sizeBytes = info?.size_bytes ?? dataset.size_bytes;
+  const {
+    description,
+    tags,
+    size_bytes: sizeBytes,
+    license,
+    version,
+  } = withHubDatasetInfo(dataset, info);
+  const sizeLoading = infoLoading && sizeBytes == null;
   const status = download?.status ?? null;
-  const license = licenseFromTags(tags);
 
   const cells = [
     {
@@ -129,13 +166,24 @@ export default function HubDatasetRightBar({
     {
       key: "size",
       label: t("hub:size"),
-      value: infoLoading ? (
+      value: sizeLoading ? (
         <LoadingText>{t("common:loading")}</LoadingText>
       ) : (
         (formatBytes(sizeBytes) ?? t("hub:notAvailable"))
       ),
-      mono: !infoLoading && Boolean(formatBytes(sizeBytes)),
+      mono: Boolean(formatBytes(sizeBytes)),
     },
+    ...(version
+      ? [
+          {
+            key: "version",
+            label: t("hub:version"),
+            value: version,
+            mono: true,
+            truncate: true,
+          },
+        ]
+      : []),
     ...(license
       ? [
           {
@@ -186,10 +234,16 @@ export default function HubDatasetRightBar({
           )
         }
       />
-      {onOpen && description && (
+      {onOpen && (description || infoLoading) && (
         <Box component="section">
           <InfoHeading>{t("hub:description")}</InfoHeading>
-          <HubDetailText text={description} />
+          {description ? (
+            <HubDetailText key={dataset.id} text={description} />
+          ) : (
+            <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
+              <LoadingText>{t("common:loading")}</LoadingText>
+            </Typography>
+          )}
         </Box>
       )}
       <Box component="section">

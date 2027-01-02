@@ -3,6 +3,8 @@ from typing import Dict, Optional, Tuple
 import pandas as pd
 from beartype import beartype
 
+from DashAI.back.types.type_labels import type_label
+
 
 @beartype
 def validate_type_change(
@@ -72,7 +74,8 @@ def validate_type_change(
     if conversion_key not in conversion_rules:
         return (
             False,
-            f"Conversion from {current_type} to {new_type} is not supported",
+            f"Conversion from {type_label(current_type)} to "
+            f"{type_label(new_type)} is not supported",
             None,
         )
 
@@ -132,7 +135,7 @@ def _validate_float_to_int(data: pd.Series) -> Tuple[bool, str, Optional[pd.Seri
 
         return True, "", data.astype(int)
     except Exception as e:
-        return False, f"Float to Integer conversion failed: {str(e)}", None
+        return False, f"Decimal to Integer conversion failed: {str(e)}", None
 
 
 def _validate_text_to_int(data: pd.Series) -> Tuple[bool, str, Optional[pd.Series]]:
@@ -176,13 +179,13 @@ def _validate_text_to_float(data: pd.Series) -> Tuple[bool, str, Optional[pd.Ser
         if failed_conversions > 0:
             return (
                 False,
-                f"{failed_conversions} values cannot be converted to Float",
+                f"{failed_conversions} values cannot be converted to Decimal",
                 None,
             )
 
         return True, "", converted
     except Exception as e:
-        return False, f"Text to Float conversion failed: {str(e)}", None
+        return False, f"Text to Decimal conversion failed: {str(e)}", None
 
 
 def _validate_text_to_date(
@@ -260,13 +263,13 @@ def _validate_text_to_timestamp(
         if failed_conversions > 0:
             return (
                 False,
-                f"{failed_conversions} values cannot be converted to Timestamp",
+                f"{failed_conversions} values cannot be converted to Date and time",
                 None,
             )
 
         return True, "", converted
     except Exception as e:
-        return False, f"Text to Timestamp conversion failed: {str(e)}", None
+        return False, f"Text to Date and time conversion failed: {str(e)}", None
 
 
 def _validate_categorical_to_int(
@@ -306,13 +309,16 @@ def _validate_categorical_to_float(
         if failed_conversions > 0:
             return (
                 False,
-                f"{failed_conversions} categorical values cannot be converted to Float",
+                (
+                    f"{failed_conversions} categorical values "
+                    "cannot be converted to Decimal"
+                ),
                 None,
             )
 
         return True, "", converted
     except Exception as e:
-        return False, f"Categorical to Float conversion failed: {str(e)}", None
+        return False, f"Categorical to Decimal conversion failed: {str(e)}", None
 
 
 @beartype

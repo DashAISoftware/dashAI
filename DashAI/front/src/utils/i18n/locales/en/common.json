@@ -347,7 +347,7 @@
   "fieldType": {
     "string": "String",
     "integer": "Int",
-    "number": "Float",
+    "number": "Decimal",
     "array": "List"
   },
   "listSeparator": ", ",

@@ -3,6 +3,7 @@
 from typing import Any, Dict, List
 
 from DashAI.back.core.artifacts import Artifact, PlotlyArtifact
+from DashAI.back.core.chart_theme import MAIN_COLORS, NEUTRAL
 from DashAI.back.core.schema_fields import BaseSchema, int_field, schema_field
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.reports.base_report import ReportError
@@ -121,7 +122,7 @@ class ResidualAutocorrelation(ForecastingReport):
                 x=list(lags),
                 y=values,
                 name="Autocorrelation",
-                marker={"color": "#26a69a"},
+                marker={"color": MAIN_COLORS[0]},
             )
         )
 
@@ -132,7 +133,7 @@ class ResidualAutocorrelation(ForecastingReport):
                 y=[band, band],
                 mode="lines",
                 name="Confidence band",
-                line={"dash": "dash", "width": 1, "color": "#9e9e9e"},
+                line={"dash": "dash", "width": 1, "color": NEUTRAL},
                 hoverinfo="skip",
             )
         )
@@ -142,7 +143,7 @@ class ResidualAutocorrelation(ForecastingReport):
                 y=[-band, -band],
                 mode="lines",
                 showlegend=False,
-                line={"dash": "dash", "width": 1, "color": "#9e9e9e"},
+                line={"dash": "dash", "width": 1, "color": NEUTRAL},
                 hoverinfo="skip",
             )
         )

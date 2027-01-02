@@ -3,6 +3,7 @@
 from typing import List, Optional
 
 from DashAI.back.core.artifacts import Artifact, PlotlyArtifact
+from DashAI.back.core.chart_theme import SURFACE_SCALE
 from DashAI.back.core.schema_fields import BaseSchema, enum_field, schema_field
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.reports.base_report import (
@@ -170,7 +171,7 @@ class ConfusionMatrix(BaseReport):
                 z=matrix.tolist(),
                 x=names,
                 y=names,
-                colorscale="Blues",
+                colorscale=SURFACE_SCALE,
                 text=[[text_format.format(value) for value in row] for row in matrix],
                 texttemplate="%{text}",
                 hovertemplate=(

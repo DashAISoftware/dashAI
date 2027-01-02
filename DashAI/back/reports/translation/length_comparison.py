@@ -3,6 +3,7 @@
 from typing import List, Optional
 
 from DashAI.back.core.artifacts import Artifact, PlotlyArtifact
+from DashAI.back.core.chart_theme import MAIN_COLORS, NEUTRAL
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.reports.base_report import BaseReport
 from DashAI.back.reports.translation.per_segment_comparison import as_text_pairs
@@ -77,7 +78,7 @@ class LengthComparison(BaseReport):
                 y=[low, high],
                 mode="lines",
                 name="Perfect match",
-                line={"dash": "dash", "width": 1, "color": "#9e9e9e"},
+                line={"dash": "dash", "width": 1, "color": NEUTRAL},
                 hoverinfo="skip",
             )
         )
@@ -87,7 +88,7 @@ class LengthComparison(BaseReport):
                 y=hypothesis_lengths,
                 mode="markers",
                 name="Segments",
-                marker={"size": 7, "opacity": 0.7, "color": "#ffa726"},
+                marker={"size": 7, "opacity": 0.7, "color": MAIN_COLORS[0]},
             )
         )
         figure.update_layout(

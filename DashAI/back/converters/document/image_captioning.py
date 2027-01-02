@@ -60,6 +60,7 @@ class ImageCaptioningConverter(ImageReader):
         de="Bildbeschreibung",
         zh="图像描述",
     )
+    IMAGE_PREVIEW = "image_captioning.png"
     DESCRIPTION = MultilingualString(
         en="Writes an English caption for each image item (BLIP) as a caption item.",
         es=(
