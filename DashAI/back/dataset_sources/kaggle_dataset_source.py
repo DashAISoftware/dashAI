@@ -133,6 +133,8 @@ class KaggleDatasetSource(BaseDatasetSource):
             size_bytes=item.total_bytes,
             url=f"https://www.kaggle.com/datasets/{ref}",
             source=cls.__name__,
+            license=item.license_name or None,
+            version=str(item.current_version_number or "") or None,
         )
 
     def search(
@@ -220,6 +222,7 @@ class KaggleDatasetSource(BaseDatasetSource):
                 with open(meta_file, encoding="utf-8") as f:
                     info = json.load(f).get("info", {}) or {}
             title = info.get("title") or dataset_id.split("/")[-1]
+            names = [item.get("name") for item in info.get("licenses") or []]
             return DatasetEntry(
                 id=dataset_id,
                 name=title,
@@ -228,6 +231,7 @@ class KaggleDatasetSource(BaseDatasetSource):
                 size_bytes=None,
                 url=f"https://www.kaggle.com/datasets/{dataset_id}",
                 source=self.__class__.__name__,
+                license=", ".join(filter(None, names)) or None,
             )
         except Exception:
             log.debug("Could not fetch info for Kaggle dataset %s", dataset_id)

@@ -77,6 +77,14 @@ class MockDatasetSource(BaseDatasetSource):
             ]
         )
 
+    def get_info(self, dataset_id):
+        if dataset_id != "mock/dataset":
+            return None
+        entry = self.search("").entries[0]
+        entry.license = "CC0"
+        entry.version = "3"
+        return entry
+
     def download_dataset(self, dataset_id, temp_path):
         csv_path = os.path.join(temp_path, "mock.csv")
         with open(csv_path, "w") as f:
@@ -146,6 +154,17 @@ def test_search_returns_entries(client: TestClient):
     assert data["results"][0]["id"] == "mock/dataset"
     assert data["results"][0]["name"] == "Mock Dataset"
     assert data["results"][0]["rows"] is None
+    assert data["results"][0]["license"] is None
+    assert data["results"][0]["version"] is None
+
+
+def test_info_returns_the_licence_and_version(client: TestClient):
+    response = client.get(
+        "/api/v1/dataset-source/MockDatasetSource/mock%2Fdataset/info"
+    )
+    assert response.status_code == 200
+    assert response.json()["license"] == "CC0"
+    assert response.json()["version"] == "3"
 
 
 def test_search_empty_result(client: TestClient):

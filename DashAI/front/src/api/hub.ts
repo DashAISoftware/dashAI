@@ -20,10 +20,15 @@ export interface DatasetEntry {
   rows?: number | null;
   columns?: number | null;
   classes?: number | null;
+  license?: string | null;
+  version?: string | null;
 }
 
 export type DatasetInfo = Partial<
-  Pick<DatasetEntry, "id" | "description" | "tags" | "size_bytes">
+  Pick<
+    DatasetEntry,
+    "id" | "description" | "tags" | "size_bytes" | "license" | "version"
+  >
 >;
 
 export interface DatasetSearchPage {

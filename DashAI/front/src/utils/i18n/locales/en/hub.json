@@ -79,6 +79,8 @@
   "tagFilterPlaceholder": "Filter by tag, press Enter to add",
   "tags": "Tags",
   "title": "Datafile Hub",
+  "version": "Version",
+  "versionAt": "Version {{version}}",
   "viewOnSource": "View on source",
   "downloadCancelled": "Download cancelled",
   "datafileNotFound": "This datafile was not found",

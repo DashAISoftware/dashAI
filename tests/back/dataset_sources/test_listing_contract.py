@@ -34,6 +34,7 @@ def _openml(url, _body):
             "<oml:id>7</oml:id><oml:name>set7</oml:name><oml:version>1</oml:version>"
             f"<oml:description>{LONG}</oml:description><oml:format>ARFF</oml:format>"
             "<oml:url>https://openml.org/data/7.arff</oml:url><oml:file_id>7</oml:file_id>"
+            "<oml:licence>Public</oml:licence>"
             "<oml:tag>uci</oml:tag><oml:status>active</oml:status>"
             "<oml:md5_checksum>0</oml:md5_checksum></oml:data_set_description>"
         )
@@ -69,10 +70,23 @@ def _huggingface(url, _body):
 
 def _kaggle(url, _body):
     if url.endswith("/GetDatasetMetadata"):
-        return {"info": {"title": "Set", "description": LONG, "keywords": ["biology"]}}
+        return {
+            "info": {
+                "title": "Set",
+                "description": LONG,
+                "keywords": ["biology"],
+                "licenses": [{"name": "CC0-1.0"}],
+            }
+        }
     return {
         "datasets": [
-            {"ref": f"owner/set{number}", "title": "Set", "subtitle": "Short text"}
+            {
+                "ref": f"owner/set{number}",
+                "title": "Set",
+                "subtitle": "Short text",
+                "licenseName": "CC0: Public Domain",
+                "currentVersionNumber": 2,
+            }
             for number in range(20)
         ]
     }
@@ -82,7 +96,12 @@ def _zenodo(url, _body):
     def record(number):
         return {
             "id": number,
-            "metadata": {"title": "Set", "description": f"<p>{LONG}</p>"},
+            "metadata": {
+                "title": "Set",
+                "description": f"<p>{LONG}</p>",
+                "license": {"id": "cc-by-4.0"},
+                "version": "1.2",
+            },
             "links": {"self_html": "https://zenodo.org/records/7"},
         }
 
@@ -189,4 +208,26 @@ def test_the_openml_listing_brings_the_size_of_each_dataset(asked):
     first, second = source.search("", limit=20).entries[:2]
     assert (first.rows, first.columns, first.classes) == (3196, 37, 2)
     assert (second.rows, second.columns, second.classes) == (3196, 37, None)
+    assert len(urls) == 1
+
+
+#: What each service already sends in a listing and when a dataset is opened.
+LICENCE_AND_VERSION = {
+    "OpenMLDatasetSource": ((None, "1"), ("Public", "1")),
+    "HuggingFaceDatasetSource": (("mit", None), (None, None)),
+    "KaggleDatasetSource": (("CC0: Public Domain", "2"), ("CC0-1.0", None)),
+    "ZenodoDatasetSource": (("cc-by-4.0", "1.2"), ("cc-by-4.0", "1.2")),
+}
+
+
+def test_the_licence_and_version_cost_no_request_of_their_own(asked):
+    source, dataset_id, urls = asked
+    listed, opened = LICENCE_AND_VERSION[type(source).__name__]
+    entry = source.search("", limit=20).entries[0]
+    assert (entry.license, entry.version) == listed
+    assert len(urls) == 1
+
+    urls.clear()
+    info = source.get_info(dataset_id)
+    assert (info.license, info.version) == opened
     assert len(urls) == 1

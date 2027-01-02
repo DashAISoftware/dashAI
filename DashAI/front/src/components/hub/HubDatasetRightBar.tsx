@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Box, Link, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
@@ -9,11 +9,12 @@ import { SpecStatus } from "../shared/SpecSheet";
 import TagChipList from "../shared/TagChip";
 import DashButton from "../shared/DashButton";
 import LoadingText from "../shared/LoadingText";
+import MarkdownText from "../shared/MarkdownText";
 import { InfoGrid, InfoHeading } from "../models/session/InfoSheet";
 import type { Datafile, DatasetEntry, DatasetInfo } from "../../api/hub";
 import HubDownloadStatus from "./HubDownloadStatus";
 import { withHubDatasetInfo } from "./useHubDatasetInfo";
-import { formatBytes, licenseFromTags } from "./hubUtils";
+import { formatBytes } from "./hubUtils";
 
 interface HubDatasetRightBarProps {
   dataset: DatasetEntry | null;
@@ -26,29 +27,40 @@ interface HubDatasetRightBarProps {
   onOpen?: () => void;
 }
 
-const LONG_TEXT = 600;
+const COLLAPSED_HEIGHT = 260;
 
 export function HubDetailText({ text }: { text: string }) {
   const { t } = useTranslation(["hub"]);
   const [expanded, setExpanded] = useState(false);
-  const clean = text
-    .replace(/^#{1,6}\s+|\*\*/gm, "")
-    .replace(/[ \t]+/g, " ")
-    .replace(/\n\s*\n\s*/g, "\n\n")
-    .trim();
-  const long = clean.length > LONG_TEXT;
+  const [long, setLong] = useState(false);
+  const content = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const element = content.current;
+    if (!element) return undefined;
+    const observer = new ResizeObserver(() =>
+      setLong(element.offsetHeight > COLLAPSED_HEIGHT),
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <>
-      <Typography
-        variant="subtitle2"
+      <Box
         sx={{
-          color: "text.secondary",
-          whiteSpace: "pre-line",
-          overflowWrap: "anywhere",
+          overflow: "hidden",
+          maxHeight: expanded ? "none" : COLLAPSED_HEIGHT,
+          maskImage:
+            long && !expanded
+              ? "linear-gradient(to bottom, black 75%, transparent)"
+              : "none",
         }}
       >
-        {long && !expanded ? `${clean.slice(0, LONG_TEXT).trimEnd()}…` : clean}
-      </Typography>
+        <Box ref={content} sx={{ display: "flow-root" }}>
+          <MarkdownText external compact text={text} />
+        </Box>
+      </Box>
       {long && (
         <Link
           component="button"
@@ -138,10 +150,11 @@ export default function HubDatasetRightBar({
     description,
     tags,
     size_bytes: sizeBytes,
+    license,
+    version,
   } = withHubDatasetInfo(dataset, info);
   const sizeLoading = infoLoading && sizeBytes == null;
   const status = download?.status ?? null;
-  const license = licenseFromTags(tags);
 
   const cells = [
     {
@@ -160,6 +173,17 @@ export default function HubDatasetRightBar({
       ),
       mono: Boolean(formatBytes(sizeBytes)),
     },
+    ...(version
+      ? [
+          {
+            key: "version",
+            label: t("hub:version"),
+            value: version,
+            mono: true,
+            truncate: true,
+          },
+        ]
+      : []),
     ...(license
       ? [
           {

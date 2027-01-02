@@ -51,6 +51,24 @@ def _get(path: str, params: dict[str, Any] | None = None) -> Any:
     return answer
 
 
+def _license(tags: list[str] | None) -> str | None:
+    """Read the licence of a dataset, which the Hub sends as a tag.
+
+    Parameters
+    ----------
+    tags : list of str or None
+        Tags of the dataset, such as ``"license:mit"``.
+
+    Returns
+    -------
+    str or None
+        The licences it declares, separated by commas. None if it has none.
+    """
+    prefix = "license:"
+    names = [tag[len(prefix) :] for tag in tags or [] if tag.startswith(prefix)]
+    return ", ".join(filter(None, names)) or None
+
+
 class HuggingFaceDatasetSource(BaseDatasetSource):
     """Dataset source that fetches public datasets from HuggingFace Hub.
 
@@ -169,6 +187,7 @@ class HuggingFaceDatasetSource(BaseDatasetSource):
                     size_bytes=item.get("mainSize"),
                     url=f"https://huggingface.co/datasets/{item['id']}",
                     source=self.__class__.__name__,
+                    license=_license(item.get("tags")),
                 )
                 for item in answer.json()
             ]
@@ -223,6 +242,7 @@ class HuggingFaceDatasetSource(BaseDatasetSource):
                 size_bytes=size_bytes,
                 url=f"https://huggingface.co/datasets/{dataset_id}",
                 source=self.__class__.__name__,
+                license=_license(tags),
             )
         except Exception:
             log.debug("Could not fetch info for HuggingFace dataset %s", dataset_id)

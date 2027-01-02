@@ -40,6 +40,22 @@ def _count(row: dict[str, Any], quality: str) -> int | None:
     return int(value)
 
 
+def _text(value: Any) -> str | None:
+    """Read a value that OpenML may leave out as text.
+
+    Parameters
+    ----------
+    value : Any
+        What OpenML sends: a text, a number or nothing.
+
+    Returns
+    -------
+    str or None
+        The value as text. None if it is empty.
+    """
+    return str(value).strip() or None if value is not None else None
+
+
 class OpenMLDatasetSource(BaseDatasetSource):
     """Dataset source that fetches public datasets from OpenML.
 
@@ -115,9 +131,9 @@ class OpenMLDatasetSource(BaseDatasetSource):
     ) -> SearchPage:
         """Return active OpenML datasets matching a name query.
 
-        The listing of OpenML brings the rows, columns and classes of each
-        dataset, but neither descriptions nor tags. Both stay empty until
-        ``get_info()`` asks for the dataset that the user opens.
+        The listing of OpenML brings the rows, columns, classes and version of
+        each dataset, but no description, tags or licence. Those stay empty
+        until ``get_info()`` asks for the dataset that the user opens.
 
         Parameters
         ----------
@@ -174,6 +190,7 @@ class OpenMLDatasetSource(BaseDatasetSource):
                     rows=_count(row, "NumberOfInstances"),
                     columns=_count(row, "NumberOfFeatures"),
                     classes=_count(row, "NumberOfClasses"),
+                    version=_text(row.get("version")),
                 )
                 for row in rows
             ]
@@ -187,7 +204,7 @@ class OpenMLDatasetSource(BaseDatasetSource):
             return SearchPage()
 
     def get_info(self, dataset_id: str) -> DatasetEntry | None:
-        """Return the full description and tags of a single OpenML dataset.
+        """Return the description, tags, licence and version of a dataset.
 
         Parameters
         ----------
@@ -215,6 +232,8 @@ class OpenMLDatasetSource(BaseDatasetSource):
                 size_bytes=None,
                 url=f"https://www.openml.org/d/{dataset_id}",
                 source=self.__class__.__name__,
+                license=_text(dataset.licence),
+                version=_text(dataset.version),
             )
         except Exception:
             log.debug("Could not fetch info for OpenML dataset %s", dataset_id)

@@ -110,14 +110,29 @@ function readmeSx(theme: Theme): SxProps<Theme> {
   };
 }
 
+const compactSx: SxProps<Theme> = {
+  fontSize: "subtitle2.fontSize",
+  color: "text.secondary",
+  "& h1, & h2, & h3, & h4, & h5, & h6": {
+    fontSize: "subtitle2.fontSize",
+    fontWeight: 600,
+    color: "text.primary",
+    mt: 3,
+    mb: 1,
+  },
+  "& > :last-child": { mb: 0 },
+};
+
 interface MarkdownTextProps {
   text: string;
   external?: boolean;
+  compact?: boolean;
 }
 
 export default function MarkdownText({
   text,
   external = false,
+  compact = false,
 }: MarkdownTextProps) {
   const theme = useTheme();
   return (
@@ -130,6 +145,7 @@ export default function MarkdownText({
             "& p": { whiteSpace: "pre-line" },
             "& table": { display: "block", overflowX: "auto" },
           },
+          compact && compactSx,
         ] as SxProps<Theme>
       }
     >

@@ -13,7 +13,7 @@ import type { Datafile, DatasetEntry, DatasetInfo } from "../../api/hub";
 import HubCrumb from "./HubCrumb";
 import { HubDatasetButtons, HubDownloadCallout } from "./HubDatasetActions";
 import { withHubDatasetInfo } from "./useHubDatasetInfo";
-import { downloadStatusLabel, formatBytes, licenseFromTags } from "./hubUtils";
+import { downloadStatusLabel, formatBytes } from "./hubUtils";
 import { SourceLink } from "./HubDatasetRightBar";
 
 const iconTileSx = iconTileSxJs as unknown as (
@@ -57,12 +57,13 @@ export default function HubDatasetDetailView({
   const tags = full.tags;
   const description = full.description.trim();
   const size = formatBytes(full.size_bytes);
-  const license = licenseFromTags(tags);
+  const { license, version } = full;
   const status = download?.status ?? null;
 
   const facts = [
     sourceLabel,
     size,
+    version && t("hub:versionAt", { version }),
     license && t("hub:licenseAt", { license }),
     status ? downloadStatusLabel(t, status) : t("hub:notDownloaded"),
   ].filter(Boolean);
